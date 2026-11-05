@@ -43,3 +43,22 @@ Ghi bởi `gear/tools/gen.py` (khoá file). Dòng `lỗi` vẫn tính credit (an
 | 2026-11-05 23:11:01 | C | gear/C/source/raw/g5_p4_v1.png | nano-banana | 3 | ok |
 | 2026-11-05 23:12:04 | C | gear/C/source/raw/g7_fix_v1.png | nano-banana | 3 | ok |
 | 2026-11-05 23:13:32 | C | gear/C/source/raw/g8_fix_v1.png | nano-banana | 3 | ok |
+
+> 2026-11-05: đối chiếu Meshy — 28 task từ 23:08 tổng 144; 2 task nano 23:14:19 / 23:14:48 (6 credit, "golden bodhi leaf") là việc khác dùng chung tài khoản, không thuộc game. Game đã tiêu 138 (khớp sổ). Số dư thật 81 → trần chung hạ còn 219; quỹ D: giáp P1 nữ, mỗi hero 27 (3 pro, không phác — dùng ảnh pro nam P1 làm tham chiếu thiết kế).
+| 2026-11-05 23:34:36 | D-muu_nu | gear/D/muu_nu/source/raw/muu_nu_p1_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-05 23:34:36 | D-muu_nu | gear/D/muu_nu/source/raw/muu_nu_p1_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-05 23:34:36 | D-muu_nu | gear/D/muu_nu/source/raw/muu_nu_p1_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-05 23:34:43 | D-cung_nu | gear/D/cung_nu/source/raw/cung_nu_p1_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-05 23:34:43 | D-cung_nu | gear/D/cung_nu/source/raw/cung_nu_p1_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-05 23:34:43 | D-cung_nu | gear/D/cung_nu/source/raw/cung_nu_p1_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-05 23:34:43 | D-chien_nu | gear/D/chien_nu/source/raw/chien_nu_p1_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-05 23:34:45 | D-chien_nu | gear/D/chien_nu/source/raw/chien_nu_p1_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-05 23:34:47 | D-chien_nu | gear/D/chien_nu/source/raw/chien_nu_p1_up_v1.png | nano-banana-pro | 9 | ok |
+
+## Tài khoản 2 (MESHY_API_KEY2) — từ 2026-11-05, số dư đầu 3.100
+Dòng agent "K2:<tên>" tính vào trần riêng 3.100. Tài khoản 1 đã về 0.
+
+| thời gian | agent | file | model | credit | trạng thái |
+|---|---|---|---|---|---|
+| 2026-11-05 23:42:02 | K2:thuong | gear/A/raw/weapon_thuong_p1-p4_v2sk.png | nano-banana | 3 | ok |
+| 2026-11-05 23:42:33 | K2:thuong | gear/A/raw/weapon_thuong_p1-p4_v2.png | nano-banana-pro | 9 | ok |

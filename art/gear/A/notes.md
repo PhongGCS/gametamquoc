@@ -60,3 +60,30 @@ Mục cho `sprites.json`: `gear/A/sprites_entries.json` (23 mục; dao_p3 đã c
 - **Quạt ở 1x nhỏ** (cao ~29 px), đúng cỡ rig hiện tại (0,30 chiều cao người). Muốn to hơn thì nâng `height_frac`.
 - **Nỏ hướng down / up** vẫn dựng đứng như cung, vì không vẽ được nỏ chĩa vào / ra camera. Chỉ hướng side xoay 90°.
 - **Nỏ, thương, trượng dùng animation của vũ khí loại A** (rig cung / chien / muu), nên đòn đánh trông như đòn cung / đao / quạt. Muốn có động tác riêng thì cần thêm animation (lập trình / rig).
+
+## Sửa theo AD (2026-11-05)
+
+### Thương P1–P4 (ảnh Meshy mới)
+- **Ảnh nguồn:** `raw/weapon_thuong_p1-p4_v2.png`, bản pro do luồng chính tạo bằng key 2, 12 credit. Mỗi mũi là lưỡi lá đối xứng, nhọn thẳng, có tua ở cổ mũi; cán và chuôi giữ như cũ.
+- **Cách cắt:** `tools/cut_thuong_v2.py` gọi `split4` / `export` của `weapon_a.py`, cùng height_frac 0,98, grip_frac 0,72, ô 32×112.
+- **Đổi màu tua:** tua AI vẽ nâu cam, nay đổi sang dải đỏ §6 (#6A2530 / #8E3B32 / #B8322A / #D9433A) theo độ sáng. Tua là các điểm ấm nằm ngoài dải cán; dải cán đo ở đoạn 70–85% chiều cao. Số điểm đổi màu: P1 3119, P2 7155, P3 6392, P4 7570.
+- **grip_px:**
+  - chiều dọc không đổi (75,92);
+  - chiều ngang lệch dưới 0,2 px: p1 16,01→15,86; p2 15,94→16,02; p3 16,02→16,03; p4 16,14→16,23;
+  - đã cập nhật `sprites/weapon_thuong_p*.json` và `sprites_entries.json`. `hand_anchor` không đổi, vì nó chỉ dùng grip_px theo từng ảnh.
+- **Bản vẽ thuật toán** (`tools/fix_thuong_quat.py` phần thương) chỉ giữ để so trong `work/algo_thuong/`, không giao.
+
+### Quạt P2–P4 (0 credit)
+- **Công cụ:** `tools/fix_thuong_quat.py` phần `fix_fan`, đổi màu theo vùng trên ảnh rgba gốc. Ô và grip không đổi.
+  - **P2:** cán và khung gỗ đổi sang đỏ (#5C3024 → #8E3B32 → #B8322A → #D9433A), dây lam giữ nguyên.
+  - **P3:** cán đen (#2B2A30 / #4A5A78); thêm viền sắt dải 20 px quanh mép khối lông (#5E6670 → #9AA3AD → #BDC3CA) và nét trong #465054.
+  - **P4:** cán đồng (#7E4523 → #A87B2E → #C9873A → #E0B23A), ngọc lam ở chuôi (#2A8FA8 / #4FA3C7 / #8FD3FF), lông ánh lam (#8FD0E6 → #B6E0EF → #E8FFFF).
+- Phóng ×4 bản 1x vẫn đọc được: P2 cán đỏ, P3 cán đen viền xám, P4 cán đồng lông lam.
+
+### Ảnh duyệt và kiểm tra
+- **Ảnh duyệt:**
+  - `preview_fix_thuong_quat.png`: trước / sau, ×4;
+  - `preview_weapons.png`: dựng lại.
+  - Bản cũ lưu ở `work/before_fix/`.
+- **§10:** 0 màu ngoài bảng, không chạm mép ô, cả 1x và @2x.
+- **Client:** đã chép đè `weapon_thuong_p1..p4.png` và `weapon_quat_p2..p4.png`.

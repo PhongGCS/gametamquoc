@@ -1,0 +1,111 @@
+"""
+gear/D/muu_nu/tools/split.py — tách khăn vấn (lớp "mũ" P1) khỏi mặt cho muu_nu (tổng quát từ gear/tools/split_helm.py, M0).
+
+  uv run --python 3.12 --with pillow --with numpy --with scipy python gear/D/muu_nu/tools/split.py p1 down side up
+
+Ra work/rgba: <hero>_<p>_<dir>_{full,face,hair,helmonly}.png (cùng khung ảnh rig gốc 896×1200).
+Khác M0:
+  - Lớp "mũ" P1 = khăn vấn + phần tóc lộ dưới khăn (+ tai nếu không dính mặt): tức mọi thứ trong đa giác
+    `head` trên đường cổ HELM_CUT trừ vùng mặt (da liền khối + mắt/lông mày).
+  - Đuôi khăn thò ra ngoài đa giác `head` (hướng side): điểm màu khăn (lam) nối liền với khăn trong vùng TAILS -> mũ.
+  - Không thu khăn (HELM_SCALE = 1).
+  - Chỉnh tông (tools/tone.py): chỉ tăng màu nhận diện hệ muu (lam), không dùng dải thép.
+"""
+import importlib.util
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+
+B = Path(__file__).resolve().parents[1]
+A = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(Path(__file__).parent))
+from tone import tone  # noqa: E402
+
+HERO, KLASS = "muu_nu", "muu"
+_s = importlib.util.spec_from_file_location("s", A / f"rig/specs/hero_{HERO}.py")
+SPEC = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(SPEC)
+
+HELM_CUT = {"down": 548, "side": 542, "up": 548}
+KEEP_Y = {"down": 548, "side": 542, "up": 548}          # đầu gốc (tóc búi + trâm ngọc) trên đường này
+TAILS = {"side": (150, 380, 600), "down": (250, 700, 562)}  # (x0, x1, y1): vùng đuôi khăn ngoài đa giác head (nữ: down có 2 đuôi bên má)
+
+
+def poly_mask(shape, poly):
+    im = Image.new("L", (shape[1], shape[0]), 0)
+    ImageDraw.Draw(im).polygon([tuple(map(float, p)) for p in poly], fill=255)
+    return np.asarray(im) > 0
+
+
+def main():
+    tier, dirs = sys.argv[1], sys.argv[2:]
+    for d in dirs:
+        src = np.asarray(Image.open(B / f"work/rgba/{HERO}_{tier}_{d}_v1.png").convert("RGBA"))
+        src, n_steel, n_trim = tone(src, KLASS, steel=False)
+        old = np.asarray(Image.open(A / f"buoc2/work/rgba/{HERO}_{d}_rig_v1.png").convert("RGBA"))
+        H, W = src.shape[:2]
+        head = poly_mask(src.shape, next(p for p in SPEC.DIRS[d]["parts"] if p["name"] == "head")["poly"])
+        rgb = src[..., :3].astype(float)
+        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        mx, mn = rgb.max(-1), rgb.min(-1)
+        op = src[..., 3] > 0
+        yy = np.arange(H)[:, None].repeat(W, 1)
+        xx = np.arange(W)[None, :].repeat(H, 0)
+        zone = head & op & (yy < HELM_CUT[d])
+        dark = mx < 95
+        sat = (mx - mn) / np.maximum(mx, 1)
+        skin = (r > 165) & (g > 95) & (b > 85) & (r - b > 40) & (sat > 0.18)
+        eye_white = mn > 215
+        lab, n = ndimage.label(zone & (skin | eye_white))
+        face = np.zeros_like(zone)
+        if n:
+            sizes = ndimage.sum(lab > 0, lab, range(1, n + 1))
+            big = 1 + np.argmax(sizes)
+            if sizes[big - 1] > 12000:                     # hướng up: chỉ thấy tai / gáy -> không có mặt
+                face = lab == big
+                face = ndimage.binary_closing(face, structure=np.ones((3, 3)), iterations=14)
+                face = ndimage.binary_fill_holes(face) & zone
+        core = zone & ~face & ~dark
+        dh = ndimage.distance_transform_edt(~core)
+        df = ndimage.distance_transform_edt(~face) if face.any() else np.full((H, W), 1e9)
+        helm = zone & ~face & (~dark | (dh <= df) | (df > 14))
+        if d in TAILS:                                     # đuôi khăn thò ra ngoài đa giác head
+            x0, x1, y1 = TAILS[d]
+            blue = (b > r + 15) & (b > 70)
+            reg = op & ~head & (xx >= x0) & (xx < x1) & (yy < y1) & (blue | dark)
+            grow = ndimage.binary_propagation(helm & ndimage.binary_dilation(reg, iterations=2) | (reg & helm),
+                                              mask=reg | helm)
+            helm |= grow & reg
+        lab, n = ndimage.label(helm)
+        if n:
+            sizes = ndimage.sum(helm, lab, range(1, n + 1))
+            helm = np.isin(lab, 1 + np.nonzero(sizes > 300)[0])
+        # mép dưới khăn / đuôi khăn thò quá đường cổ vài px: nhận điểm tối hoặc lam sát khăn (≤ 6 px), lặp để lan dọc đuôi
+        blue_or_dark = dark | ((b > r + 15) & (b > 70))
+        below = op & ((yy >= HELM_CUT[d]) | ~head) & (yy < HELM_CUT[d] + 25) & blue_or_dark
+        if d == "up":    # nữ hướng up: ngay dưới gáy là dải viền lam cổ áo -> chỉ nhận nét tối sát gáy (≤ 10 px)
+            below = op & ((yy >= HELM_CUT[d]) | ~head) & (yy < HELM_CUT[d] + 10) & dark
+        for _ in range(4):
+            helm |= below & ndimage.binary_dilation(helm, iterations=6)
+        out = B / "work/rgba"
+        helm_rgba = src.copy()
+        helm_rgba[~helm, 3] = 0
+        face_img = src.copy()
+        face_img[helm, 3] = 0
+        Image.fromarray(src).save(out / f"{HERO}_{tier}_{d}_full.png")
+        Image.fromarray(face_img).save(out / f"{HERO}_{tier}_{d}_face.png")
+        Image.fromarray(helm_rgba).save(out / f"{HERO}_{tier}_{d}_helmonly.png")
+        keep = head & (yy < KEEP_Y[d])
+        oh = old.copy()
+        oh[~keep, 3] = 0
+        hair = Image.fromarray(face_img)
+        hair.alpha_composite(Image.fromarray(oh))
+        hair.save(out / f"{HERO}_{tier}_{d}_hair.png")
+        print(f"{d}: khăn {helm.sum()} px, mặt {face.sum()} px; chỉnh tông viền lam {n_trim} px")
+
+
+if __name__ == "__main__":
+    main()

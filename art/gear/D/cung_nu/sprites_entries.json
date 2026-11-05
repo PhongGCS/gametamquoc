@@ -1,0 +1,179 @@
+{
+ "hero_cung_nu_p1_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 1,
+  "klass": "cung",
+  "gender": "nu",
+  "note": "đầu chỉ có mặt + tóc dưới khăn + bím: luôn chồng helm_cung_p1_nu (có khăn) HOẶC hair_cung_nu (không mũ). Ống tên thuộc sheet giáp."
+ },
+ "helm_cung_p1_nu_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 1,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "over armor (bản nữ; nam dùng helm_cung_p1)"
+ },
+ "hair_cung_nu_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "hair",
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "over armor khi không đội mũ"
+ },
+ "hero_cung_nu_p1_fg_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 1,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; cung/nỏ)"
+ },
+ "hero_cung_nu_p1_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 1,
+  "klass": "cung",
+  "gender": "nu",
+  "note": "đầu chỉ có mặt + tóc dưới khăn + bím: luôn chồng helm_cung_p1_nu (có khăn) HOẶC hair_cung_nu (không mũ). Ống tên thuộc sheet giáp."
+ },
+ "helm_cung_p1_nu_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 1,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "over armor (bản nữ; nam dùng helm_cung_p1)"
+ },
+ "hair_cung_nu_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "hair",
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "over armor khi không đội mũ"
+ },
+ "hero_cung_nu_p1_fg_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 1,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; cung/nỏ)"
+ },
+ "hero_cung_nu_p1_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 1,
+  "klass": "cung",
+  "gender": "nu",
+  "note": "đầu chỉ có mặt + tóc dưới khăn + bím: luôn chồng helm_cung_p1_nu (có khăn) HOẶC hair_cung_nu (không mũ). Ống tên thuộc sheet giáp."
+ },
+ "helm_cung_p1_nu_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 1,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "over armor (bản nữ; nam dùng helm_cung_p1)"
+ },
+ "hair_cung_nu_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "hair",
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "over armor khi không đội mũ"
+ },
+ "hero_cung_nu_p1_fg_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 1,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; cung/nỏ)"
+ }
+}
