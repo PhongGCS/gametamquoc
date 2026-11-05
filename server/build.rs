@@ -11,7 +11,7 @@ fn main() {
     let rev = git(&["rev-parse", "--short", "HEAD"])
         .or_else(|| std::env::var("GIT_REV").ok().filter(|s| !s.is_empty()))
         .unwrap_or_else(|| "dev".into());
-    let date = Command::new("date").arg("+%d/%m %H:%M").output().ok()
+    let date = Command::new("date").env("TZ", "Asia/Ho_Chi_Minh").arg("+%d/%m %H:%M").output().ok()
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
     println!("cargo:rustc-env=TAMQUOC_VERSION={rev} ({date})");
     // build lại khi đổi commit (git pull) dù mã server không đổi
