@@ -3,6 +3,8 @@
 //! market, chat, kills a monster and goes through the town's east portal to Rừng Đông and back.
 //! Everything positional (map size, walls, NPCs, nodes, portals) comes from `welcome` / `map_change`. Exit code 1 on failure.
 
+/// Bán kính thân người chơi (= world::PLAYER_R trên server).
+const BODY_R: f64 = 10.0;
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{json, Value};
 use std::time::{Duration, Instant};
@@ -840,7 +842,7 @@ async fn main() {
         a.walk_to(cx - 80.0, cy, 12.0, 20000).await;
         let from = a.trail.len();
         a.walk_direct(cx + 80.0, cy, 14.0, 4000).await;
-        let inside = a.trail[from..].iter().filter(|p| dist(**p, (cx, cy)) < cr + 14.0 - 1.5).count();
+        let inside = a.trail[from..].iter().filter(|p| dist(**p, (cx, cy)) < cr + BODY_R - 1.5).count();
         t.check(inside == 0, "walk into a tree: never inside its footprint (server collision)");
         t.check(a.pos.0 > cx + 40.0, "head-on into a tree: slides around it instead of stopping dead");
     } else {
@@ -872,7 +874,7 @@ async fn main() {
     let from = a.trail.len();
     a.walk_direct(2700.0, 900.0, 5.0, 2000).await;
     let wall_bottom = 1000.0 + 40.0;
-    t.check(a.trail[from..].iter().all(|p| p.1 >= wall_bottom + 14.0 - 1.0), "walk into the town wall: blocked (no tunnelling)");
+    t.check(a.trail[from..].iter().all(|p| p.1 >= wall_bottom + BODY_R - 1.0), "walk into the town wall: blocked (no tunnelling)");
     // 6) monsters seen during the whole run never stood inside an obstacle
     println!("    monster samples {} inside {}", a.mon_samples, a.mon_inside);
     t.check(a.mon_samples > 20 && a.mon_inside == 0, "monsters never inside obstacle footprints");
@@ -1019,8 +1021,9 @@ async fn pk_tests(url: &str, suffix: u128, t: &mut T) {
     t.check(r["ok"] == false && r["reason"] == "pvp_off" && q.me["hp"].as_i64() == Some(hp0), "PK: no damage during the on-delay");
     p.pump(5200).await;
     q.pump(100).await;
-    let ok = p.wait_for(1500, move |b| b.statics.get(&qid).map(|e| e["pk"] == true).unwrap_or(false)).await;
-    t.check(ok && p.me["pk"]["active"] == true, "PK: flag active after delay (me.pk + entity pk)");
+    // chờ cả 2 điều kiện (me.pk.active có thể tới sau ent một nhịp)
+    let ok = p.wait_for(3500, move |b| b.statics.get(&qid).map(|e| e["pk"] == true).unwrap_or(false) && b.me["pk"]["active"] == true).await;
+    t.check(ok, "PK: flag active after delay (me.pk + entity pk)");
     // AUTO / no target never picks a player: Q (flagged, in reach) is the only thing around
     let r = p.cast_req(json!({"skill": "c_basic"})).await;
     t.check(r["ok"] == false && r["reason"] == "no_target", "PK: cast without target never picks a player");
