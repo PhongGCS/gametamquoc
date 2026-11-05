@@ -193,6 +193,7 @@ async function wsCall(action, body) {
   });
 }
 async function call(action, body, quiet) {
+  if (!TOKEN) { if (!quiet) log(false, 'Chưa có key — dán ADMIN_TOKEN rồi bấm "Lưu token"'); return {ok: false}; }
   try {
     if (VIA_WS) {
       const j = await wsCall(action, body);

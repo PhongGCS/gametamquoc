@@ -208,7 +208,10 @@ pub async fn ws_request(v: Value, ip: String) -> Value {
         Some(a) => {
             let now = now_s();
             let locked = a.fails.lock().unwrap().get(&ip).map(|e| e.2 > now).unwrap_or(false);
-            if locked {
+            if vs(&v, "token").trim().is_empty() {
+                // chưa nhập key: không tính là sai (trang mở lên tự gọi meta/players)
+                json!({"ok": false, "err": "chưa nhập key — dán ADMIN_TOKEN rồi bấm \"Lưu token\""})
+            } else if locked {
                 json!({"ok": false, "err": "sai key quá nhiều lần, khoá 15 phút"})
             } else if !ct_eq(vs(&v, "token").as_bytes(), a.token.as_bytes()) {
                 note_fail(&a.fails, &ip, now);
