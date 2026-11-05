@@ -43,6 +43,8 @@ var pk_btn: Control  # bật/tắt PK (tắt / đếm ngược / bật)
 var pk_safe_lbl: Label  # "Vùng an toàn" khi ở thành mà cờ PK đang bật
 var killer_lbl: Label  # màn tử trận: ai hạ gục mình
 var map_btn: Button
+var logout_btn: Button
+var _logout_confirm_until := 0
 
 var _atk_held := false
 var _atk_t := 0.0
@@ -73,6 +75,9 @@ func setup() -> void:
 	map_btn = UI.btn("Bản đồ", open_panel.bind("worldmap"), 84, 36)
 	map_btn.add_theme_font_size_override("font_size", 15)
 	root.add_child(map_btn)
+	logout_btn = UI.btn("Đăng xuất", _logout, 84, 36)
+	logout_btn.add_theme_font_size_override("font_size", 14)
+	root.add_child(logout_btn)
 
 	tracker = UI.vbox(2)
 	tracker.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -296,6 +301,8 @@ func _layout() -> void:
 	minimap.position = Vector2(vs.x - 210, 10)
 	map_btn.size = Vector2(84, 36)
 	map_btn.position = Vector2(vs.x - 302, 10)
+	logout_btn.size = Vector2(84, 36)
+	logout_btn.position = Vector2(vs.x - 302, 52)
 	ch_btn.position = Vector2(vs.x - 210, 166)
 	ch_btn.size = Vector2(110, 36)
 	var mw := menu.get_combined_minimum_size().x
@@ -872,3 +879,17 @@ class Minimap extends Control:
 		draw_rect(Rect2(0, 0, r.size.x, 20), Color(Pal.UI_PANEL_SOLID, 0.75))
 		draw_string_outline(G.font, Vector2(0, 15), title, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, 3, Pal.OUTLINE)
 		draw_string(G.font, Vector2(0, 15), title, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, Pal.UI_TITLE)
+
+
+## Bấm 2 lần trong 3 giây để đăng xuất (tránh chạm nhầm). Server tự lưu khi ngắt kết nối.
+func _logout() -> void:
+	var now := Time.get_ticks_msec()
+	if now > _logout_confirm_until:
+		_logout_confirm_until = now + 3000
+		logout_btn.text = "Chắc chắn?"
+		get_tree().create_timer(3.0).timeout.connect(func():
+			if is_instance_valid(logout_btn) and Time.get_ticks_msec() >= _logout_confirm_until:
+				logout_btn.text = "Đăng xuất")
+		return
+	Net.close()
+	Net.disconnected.emit("Đã đăng xuất")
