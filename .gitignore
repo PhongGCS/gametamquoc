@@ -11,3 +11,8 @@ art/**/godot/.godot/
 art/**/godot/frames/
 art/**/godot/frames_py/
 **/.godot/
+
+# Trên VPS: dữ liệu người chơi, Godot tải về, env riêng
+data/
+.tools/
+deploy/tamquoc.env

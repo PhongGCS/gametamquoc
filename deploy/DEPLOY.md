@@ -4,7 +4,7 @@
 
 ```
 Trình duyệt ──https──> Cloudflare ──> nginx (khối server của dichuaonline.site)
-                                        ├─ /anh-hung-tam-quoc/     → file tĩnh /opt/tamquoc/web/
+                                        ├─ /anh-hung-tam-quoc/     → file tĩnh server-hero-tam-quoc/deploy/out/web/
                                         ├─ /anh-hung-tam-quoc/ws   → 127.0.0.1:7777 (tamquoc-server)
                                         └─ /, /ws ...    → pagoda như cũ (không đổi)
 ```
@@ -12,54 +12,50 @@ Trình duyệt ──https──> Cloudflare ──> nginx (khối server của 
 Không cần thêm DNS, chứng chỉ SSL hay Cloudflare rule. Đường dẫn `/anh-hung-tam-quoc/ws` đi TLS Full (strict) như các trang khác.
 Rule Flexible của pagoda chỉ khớp đúng `/ws` (dùng "equals"), nên không ảnh hưởng tới game.
 
-## Lần đầu
+## Lần đầu (build ngay trên VPS, chạy bằng supervisor của FlashPanel)
 
-**1. Trên máy bạn (có Docker): build bản Web**
+Mã nguồn nằm trong repo pagoda trên VPS: `/home/dichuaonlinesite/dichuaonline.site/server-hero-tam-quoc`
+(sau khi `git pull`). Viết tắt bên dưới: `G=/home/dichuaonlinesite/dichuaonline.site/server-hero-tam-quoc`.
+
+**1. Build server** (cần `cc`: `sudo apt install -y build-essential`, vì SQLite được build kèm)
 ```sh
-cd server-hero-tam-quoc
-./deploy/build-web.sh                  # → deploy/out/tamquoc-web.tar.gz
+cd $G/server && CARGO_BUILD_JOBS=2 cargo build --release
 ```
 
-**2. Upload lên VPS**
+**2. Build bản Web** (lần đầu tự tải Godot headless khoảng 70MB và template Web khoảng 10MB vào `$G/.tools`)
 ```sh
-rsync -a --exclude target --exclude data server deploy  <user>@<vps>:~/tamquoc-src/
-scp deploy/out/tamquoc-web.tar.gz <user>@<vps>:~/
+bash $G/deploy/build-web-server.sh        # → $G/deploy/out/web/
 ```
 
-**3. Trên VPS: build và chạy server** (cần `cargo`, giống cách build pagoda-server, **và trình biên dịch C**:
-SQLite được build kèm (`rusqlite` feature `bundled`), Ubuntu/Debian: `sudo apt install build-essential`)
-```sh
-cd ~/tamquoc-src
-sudo bash deploy/install-server.sh
-```
-Script này cài `/opt/tamquoc/tamquoc-server`, tạo `/etc/tamquoc/tamquoc.env` (quyền 600) và service systemd `tamquoc`.
-Server chỉ nghe `127.0.0.1:7777` (biến `BIND`), bên ngoài không gọi thẳng được.
-Dữ liệu người chơi nằm ở `/opt/tamquoc/data/game.db`.
+**3. Tạo daemon trong FlashPanel**
+- Command: `bash /home/dichuaonlinesite/dichuaonline.site/server-hero-tam-quoc/deploy/run-server.sh`
+- User: `dichuaonlinesite`
+- Directory: `$G`
 
-**4. Trên VPS: chép web tĩnh**
-```sh
-sudo rm -rf /opt/tamquoc/web/* && sudo tar -xzf ~/tamquoc-web.tar.gz -C /opt/tamquoc/web/
-```
+Mặc định server nghe `127.0.0.1:7777` và lưu dữ liệu ở `$G/data/game.db`.
+Muốn đổi thì tạo `$G/deploy/tamquoc.env` (theo mẫu `tamquoc.env.example`, file này không vào git).
+Server bắt SIGTERM của supervisor và lưu dữ liệu trước khi thoát.
 
-**5. nginx:** dán nội dung `deploy/nginx-tamquoc.conf` vào trong khối `server { listen 443 ... }` của dichuaonline.site.
-VPS dùng FlashPanel, nên dán vào phần **Custom Nginx config** của site, nếu không FlashPanel có thể ghi đè. Sau đó:
-```sh
-sudo nginx -t && sudo systemctl reload nginx
-```
+**4. nginx:** dán `deploy/nginx-tamquoc.conf` vào **Custom Nginx config** của site dichuaonline.site, rồi chạy
+`sudo nginx -t && sudo systemctl reload nginx`.
 
-**6. Kiểm tra**
+**5. Kiểm tra**
 ```sh
-curl -sI https://dichuaonline.site/anh-hung-tam-quoc/ | head -3          # 200, content-type text/html
+curl -sI https://dichuaonline.site/anh-hung-tam-quoc/ | head -3          # 200, text/html
 curl -sI https://dichuaonline.site/anh-hung-tam-quoc/index.wasm | grep -i content-type   # application/wasm
-sudo journalctl -u tamquoc -n 20 --no-pager                     # thấy "lắng nghe ws://127.0.0.1:7777" và 5 map
+supervisorctl tail daemon-XXXXXX:* stderr | head                     # lắng nghe ws://127.0.0.1:7777, 5 map
 ```
-Mở https://dichuaonline.site/anh-hung-tam-quoc/. Ô "Máy chủ" tự điền `wss://dichuaonline.site/anh-hung-tam-quoc/ws`.
 
 ## Cập nhật các lần sau
+```sh
+cd /home/dichuaonlinesite/dichuaonline.site && git pull
+# server đổi:
+cd server-hero-tam-quoc/server && CARGO_BUILD_JOBS=2 cargo build --release && supervisorctl restart daemon-XXXXXX:*
+# client đổi (không cần restart):
+bash /home/dichuaonlinesite/dichuaonline.site/server-hero-tam-quoc/deploy/build-web-server.sh
+```
 
-- **Chỉ client đổi:** làm lại bước 1, 2 (chỉ file tar) và 4. Không cần khởi động lại server.
-- **Server đổi:** rsync `server/`, rồi chạy `sudo bash deploy/install-server.sh`.
-  Service dừng bằng SIGINT nên server kịp lưu dữ liệu trước khi tắt.
+Cách cũ (build web bằng Docker trên máy, chạy bằng systemd) vẫn còn: `build-web.sh`, `install-server.sh`, `tamquoc.service`.
 
 ## Lưu ý
 
@@ -68,8 +64,8 @@ Mở https://dichuaonline.site/anh-hung-tam-quoc/. Ô "Máy chủ" tự điền 
   **Không** thêm khối `types {}` trong location, vì nó xoá cả bảng MIME và trang sẽ bị tải xuống thay vì mở game.
 - **Cloudflare:** file `index.wasm` khoảng 40MB (nén gzip còn khoảng 12MB), vẫn nằm trong giới hạn cache.
   Header `no-cache` giúp người chơi luôn nhận bản mới sau mỗi lần deploy.
-- **Sao lưu:** toàn bộ dữ liệu nằm trong `/opt/tamquoc/data/game.db` (SQLite, WAL). Sao lưu khi đang chạy:
-  `sqlite3 /opt/tamquoc/data/game.db ".backup '/var/backups/tamquoc/game-$(date +%F).db'"` (cần `apt install sqlite3`),
+- **Sao lưu:** toàn bộ dữ liệu nằm trong `/home/dichuaonlinesite/dichuaonline.site/server-hero-tam-quoc/data/game.db` (SQLite, WAL). Sao lưu khi đang chạy:
+  `sqlite3 /home/dichuaonlinesite/dichuaonline.site/server-hero-tam-quoc/data/game.db ".backup '/var/backups/tamquoc/game-$(date +%F).db'"` (cần `apt install sqlite3`),
   đừng `cp` thẳng file lúc server đang chạy. Bản cũ dùng JSON (`players/`, `guilds.json`, `market.json`) sẽ tự được nhập vào
   `game.db` ở lần chạy đầu, rồi đổi tên thành `*.migrated` — kiểm tra xong có thể tự xoá. Chi tiết: `server/README.md`.
 - **Đã kiểm tra trên máy local** bằng nginx 1.27 thật (Docker):
