@@ -2,7 +2,10 @@
 # Điện thoại cùng wifi: http://<IP-máy-tính>:8686 (xoay ngang)
 services:
   server:
-    build: ./server
+    build:
+      context: ./server
+      args:
+        GIT_REV: ${GIT_REV:-dev}
     environment:
       PORT: "7777"
       DATA_DIR: /data

@@ -1,7 +1,12 @@
 FROM rust:1-bookworm AS build
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
+COPY build.rs ./
 COPY src ./src
+COPY assets ./assets
+# Không có .git trong image → truyền commit qua build arg (docker compose: GIT_REV=$(git rev-parse --short HEAD))
+ARG GIT_REV=dev
+ENV GIT_REV=$GIT_REV
 RUN cargo build --release --bin tamquoc-server
 
 FROM debian:bookworm-slim

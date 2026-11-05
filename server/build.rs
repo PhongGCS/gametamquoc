@@ -7,7 +7,10 @@ fn git(args: &[&str]) -> Option<String> {
 }
 
 fn main() {
-    let rev = git(&["rev-parse", "--short", "HEAD"]).unwrap_or_else(|| "dev".into());
+    println!("cargo:rerun-if-env-changed=GIT_REV");
+    let rev = git(&["rev-parse", "--short", "HEAD"])
+        .or_else(|| std::env::var("GIT_REV").ok().filter(|s| !s.is_empty()))
+        .unwrap_or_else(|| "dev".into());
     let date = Command::new("date").arg("+%d/%m %H:%M").output().ok()
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
     println!("cargo:rustc-env=TAMQUOC_VERSION={rev} ({date})");
