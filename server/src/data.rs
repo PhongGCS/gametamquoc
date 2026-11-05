@@ -853,14 +853,16 @@ impl Data {
         }
         let mut skills = Map::new();
         for s in self.skills.values() {
-            skills.insert(
-                s.id.clone(),
-                json!({
-                    "name": s.name, "cls": s.cls, "unlock": s.unlock, "mp": s.mp as i64, "cd": s.cd,
-                    "range": s.range as i64, "kind": s.kind, "radius": s.radius as i64, "mult": s.mult,
-                    "basic": s.basic, "desc": s.desc, "color": s.color,
-                }),
-            );
+            let mut sj = json!({
+                "name": s.name, "cls": s.cls, "unlock": s.unlock, "mp": s.mp as i64, "cd": s.cd,
+                "range": s.range as i64, "kind": s.kind, "radius": s.radius as i64, "mult": s.mult,
+                "basic": s.basic, "desc": s.desc, "color": s.color,
+            });
+            // derived spec fields (icon, type, damage_type, cast_time, target_type, animation, effect_id...)
+            if let (Some(o), Value::Object(m)) = (sj.as_object_mut(), crate::skillbar::skill_meta(s)) {
+                o.extend(m);
+            }
+            skills.insert(s.id.clone(), sj);
         }
         let mut monsters = Map::new();
         for m in self.monsters.values() {

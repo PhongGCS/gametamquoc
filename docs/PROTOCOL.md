@@ -27,7 +27,11 @@ Server: `ws://HOST:7777/` (env `PORT`, mặc định 7777). Server-authoritative
     "<skill_id>": {
       "name":"Hỏa Kế","cls":"muu","unlock":1,"mp":20,"cd":6000,"range":260,
       "kind":"melee|single|aoe_self|aoe_target|buff|heal|dash",
-      "radius":110,"mult":1.8,"basic":false,"desc":"...","color":"#ff7a2a"
+      "radius":110,"mult":1.8,"basic":false,"desc":"...","color":"#ff7a2a",
+      // suy ra từ các trường trên (docs/AUTO_BATTLE.md): 
+      "skill_id":"m_1","icon":"skill_m_1","type":"basic|active","damage_type":"physical|magic|none",
+      "mana_cost":20,"cooldown":6000,"cast_time":0,"target_type":"enemy|area|self_area|self",
+      "animation":"atk|cast","effect_id":"m_1","unlock_level":1
     }
   },
   "monsters": { "<mon_id>": {"name":"Sói Xám","lv":3,"hp":140,"boss":false,"color":"#8a8a8a","size":1.0} },
@@ -108,7 +112,8 @@ Bố cục trực quan: `docs/map_layout_<map_id>.svg` / `.png` cho từng map (
 |---|---|---|
 | `login` | `name, pass, cls?, gender?` | Tên chưa có → tạo nhân vật mới với `cls` và `gender` (`"nam"`/`"nu"`, mặc định `"nam"`). Có rồi → kiểm tra mật khẩu. |
 | `input` | `dx, dy` | Vector joystick, đã normalize hoặc 0. Gửi khi thay đổi. Chạm-để-đi cũng chỉ gửi `input` (hướng tới waypoint kế tiếp) — server trượt dọc vật cản, không tin toạ độ client. |
-| `cast` | `skill, target?` (entity id), `x?, y?` | Dùng kỹ năng. Không có target → server tự chọn quái gần nhất trong tầm. |
+| `cast` | `skill, target?` (entity id), `x?, y?`, `req?` | Dùng kỹ năng. Không có target → server tự chọn quái gần nhất trong tầm. `target` là quái còn sống cùng bản sao nhưng ngoài tầm (`range+40`) → từ chối `range`. Có `req` (số bất kỳ) → server trả `cast_res` thay cho `toast`. Tối đa 8 lệnh `cast`/giây/người (thừa → `rate`). Bị từ chối thì **không** trừ nội lực, **không** tính hồi chiêu. |
+| `skill_bar_set` | `order?, auto?, mode?` | Cấu hình thanh kỹ năng: `order` = hoán vị đủ 4 kỹ năng (không phải đòn thường) của hệ, `auto` = `{skill_id: bool}`, `mode` ∈ `nearest|lowest_hp|keep|in_range`. Sai → bỏ qua + `toast`. Lưu theo nhân vật, trả lại trong `me.skill_bar`. |
 | `use` | `slot` | Dùng item ở túi (consumable) hoặc mặc trang bị / chọn thú cưỡi. |
 | `unequip` | `slot` | slot ∈ weapon/armor/helmet/boots/ring/mount |
 | `drop` | `slot, qty` | Huỷ item |
@@ -177,7 +182,8 @@ Hai dạng:
  stats:{atk,def,crit,spd,hp,mp}, power:1234,       // power = Lực chiến
  sp: 2,                                             // điểm kỹ năng
  skills:{ "<skill_id>": lv },                       // chỉ các skill của hệ; lv 0 = chưa mở
- cds:{ "<skill_id>": ms_remaining },
+ cds:{ "<skill_id>": ms_remaining },                // cả lúc vào game: hồi chiêu còn chạy khi thoát được lưu lại
+ skill_bar:{ order:["c_1","c_2","c_3","c_4"], auto:{"c_1":true,...}, mode:"nearest" },  // chỉ ở `me` đầy đủ
  bag:[ null | {item:"dao_sat", qty:1, plus:0}, ... ],      // 30 ô
  equip:{ weapon:null|{item,plus}, armor, helmet, boots, ring, mount },
  riding:false,
@@ -227,6 +233,7 @@ của server; id quái là duy nhất trên toàn server). `snap.nodes` dùng id
 | t | Fields |
 |---|---|
 | `toast` | `msg, kind:"info|good|bad"` — thông báo nổi |
+| `cast_res` | Trả lời `cast` có `req`: `{req, skill, ok:true, cd:<ms hồi chiêu>, mp:<nội lực còn>}` hoặc `{req, skill, ok:false, reason, msg, ms}` — `reason` ∈ `unknown|dead|locked|cooldown|mp|no_target|range|rate`; `ms` = hồi chiêu còn lại khi `cooldown`. |
 | `loot` | `items:[[item_id, qty]], gold` — vật phẩm nhặt được |
 | `npc_open` | `npc` — mở bảng NPC |
 | `market` | `listings:[ {id, seller, item:{item,qty,plus}, price} ], mine:[...]` |

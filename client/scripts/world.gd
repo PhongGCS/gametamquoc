@@ -736,6 +736,9 @@ func _goal_dir() -> Vector2:
 		"point":
 			to = goal.pos
 			reach = 6.0
+		"auto":
+			to = goal.pos
+			reach = float(goal.get("reach", 20.0))
 	var dist := pred_pos.distance_to(to)
 	if dist <= reach:
 		_arrive()
@@ -802,9 +805,10 @@ func _check_stuck(delta: float) -> void:
 		_repath_cd = 0.0
 		path = []
 		if _stuck_n >= 4:
+			var was_auto := str(goal.get("kind", "")) == "auto"
 			goal = {}
 			_clear_path()
-			if G.hud:
+			if G.hud and not was_auto:  # auto_battle tự bỏ quái không tới được, không cần toast
 				G.hud.show_toast("Không đi tới được", "info")
 
 
@@ -819,6 +823,22 @@ func _arrive() -> void:
 			Net.send("gather", {"node": int(g.id)})
 		"cast":
 			cast(g.skill)
+
+
+## Auto Battle: MỌI di chuyển tự động đi qua đây (auto_battle.gd). Goal kiểu "auto" đi qua A* như chạm-để-đi
+## (_goal_dir tự tính lại đường khi quái đi xa > REPATH_DIST); điều khiển tay vẫn huỷ như mọi `goal`.
+func auto_move_toward(target_pos: Vector2, stop_range: float) -> void:
+	var fresh := str(goal.get("kind", "")) != "auto"
+	goal = {"kind": "auto", "pos": target_pos, "reach": maxf(stop_range, 10.0)}
+	if fresh:
+		_clear_path()
+		_prog_pos = pred_pos
+
+
+## Dừng di chuyển tự động (chỉ huỷ `goal` của auto, không đụng goal người chơi đặt).
+func auto_stop() -> void:
+	if str(goal.get("kind", "")) == "auto":
+		goal = {}
 
 
 func go_to_npc(npc_id: String) -> void:
@@ -942,7 +962,7 @@ func cast(skill_id: String) -> bool:
 	var kind := str(sd.get("kind", "melee"))
 	var rng := float(sd.get("range", 80))
 	if kind in ["buff", "heal", "aoe_self"]:
-		Net.send("cast", {"skill": skill_id})
+		_send_cast({"skill": skill_id})
 		_after_cast(skill_id, sd, null)
 		return true
 	var tv = target_view()
@@ -959,13 +979,23 @@ func cast(skill_id: String) -> bool:
 			else:
 				goal["skill"] = skill_id
 			return true
-		Net.send("cast", {"skill": skill_id, "target": int(target_id), "x": int(tv.position.x), "y": int(tv.position.y)})
+		_send_cast({"skill": skill_id, "target": int(target_id), "x": int(tv.position.x), "y": int(tv.position.y)})
 		_after_cast(skill_id, sd, tv.position)
 		return true
 	var fwd := Vector2((me_view.facing if me_view else 1) * rng, 0)
-	Net.send("cast", {"skill": skill_id, "x": int(pred_pos.x + fwd.x), "y": int(pred_pos.y)})
+	_send_cast({"skill": skill_id, "x": int(pred_pos.x + fwd.x), "y": int(pred_pos.y)})
 	_after_cast(skill_id, sd, null)
 	return true
+
+
+var _cast_req := 0
+
+
+## Mọi lệnh `cast` kèm `req` → server trả `cast_res` (ok / lý do) — skill_bar.gd xử lý (docs/AUTO_BATTLE.md).
+func _send_cast(d: Dictionary) -> void:
+	_cast_req += 1
+	d["req"] = _cast_req
+	Net.send("cast", d)
 
 
 func _after_cast(skill_id: String, sd: Dictionary, at) -> void:

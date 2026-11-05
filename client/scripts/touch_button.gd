@@ -14,6 +14,9 @@ var dim := false
 var held := false
 var font_size := 18
 var icon: Texture2D = null  # skill_<id>.png nếu có
+var hotkey := ""  # số phím tắt ở góc trên-trái (thanh kỹ năng 1–4)
+var badge := ""  # chữ nhỏ góc trên-phải (vd "A" = ô bật AUTO)
+var glow := false  # viền sáng khi sẵn sàng / AUTO đang bật
 var _touch := -1
 
 
@@ -50,6 +53,7 @@ func _draw() -> void:
 	var btn_tex := UI.ui_tex("ui_skill_btn")
 	if btn_tex != null:
 		_draw_tex(btn_tex, c)
+		_draw_overlay(c, r)
 		return
 	draw_circle(c, r + 3, Pal.OUTLINE)
 	var bg := Pal.UI_WOOD if not held else Pal.UI_WOOD_LIGHT
@@ -83,6 +87,7 @@ func _draw() -> void:
 			draw_colored_polygon(pts, Color(Pal.UI_PANEL_SOLID, 0.7))
 		draw_string_outline(G.font, Vector2(0, c.y + 9), cd_text, HORIZONTAL_ALIGNMENT_CENTER, w, 24, 5, Pal.OUTLINE)
 		draw_string(G.font, Vector2(0, c.y + 9), cd_text, HORIZONTAL_ALIGNMENT_CENTER, w, 24, Pal.UI_TITLE)
+	_draw_overlay(c, r)
 
 
 ## Nút bằng ảnh `ui_skill_btn` (120 px, lỗ icon bán kính 44 tại tâm) phóng theo cỡ nút; hồi chiêu = quạt từ `ui_skill_cd`.
@@ -127,3 +132,19 @@ func _draw_tex(btn_tex: Texture2D, c: Vector2) -> void:
 			draw_colored_polygon(pts, Color(Pal.UI_PANEL_SOLID, 0.7))
 		draw_string_outline(G.font, Vector2(0, c.y + 9), cd_text, HORIZONTAL_ALIGNMENT_CENTER, w, 24, 5, Pal.OUTLINE)
 		draw_string(G.font, Vector2(0, c.y + 9), cd_text, HORIZONTAL_ALIGNMENT_CENTER, w, 24, Pal.UI_TITLE)
+
+
+## Viền sáng "sẵn sàng", số phím tắt, huy hiệu AUTO (dùng cho cả hai kiểu vẽ).
+func _draw_overlay(c: Vector2, r: float) -> void:
+	if glow and not locked and cd_frac <= 0.0:
+		var pulse := 0.55 + 0.35 * sin(Time.get_ticks_msec() / 220.0)
+		draw_arc(c, r + 1, 0, TAU, 48, Color(Pal.UI_TITLE, pulse), 4)
+	if hotkey != "":
+		var hp := c + Vector2(-r * 0.78, -r * 0.62)
+		draw_circle(hp, 12, Color(Pal.UI_PANEL_SOLID, 0.9))
+		draw_arc(hp, 12, 0, TAU, 20, Pal.UI_GOLD, 1.5)
+		draw_string(G.font, hp + Vector2(-12, 6), hotkey, HORIZONTAL_ALIGNMENT_CENTER, 24, 16, Pal.UI_TITLE)
+	if badge != "":
+		var bp := c + Vector2(r * 0.78, -r * 0.62)
+		draw_circle(bp, 11, Color(Pal.UI_GOOD, 0.95))
+		draw_string(G.font, bp + Vector2(-11, 5), badge, HORIZONTAL_ALIGNMENT_CENTER, 22, 13, Pal.OUTLINE)

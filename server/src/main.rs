@@ -12,6 +12,7 @@ mod nav;
 mod net;
 mod player;
 mod save;
+mod skillbar;
 mod social;
 mod systems;
 mod world;

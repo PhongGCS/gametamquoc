@@ -298,6 +298,21 @@ impl Bot {
             .min_by(|a, b| dist(a.centre(), p).partial_cmp(&dist(b.centre(), p)).unwrap())
     }
 
+    /// `cast` with a `req` id → waits for the matching `cast_res` (Null on timeout).
+    async fn cast_req(&mut self, mut v: Value) -> Value {
+        let req = self.msgs.len() as u64 + 1_000_000 + self.snaps as u64 * 7;
+        v["t"] = json!("cast");
+        v["req"] = json!(req);
+        self.send(v).await;
+        let pred = move |b: &Bot| b.msgs.iter().any(|m| m["t"] == "cast_res" && m["req"] == req);
+        self.wait_for(1500, pred).await;
+        self.msgs.iter().rev().find(|m| m["t"] == "cast_res" && m["req"] == req).cloned().unwrap_or(Value::Null)
+    }
+
+    fn mp(&self) -> i64 {
+        self.me["mp"].as_i64().unwrap_or(-1)
+    }
+
     async fn login(&mut self, name: &str, cls: &str, gender: &str) -> bool {
         self.send(json!({"t": "login", "name": name, "pass": "123456", "cls": cls, "gender": gender})).await;
         self.wait_for(3000, |b| b.id > 0 && !b.me.is_null() && b.snaps > 0).await
@@ -660,6 +675,22 @@ async fn main() {
     t.check(a.msgs.iter().any(|m| m["t"] == "fx" && m["k"] == "dmg"), "fx dmg received");
     t.check(a.msgs.iter().any(|m| m["t"] == "fx" && m["k"] == "skill" && m["skill"] == "c_1"), "fx skill c_1");
     t.check(killed, "killed a Thỏ Rừng → exp gained");
+    // out-of-range: a living monster > 250px away given as target → rejected `range`, no cooldown started
+    let far = a
+        .ents
+        .iter()
+        .filter(|e| e["k"] == "m" && e["a"] != "dead")
+        .find(|e| dist(a.pos, (e["x"].as_f64().unwrap(), e["y"].as_f64().unwrap())) > 250.0)
+        .cloned();
+    match far {
+        Some(m) => {
+            a.pump(800).await; // basic attack cooldown over
+            let r = a.cast_req(json!({"skill": "c_basic", "target": m["id"]})).await;
+            println!("    out-of-range cast_res: {r}");
+            t.check(r["ok"] == false && r["reason"] == "range", "cast at out-of-range target rejected (reason range)");
+        }
+        None => t.check(false, "cast at out-of-range target rejected (no far monster seen)"),
+    }
     let ok = a.wait_for(1500, |x| x.got("loot") || x.me["gold"].as_u64().unwrap_or(0) > gold_now).await;
     t.check(ok, "loot message");
 
@@ -776,6 +807,71 @@ async fn main() {
     a.send(json!({"t": "use", "slot": slot})).await;
     let ok = a.wait_for(1000, |x| x.me["equip"]["weapon"]["item"] == "kiem_go").await;
     t.check(ok, "re-equip via use");
+
+    // ---------------------------------------------------------- skill bar / cast validation (bot C, chiến, in town)
+    let cname = format!("botC{suffix}");
+    let mut c = Bot::connect(&url).await;
+    t.check(c.login(&cname, "chien", "nam").await, "bot C login");
+    let order: Vec<String> = c.me["skill_bar"]["order"].as_array().map(|o| o.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
+    t.check(order == ["c_1", "c_2", "c_3", "c_4"] && c.me["skill_bar"]["auto"]["c_3"] == true && c.me["cds"].is_object(), "join: me.skill_bar (4 slots, auto on) + me.cds");
+    t.check(c.defs["skills"]["c_1"]["target_type"] == "self_area" && c.defs["skills"]["m_1"]["damage_type"] == "magic" && c.defs["skills"]["c_2"]["unlock_level"] == 3, "defs.skills derived fields");
+    let mp0 = c.mp();
+    let r = c.cast_req(json!({"skill": "c_2"})).await;
+    t.check(r["ok"] == false && r["reason"] == "locked" && c.mp() == mp0, "cast below unlock level → locked, no MP loss");
+    let r = c.cast_req(json!({"skill": "c_1"})).await;
+    t.check(r["ok"] == false && r["reason"] == "locked", "cast unlearned skill → locked");
+    let r = c.cast_req(json!({"skill": "c_basic"})).await;
+    t.check(r["ok"] == false && r["reason"] == "no_target" && c.me["cds"].get("c_basic").is_none(), "melee without target → no_target, no cooldown");
+    c.send(json!({"t": "skill_up", "skill": "c_1"})).await;
+    c.wait_for(1000, |x| x.me["skills"]["c_1"] == 1).await;
+    // skill bar config: reorder + per-slot auto, invalid order ignored
+    c.send(json!({"t": "skill_bar_set", "order": ["c_4", "c_3", "c_2", "c_1"], "auto": {"c_3": false}, "mode": "lowest_hp"})).await;
+    let ok = c.wait_for(1000, |x| x.me["skill_bar"]["order"][0] == "c_4" && x.me["skill_bar"]["auto"]["c_3"] == false && x.me["skill_bar"]["mode"] == "lowest_hp").await;
+    t.check(ok, "skill_bar_set (order / auto / mode) → me.skill_bar");
+    c.send(json!({"t": "skill_bar_set", "order": ["c_1", "m_1", "c_2", "c_3"]})).await;
+    c.pump(400).await;
+    t.check(c.me["skill_bar"]["order"][0] == "c_4", "skill_bar_set with foreign skill ignored");
+    // valid cast → server cooldown + MP cost
+    c.wait_for(1500, |x| x.me["mp"].as_i64().unwrap_or(0) >= 50).await;
+    let mp1 = c.mp();
+    let r = c.cast_req(json!({"skill": "c_1"})).await;
+    let ok = c.wait_for(1000, |x| x.me["cds"]["c_1"].as_u64().unwrap_or(0) > 3000).await;
+    t.check(r["ok"] == true && r["cd"].as_u64().unwrap_or(0) > 4500 && ok && c.mp() == mp1 - 15, "valid cast → cast_res ok + server cooldown + MP -15");
+    let mp2 = c.mp();
+    let r = c.cast_req(json!({"skill": "c_1"})).await;
+    c.pump(300).await;
+    t.check(r["ok"] == false && r["reason"] == "cooldown" && r["ms"].as_u64().unwrap_or(0) > 0 && c.mp() >= mp2, "cast during cooldown → cooldown, no MP loss");
+    // spam: > 8 casts in one second → rate-limited
+    let mp3 = c.mp();
+    for i in 0..14 {
+        c.send(json!({"t": "cast", "skill": "c_1", "req": 9000 + i})).await;
+    }
+    c.pump(600).await;
+    let rated = c.msgs.iter().filter(|m| m["t"] == "cast_res" && m["reason"] == "rate").count();
+    t.check(rated >= 5 && c.mp() >= mp3, "cast spam rate-limited (reason rate), no MP loss");
+    // relog: cooldown + skill bar come back on join
+    c.ws.close(None).await.ok();
+    drop(c);
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    let mut c = Bot::connect(&url).await;
+    t.check(c.login(&cname, "chien", "nam").await, "bot C relog");
+    t.check(c.me["cds"]["c_1"].as_u64().unwrap_or(0) > 1000, "cooldown state sent on (re)join");
+    t.check(c.me["skill_bar"]["order"][0] == "c_4" && c.me["skill_bar"]["auto"]["c_3"] == false, "skill_bar persisted across relog");
+    // drain MP with c_1 (15 MP, cd 5s) until the server refuses with `mp`
+    let mut got_mp = false;
+    let end = Instant::now() + Duration::from_secs(40);
+    while Instant::now() < end && !got_mp {
+        let left = c.me["cds"]["c_1"].as_u64().unwrap_or(0);
+        c.pump(left + 150).await;
+        let before = c.mp();
+        let r = c.cast_req(json!({"skill": "c_1"})).await;
+        if r["reason"] == "mp" {
+            c.pump(300).await;
+            got_mp = c.mp() >= before && c.me["cds"].get("c_1").is_none();
+            println!("    mp reject at mp={before} → {}", c.mp());
+        }
+    }
+    t.check(got_mp, "cast with insufficient MP → mp, no MP loss / no cooldown");
 
     println!("\n{} lỗi", t.fails);
     std::process::exit(if t.fails == 0 { 0 } else { 1 });
