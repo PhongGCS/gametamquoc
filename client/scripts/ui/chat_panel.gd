@@ -66,5 +66,9 @@ func _send() -> void:
 	var t := input.text.strip_edges()
 	if t == "":
 		return
+	if t == "/nav" and G.world:
+		G.world.toggle_nav_debug()  # lệnh debug tìm đường, chỉ ở client (không gửi server)
+		input.text = ""
+		return
 	Net.send("chat", {"ch": ch, "text": t.substr(0, 120)})
 	input.text = ""

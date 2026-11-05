@@ -7,6 +7,8 @@ const NodeView := preload("res://scripts/node_view.gd")
 const MapRenderer := preload("res://scripts/map_renderer.gd")
 const Fx := preload("res://scripts/fx.gd")
 const PortalView := preload("res://scripts/portal_view.gd")
+const Nav := preload("res://scripts/nav.gd")
+const NavDebug := preload("res://scripts/nav_debug.gd")
 
 const BASE_SPEED := 200.0
 const PLAYER_R := 14.0
@@ -45,6 +47,22 @@ var _resend_t := 0.0
 
 # tự đi tới: {"kind":"npc"|"node"|"cast"|"point", ...}
 var goal: Dictionary = {}
+
+# tìm đường (docs/PATHFINDING.md): A* trên lưới của server, làm mượt, đi theo waypoint; server vẫn kiểm va chạm
+var nav = null  # nav.gd của bản đồ hiện tại
+var nav_debug = null  # nav_debug.gd: đánh dấu đích + lớp debug (F3 / "/nav")
+var path: Array = []  # waypoint (world) còn phải đi, đã làm mượt
+var path_raw: Array = []  # đường A* thô (debug)
+var path_goal := Vector2.ZERO  # đích đã dùng khi tính đường (có thể đã dời sang ô đi được gần nhất)
+var _path_for := Vector2(-1e9, -1e9)  # vị trí mục tiêu lúc tính đường (mục tiêu di chuyển > REPATH_DIST → tính lại)
+var _repath_cd := 0.0
+var _stuck_t := 0.0
+var _stuck_n := 0
+var _prog_pos := Vector2.ZERO
+var path_ms := 0.0  # thời gian A* lần gần nhất (debug)
+const REPATH_DIST := 48.0
+const REPATH_MIN_S := 0.3  # không tính đường quá ~3 lần/giây (không bao giờ mỗi frame)
+const WAYPOINT_R := 10.0
 
 # đổi bản đồ
 var fade_layer: CanvasLayer
@@ -152,6 +170,13 @@ func _build_map(m: Dictionary) -> void:
 			ysort.add_child(dv2)
 			_fade_add(dv2)
 	_hide_walls_under_gates()
+	nav = Nav.new()
+	nav.setup(m)
+	nav_debug = NavDebug.new()
+	nav_debug.world = self
+	nav_debug.z_index = 6
+	nav_debug.on = G.nav_debug
+	add_child(nav_debug)
 	for n in _arr(m.get("nodes")):
 		if n is Dictionary:
 			var nv := NodeView.new()
@@ -188,6 +213,12 @@ func _clear_map() -> void:
 	me_view = null
 	target_id = -1
 	goal = {}
+	_clear_path()
+	if nav_debug != null and is_instance_valid(nav_debug):
+		remove_child(nav_debug)
+		nav_debug.queue_free()
+	nav_debug = null
+	nav = null
 
 
 # ------------------------------------------------------------------ đổi bản đồ (cổng ở mép map)
@@ -466,10 +497,16 @@ func _process(delta: float) -> void:
 	var dead: bool = G.me.get("dead", false) == true
 	if dead:
 		dirv = Vector2.ZERO
+	_repath_cd -= delta
 	if dirv != Vector2.ZERO:
-		goal = {}  # điều khiển tay huỷ tự đi
+		if not goal.is_empty():
+			goal = {}  # điều khiển tay (joystick / phím) huỷ tự đi
+			_clear_path()
 	elif not goal.is_empty():
+		_check_stuck(delta)
 		dirv = _goal_dir()
+	elif not path.is_empty():
+		_clear_path()
 	_send_dir(dirv, delta)
 	if _transit:
 		return
@@ -629,18 +666,23 @@ func _speed() -> float:
 
 func _move(p: Vector2, step: Vector2) -> Vector2:
 	var np := p
-	np.x += step.x
-	if _blocked(np):
-		np.x = p.x
-	np.y += step.y
-	if _blocked(np):
-		np.y = p.y
+	if nav != null and step != Vector2.ZERO:
+		np = nav.slide(p, step.normalized(), step.length(), PLAYER_R)  # giống nav::slide trên server
+	elif step != Vector2.ZERO:
+		np.x += step.x
+		if _blocked(np):
+			np.x = p.x
+		np.y += step.y
+		if _blocked(np):
+			np.y = p.y
 	np.x = clamp(np.x, PLAYER_R, map_size.x - PLAYER_R)
 	np.y = clamp(np.y, PLAYER_R, map_size.y - PLAYER_R)
 	return np
 
 
 func _blocked(p: Vector2) -> bool:
+	if nav != null:
+		return nav.blocked(p, PLAYER_R)
 	for w in walls:
 		if w.grow(PLAYER_R).has_point(p):
 			return true
@@ -693,16 +735,83 @@ func _goal_dir() -> Vector2:
 			reach = max(40.0, float(G.skill_def(goal.skill).get("range", 80)) - 10)
 		"point":
 			to = goal.pos
+			reach = 6.0
 	var dist := pred_pos.distance_to(to)
 	if dist <= reach:
 		_arrive()
 		return Vector2.ZERO
-	return (to - pred_pos).normalized()
+	# (tính lại) đường khi chưa có, mục tiêu đã đi xa > REPATH_DIST, hoặc bị kẹt — có hãm tần suất
+	var need := path.is_empty() or _path_for.distance_to(to) > REPATH_DIST
+	if need and (_repath_cd <= 0.0 or path.is_empty() and _path_for.x < -1e8):
+		_plan(to)
+	while path.size() > 1 and pred_pos.distance_to(path[0]) < WAYPOINT_R:
+		path.pop_front()
+	if path.is_empty():
+		return Vector2.ZERO
+	var wp: Vector2 = path[0]
+	if path.size() == 1 and pred_pos.distance_to(wp) < 6.0:
+		# hết đường: tới đích đã dời (đích bị chặn) / mục tiêu ngoài tầm
+		if str(goal.get("kind", "")) == "point" or pred_pos.distance_to(to) <= reach + 40.0:
+			_arrive()
+		else:
+			_clear_path()
+		return Vector2.ZERO
+	return (wp - pred_pos).normalized()
+
+
+func _plan(to: Vector2) -> void:
+	_repath_cd = REPATH_MIN_S
+	_path_for = to
+	if nav == null:
+		path = [to]
+		path_goal = to
+		return
+	var t0 := Time.get_ticks_usec()
+	var r: Dictionary = nav.find_path(pred_pos, to)
+	path_ms = (Time.get_ticks_usec() - t0) / 1000.0
+	path = r.pts
+	path_goal = r.goal
+	path_raw = []
+	if int(r.raw) > 0 and nav_debug != null and nav_debug.on:
+		# (chỉ khi bật debug) đường A* thô trước khi làm mượt, để vẽ màu vàng
+		path_raw = Array(nav.astar.get_point_path(nav.nearest_walkable(nav.cell_of(pred_pos), 6), nav.nearest_walkable(nav.cell_of(to), 16), true))
+	if nav_debug != null and str(goal.get("kind", "")) == "point" and not goal.get("marked", false):
+		goal["marked"] = true
+		nav_debug.mark(r.goal, bool(r.adjusted) or path.is_empty())
+
+
+func _clear_path() -> void:
+	path = []
+	path_raw = []
+	_path_for = Vector2(-1e9, -1e9)
+	_stuck_t = 0.0
+	_stuck_n = 0
+
+
+## Đang tự đi mà gần như không nhích (bị quái / người chặn, trượt mãi ở góc) → tính lại đường; 4 lần liền → bỏ.
+func _check_stuck(delta: float) -> void:
+	if pred_pos.distance_to(_prog_pos) > 12.0:
+		_prog_pos = pred_pos
+		_stuck_t = 0.0
+		return
+	_stuck_t += delta
+	if _stuck_t > 0.7:
+		_stuck_t = 0.0
+		_stuck_n += 1
+		_path_for = Vector2(-1e9, -1e9)
+		_repath_cd = 0.0
+		path = []
+		if _stuck_n >= 4:
+			goal = {}
+			_clear_path()
+			if G.hud:
+				G.hud.show_toast("Không đi tới được", "info")
 
 
 func _arrive() -> void:
 	var g := goal
 	goal = {}
+	_clear_path()
 	match str(g.get("kind", "")):
 		"npc":
 			Net.send("npc", {"npc": g.id})
@@ -723,12 +832,15 @@ func go_to_npc(npc_id: String) -> void:
 	if pred_pos.distance_to(Vector2(float(n.get("x", 0)), float(n.get("y", 0)))) <= NPC_RANGE:
 		Net.send("npc", {"npc": npc_id})
 	else:
-		goal = {"kind": "npc", "id": npc_id}
+		_set_goal({"kind": "npc", "id": npc_id})
 
 
 # ------------------------------------------------------------------ chạm
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+		toggle_nav_debug()
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		_tap(get_global_mouse_position())
 
@@ -753,6 +865,11 @@ func _tap(wp: Vector2) -> void:
 			best = id
 	if best != null:
 		set_target(best)
+		# chạm quái = tìm đường tới và đánh thường (cast() tự đi tới khi ngoài tầm)
+		if entities[best].kind == "m" and not G.me.get("dead", false):
+			var b: String = G.basic_skill()
+			if b != "":
+				cast(b)
 		return
 	# Node khai thác
 	for nid2 in node_views:
@@ -761,10 +878,16 @@ func _tap(wp: Vector2) -> void:
 			if pred_pos.distance_to(nv.position) <= GATHER_RANGE:
 				Net.send("gather", {"node": int(nid2)})
 			else:
-				goal = {"kind": "node", "id": int(nid2)}
+				_set_goal({"kind": "node", "id": int(nid2)})
 			return
-	# Đất trống: đi tới điểm đó
-	goal = {"kind": "point", "pos": wp}
+	# Đất trống: đi tới điểm đó (A* + làm mượt; đích bị chặn → ô đi được gần nhất + dấu X đỏ)
+	_set_goal({"kind": "point", "pos": wp})
+
+
+func _set_goal(g: Dictionary) -> void:
+	goal = g
+	_clear_path()
+	_prog_pos = pred_pos
 
 
 func set_target(id: int) -> void:
@@ -831,7 +954,10 @@ func cast(skill_id: String) -> bool:
 	if tv != null:
 		var dist: float = tv.position.distance_to(pred_pos)
 		if dist > rng + 10:
-			goal = {"kind": "cast", "skill": skill_id, "target": target_id}
+			if not (str(goal.get("kind", "")) == "cast" and int(goal.get("target", -1)) == target_id):
+				_set_goal({"kind": "cast", "skill": skill_id, "target": target_id})
+			else:
+				goal["skill"] = skill_id
 			return true
 		Net.send("cast", {"skill": skill_id, "target": int(target_id), "x": int(tv.position.x), "y": int(tv.position.y)})
 		_after_cast(skill_id, sd, tv.position)
@@ -867,3 +993,13 @@ func _refresh_npc_markers() -> void:
 		elif G.turnin_quests(nid, false).size() > 0:
 			mk = "…"
 		npc_views[nid].marker = mk
+
+
+## Lớp debug tìm đường: lưới xanh/đỏ, đường A* vàng, waypoint xanh dương, hình va chạm, đích, bán kính tránh.
+func toggle_nav_debug() -> void:
+	G.nav_debug = not G.nav_debug
+	if nav_debug != null:
+		nav_debug.on = G.nav_debug
+		nav_debug.queue_redraw()
+	if G.hud:
+		G.hud.show_toast("Debug tìm đường: %s" % ("BẬT" if G.nav_debug else "TẮT"), "info")

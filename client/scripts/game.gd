@@ -30,6 +30,8 @@ const C_GREEN := Pal.UI_GOOD
 const C_BLUE := Pal.UI_INFO
 
 var defs: Dictionary = {}
+## Lớp debug tìm đường (F3, chat "/nav", hoặc chạy với `-- --nav-debug`).
+var nav_debug: bool = "--nav-debug" in OS.get_cmdline_user_args()
 var map: Dictionary = {}  # bản đồ hiện tại (welcome.map / map_change.map)
 var maps: Array = []  # chỉ mục bản đồ thế giới: [{id, name, lv_range, gx, gy, links}]
 var my_id: int = -1

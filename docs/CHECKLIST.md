@@ -105,6 +105,16 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 - [x] Bảo mật đăng nhập: băm mật khẩu bằng argon2/bcrypt, giới hạn số lần nhập sai — 2026-11-05: argon2id (hash sha256 cũ tự đổi khi đăng nhập), sai 5 lần/5 phút mỗi tài khoản (20 lần mỗi IP) → khoá tạm; mật khẩu mới 6–64 ký tự
 - [ ] Hướng dẫn người mới: lần đầu vào game chỉ cách di chuyển, đánh, nhận nhiệm vụ
 
+## I. Tìm đường & tránh vật cản (`PATHFINDING.md`, nhánh hero-pathfinding)
+- [x] Hình va chạm theo chân vật (tròn/hộp/đa giác) cấu hình JSON, server chặn (cây, đá, lều, nhà, NPC…) — unit test + bot
+- [x] Lưới điều hướng mỗi map + sửa mapgen để cổng/NPC/node/trại luôn tới được — test 5 map
+- [x] Trượt dọc vật cản thay vì đứng khựng (server + dự đoán client) — bot "đi vào cây → trượt qua"
+- [x] Chạm-để-đi: A* client + làm mượt, đích bị chặn → ô gần nhất, joystick huỷ — thấy chạy trên web (ảnh docs/screens/pathfinding)
+- [x] Chạm quái → tìm đường tới & đánh — thấy chạy trên web
+- [x] Quái đuổi vòng vật cản (A* có ngân sách) + giãn cách mềm — unit test + bot (quái không đứng trong vật cản)
+- [x] Lớp debug F3 / `/nav`
+- [~] Nhiều người chơi thật cùng chỗ (mới thử 1 client + bot + đám quái trong trại)
+
 ## F. Hệ thống làm sau (quay lại sau khi màn hình hoàn chỉnh)
 - [ ] Rà soát và hoàn thiện từng hệ thống: bang phái, chợ, đúc đồ / cường hóa, kho, thú cưỡi
 - [ ] Cân bằng chỉ số và kinh nghiệm

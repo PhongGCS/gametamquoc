@@ -21,6 +21,13 @@ func _ready() -> void:
 		smoke.run(self)
 		return
 	show_login("")
+	var web_probe: bool = OS.has_feature("web") and str(JavaScriptBridge.eval("location.search")).contains("nav_probe")
+	if "--nav-probe" in OS.get_cmdline_user_args() or web_probe:
+		# kiểm thử tìm đường trực tiếp (cần server TEST_CHEATS=1) — docs/PATHFINDING.md
+		var np = load("res://scripts/nav_probe.gd").new()
+		add_child(np)
+		np.run(self)
+		return
 	if "--login-probe" in OS.get_cmdline_user_args():
 		# kiểm tra luồng đăng nhập: tới server ở URL trong ô (mặc định 127.0.0.1:7777)
 		if OS.get_environment("PROBE_URL") != "":
