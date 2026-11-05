@@ -1,15 +1,15 @@
 # Deploy Anh Hùng Tam Quốc lên VPS (cạnh pagoda)
 
-Địa chỉ: **https://pagodaonline.site/tamquoc/**. Muốn dùng dichuaonline.site thì dán cùng đoạn nginx vào khối `server` của domain đó.
+Địa chỉ: **https://dichuaonline.site/anh-hung-tam-quoc/**
 
 ```
-Trình duyệt ──https──> Cloudflare ──> nginx (khối server của pagodaonline.site)
-                                        ├─ /tamquoc/     → file tĩnh /opt/tamquoc/web/
-                                        ├─ /tamquoc/ws   → 127.0.0.1:7777 (tamquoc-server)
+Trình duyệt ──https──> Cloudflare ──> nginx (khối server của dichuaonline.site)
+                                        ├─ /anh-hung-tam-quoc/     → file tĩnh /opt/tamquoc/web/
+                                        ├─ /anh-hung-tam-quoc/ws   → 127.0.0.1:7777 (tamquoc-server)
                                         └─ /, /ws ...    → pagoda như cũ (không đổi)
 ```
 
-Không cần thêm DNS, chứng chỉ SSL hay Cloudflare rule. Đường dẫn `/tamquoc/ws` đi TLS Full (strict) như các trang khác.
+Không cần thêm DNS, chứng chỉ SSL hay Cloudflare rule. Đường dẫn `/anh-hung-tam-quoc/ws` đi TLS Full (strict) như các trang khác.
 Rule Flexible của pagoda chỉ khớp đúng `/ws` (dùng "equals"), nên không ảnh hưởng tới game.
 
 ## Lần đầu
@@ -41,7 +41,7 @@ Dữ liệu người chơi nằm ở `/opt/tamquoc/data/game.db`.
 sudo rm -rf /opt/tamquoc/web/* && sudo tar -xzf ~/tamquoc-web.tar.gz -C /opt/tamquoc/web/
 ```
 
-**5. nginx:** dán nội dung `deploy/nginx-tamquoc.conf` vào trong khối `server { listen 443 ... }` của pagodaonline.site.
+**5. nginx:** dán nội dung `deploy/nginx-tamquoc.conf` vào trong khối `server { listen 443 ... }` của dichuaonline.site.
 VPS dùng FlashPanel, nên dán vào phần **Custom Nginx config** của site, nếu không FlashPanel có thể ghi đè. Sau đó:
 ```sh
 sudo nginx -t && sudo systemctl reload nginx
@@ -49,11 +49,11 @@ sudo nginx -t && sudo systemctl reload nginx
 
 **6. Kiểm tra**
 ```sh
-curl -sI https://pagodaonline.site/tamquoc/ | head -3          # 200, content-type text/html
-curl -sI https://pagodaonline.site/tamquoc/index.wasm | grep -i content-type   # application/wasm
+curl -sI https://dichuaonline.site/anh-hung-tam-quoc/ | head -3          # 200, content-type text/html
+curl -sI https://dichuaonline.site/anh-hung-tam-quoc/index.wasm | grep -i content-type   # application/wasm
 sudo journalctl -u tamquoc -n 20 --no-pager                     # thấy "lắng nghe ws://127.0.0.1:7777" và 5 map
 ```
-Mở https://pagodaonline.site/tamquoc/. Ô "Máy chủ" tự điền `wss://pagodaonline.site/tamquoc/ws`.
+Mở https://dichuaonline.site/anh-hung-tam-quoc/. Ô "Máy chủ" tự điền `wss://dichuaonline.site/anh-hung-tam-quoc/ws`.
 
 ## Cập nhật các lần sau
 
@@ -74,6 +74,6 @@ Mở https://pagodaonline.site/tamquoc/. Ô "Máy chủ" tự điền `wss://pag
   `game.db` ở lần chạy đầu, rồi đổi tên thành `*.migrated` — kiểm tra xong có thể tự xoá. Chi tiết: `server/README.md`.
 - **Đã kiểm tra trên máy local** bằng nginx 1.27 thật (Docker):
   - `nginx -t` hợp lệ;
-  - `/tamquoc/` trả `text/html`, `.wasm` trả `application/wasm`;
-  - `/tamquoc/ws` nâng cấp WebSocket thành công (101);
+  - `/anh-hung-tam-quoc/` trả `text/html`, `.wasm` trả `application/wasm`;
+  - `/anh-hung-tam-quoc/ws` nâng cấp WebSocket thành công (101);
   - mở trên Chrome đăng nhập được và vào được game.
