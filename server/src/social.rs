@@ -439,7 +439,7 @@ impl World {
     }
 
     /// Test-only chat commands, enabled only when the server runs with `TEST_CHEATS=1` (default off; never in production).
-    /// `/tp <map> <x> <y> [name]`, `/mount <item|off> [name]`, `/lv <n> [name]`, `/fx <skill> [name]` (fx at the player).
+    /// `/tp <map> <x> <y> [name]`, `/mount <item|off> [name]`, `/lv <n> [name]`, `/exp <n> [name]`, `/fx <skill> [name]` (fx at the player).
     fn test_cheat(&mut self, eid: u32, text: &str) {
         let data = self.data;
         let a: Vec<&str> = text.split_whitespace().collect();
@@ -470,8 +470,15 @@ impl World {
                     if p.s.lv as u32 >= n {
                         break;
                     }
-                    self.give_exp(t, 1_000_000);
+                    // exactly one level at a time → lands on level n with 0 exp
+                    let need = data.exp_table.get(p.s.lv as usize).copied().unwrap_or(0).saturating_sub(p.s.exp).max(1);
+                    self.give_exp(t, need);
                 }
+            }
+            "/exp" if a.len() >= 2 => {
+                let n: u64 = a[1].parse().unwrap_or(0);
+                let t = target(self, 2);
+                self.give_exp(t, n);
             }
             "/fx" if a.len() >= 2 => {
                 let t = target(self, 2);

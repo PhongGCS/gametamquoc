@@ -964,12 +964,14 @@ async fn pk_tests(url: &str, suffix: u128, t: &mut T) {
     t.check(p.login(&pn, "chien", "nam").await && q.login(&qn, "cung", "nu").await, "PK: bots P/Q login");
     let r = p.pk_toggle(true).await;
     t.check(r["ok"] == false && r["reason"] == "level" && p.me["pk"]["on"] == false, "PK: level < 10 cannot enable PK");
-    p.cheat("/lv 30").await;
-    if p.me["lv"].as_u64().unwrap_or(0) < 30 {
+    p.cheat("/lv 29").await;
+    if p.me["lv"].as_u64().unwrap_or(0) < 29 {
         println!("SKIP  PK scenarios (server without TEST_CHEATS=1)");
         return;
     }
     q.cheat("/lv 12").await;
+    q.cheat("/exp 3000").await;
+    p.cheat("/exp 10000").await;
     p.cheat("/tp rung_dong 425 1800").await;
     q.cheat("/tp rung_dong 470 1800").await;
     p.wait_for(2000, |b| b.map["id"] == "rung_dong" && b.dynamic.contains_key(&(q.id))).await;
@@ -1005,7 +1007,7 @@ async fn pk_tests(url: &str, suffix: u128, t: &mut T) {
     p.pump(600).await;
     let want = (need * 2 / 100).min(exp0);
     println!("    Q exp {exp0} → {} (need {need}, want -{want})", q.me["exp"]);
-    t.check(died && q.me["dead"] == true && q.me["exp"].as_u64() == Some(exp0 - want), "PK: PvP death → -2% level EXP, no delevel");
+    t.check(died && want > 0 && q.me["dead"] == true && q.me["exp"].as_u64() == Some(exp0 - want), "PK: PvP death → -2% level EXP, no delevel");
     t.check(q.me["pk"]["killed_by"] == pn.as_str() && p.me["pk"]["pts"] == 1, "PK: killed_by on victim, killer +1 PK point");
     let feed = p.msgs.iter().any(|m| m["t"] == "chat" && m["text"].as_str().map(|x| x.contains("đã hạ gục")).unwrap_or(false));
     t.check(feed, "PK: kill feed in near chat");
@@ -1025,7 +1027,7 @@ async fn pk_tests(url: &str, suffix: u128, t: &mut T) {
     // R kills red P: no point for R, P loses 5%
     let mut r = Bot::connect(url).await;
     t.check(r.login(&rn, "chien", "nam").await, "PK: bot R login");
-    r.cheat("/lv 40").await;
+    r.cheat("/lv 30").await;
     r.cheat("/tp rung_dong 425 1840").await;
     r.pk_toggle(true).await;
     r.pump(5300).await;
@@ -1035,7 +1037,7 @@ async fn pk_tests(url: &str, suffix: u128, t: &mut T) {
     r.pump(500).await;
     let want = (pneed * 5 / 100).min(pexp0);
     println!("    P exp {pexp0} → {} (need {pneed}, want -{want})", p.me["exp"]);
-    t.check(died && p.me["exp"].as_u64() == Some(pexp0 - want), "PK: red-name death → -5% level EXP");
+    t.check(died && want > 0 && p.me["exp"].as_u64() == Some(pexp0 - want), "PK: red-name death → -5% level EXP");
     t.check(r.me["pk"]["pts"] == 0, "PK: killing a red-name player gives no PK point");
     // safe zone: town map, both flagged
     q.send(json!({"t": "respawn"})).await;
