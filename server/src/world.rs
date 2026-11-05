@@ -982,11 +982,16 @@ impl World {
                     p.dir
                 );
                 let mount = if p.riding { p.s.equip.get("mount").map(|m| m.item.clone()) } else { None };
-                let st = json!({
+                let mut stv = json!({
                     "id": p.eid, "k": "p", "n": p.s.name, "lv": p.s.lv, "c": p.s.cls, "s": p.s.gender,
                     "m": mount, "g": p.guild, "pk": p.pk_active(now), "red": p.pk_red(),
-                })
-                .to_string();
+                });
+                // visible gear (gear.rs) — only when wearing new gear; a change re-sends `ent`
+                let gear = crate::gear::visual(self.data, &p.s.equip);
+                if !gear.is_null() {
+                    stv["gear"] = gear;
+                }
+                let st = stv.to_string();
                 let (dh, sh) = (fnv(&d), fnv(&st));
                 pinfo.insert(p.eid, (d, dh, st, sh));
             }

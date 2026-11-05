@@ -11,10 +11,14 @@ signal channels_changed
 signal map_changed
 signal settings_changed
 
-const EQUIP_SLOTS := ["weapon", "armor", "helmet", "boots", "ring", "mount"]
-const EQUIP_NAMES := {"weapon": "Vũ khí", "armor": "Giáp", "helmet": "Mũ", "boots": "Giày", "ring": "Nhẫn", "mount": "Thú cưỡi"}
+## Ô trang bị (thứ tự hiển thị trong túi đồ). 10 ô + thú cưỡi — docs/KE_HOACH_TRANG_BI.md §1.4.
+const EQUIP_SLOTS := ["weapon", "helmet", "armor", "cape", "gloves", "belt", "boots", "ring", "neck", "jade", "mount"]
+const EQUIP_NAMES := {"weapon": "Vũ khí", "armor": "Giáp", "helmet": "Mũ", "boots": "Giày", "ring": "Nhẫn", "mount": "Thú cưỡi",
+	"neck": "Dây chuyền", "cape": "Áo choàng", "gloves": "Bao tay", "belt": "Đai lưng", "jade": "Ngọc bội"}
+const PHAM_NAMES := ["", "Bố Y", "Bì Giáp", "Thiết Giáp", "Tinh Cương", "Long Văn", "Thiên Tướng"]
 const KIND_NAMES := {"weapon": "Vũ khí", "armor": "Giáp", "helmet": "Mũ", "boots": "Giày", "ring": "Nhẫn",
-	"mount": "Thú cưỡi", "material": "Nguyên liệu", "consumable": "Tiêu hao", "quest": "Nhiệm vụ"}
+	"mount": "Thú cưỡi", "neck": "Dây chuyền", "cape": "Áo choàng", "gloves": "Bao tay", "belt": "Đai lưng", "jade": "Ngọc bội",
+	"material": "Nguyên liệu", "consumable": "Tiêu hao", "quest": "Nhiệm vụ"}
 const STAT_NAMES := {"atk": "Công", "def": "Thủ", "hp": "Máu", "mp": "Nội lực", "crit": "Chí mạng %", "spd": "Tốc chạy %"}
 const CLASS_COLORS := {"chien": Pal.CHIEN[0], "muu": Pal.MUU[0], "cung": Pal.CUNG[0]}
 
@@ -205,6 +209,18 @@ func item_def(id) -> Dictionary:
 func item_name(id) -> String:
 	var d := item_def(id)
 	return str(d.get("name", str(id)))
+
+
+## Icon vật phẩm: defs.items[id].icon (vd icon_boots_cung_p2 / weapon_dao_p3) → icon_alt (icon chung cũ) → icon_<id>.
+func item_icon(id) -> Texture2D:
+	var d := item_def(id)
+	for k in ["icon", "icon_alt"]:
+		var c := str(d.get(k, ""))
+		if c != "":
+			var t := SpriteSheets.tex(c)
+			if t != null:
+				return t
+	return SpriteSheets.icon(str(id))
 
 
 func item_color(id) -> Color:
@@ -512,12 +528,26 @@ func item_detail_text(st) -> String:
 	lines.append("[b][color=#%s]%s%s[/color][/b]" % [item_color(id).to_html(false), item_name(id), (" +%d" % plus) if plus > 0 else ""])
 	var kind := str(d.get("kind", ""))
 	var meta := str(KIND_NAMES.get(kind, kind))
-	if d.get("cls") is String and d.get("cls") != "":
-		var cdef = defs.get("classes", {}).get(d["cls"], {})
-		meta += " · " + str(cdef.get("name", d["cls"]))
-	if int(d.get("lv", 1)) > 1:
-		meta += " · Cấp %d" % int(d.get("lv", 1))
+	var tier := int(d.get("tier", 0))
+	if tier > 0 and tier < PHAM_NAMES.size():
+		meta += " · Phẩm %s" % PHAM_NAMES[tier]
 	lines.append("[color=#B9A27E]%s[/color]" % meta)
+	if is_equip_kind(kind):
+		# yêu cầu cấp / hệ: đỏ khi mình chưa đạt
+		var req: Array = []
+		var lv := int(d.get("lv", 1))
+		if lv > 1:
+			var ok_lv := int(me.get("lv", 1)) >= lv
+			req.append("[color=#%s]Yêu cầu cấp %d[/color]" % ["B9A27E" if ok_lv else "D9433A", lv])
+		if d.get("cls") is String and d.get("cls") != "":
+			var cdef = defs.get("classes", {}).get(d["cls"], {})
+			var ok_c := str(me.get("cls", "")) == str(d["cls"])
+			req.append("[color=#%s]Hệ: %s[/color]" % ["B9A27E" if ok_c else "D9433A", str(cdef.get("name", d["cls"]))])
+		else:
+			req.append("[color=#B9A27E]Hệ: mọi hệ[/color]")
+		lines.append(" · ".join(req))
+	elif int(d.get("lv", 1)) > 1:
+		lines.append("[color=#B9A27E]Cấp %d[/color]" % int(d.get("lv", 1)))
 	var stt = d.get("stats", {})
 	var pct := float(defs.get("enhance", {}).get("pct_per_plus", 8))
 	if stt is Dictionary:

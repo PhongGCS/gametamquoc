@@ -56,9 +56,18 @@ pub struct ItemDef {
     pub heal_pct: f32,
     pub desc: String,
     pub color: String,
+    /// Phẩm (visual tier 1..6, docs/KE_HOACH_TRANG_BI.md §1.2); 0 = old/starter item (base look).
+    pub tier: u32,
+    /// Weapon type (dao, thuong, quat, truong, cung, no) for generated weapons; "" otherwise.
+    pub wtype: String,
+    /// Icon texture code (client/assets/sprites/<icon>.png) and a fallback code; "" = client default.
+    pub icon: String,
+    pub icon_alt: String,
 }
 
-pub const EQUIP_SLOTS: [&str; 6] = ["weapon", "armor", "helmet", "boots", "ring", "mount"];
+/// Equipment slots (old 6 first — keep order/IDs — then the 5 slots of KE_HOACH_TRANG_BI §1.4).
+pub const EQUIP_SLOTS: [&str; 11] =
+    ["weapon", "armor", "helmet", "boots", "ring", "mount", "neck", "cape", "gloves", "belt", "jade"];
 
 impl ItemDef {
     pub fn is_equip(&self) -> bool {
@@ -341,6 +350,8 @@ pub struct Data {
     pub quest_order: Vec<String>,
     pub recipes: Vec<Recipe>,
     pub shops: Vec<(String, Vec<String>)>,
+    /// Generated gear (gear.rs): (level, item id), ascending by level.
+    pub gear_list: Vec<(u32, String)>,
     pub node_kinds: HashMap<String, NodeKind>,
     /// Map registry; index 0 = town (login / respawn).
     pub maps: Vec<MapDef>,
@@ -362,11 +373,11 @@ pub fn class_base(cls: &str, lv: u32) -> St {
     }
 }
 
-const C_COMMON: &str = "#E8E4D8"; // Thường
-const C_GREEN: &str = "#5FC95F"; // Tốt
-const C_BLUE: &str = "#4AA3FF"; // Hiếm
-const C_PURPLE: &str = "#B36BFF"; // Sử thi
-const C_GOLD: &str = "#FF9A2E"; // Huyền thoại
+pub(crate) const C_COMMON: &str = "#E8E4D8"; // Thường
+pub(crate) const C_GREEN: &str = "#5FC95F"; // Tốt
+pub(crate) const C_BLUE: &str = "#4AA3FF"; // Hiếm
+pub(crate) const C_PURPLE: &str = "#B36BFF"; // Sử thi
+pub(crate) const C_GOLD: &str = "#FF9A2E"; // Huyền thoại
 
 impl Data {
     pub fn new() -> Data {
@@ -385,6 +396,7 @@ impl Data {
             quest_order: vec![],
             recipes: vec![],
             shops: vec![],
+            gear_list: vec![],
             node_kinds: HashMap::new(),
             maps: crate::mapgen::build_all(),
             exp_table: vec![],
@@ -393,6 +405,7 @@ impl Data {
             maps_index: Value::Null,
         };
         d.items_init();
+        crate::gear::gear_init(&mut d);
         d.skills_init();
         d.monsters_init();
         d.npcs_init();
@@ -407,6 +420,7 @@ impl Data {
                     .collect(),
             ),
             ("ma_phu".into(), vec!["ngua_nau".into()]),
+            ("tho_ren".into(), crate::gear::shop_list(&d, 10)),
         ];
         let nk: [(&str, &str, &str, &str, bool, &[(&str, f32)]); 8] = [
             ("quang_sat", "Mỏ Sắt", "quang_sat", "#8C8579", false, &[("da_cuong_hoa", 0.10), ("huyen_thiet", 0.03)]),
@@ -498,7 +512,7 @@ impl Data {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn item(
+    pub(crate) fn item(
         &mut self,
         id: &str,
         name: &str,
@@ -527,6 +541,10 @@ impl Data {
                 heal_pct: 0.0,
                 desc: desc.into(),
                 color: color.into(),
+                tier: 0,
+                wtype: String::new(),
+                icon: String::new(),
+                icon_alt: String::new(),
             },
         );
     }
@@ -729,7 +747,7 @@ impl Data {
             n("truong_phi", "Trương Phi", "Nhiệm vụ", 1660.0, 1180.0, "#1F4E5F", &["quest"], "Ha ha! Lại thêm một hảo hán! Uống với ta một chén rồi đi chém giặc!"),
             n("quan_vu", "Quan Vũ", "Gợi ý", 1310.0, 1270.0, "#2E8B57", &[], "Trình Viễn Chí dũng mãnh, chớ khinh địch. Hãy luyện thêm rồi hẵng đến."),
             n("tap_hoa", "Lão Trương", "Tạp hóa", 1830.0, 1110.0, "#D4A537", &["shop"], "Thuốc tốt, giá phải chăng, mua đi kẻo hết!"),
-            n("tho_ren", "Thợ rèn Mã", "Đúc đồ", 1370.0, 1110.0, "#1F4E5F", &["forge"], "Thép tốt cần lửa mạnh. Đem quặng tới đây."),
+            n("tho_ren", "Thợ rèn Mã", "Đúc đồ", 1370.0, 1110.0, "#1F4E5F", &["forge", "shop"], "Thép tốt cần lửa mạnh. Đem quặng tới đây."),
             n("ma_phu", "Mã phu Tô Song", "Thú cưỡi", 1830.0, 1430.0, "#2E8B57", &["mount", "shop"], "Ngựa Tây Lương, chạy ngày ngàn dặm!"),
             n("thu_kho", "Thủ kho Lý", "Kho đồ", 1370.0, 1430.0, "#1F4E5F", &["storage"], "Đồ quý gửi ta, mất một đền mười."),
             n("thuong_nhan", "Thương nhân Chân", "Chợ", 1520.0, 1420.0, "#D4A537", &["market"], "Mua bán công bằng, chợ lấy 5% thuế."),
@@ -848,6 +866,7 @@ impl Data {
                     "price": it.price, "stats": it.stats.to_json(),
                     "heal_hp": it.heal_hp as i64, "heal_mp": it.heal_mp as i64, "heal_pct": it.heal_pct as i64,
                     "desc": it.desc, "color": it.color,
+                    "tier": it.tier, "wtype": it.wtype, "icon": it.icon, "icon_alt": it.icon_alt,
                 }),
             );
         }

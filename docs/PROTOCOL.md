@@ -12,7 +12,7 @@ Server: `ws://HOST:7777/` (env `PORT`, mặc định 7777). Server-authoritative
   "items": {
     "<item_id>": {
       "name": "Đại Đao Sắt",
-      "kind": "weapon|armor|helmet|boots|ring|mount|material|consumable|quest",
+      "kind": "weapon|armor|helmet|boots|ring|neck|cape|gloves|belt|jade|mount|material|consumable|quest",
       "cls": "chien" | null,          // giới hạn hệ, null = mọi hệ
       "lv": 1,                        // cấp yêu cầu
       "stack": 1,                     // >1 = xếp chồng được
@@ -20,7 +20,10 @@ Server: `ws://HOST:7777/` (env `PORT`, mặc định 7777). Server-authoritative
       "stats": {"atk":15,"def":0,"hp":0,"mp":0,"crit":0,"spd":0},  // spd = % tốc chạy
       "heal_hp": 0, "heal_mp": 0,     // consumable
       "desc": "...",
-      "color": "#rrggbb"              // màu hiển thị placeholder theo độ hiếm
+      "color": "#rrggbb",             // màu hiển thị placeholder theo độ hiếm
+      "tier": 0,                      // phẩm hình 1..6 (Bố Y…Thiên Tướng, KE_HOACH_TRANG_BI §1.2); 0 = đồ cũ / tân thủ
+      "wtype": "",                    // vũ khí sinh theo bậc: dao|thuong|quat|truong|cung|no
+      "icon": "", "icon_alt": ""      // mã ảnh icon trong assets/sprites (vd icon_boots_cung_p2, weapon_dao_p3) + icon dự phòng
     }
   },
   "skills": {
@@ -115,7 +118,7 @@ Bố cục trực quan: `docs/map_layout_<map_id>.svg` / `.png` cho từng map (
 | `cast` | `skill, target?` (entity id), `x?, y?`, `req?` | Dùng kỹ năng. Không có target → server tự chọn quái gần nhất trong tầm (**không bao giờ** chọn người chơi). `target` là người chơi → chỉ hợp lệ khi cả hai bật PK đã hiệu lực và không ở vùng an toàn (không thì `pvp_off` / `safe_zone`, không tự đổi mục tiêu). `target` là quái còn sống cùng bản sao nhưng ngoài tầm (`range+40`) → từ chối `range`. Có `req` (số bất kỳ) → server trả `cast_res` thay cho `toast`. Tối đa 8 lệnh `cast`/giây/người (thừa → `rate`). Bị từ chối thì **không** trừ nội lực, **không** tính hồi chiêu. |
 | `skill_bar_set` | `order?, auto?, mode?` | Cấu hình thanh kỹ năng: `order` = hoán vị đủ 4 kỹ năng (không phải đòn thường) của hệ, `auto` = `{skill_id: bool}`, `mode` ∈ `nearest|lowest_hp|keep|in_range`. Sai → bỏ qua + `toast`. Lưu theo nhân vật, trả lại trong `me.skill_bar`. |
 | `use` | `slot` | Dùng item ở túi (consumable) hoặc mặc trang bị / chọn thú cưỡi. |
-| `unequip` | `slot` | slot ∈ weapon/armor/helmet/boots/ring/mount |
+| `unequip` | `slot` | slot ∈ weapon/armor/helmet/boots/ring/mount/neck/cape/gloves/belt/jade |
 | `drop` | `slot, qty` | Huỷ item |
 | `pk_toggle` | `on` (bool; thiếu → đảo trạng thái) | Bật/tắt cờ PK. Bật: cần cấp ≥ 10, hiệu lực sau 5 s. Tắt: chỉ khi đã 30 s không gây/nhận sát thương PvP. Trả `pk_res` + `toast`. |
 | `ride` | — | Bật/tắt cưỡi thú (cần đã trang bị mount, không trong combat 3s) |
@@ -186,7 +189,7 @@ Hai dạng:
  cds:{ "<skill_id>": ms_remaining },                // cả lúc vào game: hồi chiêu còn chạy khi thoát được lưu lại
  skill_bar:{ order:["c_1","c_2","c_3","c_4"], auto:{"c_1":true,...}, mode:"nearest" },  // chỉ ở `me` đầy đủ
  bag:[ null | {item:"dao_sat", qty:1, plus:0}, ... ],      // 30 ô
- equip:{ weapon:null|{item,plus}, armor, helmet, boots, ring, mount },
+ equip:{ weapon:null|{item,plus}, armor, helmet, boots, ring, mount, neck, cape, gloves, belt, jade },  // luôn đủ 11 khoá
  riding:false,
  storage:[ null | {item,qty,plus} ... ],                   // 40 ô
  quests:{ active:[ {id, prog, done:bool} ], done:[ "q1", ... ] },
@@ -208,6 +211,9 @@ Luôn đến **trước** `snap` cùng tick.
 ```jsonc
 {t:"ent", e:[
   {id, k:"p", n:"Tên", lv, c:"chien|muu|cung", s:"nam|nu", m:null|"ngua_nau", g:null|"Tên bang", pk:false, red:false},   // pk = cờ PK đang hiệu lực (tên cam), red = đỏ tên
+  //   [gear]: {w:"dao_p3", a:3, h:3, c:0, r:"#4AA3FF"} — trang bị nhìn thấy: w = <loại vũ khí>_p<phẩm>, a/h/c = phẩm giáp/mũ/áo choàng,
+  //   r = độ hiếm cao nhất (chỉ Hiếm/Sử thi/Huyền thoại). Chỉ ghi khoá khác 0; KHÔNG có `gear` = hình gốc (đồ cũ) → client xoá gear cũ.
+  //   Đổi đồ → gửi lại `ent` (thông tin tĩnh đổi).
   {id, k:"m", n:"Sói Xám", lv, mt:"soi_xam"}
 ]}
 ```

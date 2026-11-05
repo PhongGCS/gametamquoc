@@ -439,7 +439,7 @@ impl World {
     }
 
     /// Test-only chat commands, enabled only when the server runs with `TEST_CHEATS=1` (default off; never in production).
-    /// `/tp <map> <x> <y> [name]`, `/mount <item|off> [name]`, `/lv <n> [name]`, `/exp <n> [name]`, `/fx <skill> [name]` (fx at the player).
+    /// `/tp <map> <x> <y> [name]`, `/mount <item|off> [name]`, `/lv <n> [name]`, `/gear <lv> [b] [name]`, `/exp <n> [name]`, `/fx <skill> [name]` (fx at the player).
     fn test_cheat(&mut self, eid: u32, text: &str) {
         let data = self.data;
         let a: Vec<&str> = text.split_whitespace().collect();
@@ -474,6 +474,19 @@ impl World {
                     let need = data.exp_table.get(p.s.lv as usize).copied().unwrap_or(0).saturating_sub(p.s.exp).max(1);
                     self.give_exp(t, need);
                 }
+            }
+            "/gear" if a.len() >= 2 => {
+                // `/gear <lv> [b] [name]`: equip a full generated set (weapon type B with `b`), ignoring level/class checks
+                let lv: u32 = a[1].parse().unwrap_or(10);
+                let b = a.get(2) == Some(&"b");
+                let t = target(self, if b { 3 } else { 2 });
+                let Some(p) = self.players.get_mut(&t) else { return };
+                for (slot, id) in crate::gear::full_set(&p.s.cls, lv, b) {
+                    if data.items.contains_key(&id) {
+                        p.s.equip.insert(slot.into(), Stack::new(&id, 1));
+                    }
+                }
+                p.recalc(data);
             }
             "/exp" if a.len() >= 2 => {
                 let n: u64 = a[1].parse().unwrap_or(0);

@@ -49,9 +49,15 @@ func _draw() -> void:
 		return
 	var id := str(stack.get("item", ""))
 	var rc := G.item_color(id)
-	var tex := SpriteSheets.icon(id)
+	var tex := G.item_icon(id)
 	if tex != null:
-		draw_texture_rect(tex, r.grow(-6), false)
+		# icon vuông 64; sprite vũ khí (32×112) giữ tỉ lệ, căn giữa
+		var ir := r.grow(-6)
+		var ts := Vector2(tex.get_size())
+		if ts.x > 0 and ts.y > 0 and absf(ts.x - ts.y) > 1.0:
+			var k: float = min(ir.size.x / ts.x, ir.size.y / ts.y)
+			ir = Rect2(ir.get_center() - ts * k / 2, ts * k)
+		draw_texture_rect(tex, ir, false)
 	else:
 		draw_rect(r.grow(-7), Color(rc, 0.22))
 		var ab := abbrev(G.item_name(id))

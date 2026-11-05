@@ -56,6 +56,8 @@ func _build_buy() -> void:
 		return
 	for id in items:
 		var d := G.item_def(id)
+		if int(d.get("tier", 0)) > 0 and d.get("cls") is String and str(d.get("cls")) != str(G.me.get("cls", "")):
+			continue  # đồ trang bị mới của hệ khác: ẩn cho gọn danh sách thợ rèn
 		var p := UI.row_panel()
 		var h := UI.hbox(12)
 		p.add_child(h)

@@ -25,11 +25,11 @@ func build() -> void:
 	h.add_child(left)
 	left.add_child(UI.label("Trang bị", 18, Pal.UI_TITLE))
 	var eg := GridContainer.new()
-	eg.columns = 3
+	eg.columns = 4  # 10 ô trang bị + thú cưỡi
 	left.add_child(eg)
 	for s in G.EQUIP_SLOTS:
 		var sl := ItemSlot.new(null, G.EQUIP_NAMES[s])
-		sl.custom_minimum_size = Vector2(84, 84)
+		sl.custom_minimum_size = Vector2(70, 70)
 		sl.pressed.connect(_select.bind("equip", s))
 		eg.add_child(sl)
 		equip_slots[s] = sl

@@ -685,6 +685,9 @@ impl World {
                 got.push((d.item.clone(), q));
             }
         }
+        if let Some(g) = crate::gear::roll_drop(data, def.lv, def.boss, &mut self.rng) {
+            got.push((g, 1));
+        }
         let p = self.players.get_mut(&winner).unwrap();
         p.s.gold += gold;
         let mut added: Vec<Value> = vec![];

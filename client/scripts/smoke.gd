@@ -53,6 +53,26 @@ func run(m) -> void:
 		ev0.position = Vector2(1600, 1300)
 		w.ysort.add_child(ev0)
 		w.entities[G.my_id] = ev0
+	# trang bị nhìn thấy (ent.gear): ghép lớp 3 hệ, cưỡi ngựa, chết, phẩm thiếu ảnh → sheet gốc, nữ → sheet gốc
+	var gears := [["chien", "nam", {"w": "dao_p3", "a": 3, "h": 3, "r": "#4AA3FF"}, "atk", "side", null],
+		["muu", "nam", {"w": "truong_p2", "a": 1, "h": 1, "r": "#B36BFF"}, "walk", "up", null],
+		["cung", "nam", {"w": "no_p4", "a": 1, "r": "#FF9A2E"}, "walk", "side", "ngua_nau"],
+		["chien", "nam", {"w": "thuong_p1", "a": 2, "h": 4}, "dead", "down", null],
+		["cung", "nu", {"a": 1, "h": 1}, "gather", "down", null]]
+	for i in gears.size():
+		var g: Array = gears[i]
+		var gv = load("res://scripts/entity_view.gd").new()
+		gv.setup_from({"id": 900 + i, "k": "p", "x": 1480 + i * 50, "y": 1360, "n": "G%d" % i, "lv": 30, "c": g[0], "s": g[1],
+			"gear": g[2], "a": g[3], "d": g[4], "f": -1, "m": g[5]})
+		w.ysort.add_child(gv)
+		w.entities[900 + i] = gv
+	_emit({"t": "ent", "e": [{"id": 900, "k": "p", "n": "G0", "lv": 30, "c": "chien", "s": "nam", "m": null}]})
+	assert(not w.entities[900].info.has("gear"), "ent without gear must clear gear")
+	assert(not GearDraw._plan("chien", "nam", {"a": 3, "h": 3, "w": "dao_p3"}, "side").is_empty(), "gear plan chien p3")
+	assert(GearDraw._plan("muu", "nu", {"a": 6}, "down").is_empty(), "gear fallback missing P6")
+	assert(GearDraw._plan("chien", "nam", {"a": 2}, "down").is_empty(), "gear fallback missing P2")
+	await _wait(0.3)
+	print("SMOKE gear ok")
 	_emit({"t": "chat", "ch": "near", "from": str(G.me.get("name", "")), "eid": G.my_id, "text": "Chào mọi người, hôm nay đi đánh boss Trình Viễn Chí không? Ai đi thì vào tổ đội nhé!"})
 	_emit({"t": "chat", "ch": "pm", "from": "B", "to": str(G.me.get("name", "")), "text": "Nhắn riêng nè"})
 	_emit({"t": "chat", "ch": "pm", "from": str(G.me.get("name", "")), "to": "B", "text": "Ừ"})

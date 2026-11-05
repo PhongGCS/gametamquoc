@@ -6,6 +6,7 @@ mod auth;
 mod combat;
 mod data;
 mod db;
+mod gear;
 mod grid;
 mod items;
 mod layout;

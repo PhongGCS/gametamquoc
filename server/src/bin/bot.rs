@@ -952,9 +952,36 @@ async fn main() {
 
     // ---------------------------------------------------------- PK (needs a TEST_CHEATS=1 server for /lv /tp)
     pk_tests(&url, suffix, &mut t).await;
+    gear_tests(&url, suffix, &mut t).await;
 
     println!("\n{} lỗi", t.fails);
     std::process::exit(if t.fails == 0 { 0 } else { 1 });
+}
+
+/// Equipment lv10–100 (gear.rs): 10 slots + mount in `me`, `/gear` cheat, visible `gear` in `ent` for others.
+async fn gear_tests(url: &str, suffix: u128, t: &mut T) {
+    let (gn, hn) = (format!("geG{suffix}"), format!("geH{suffix}"));
+    let mut g = Bot::connect(url).await;
+    let mut h = Bot::connect(url).await;
+    t.check(g.login(&gn, "muu", "nam").await && h.login(&hn, "chien", "nam").await, "gear: bots login");
+    let eq = g.me["equip"].as_object().map(|o| o.len()).unwrap_or(0);
+    t.check(eq == 11 && g.defs["items"]["eq_truong_60"]["tier"] == 3, "gear: me.equip has 10 slots + mount, defs carry phẩm");
+    g.cheat("/gear 60 b").await;
+    if g.me["equip"]["armor"]["item"] != "eq_armor_muu_60" {
+        println!("SKIP  gear scenarios (server without TEST_CHEATS=1)");
+        return;
+    }
+    t.check(g.me["equip"]["weapon"]["item"] == "eq_truong_60" && g.me["equip"]["jade"]["item"] == "eq_jade_60", "gear: /gear equips a full set");
+    let gid = g.id;
+    let want = json!({"w": "truong_p3", "a": 3, "h": 3, "c": 3});
+    let w2 = want.clone();
+    let ok = h.wait_for(3000, move |b| b.statics.get(&gid).map(|e| e["gear"] == w2).unwrap_or(false)).await;
+    t.check(ok, "gear: other player sees compact gear in `ent`");
+    g.cheat("/gear 20").await;
+    let ok = h
+        .wait_for(3000, move |b| b.statics.get(&gid).map(|e| e["gear"]["w"] == "quat_p1" && e["gear"]["r"] == "#B36BFF").unwrap_or(false))
+        .await;
+    t.check(ok, "gear: change re-sends `ent` (P1 quạt, Sử thi)");
 }
 
 async fn pk_tests(url: &str, suffix: u128, t: &mut T) {

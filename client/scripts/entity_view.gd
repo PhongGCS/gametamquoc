@@ -184,6 +184,14 @@ func _draw_player(dead: bool) -> float:
 	if gender != "nu":
 		gender = "nam"
 	var code := "hero_%s_%s" % [cls, gender]
+	# trang bị nhìn thấy được (PROTOCOL `ent.gear`): ghép lớp giáp/mũ/vũ khí; độ hiếm → vòng sáng chân + viền vũ khí
+	var gear = info.get("gear", null)
+	var glow := Color(0, 0, 0, 0)
+	if gear is Dictionary and gear.get("r", null) is String:
+		glow = Pal.rarity_of(gear.r)
+		glow.a = 0.75 + 0.25 * sin(life * 3.0)
+		if not dead:
+			_draw_rarity_aura(glow, {"#B36BFF": 3, "#FF9A2E": 6}.get(str(gear.r).to_upper(), 0))
 	if _has_sprite(code):
 		var sanim := anim
 		var off := Vector2.ZERO
@@ -194,13 +202,28 @@ func _draw_player(dead: bool) -> float:
 			if facing < 0 and dir == "side":
 				hip.x = -hip.x
 			off = saddle - hip
-		SpriteSheets.draw_frame(self, code, dir, sanim, t, facing < 0 and dir == "side",
-			anim != "dead", 12.0 if anim in ["atk", "cast"] else 10.0, Color(1, 1, 1, _a), off)
+		var flip := facing < 0 and dir == "side"
+		var fps := 12.0 if anim in ["atk", "cast"] else 10.0
+		if not (gear is Dictionary and GearDraw.draw(self, cls, gender, gear, dir, sanim, t, flip, anim != "dead", fps,
+				Color(1, 1, 1, _a), off, glow)):
+			SpriteSheets.draw_frame(self, code, dir, sanim, t, flip, anim != "dead", fps, Color(1, 1, 1, _a), off)
 		if riding:
 			_draw_mount_fg(str(mount), moving)
 		return H_HUMAN - off.y
 	_humanoid(_class_style(cls, gender), Vector2(0, lift), 1.0, riding)
 	return H_HUMAN - lift
+
+
+## Vòng sáng dưới chân theo độ hiếm trang bị (Hiếm xanh / Sử thi tím + hạt sáng / Huyền thoại cam + nhiều hạt).
+func _draw_rarity_aura(col: Color, n: int) -> void:
+	var k := col.a
+	_ellipse(Vector2.ZERO, 27, 10, Color(col, 0.13 * k * _a))
+	_ellipse_line(Vector2.ZERO, 27, 10, Color(col, 0.55 * k * _a), 1.5)
+	for i in n:
+		var ph := fmod(life * 0.6 + float(i) / n, 1.0)
+		var ang := TAU * float(i) / n + life * 0.8
+		var p := Vector2(cos(ang) * 22.0, sin(ang) * 7.0 - ph * 70.0)
+		draw_circle(p, 1.6, Color(col.lightened(0.4), (1.0 - ph) * 0.8 * _a))
 
 
 ## Nữ: chung màu hệ + loại vũ khí, khác tóc/dáng (YEU_CAU_SPRITE §1).

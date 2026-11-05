@@ -359,6 +359,8 @@ func _on_message(t: String, d: Dictionary) -> void:
 						if ev:
 							for k in e:
 								ev.info[k] = e[k]
+							if str(e.get("k", "")) == "p" and not e.has("gear"):
+								ev.info.erase("gear")  # tháo hết đồ mới → server bỏ khoá gear
 		"fx":
 			if _transit or fx == null:
 				return
