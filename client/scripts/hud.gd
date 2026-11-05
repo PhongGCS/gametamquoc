@@ -14,6 +14,8 @@ const WorldMapPanel := preload("res://scripts/ui/world_map_panel.gd")
 const TabPanel := preload("res://scripts/ui/tab_panel.gd")
 const MarketTab := preload("res://scripts/ui/market_tab.gd")
 const GuildTab := preload("res://scripts/ui/guild_tab.gd")
+const SkillBar := preload("res://scripts/skill_bar.gd")
+const AutoBattle := preload("res://scripts/auto_battle.gd")
 
 var root: Control
 var player_frame: Control
@@ -40,6 +42,11 @@ var map_btn: Button
 var _atk_held := false
 var _atk_t := 0.0
 var _skill_ids: Array = []
+var skill_bar = null  # skill_bar.gd — ô 1–4, phím tắt, cast_res
+var auto = null  # auto_battle.gd
+var auto_btn: Control
+var skill_tip: PanelContainer  # tooltip khi giữ ô kỹ năng (cảm ứng)
+var _hold_t := {}  # ô -> giây đang giữ
 
 
 func setup() -> void:
@@ -116,6 +123,23 @@ func setup() -> void:
 	atk_btn.pressed_down.connect(_atk_down)
 	atk_btn.released.connect(_atk_up)
 	root.add_child(atk_btn)
+	skill_bar = SkillBar.new()
+	add_child(skill_bar)
+	auto = AutoBattle.new()
+	auto.skill_bar = skill_bar
+	add_child(auto)
+	auto_btn = TouchButton.new()
+	auto_btn.text = "AUTO"
+	auto_btn.font_size = 20
+	auto_btn.accent = Pal.UI_GOOD
+	auto_btn.tooltip_text = "Tự động chiến đấu (phím R)"
+	auto_btn.pressed_down.connect(func(): auto.toggle())
+	root.add_child(auto_btn)
+	skill_tip = PanelContainer.new()
+	skill_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	skill_tip.add_child(UI.label("", 16))
+	skill_tip.visible = false
+	root.add_child(skill_tip)
 	_build_skill_btns()
 	hp_btn = _small_btn("Máu", Pal.UI_HP, _use_potion.bind("hp"))
 	mp_btn = _small_btn("N.lực", Pal.UI_MP, _use_potion.bind("mp"))
@@ -176,22 +200,25 @@ func _tap_to(event: InputEvent, what: String) -> void:
 
 # Nút kỹ năng phụ thuộc hệ (me.cls) — `me` tới sau `welcome`, nên dựng lại khi biết hệ.
 func _build_skill_btns() -> void:
+	# dựng lại khi biết hệ hoặc khi thứ tự ô (me.skill_bar) đổi
 	var cls := str(G.me.get("cls", ""))
-	if cls == "" or cls == _skill_cls:
+	if cls == "":
 		return
-	_skill_cls = cls
+	var ids: Array = skill_bar.slot_skills() if skill_bar else []
+	var key := cls + ":" + ",".join(ids)
+	if key == _skill_cls:
+		return
+	_skill_cls = key
 	for e in skill_btns:
 		e[0].queue_free()
 	skill_btns.clear()
-	_skill_ids = []
-	for id in G.class_skills(cls):
-		if not G.skill_def(id).get("basic", false):
-			_skill_ids.append(id)
+	_skill_ids = ids
 	for i in min(4, _skill_ids.size()):
 		var sb := TouchButton.new()
 		sb.font_size = 15
 		var sid: String = _skill_ids[i]
-		sb.pressed_down.connect(func(): _cast(sid))
+		sb.hotkey = str(i + 1)
+		sb.pressed_down.connect(func(): skill_bar.press_slot(i))
 		root.add_child(sb)
 		skill_btns.append([sb, sid])
 	# nút tạo sau cùng sẽ vẽ đè lên cửa sổ → đưa hộp hồi sinh + lớp cửa sổ lên trên cùng
@@ -248,6 +275,8 @@ func _layout() -> void:
 	hp_btn.position = c + Vector2(-290, 40) - hp_btn.size / 2
 	mp_btn.position = c + Vector2(-290, -50) - mp_btn.size / 2
 	ride_btn.position = c + Vector2(-260, -140) - ride_btn.size / 2
+	auto_btn.size = Vector2(84, 84)
+	auto_btn.position = c + Vector2(-385, -5) - auto_btn.size / 2
 	respawn_box.position = (vs - Vector2(460, 200)) / 2
 	respawn_box.size = Vector2(460, 200)
 
@@ -281,7 +310,15 @@ func _process(delta: float) -> void:
 		var cd := float(sd.get("cd", 1))
 		b.cd_frac = clamp(rem / cd, 0.0, 1.0) if cd > 0 and rem > 0 else 0.0
 		b.cd_text = "%.0f" % ceil(rem / 1000.0) if rem > 0 else ""
+		b.glow = skill_bar.is_ready(sid)
+		b.badge = "A" if auto.enabled and skill_bar.slot_auto(sid) else ""
+		b.tooltip_text = skill_bar.tooltip(sid)
 		b.queue_redraw()
+	_update_skill_tip(delta)
+	auto_btn.glow = auto.enabled
+	auto_btn.held = auto.enabled
+	auto_btn.sub = (auto.status if auto.status != "" else "BẬT") if auto.enabled else "TẮT"
+	auto_btn.queue_redraw()
 	var hp_slot := _potion_slot("hp")
 	var mp_slot := _potion_slot("mp")
 	hp_btn.sub = _potion_count(hp_slot)
@@ -296,6 +333,22 @@ func _process(delta: float) -> void:
 	player_frame.queue_redraw()
 	target_frame.queue_redraw()
 	minimap.queue_redraw()
+
+
+## Giữ ô kỹ năng ≥ 0,5 s (cảm ứng) → hiện tên / mô tả phía trên ô.
+func _update_skill_tip(delta: float) -> void:
+	var shown := false
+	for i in skill_btns.size():
+		var b = skill_btns[i][0]
+		_hold_t[i] = (float(_hold_t.get(i, 0.0)) + delta) if b.held else 0.0
+		if float(_hold_t[i]) >= 0.5:
+			var l: Label = skill_tip.get_child(0)
+			l.text = skill_bar.tooltip(skill_btns[i][1])
+			skill_tip.reset_size()
+			var vs := root.size
+			skill_tip.position = Vector2(clampf(b.position.x - 120, 8, vs.x - skill_tip.size.x - 8), maxf(8, b.position.y - skill_tip.size.y - 8))
+			shown = true
+	skill_tip.visible = shown
 
 
 func _skill_accent(sd: Dictionary) -> Color:
