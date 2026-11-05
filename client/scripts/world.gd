@@ -874,8 +874,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
 		toggle_nav_debug()
 		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-		_tap(get_global_mouse_position())
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		# Chỉ tính chạm khi cả lúc nhấn lẫn lúc nhả đều rơi xuống bản đồ: bấm nút trong khung
+		# (cường hoá, túi đồ...) có thể dựng lại khung → lúc nhả lọt xuống đây, nhân vật bị kéo đi.
+		if event.pressed:
+			_press_on_map = not _panel_open()
+		elif _press_on_map:
+			_press_on_map = false
+			if not _panel_open():
+				_tap(get_global_mouse_position())
+
+
+var _press_on_map := false
+
+
+func _panel_open() -> bool:
+	return G.hud != null and G.hud.current_panel != null and is_instance_valid(G.hud.current_panel)
 
 
 func _tap(wp: Vector2) -> void:
