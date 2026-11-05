@@ -291,6 +291,30 @@ func map_id() -> String:
 	return str(map.get("id", "trac_quan"))
 
 
+# ---- PK (me.pk: on / active / ready_ms / lock_ms / pts / red / killed_by)
+const PK_MIN_LV := 10
+
+
+func pk() -> Dictionary:
+	var p = me.get("pk", {})
+	return p if p is Dictionary else {}
+
+
+## ms còn lại tính từ lúc nhận `me` (đếm ngược cục bộ).
+func pk_ms(key: String) -> int:
+	return maxi(0, int(pk().get(key, 0)) - (Time.get_ticks_msec() - me_time))
+
+
+func pk_active() -> bool:
+	var p := pk()
+	return p.get("on", false) == true and (p.get("active", false) == true or pk_ms("ready_ms") <= 0)
+
+
+## Thành Trác Quận: không PK được.
+func in_town() -> bool:
+	return map_id() == "trac_quan"
+
+
 func map_name(id := "") -> String:
 	if id == "" or id == map_id():
 		return str(map.get("name", id))

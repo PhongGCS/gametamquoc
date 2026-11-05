@@ -124,14 +124,15 @@ static func me(cls: String) -> Dictionary:
 		"bag": bag, "equip": {"weapon": {"item": "dao_sat", "plus": 3}, "armor": null, "helmet": null, "boots": null, "ring": null, "mount": {"item": "ngua_nau", "plus": 0}},
 		"riding": false, "storage": storage,
 		"quests": {"active": [{"id": "q1", "prog": 1, "done": true}, {"id": "q2", "prog": 2, "done": false}], "done": []},
-		"guild": "Đào Viên", "buffs": [], "dead": false, "gathering": {"node": 1, "ms": 1500, "total": 2000}}
+		"guild": "Đào Viên", "buffs": [], "dead": false, "gathering": {"node": 1, "ms": 1500, "total": 2000},
+		"pk": {"on": true, "active": false, "ready_ms": 3000, "lock_ms": 0, "pts": 1, "red": false, "killed_by": null}}
 
 
 static func snap(t: float) -> Dictionary:
 	var e: Array = [
 		{"id": 1, "k": "p", "x": 1600, "y": 1300, "hp": 300, "mhp": 420, "a": "idle", "f": 1, "d": "down", "n": "TuongQuan", "lv": 6, "c": "chien", "s": "nu", "m": null, "g": "Đào Viên"},
-		{"id": 2, "k": "p", "x": 1680 + t * 50, "y": 1320, "hp": 200, "mhp": 300, "a": "walk", "f": -1, "d": "side", "n": "QuanSu", "lv": 4, "c": "muu", "s": "nu", "m": "xich_tho", "g": null},
-		{"id": 3, "k": "p", "x": 1520, "y": 1340, "hp": 200, "mhp": 300, "a": "cast", "f": 1, "d": "up", "n": "XaThu", "lv": 4, "c": "cung", "m": "ngua_o"},
+		{"id": 2, "k": "p", "x": 1680 + t * 50, "y": 1320, "hp": 200, "mhp": 300, "a": "walk", "f": -1, "d": "side", "n": "QuanSu", "lv": 4, "c": "muu", "s": "nu", "m": "xich_tho", "g": null, "pk": true},
+		{"id": 3, "k": "p", "x": 1520, "y": 1340, "hp": 200, "mhp": 300, "a": "cast", "f": 1, "d": "up", "n": "XaThu", "lv": 4, "c": "cung", "m": "ngua_o", "pk": true, "red": true},
 		{"id": 4, "k": "p", "x": 1560, "y": 1260, "hp": 0, "mhp": 300, "a": "dead", "f": 1, "d": "down", "n": "Chet", "lv": 4, "c": "cung", "s": "nu"},
 		{"id": 5, "k": "p", "x": 1640, "y": 1220, "hp": 200, "mhp": 300, "a": "gather", "f": 1, "d": "side", "n": "Dao", "lv": 4, "c": "muu", "s": "nam"},
 	]

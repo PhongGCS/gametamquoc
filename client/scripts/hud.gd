@@ -39,6 +39,9 @@ var panel_layer: Control
 var current_panel: Control = null
 var ping_label: Label
 var ch_btn: Button
+var pk_btn: Control  # bật/tắt PK (tắt / đếm ngược / bật)
+var pk_safe_lbl: Label  # "Vùng an toàn" khi ở thành mà cờ PK đang bật
+var killer_lbl: Label  # màn tử trận: ai hạ gục mình
 var map_btn: Button
 
 var _atk_held := false
@@ -152,12 +155,24 @@ func setup() -> void:
 	hp_btn = _small_btn("Máu", Pal.UI_HP, _use_potion.bind("hp"))
 	mp_btn = _small_btn("N.lực", Pal.UI_MP, _use_potion.bind("mp"))
 	ride_btn = _small_btn("Cưỡi", Pal.UI_GOLD, func(): Net.send("ride"))
+	pk_btn = _small_btn("PK", Pal.UI_TEXT_DIM, _toggle_pk)
+	pk_btn.tooltip_text = "Bật/tắt PK (đánh người chơi cũng bật PK, ngoài thành)"
+	pk_safe_lbl = UI.label("Vùng an toàn", 14, Pal.UI_GOOD)
+	pk_safe_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	pk_safe_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pk_safe_lbl.add_theme_color_override("font_outline_color", Pal.OUTLINE)
+	pk_safe_lbl.add_theme_constant_override("outline_size", 4)
+	pk_safe_lbl.visible = false
+	root.add_child(pk_safe_lbl)
 
 	respawn_box = PanelContainer.new()
 	var rv := UI.vbox(12)
 	respawn_box.add_child(rv)
 	rv.add_child(UI.title("Bạn đã trọng thương!", 28))
-	rv.add_child(UI.label("Mất 2% kinh nghiệm. Hồi sinh tại thành Trác Quận?", 18))
+	killer_lbl = UI.label("", 18, Pal.UI_HP)
+	killer_lbl.visible = false
+	rv.add_child(killer_lbl)
+	rv.add_child(UI.label("Mất một phần kinh nghiệm. Hồi sinh tại thành Trác Quận?", 18))
 	rv.add_child(UI.btn("Hồi sinh tại thành", func(): Net.send("respawn"), 0, 60))
 	respawn_box.visible = false
 	root.add_child(respawn_box)
@@ -191,6 +206,31 @@ func _atk_down() -> void:
 
 func _atk_up() -> void:
 	_atk_held = false
+
+
+func _toggle_pk() -> void:
+	var on: bool = G.pk().get("on", false) == true
+	if not on and int(G.me.get("lv", 1)) < G.PK_MIN_LV:
+		show_toast("Cần đạt cấp %d để bật PK" % G.PK_MIN_LV, "info")
+		return
+	Net.send("pk_toggle", {"on": not on})
+
+
+## Nút PK: TẮT / đếm ngược khi vừa bật / BẬT (cam), đỏ tên = viền đỏ; ở thành hiện "Vùng an toàn".
+func _update_pk_btn() -> void:
+	var p := G.pk()
+	var on: bool = p.get("on", false) == true
+	var wait := G.pk_ms("ready_ms") if on and p.get("active", false) != true else 0
+	pk_btn.text = "PK"
+	pk_btn.sub = ("%ds" % ceili(wait / 1000.0)) if wait > 0 else ("BẬT" if on else "TẮT")
+	pk_btn.accent = Color(1.0, 0.24, 0.2) if p.get("red", false) == true else (Color(1.0, 0.62, 0.18) if on else Pal.UI_TEXT_DIM)
+	pk_btn.glow = on and wait <= 0
+	pk_btn.held = on
+	pk_btn.dim = not on and int(G.me.get("lv", 1)) < G.PK_MIN_LV
+	var pts := int(p.get("pts", 0))
+	pk_btn.badge = str(pts) if pts > 0 else ""
+	pk_btn.queue_redraw()
+	pk_safe_lbl.visible = on and G.in_town()
 
 
 func _small_btn(t: String, accent: Color, cb: Callable) -> Control:
@@ -287,6 +327,10 @@ func _layout() -> void:
 	hp_btn.position = c + Vector2(-290, 40) - hp_btn.size / 2
 	mp_btn.position = c + Vector2(-290, -50) - mp_btn.size / 2
 	ride_btn.position = c + Vector2(-260, -140) - ride_btn.size / 2
+	pk_btn.size = Vector2(70, 70)
+	pk_btn.position = c + Vector2(-385, -105) - pk_btn.size / 2
+	pk_safe_lbl.size = Vector2(120, 20)
+	pk_safe_lbl.position = pk_btn.position + Vector2(-25, -24)
 	auto_btn.size = Vector2(84, 84)
 	auto_btn.position = c + Vector2(-385, -5) - auto_btn.size / 2
 	respawn_box.position = (vs - Vector2(460, 200)) / 2
@@ -331,6 +375,7 @@ func _process(delta: float) -> void:
 	auto_btn.held = auto.enabled
 	auto_btn.sub = (auto.status if auto.status != "" else "BẬT") if auto.enabled else "TẮT"
 	auto_btn.queue_redraw()
+	_update_pk_btn()
 	var hp_slot := _potion_slot("hp")
 	var mp_slot := _potion_slot("mp")
 	hp_btn.sub = _potion_count(hp_slot)
@@ -388,6 +433,9 @@ func _on_me() -> void:
 	ride_btn.text = "Xuống" if G.me.get("riding", false) else "Cưỡi"
 	ride_btn.queue_redraw()
 	respawn_box.visible = G.me.get("dead", false) == true
+	var kb = G.pk().get("killed_by", null)
+	killer_lbl.visible = kb is String and kb != ""
+	killer_lbl.text = "Bạn bị %s hạ gục" % str(kb) if killer_lbl.visible else ""
 	_refresh_tracker()
 
 
@@ -715,8 +763,20 @@ class TargetFrame extends Control:
 		var boss: bool = tv.kind == "m" and G.monster_def(inf.get("mt", "")).get("boss", false)
 		var nm := "%s  Lv%d" % [str(inf.get("n", "")), int(inf.get("lv", 0))]
 		var ny := 24.0 if panel == null else 38.0
+		var ncol: Color = Pal.FX_FIRE[1] if boss else Pal.UI_TEXT
+		if tv.kind == "p":
+			# PK: đỏ tên / bật PK (cam) + có đánh được không
+			if inf.get("red", false) == true:
+				ncol = Color(1.0, 0.24, 0.2)
+				nm += "  [Đỏ tên]"
+			elif inf.get("pk", false) == true:
+				ncol = Color(1.0, 0.62, 0.18)
+				nm += "  [PK]"
+			if G.world.pk_can_attack(tv.id):
+				ncol = ncol.lightened(0.15)
+				nm = "» " + nm + " «"
 		draw_string_outline(G.font, Vector2(0, ny), nm, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, 4, Pal.OUTLINE)
-		draw_string(G.font, Vector2(0, ny), nm, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, Pal.FX_FIRE[1] if boss else Pal.UI_TEXT)
+		draw_string(G.font, Vector2(0, ny), nm, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, ncol)
 		var hp := float(inf.get("hp", 0))
 		var mhp: float = max(1.0, float(inf.get("mhp", 1)))
 		var br := Rect2(12, 36, size.x - 24, 16)

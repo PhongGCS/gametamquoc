@@ -887,7 +887,7 @@ func _tap(wp: Vector2) -> void:
 	if best != null:
 		set_target(best)
 		# chạm quái = tìm đường tới và đánh thường (cast() tự đi tới khi ngoài tầm)
-		if entities[best].kind == "m" and not G.me.get("dead", false):
+		if (entities[best].kind == "m" or pk_can_attack(best)) and not G.me.get("dead", false):
 			var b: String = G.basic_skill()
 			if b != "":
 				cast(b)
@@ -931,6 +931,14 @@ func _update_target_mark() -> void:
 		entities[id].selected = (id == target_id)
 
 
+## PK: có thể đánh người chơi `id`? (cả hai bật PK và đã hiệu lực, ngoài thành Trác Quận) — server vẫn quyết định.
+func pk_can_attack(id: int) -> bool:
+	var ev = entities.get(id)
+	if ev == null or ev.kind != "p" or id == G.my_id or ev.anim == "dead":
+		return false
+	return G.pk_active() and ev.info.get("pk", false) == true and not G.in_town()
+
+
 func _nearest_monster(max_d: float):
 	var best = null
 	var bd := max_d
@@ -967,6 +975,13 @@ func cast(skill_id: String) -> bool:
 		_after_cast(skill_id, sd, null)
 		return true
 	var tv = target_view()
+	if tv != null and tv.kind == "p" and not pk_can_attack(target_id):
+		# đang chọn người chơi không đánh được (bạn / chưa bật PK / vùng an toàn): đánh quái gần nhất,
+		# không có quái thì vẫn gửi để server trả lý do (pvp_off / safe_zone)
+		var mid = _nearest_monster(max(rng + 260.0, 420.0))
+		if mid != null:
+			set_target(mid)
+			tv = target_view()
 	if tv == null:
 		var nid = _nearest_monster(max(rng + 260.0, 420.0))
 		if nid != null:

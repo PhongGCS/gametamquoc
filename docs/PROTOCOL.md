@@ -112,11 +112,12 @@ Bố cục trực quan: `docs/map_layout_<map_id>.svg` / `.png` cho từng map (
 |---|---|---|
 | `login` | `name, pass, cls?, gender?` | Tên chưa có → tạo nhân vật mới với `cls` và `gender` (`"nam"`/`"nu"`, mặc định `"nam"`). Có rồi → kiểm tra mật khẩu. |
 | `input` | `dx, dy` | Vector joystick, đã normalize hoặc 0. Gửi khi thay đổi. Chạm-để-đi cũng chỉ gửi `input` (hướng tới waypoint kế tiếp) — server trượt dọc vật cản, không tin toạ độ client. |
-| `cast` | `skill, target?` (entity id), `x?, y?`, `req?` | Dùng kỹ năng. Không có target → server tự chọn quái gần nhất trong tầm. `target` là quái còn sống cùng bản sao nhưng ngoài tầm (`range+40`) → từ chối `range`. Có `req` (số bất kỳ) → server trả `cast_res` thay cho `toast`. Tối đa 8 lệnh `cast`/giây/người (thừa → `rate`). Bị từ chối thì **không** trừ nội lực, **không** tính hồi chiêu. |
+| `cast` | `skill, target?` (entity id), `x?, y?`, `req?` | Dùng kỹ năng. Không có target → server tự chọn quái gần nhất trong tầm (**không bao giờ** chọn người chơi). `target` là người chơi → chỉ hợp lệ khi cả hai bật PK đã hiệu lực và không ở vùng an toàn (không thì `pvp_off` / `safe_zone`, không tự đổi mục tiêu). `target` là quái còn sống cùng bản sao nhưng ngoài tầm (`range+40`) → từ chối `range`. Có `req` (số bất kỳ) → server trả `cast_res` thay cho `toast`. Tối đa 8 lệnh `cast`/giây/người (thừa → `rate`). Bị từ chối thì **không** trừ nội lực, **không** tính hồi chiêu. |
 | `skill_bar_set` | `order?, auto?, mode?` | Cấu hình thanh kỹ năng: `order` = hoán vị đủ 4 kỹ năng (không phải đòn thường) của hệ, `auto` = `{skill_id: bool}`, `mode` ∈ `nearest|lowest_hp|keep|in_range`. Sai → bỏ qua + `toast`. Lưu theo nhân vật, trả lại trong `me.skill_bar`. |
 | `use` | `slot` | Dùng item ở túi (consumable) hoặc mặc trang bị / chọn thú cưỡi. |
 | `unequip` | `slot` | slot ∈ weapon/armor/helmet/boots/ring/mount |
 | `drop` | `slot, qty` | Huỷ item |
+| `pk_toggle` | `on` (bool; thiếu → đảo trạng thái) | Bật/tắt cờ PK. Bật: cần cấp ≥ 10, hiệu lực sau 5 s. Tắt: chỉ khi đã 30 s không gây/nhận sát thương PvP. Trả `pk_res` + `toast`. |
 | `ride` | — | Bật/tắt cưỡi thú (cần đã trang bị mount, không trong combat 3s) |
 | `respawn` | — | Hồi sinh ở quảng trường thành Trác Quận khi chết (đang ở map khác → kèm `map_change`) |
 | `gather` | `node` | Bắt đầu khai thác node (đứng ≤ 80px). Di chuyển sẽ huỷ. |
@@ -175,7 +176,7 @@ khi đổi map và khi `channel_list`. `list` liệt kê mọi số kênh đang 
 ### `me` — trạng thái người chơi, tối đa 5 lần/giây
 Hai dạng:
 - **Đầy đủ** (khi túi đồ / trang bị / nhiệm vụ / kỹ năng / bang... đổi): như dưới.
-- **Một phần** `{t:"me", partial:true, lv, exp, exp_next, gold, hp, mhp, mp, mmp, stats, power, sp, cds, riding, buffs, dead, gathering, x, y, ch, map}`
+- **Một phần** `{t:"me", partial:true, lv, exp, exp_next, gold, hp, mhp, mp, mmp, stats, power, sp, cds, riding, buffs, dead, gathering, pk, x, y, ch, map}`
   (khi chỉ máu / nội lực / exp / hồi chiêu đổi) → client **gộp** các khoá vào `me` hiện có.
 ```jsonc
 {t:"me", id, name, cls, gender, lv, exp, exp_next, gold, hp, mhp, mp, mmp,
@@ -192,6 +193,7 @@ Hai dạng:
  guild: null | "Tên bang",
  buffs:[ {skill, ms} ],
  dead:false, gathering: null | {node, ms, total},
+ pk:{ on, active, ready_ms, lock_ms, pts, red, killed_by:null|"Tên" },  // PK: cờ, đếm ngược bật, khoá tắt (giao tranh), điểm PK, đỏ tên, ai hạ mình (xoá khi hồi sinh)
  x, y,                                              // số nguyên, toạ độ trong map hiện tại
  ch: 1,                                             // kênh hiện tại (trong map hiện tại)
  map: "trac_quan" }                                 // id map đang đứng
@@ -205,7 +207,7 @@ Thông tin **tĩnh** và **động** gửi riêng; chỉ gửi phần **đã đ�
 Luôn đến **trước** `snap` cùng tick.
 ```jsonc
 {t:"ent", e:[
-  {id, k:"p", n:"Tên", lv, c:"chien|muu|cung", s:"nam|nu", m:null|"ngua_nau", g:null|"Tên bang"},
+  {id, k:"p", n:"Tên", lv, c:"chien|muu|cung", s:"nam|nu", m:null|"ngua_nau", g:null|"Tên bang", pk:false, red:false},   // pk = cờ PK đang hiệu lực (tên cam), red = đỏ tên
   {id, k:"m", n:"Sói Xám", lv, mt:"soi_xam"}
 ]}
 ```
@@ -233,7 +235,8 @@ của server; id quái là duy nhất trên toàn server). `snap.nodes` dùng id
 | t | Fields |
 |---|---|
 | `toast` | `msg, kind:"info|good|bad"` — thông báo nổi |
-| `cast_res` | Trả lời `cast` có `req`: `{req, skill, ok:true, cd:<ms hồi chiêu>, mp:<nội lực còn>}` hoặc `{req, skill, ok:false, reason, msg, ms}` — `reason` ∈ `unknown|dead|locked|cooldown|mp|no_target|range|rate`; `ms` = hồi chiêu còn lại khi `cooldown`. |
+| `cast_res` | Trả lời `cast` có `req`: `{req, skill, ok:true, cd:<ms hồi chiêu>, mp:<nội lực còn>}` hoặc `{req, skill, ok:false, reason, msg, ms}` — `reason` ∈ `unknown|dead|locked|cooldown|mp|no_target|range|rate|pvp_off|safe_zone`; `ms` = hồi chiêu còn lại khi `cooldown`. |
+| `pk_res` | Trả lời `pk_toggle`: `{ok, on, msg, ms, reason?}` — `reason` ∈ `level` (cấp < 10) `|combat` (đang giao tranh, `ms` = còn khoá); ok khi bật → `ms` = đếm ngược 5 s |
 | `loot` | `items:[[item_id, qty]], gold` — vật phẩm nhặt được |
 | `npc_open` | `npc` — mở bảng NPC |
 | `market` | `listings:[ {id, seller, item:{item,qty,plus}, price} ], mine:[...]` |
@@ -248,6 +251,10 @@ của server; id quái là duy nhất trên toàn server). `snap.nodes` dùng id
 - Combat: đánh/bị đánh → `in_combat` 4s → tự xuống ngựa, không lên ngựa được.
 - Sát thương = `atk*mult*(1+0.12*(skill_lv-1))*rand(0.9..1.1) - def*0.6`, tối thiểu 1, chí mạng ×1.8.
 - Chết: mất 2% exp hiện tại, nút hồi sinh → về quảng trường thành Trác Quận (`spawn` của map `trac_quan`) đầy máu.
+- PK (pk.rs): chỉ hai người **cùng** bật cờ PK (đã qua 5 s) mới gây sát thương cho nhau (đòn thường, kỹ năng, AOE), sát thương PvP ×60%;
+  toàn bộ map `trac_quan` + vùng an toàn = không PvP. Bang hội không ảnh hưởng. Hạ người không đỏ tên → +1 điểm PK; ≥ 3 điểm = đỏ tên;
+  giảm 1 điểm / 10 phút online. Chết bởi người chơi: mất 2% exp cấp hiện tại (không tụt cấp, không rơi đồ); đỏ tên chết (bởi bất kỳ gì): 5%.
+  Thông báo "X đã hạ gục Y" ở kênh Gần quanh nạn nhân + toast cho hai bên. Cờ + điểm PK lưu trong save nhân vật.
 - Hồi phục ngoài combat: 2% máu/s, 3% nội lực/s.
 - Vùng an toàn (chỉ trong thành Trác Quận): quái không vào, không bị tấn công.
 - Cổng: đứng trong `portal.rect` (không chết, hết hồi cổng 1,5s) → `map_change`. Quái đang đuổi theo thì bỏ về.

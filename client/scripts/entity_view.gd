@@ -645,6 +645,10 @@ func _draw_wolf(sm: float) -> void:  # cao ~60, dài ~90
 
 # ------------------------------------------------------------------ chữ trên đầu
 
+const PK_ORANGE := Color(1.0, 0.62, 0.18)
+const PK_RED := Color(1.0, 0.24, 0.2)
+
+
 func _draw_overhead(height: float, dead: bool) -> void:
 	var top := -height - 10
 	var name := str(info.get("n", ""))
@@ -667,9 +671,16 @@ func _draw_overhead(height: float, dead: bool) -> void:
 	elif kind == "m":
 		boss = G.monster_def(info.get("mt", "")).get("boss", false)
 		col = Pal.FX_FIRE[1] if boss else Pal.UI_TEXT
+	# PK: cờ PK bật = cam, đỏ tên (điểm PK ≥ 3) = đỏ, kèm biểu tượng hình thoi cạnh tên
+	var pk_on: bool = kind == "p" and info.get("pk", false) == true
+	var red: bool = kind == "p" and info.get("red", false) == true
+	if red:
+		col = PK_RED
+	elif pk_on:
+		col = PK_ORANGE
 	var label := name if lv <= 0 else "%s  Lv%d" % [name, lv]
 	var y := top
-	if not show_name and kind == "p" and not is_me:
+	if not show_name and kind == "p" and not is_me and not (pk_on or red):
 		label = ""
 	var g = info.get("g", null)
 	if kind == "p" and g is String and g != "" and label != "":
@@ -677,6 +688,13 @@ func _draw_overhead(height: float, dead: bool) -> void:
 		y -= 16
 	if label != "":
 		_text(Vector2(0, y - 4), label, 16 if boss else 15, col)
+		if pk_on or red:
+			var lw: float = G.font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+			var c := Vector2(-lw / 2 - 12, y - 9)
+			var dia := PackedVector2Array([c + Vector2(0, -7), c + Vector2(6, 0), c + Vector2(0, 7), c + Vector2(-6, 0)])
+			draw_colored_polygon(dia, col)
+			dia.append(dia[0])
+			draw_polyline(dia, Pal.OUTLINE, 2.0)
 	var mhp := float(info.get("mhp", 0))
 	if mhp > 0 and (kind == "m" or float(info.get("hp", mhp)) < mhp or is_me):
 		var w := 90.0 if boss else 56.0

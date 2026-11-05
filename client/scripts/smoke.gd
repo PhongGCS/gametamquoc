@@ -71,6 +71,24 @@ func run(m) -> void:
 		"members": [{"name": "TuongQuan", "rank": "leader", "contrib": 100, "online": true, "lv": 6}, {"name": "B", "rank": "member", "contrib": 5, "online": false, "lv": 3}],
 		"applicants": ["C"]})
 	_emit({"t": "guild_list", "list": [{"name": "Đào Viên", "lv": 2, "members": 2, "leader": "TuongQuan"}]})
+	# PK: nút PK (đếm ngược), tên cam/đỏ, khung mục tiêu, thành Trác Quận = không đánh được người, AUTO chỉ đánh quái
+	G.hud._update_pk_btn()
+	assert(G.hud.pk_btn.sub.ends_with("s"), "pk countdown")
+	var pkme := FakeData.me("chien")
+	pkme["pk"] = {"on": true, "active": true, "ready_ms": 0, "lock_ms": 20000, "pts": 3, "red": true, "killed_by": "QuanSu"}
+	_emit(pkme)
+	G.hud._update_pk_btn()
+	assert(G.hud.pk_btn.sub == "BẬT" and G.hud.pk_safe_lbl.visible, "pk on + safe zone label")
+	if w.entities.has(2):
+		w.set_target(2)
+		assert(not w.pk_can_attack(2), "no PvP in town")
+		G.hud.target_frame.queue_redraw()
+		await _wait(0.1)
+	h2.auto.set_enabled(true)
+	await _wait(0.3)
+	assert(w.target_id == -1 or w.entities[w.target_id].kind == "m", "AUTO targeted a player")
+	h2.auto.set_enabled(false)
+	_emit(FakeData.me("chien"))
 	# kỹ năng + chạm
 	w.cast("c_basic")
 	w.cast("c_2")
