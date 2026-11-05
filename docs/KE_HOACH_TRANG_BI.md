@@ -11,7 +11,8 @@ Tài liệu nguồn: `STYLE_GUIDE.md` (bảng màu §6, kiểm tra §10), `PROMP
 > - Đợt này chỉ cần **4 phẩm P1–P4**: P1 gồm cấp 10, 20; P2 gồm 30, 40, 50; P3 gồm 60, 70, 80; P4 gồm 90, 100.
 > - Đồ cấp 1 hiện có giữ làm đồ tân thủ.
 > - Bậc 110 cùng P5, P6 để **đợt 2**.
-> - Ước tính credit đợt 1: **≈ 1.030** (xem §3).
+> - Ước tính credit đợt 1: **≈ 1.230** (xem §3).
+> - Có **10 ô trang bị**: vũ khí, mũ, giáp, giày, nhẫn, dây chuyền, cùng 4 ô mới là **áo choàng** (hiện trên nhân vật), **bao tay**, **đai lưng**, **ngọc bội**.
 
 ---
 
@@ -52,6 +53,10 @@ Riêng **đồ cấp 170 (cuối P6)** là **Huyền thoại**: màu `#FF9A2E`, 
 | Mũ | **Có** | chung nam và nữ (nữ thêm tóc lộ ra, do rig xử lý) |
 | Giày | Không, chỉ có icon | hình giày nằm sẵn trong bộ giáp |
 | Nhẫn, Dây chuyền | Không, chỉ có icon | thêm ô Dây chuyền mới |
+| **Áo choàng** (mới) | **Có** | lớp sau lưng, gắn xương `body`, z thấp nhất; dùng chung 3 hệ và 2 giới, màu theo phẩm; game tự làm tà áo đung đưa khi đi |
+| **Bao tay** (mới) | Không, chỉ có icon | hộ uyển; tăng công và chí mạng |
+| **Đai lưng** (mới) | Không, chỉ có icon | tăng máu và phòng thủ |
+| **Ngọc bội** (mới) | Không, chỉ có icon | ngọc đeo hông kiểu Hán; tăng nội lực và kháng; dùng chung 3 hệ |
 | Thú cưỡi | đã có | giữ nguyên |
 
 ### 1.5 Vũ khí: 2 loại mỗi hệ (khớp `KE_HOACH_GD2.md`)
@@ -92,10 +97,19 @@ Cách làm: **vẽ lại ảnh gốc của hero đang mặc bộ giáp**, giữ 
 - Kèm **`hand_anchor.json`**: vị trí và góc bàn tay của từng frame, từng hướng, từng hệ, lấy từ xương `weapon` trong rig, để game gắn đúng mọi vũ khí cùng loại.
 - `grip_frac` và `height_frac` của mỗi loại ghi vào cùng file JSON.
 
+### 2.2b Áo choàng: lớp riêng
+- 6 phẩm × 3 hướng (down / side / up) = **18 lớp** (đợt 1 gồm P1–P4 nên chỉ cần **12**).
+- Dùng chung cho mọi hệ và giới.
+- Vẽ đúng khung người hero hiện tại để khớp vai; phần vai bị giáp che.
+- File: `cape_p<1-6>_<hướng>.png`. Ghi vào `art/gear/cape_anchor.json` điểm neo ở vai và z (sau `torso`).
+- Icon áo choàng cắt từ hướng `down`.
+
 ### 2.3 Icon: dùng trong túi đồ, cửa hàng, chợ (64×64)
 Mỗi phẩm và mỗi hệ có 6 icon: vũ khí A, vũ khí B, giáp, mũ, giày, nhẫn.
 - Chỉ dây chuyền dùng chung cho cả 3 hệ, mỗi phẩm 1 icon.
 - Số lượng: 6 phẩm × 3 hệ × 6 + 6 = **114 icon**.
+- **Thêm cho 4 ô mới:** bao tay và đai lưng theo hệ, ngọc bội dùng chung, áo choàng cắt từ 2.2b. Mỗi phẩm thêm 3 + 3 + 1 = 7 icon phải tạo, tổng **42 icon**.
+  - File: `icon_gloves_<hệ>_p<n>.png`, `icon_belt_<hệ>_p<n>.png`, `icon_jade_p<n>.png`, `icon_cape_p<n>.png`.
 - **Icon vũ khí, giáp và mũ cắt thẳng từ ảnh ở 2.1 và 2.2, không tạo ảnh mới.** Chỉ giày, nhẫn và dây chuyền phải tạo, theo **lưới 3×3 trên 1 ảnh** (9 icon/ảnh).
 - File: `icon_<slot>_<hệ>_p<1-6>.png`; riêng dây chuyền là `icon_neck_p<1-6>.png`.
 - Không vẽ khung độ hiếm vào icon, vì `item_slot.gd` tự vẽ khung.
@@ -119,7 +133,9 @@ Giá thật đo từ nhật ký: **nano-banana 3 credit/ảnh**, **nano-banana-p
 | Giáp + mũ: 72 ảnh gốc | 72 × 9 × 1,3 + 24 × 3 ≈ **910** |
 | Vũ khí: 24 cái (6 ảnh) | ≈ **100** |
 | Icon giày / nhẫn / dây chuyền: 28 icon | ≈ **20** |
-| **Cộng** | **≈ 1.030** |
+| Áo choàng: 12 lớp (P1–P4 × 3 hướng) | 12 × 9 × 1,3 + 12 × 3 ≈ **175** |
+| Icon bao tay / đai lưng / ngọc bội: 28 icon | ≈ **25** |
+| **Cộng** | **≈ 1.230** |
 
 Hiện còn khoảng **258 credit** (giữ 200 làm dự phòng), nên **phải nạp thêm**. Một tháng gói Studio (4.000–5.500 credit) đủ cho cả hệ đồ và còn dư cho giai đoạn 2.
 
@@ -136,8 +152,9 @@ Hiện còn khoảng **258 credit** (giữ 200 làm dự phòng), nên **phải 
 2. **M1 – Vũ khí P1–P4:** 24 vũ khí và `hand_anchor.json` cho cả 3 hệ. Phần này rẻ, và nhìn thấy ngay trên nhân vật.
 3. **M2 – Giáp P1, P2:** đủ 3 hệ × 2 giới. Đây là đồ người chơi mới thấy nhiều nhất.
 4. **M3 – Giáp P3, P4.**
-5. **M4 – Icon còn lại của P1–P4:** giày, nhẫn, dây chuyền.
-6. *(Đợt 2, sau này)* P5, P6, bao gồm vũ khí, giáp, mũ và icon.
+5. **M4 – Áo choàng P1–P4:** 12 lớp, kèm `cape_anchor.json`.
+6. **M5 – Icon còn lại của P1–P4:** giày, nhẫn, dây chuyền, bao tay, đai lưng, ngọc bội.
+7. *(Đợt 2, sau này)* P5, P6, bao gồm vũ khí, giáp, mũ, áo choàng và icon.
 
 Sau mỗi mốc:
 - chỉ chép **ảnh 1x** vào `client/assets/sprites/` và cập nhật `sprites.json`;
@@ -148,10 +165,11 @@ Không commit ảnh nặng (`work/`, `raw/`, `@2x`).
 
 ## 5. Phần lập trình (không thuộc agent Meshy)
 - **Server:**
-  - Sinh bảng đồ 18 bậc × 3 hệ × 8 loại (vũ khí A/B, giáp, mũ, giày, nhẫn, dây chuyền) bằng công thức chỉ số theo cấp.
+  - Sinh bảng đồ 18 bậc × 3 hệ × 12 loại (vũ khí A/B, mũ, giáp, giày, nhẫn, dây chuyền, áo choàng, bao tay, đai lưng, ngọc bội) bằng công thức chỉ số theo cấp.
+  - `EQUIP_SLOTS` thêm `neck, cape, gloves, belt, jade`.
   - Giữ ID đồ cũ (đổi tên hiển thị nếu cần).
   - Rơi đồ theo map/cấp quái; thợ rèn ghép lên bậc.
-- **Snapshot entity:** thêm `gear: {w: "<loai>_p<n>", a: <p>, h: <p>, r: <độ hiếm>}` để mọi người chơi nhìn thấy đồ của nhau.
+- **Snapshot entity:** thêm `gear: {w: "<loai>_p<n>", a: <p>, h: <p>, c: <p áo choàng>, r: <độ hiếm>}` để mọi người chơi nhìn thấy đồ của nhau.
 - **Client:**
   - Chọn sheet `hero_<hệ>_<giới>_p<a>` theo phẩm giáp, chồng lớp mũ `helm_*`.
   - Gắn vũ khí theo `hand_anchor.json`.
