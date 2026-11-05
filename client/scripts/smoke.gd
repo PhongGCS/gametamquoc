@@ -16,7 +16,7 @@ func _wait(sec: float) -> void:
 func run(m) -> void:
 	main = m
 	print("SMOKE start")
-	_emit({"t": "welcome", "id": 1, "defs": FakeData.defs(), "map": FakeData.map()})
+	_emit({"t": "welcome", "id": 1, "defs": FakeData.defs(), "map": FakeData.map(), "maps": FakeData.maps()})
 	await _wait(0.1)
 	for cls in ["chien"]:
 		_emit(FakeData.me(cls))
@@ -54,7 +54,7 @@ func run(m) -> void:
 	await _wait(0.4)
 	# mọi cửa sổ
 	var hud = G.hud
-	for p in ["inventory", "skills", "quests", "chat", "market", "guild"]:
+	for p in ["inventory", "skills", "quests", "chat", "market", "guild", "channels", "worldmap"]:
 		hud.open_panel(p)
 		await _wait(0.15)
 	for n in G.npcs():
@@ -88,6 +88,15 @@ func run(m) -> void:
 	hud.open_panel("guild")
 	await _wait(0.2)
 	hud.close_panel()
+	# sang bản đồ khác qua cổng
+	var m2 := FakeData.map()
+	m2["id"] = "rung_dong"
+	m2["name"] = "Rừng Đông"
+	m2["safe"] = [0, 0, 0, 0]
+	_emit({"t": "map_change", "map": m2, "x": 230, "y": 1200, "ch": 1})
+	_emit(FakeData.snap(0.0))
+	await _wait(0.8)
+	assert(G.map_id() == "rung_dong" and w.npc_views.is_empty(), "map_change not applied")
 	# lớp khác
 	_emit(FakeData.me("muu"))
 	await _wait(0.2)

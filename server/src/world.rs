@@ -3,7 +3,7 @@
 use crate::combat::Monster;
 use crate::grid::{fnv, Grid};
 use crate::player::BYTES_OUT;
-use crate::data::{Data, EQUIP_SLOTS};
+use crate::data::{Data, MapDef, EQUIP_SLOTS};
 use crate::items;
 use crate::player::{Player, PlayerSave, Stack};
 use crate::save;
@@ -32,9 +32,16 @@ pub const WAKE_R: f32 = 1500.0;
 /// Rate limit for `me` updates (ticks): 4 → 5Hz.
 pub const ME_EVERY: u64 = 4;
 pub const CHAT_CD_MS: u64 = 1500;
+/// After a map change portals are ignored this long (no bouncing back).
+pub const PORTAL_CD_MS: u64 = 1500;
 
-/// One instance of the map (kênh). Monsters / nodes / fx are per channel; accounts, guilds, market, chat are global.
+/// One instance = (map, channel number). Monsters / nodes / fx are per instance; accounts, guilds, market, chat are global.
+/// A player's channel number carries over when walking through a portal.
 pub struct Channel {
+    /// Index into `Data.maps`.
+    pub map: usize,
+    /// Channel number (0-based; shown to players as num+1).
+    pub num: usize,
     pub monsters: Vec<Monster>,
     pub nodes: Vec<NodeState>,
     pub pgrid: Grid,
@@ -67,10 +74,14 @@ pub struct World {
     pub conn_player: HashMap<u64, u32>,
     pub players: HashMap<u32, Player>,
     pub names: HashMap<String, u32>,
+    /// All instances; `Player.ch` and monster eids index into this.
     pub chans: Vec<Channel>,
+    /// (map, channel number) -> instance index.
+    pub inst: HashMap<(usize, usize), usize>,
+    /// Per-instance player cap.
     pub cap: usize,
-    /// Static grid of node indices (nodes never move).
-    pub ngrid: Grid,
+    /// Static grid of node indices per map (nodes never move).
+    pub ngrids: Vec<Grid>,
     pub guilds: Vec<Guild>,
     pub market: MarketState,
     pub next_eid: u32,
@@ -113,10 +124,17 @@ impl World {
         let gf: GuildsFile = save::load_json(&Path::new(&data_dir).join("guilds.json"));
         let market: MarketState = save::load_json(&Path::new(&data_dir).join("market.json"));
         let cap = std::env::var("CHANNEL_CAP").ok().and_then(|v| v.parse().ok()).unwrap_or(150usize).max(1);
-        let mut ngrid = Grid::new(data.map.w, data.map.h);
-        for (i, n) in data.map.nodes.iter().enumerate() {
-            ngrid.insert(n.x, n.y, i as u32);
-        }
+        let ngrids: Vec<Grid> = data
+            .maps
+            .iter()
+            .map(|m| {
+                let mut g = Grid::new(m.w, m.h);
+                for (i, n) in m.nodes.iter().enumerate() {
+                    g.insert(n.x, n.y, i as u32);
+                }
+                g
+            })
+            .collect();
         let mut w = World {
             data,
             data_dir,
@@ -125,8 +143,9 @@ impl World {
             players: HashMap::new(),
             names: HashMap::new(),
             chans: vec![],
+            inst: HashMap::new(),
             cap,
-            ngrid,
+            ngrids,
             guilds: gf.guilds,
             market,
             next_eid: 1,
@@ -137,14 +156,30 @@ impl World {
             perf: Perf::default(),
             perf_t: Instant::now(),
         };
-        w.add_channel();
+        for mi in 0..data.maps.len() {
+            w.add_channel(mi, 0);
+        }
+        for m in &data.maps {
+            let mons: u32 = m.spawns.iter().map(|s| s.count).sum();
+            let rare = m.nodes.iter().filter(|n| data.node_kinds.get(&n.kind).map(|k| k.rare).unwrap_or(false)).count();
+            let to: Vec<&str> = m.portals.iter().map(|p| p.to.as_str()).collect();
+            println!(
+                "[world] map {:<15} {:<22} {}×{} — cấp {}–{}, {} quái/kênh, {} điểm khai thác ({} quý), cổng → {}",
+                m.id,
+                m.name,
+                m.w,
+                m.h,
+                m.lv_range.0,
+                m.lv_range.1,
+                mons,
+                m.nodes.len(),
+                rare,
+                to.join(", ")
+            );
+        }
         println!(
-            "[world] map {} {}×{} — {} quái/kênh, {} điểm khai thác, kênh tối đa {} người, {} bang, {} tin chợ",
-            data.map.name,
-            data.map.w,
-            data.map.h,
-            w.chans[0].monsters.len(),
-            data.map.nodes.len(),
+            "[world] {} map, mỗi kênh tối đa {} người/map, {} bang, {} tin chợ",
+            data.maps.len(),
             w.cap,
             w.guilds.len(),
             w.market.listings.len()
@@ -152,28 +187,49 @@ impl World {
         w
     }
 
-    pub fn add_channel(&mut self) -> usize {
+    /// Map of an instance.
+    pub fn map_of(&self, inst: usize) -> &'static MapDef {
+        let data: &'static Data = self.data;
+        &data.maps[self.chans[inst].map]
+    }
+
+    /// Opens the instance (map, channel number `num`).
+    pub fn add_channel(&mut self, map: usize, num: usize) -> usize {
         let data = self.data;
-        let ch = self.chans.len();
-        let monsters = self.new_monsters(ch);
-        let g = Grid::new(data.map.w, data.map.h);
+        let m = &data.maps[map];
+        let inst = self.chans.len();
+        let monsters = self.new_monsters(inst, map);
+        let g = Grid::new(m.w, m.h);
         let cells = g.cells.len();
         self.chans.push(Channel {
+            map,
+            num,
             monsters,
-            nodes: data
-                .map
-                .nodes
-                .iter()
-                .map(|n| NodeState { charges: data.node_kinds[&n.kind].charges, respawn_at: 0 })
-                .collect(),
-            pgrid: Grid::new(data.map.w, data.map.h),
+            nodes: m.nodes.iter().map(|n| NodeState { charges: data.node_kinds[&n.kind].charges, respawn_at: 0 }).collect(),
+            pgrid: Grid::new(m.w, m.h),
             mgrid: g,
             active: vec![false; cells],
             players: vec![],
             fx: vec![],
         });
-        println!("[world] mở kênh {}", ch + 1);
-        ch
+        self.inst.insert((map, num), inst);
+        if inst >= data.maps.len() {
+            println!("[world] mở {} kênh {}", m.name, num + 1);
+        }
+        inst
+    }
+
+    /// Instance of (map, channel number), created on first use.
+    pub fn instance(&mut self, map: usize, num: usize) -> usize {
+        match self.inst.get(&(map, num)) {
+            Some(&i) => i,
+            None => self.add_channel(map, num),
+        }
+    }
+
+    /// Number of channel numbers in use (over all maps).
+    fn chan_nums(&self) -> usize {
+        self.chans.iter().map(|c| c.num + 1).max().unwrap_or(1)
     }
 
     pub fn chan_counts(&self) -> Vec<usize> {
@@ -184,20 +240,75 @@ impl World {
         c
     }
 
-    pub fn channels_json(&self, cur: usize) -> Value {
+    /// Channel list of the instance's map (every channel number in use anywhere; count 0 = not opened yet).
+    pub fn channels_json(&self, inst: usize) -> Value {
         let counts = self.chan_counts();
-        let list: Vec<Value> =
-            counts.iter().enumerate().map(|(i, n)| json!({"id": i + 1, "count": n, "cap": self.cap})).collect();
-        json!({"t": "channels", "cur": cur + 1, "list": list})
+        let map = self.chans[inst].map;
+        let list: Vec<Value> = (0..self.chan_nums())
+            .map(|n| {
+                let c = self.inst.get(&(map, n)).map(|&i| counts[i]).unwrap_or(0);
+                json!({"id": n + 1, "count": c, "cap": self.cap})
+            })
+            .collect();
+        json!({"t": "channels", "cur": self.chans[inst].num + 1, "map": self.data.maps[map].id, "list": list})
     }
 
-    /// Least-full channel with room; opens a new one when all are full.
-    fn pick_channel(&mut self) -> usize {
+    /// Least-full open channel of `map` with room; otherwise the first channel number that is free / not opened.
+    fn pick_channel(&mut self, map: usize) -> usize {
         let counts = self.chan_counts();
-        let best = counts.iter().enumerate().filter(|(_, n)| **n < self.cap).min_by_key(|(_, n)| **n).map(|(i, _)| i);
-        match best {
-            Some(i) => i,
-            None => self.add_channel(),
+        let best = self
+            .chans
+            .iter()
+            .enumerate()
+            .filter(|(i, c)| c.map == map && counts[*i] < self.cap)
+            .min_by_key(|(i, c)| (counts[*i], c.num))
+            .map(|(i, _)| i);
+        if let Some(i) = best {
+            return i;
+        }
+        let mut n = 0;
+        while self.inst.contains_key(&(map, n)) {
+            n += 1;
+        }
+        self.add_channel(map, n)
+    }
+
+    /// Moves a player to `map` at (x,y) — portals and respawn. Keeps the channel number when that instance has room,
+    /// otherwise picks another channel of the destination map and tells the player.
+    pub fn transfer(&mut self, eid: u32, map: usize, x: f32, y: f32) {
+        let now = self.now;
+        let data = self.data;
+        let Some(from) = self.players.get(&eid).map(|p| p.ch) else { return };
+        let num = self.chans[from].num;
+        for m in self.chans[from].monsters.iter_mut() {
+            if m.target == Some(eid) {
+                m.target = None;
+                m.returning = true;
+            }
+        }
+        let counts = self.chan_counts();
+        let full = self.inst.get(&(map, num)).map(|&i| counts[i] >= self.cap).unwrap_or(false);
+        let to = if full { self.pick_channel(map) } else { self.instance(map, num) };
+        let new_num = self.chans[to].num;
+        let md = &data.maps[map];
+        let p = self.players.get_mut(&eid).unwrap();
+        p.ch = to;
+        p.s.map = md.id.clone();
+        p.s.x = x;
+        p.s.y = y;
+        p.known.clear();
+        p.gathering = None;
+        p.portal_cd = now + PORTAL_CD_MS;
+        p.dirty = true;
+        p.send(&json!({"t": "map_change", "map": data.map_json[map], "x": x.round(), "y": y.round(), "ch": new_num + 1}));
+        if full {
+            p.toast(&format!("Kênh {} của {} đã đầy — chuyển sang kênh {}", num + 1, md.name, new_num + 1), "info");
+        }
+        let cj = self.channels_json(to);
+        let p = &self.players[&eid];
+        p.send(&cj);
+        if self.players.len() <= 20 {
+            println!("[map] {} → {} (kênh {})", p.s.name, md.id, new_num + 1);
         }
     }
 
@@ -205,11 +316,12 @@ impl World {
         let now = self.now;
         let Some(target) = vu(v, "ch").map(|c| c as usize) else { return };
         let Some(p) = self.players.get(&eid) else { return };
-        if target == 0 || target > self.chans.len() {
+        if target == 0 || target > self.chan_nums() {
             return p.toast("Kênh không tồn tại", "bad");
         }
-        let to = target - 1;
-        if to == p.ch {
+        let (map, cur_num) = (self.chans[p.ch].map, self.chans[p.ch].num);
+        let num = target - 1;
+        if num == cur_num {
             return p.toast("Bạn đang ở kênh này", "info");
         }
         if p.dead {
@@ -218,10 +330,11 @@ impl World {
         if p.in_combat(now) {
             return p.toast("Đang chiến đấu, không thể đổi kênh", "bad");
         }
-        if self.chan_counts()[to] >= self.cap {
+        if self.inst.get(&(map, num)).map(|&i| self.chan_counts()[i] >= self.cap).unwrap_or(false) {
             return p.toast("Kênh đã đầy", "bad");
         }
         let from = p.ch;
+        let to = self.instance(map, num);
         for m in self.chans[from].monsters.iter_mut() {
             if m.target == Some(eid) {
                 m.target = None;
@@ -236,10 +349,10 @@ impl World {
         p.ch = to;
         p.gathering = None;
         p.dirty = true;
-        p.toast(&format!("Đã chuyển sang kênh {}", to + 1), "good");
+        p.toast(&format!("Đã chuyển sang kênh {}", num + 1), "good");
         let cj = self.channels_json(to);
         self.players[&eid].send(&cj);
-        println!("[channel] {} kênh {} → {}", self.players[&eid].s.name, from + 1, to + 1);
+        println!("[channel] {} ({}) kênh {} → {}", self.players[&eid].s.name, self.data.maps[map].id, cur_num + 1, num + 1);
     }
 
     /// Called by the main loop with the duration of one iteration (events + tick).
@@ -421,8 +534,10 @@ impl World {
                     lv: 1,
                     gold: 100,
                     sp: 1,
-                    x: data.map.spawn.0,
-                    y: data.map.spawn.1,
+                    map: data.maps[0].id.clone(),
+                    map_ver: crate::mapgen::MAP_VER,
+                    x: data.maps[0].spawn.0,
+                    y: data.maps[0].spawn.1,
                     hp: 1e9,
                     mp: 1e9,
                     ..Default::default()
@@ -434,17 +549,24 @@ impl World {
             }
         };
         s.normalize(data);
-        if s.map_ver != crate::mapgen::MAP_VER || data.map.blocked(s.x, s.y, PLAYER_R) {
-            s.map_ver = crate::mapgen::MAP_VER;
-            s.x = data.map.spawn.0;
-            s.y = data.map.spawn.1;
-        }
+        // old layout / unknown map / stuck in a wall → town plaza
+        let mi = match data.map_idx(&s.map) {
+            Some(i) if s.map_ver == crate::mapgen::MAP_VER && !data.maps[i].blocked(s.x, s.y, PLAYER_R) => i,
+            _ => {
+                s.map_ver = crate::mapgen::MAP_VER;
+                s.map = data.maps[0].id.clone();
+                s.x = data.maps[0].spawn.0;
+                s.y = data.maps[0].spawn.1;
+                0
+            }
+        };
         let Some(tx) = self.conns.get(&conn).cloned() else { return };
         let eid = self.next_eid;
         self.next_eid += 1;
-        let ch = self.pick_channel();
+        let ch = self.pick_channel(mi);
         let mut p = Player::new(eid, conn, tx, s);
         p.ch = ch;
+        p.portal_cd = self.now + PORTAL_CD_MS;
         if p.s.hp <= 0.0 {
             p.s.hp = 1.0;
         }
@@ -458,19 +580,21 @@ impl World {
             p.s.mp = p.st.mp;
         }
         let p = &self.players[&eid];
-        p.send(&json!({"t": "welcome", "id": eid, "defs": data.defs_json, "map": data.map_json}));
+        p.send(&json!({"t": "welcome", "id": eid, "defs": data.defs_json, "map": data.map_json[mi], "maps": data.maps_index}));
         let me = self.me_json(p);
         p.send(&me);
         p.send(&self.channels_json(ch));
-        p.toast(&format!("Chào mừng {} đến Trác Quận! (Kênh {})", p.s.name, ch + 1), "info");
+        let num = self.chans[ch].num + 1;
+        p.toast(&format!("Chào mừng {} đến {}! (Kênh {num})", p.s.name, data.maps[mi].name), "info");
         self.players.get_mut(&eid).unwrap().dirty = false;
         self.credit_market(eid);
         if self.players.len() <= 20 || self.players.len() % 50 == 0 {
             println!(
-                "[login] {} ({}) kênh {}{} — online {}",
+                "[login] {} ({}) {} kênh {}{} — online {}",
                 name,
                 cls,
-                ch + 1,
+                data.maps[mi].id,
+                num,
                 if created { " — nhân vật mới" } else { "" },
                 self.players.len()
             );
@@ -542,7 +666,11 @@ impl World {
         let now = self.now;
         let data = self.data;
         let mut finished: Vec<(u32, u32)> = vec![];
+        let mut gates: Vec<(u32, usize, usize)> = vec![]; // (player, map, portal idx)
+        let chans = &self.chans;
         for p in self.players.values_mut() {
+            let mi = chans[p.ch].map;
+            let map = &data.maps[mi];
             // buffs
             let before = p.buffs.len();
             p.buffs.retain(|b| b.until > now);
@@ -560,11 +688,11 @@ impl World {
             } else {
                 let spd = 200.0 * (1.0 + (p.st.spd + p.mount_spd) / 100.0);
                 let nx = p.s.x + dx * spd * dt;
-                if !data.map.blocked(nx, p.s.y, PLAYER_R) {
+                if !map.blocked(nx, p.s.y, PLAYER_R) {
                     p.s.x = nx;
                 }
                 let ny = p.s.y + dy * spd * dt;
-                if !data.map.blocked(p.s.x, ny, PLAYER_R) {
+                if !map.blocked(p.s.x, ny, PLAYER_R) {
                     p.s.y = ny;
                 }
                 p.moving = true;
@@ -585,6 +713,11 @@ impl World {
                     p.dirty_lite = true;
                 }
             }
+            if !p.dead && now >= p.portal_cd {
+                if let Some(pi) = map.portal_at(p.s.x, p.s.y) {
+                    gates.push((p.eid, mi, pi));
+                }
+            }
             if let Some(g) = &p.gathering {
                 if now >= g.end {
                     finished.push((p.eid, g.node));
@@ -595,6 +728,12 @@ impl World {
         }
         for (eid, node) in finished {
             self.finish_gather(eid, node);
+        }
+        for (eid, mi, pi) in gates {
+            let pt = &data.maps[mi].portals[pi];
+            if let Some(to) = data.map_idx(&pt.to) {
+                self.transfer(eid, to, pt.to_pos.0, pt.to_pos.1);
+            }
         }
     }
 
@@ -632,7 +771,7 @@ impl World {
         let now = self.now;
         let data = self.data;
         for c in self.chans.iter_mut() {
-            for (n, d) in c.nodes.iter_mut().zip(data.map.nodes.iter()) {
+            for (n, d) in c.nodes.iter_mut().zip(data.maps[c.map].nodes.iter()) {
                 if n.charges == 0 && now >= n.respawn_at {
                     n.charges = data.node_kinds[&d.kind].charges;
                 }
@@ -830,9 +969,9 @@ impl World {
                 let mut nodes = String::new();
                 if with_nodes {
                     ids.clear();
-                    self.ngrid.query(px, py, AOI, &mut ids);
+                    self.ngrids[ch.map].query(px, py, AOI, &mut ids);
                     for i in ids.iter() {
-                        let nd = &self.data.map.nodes[*i as usize];
+                        let nd = &self.data.maps[ch.map].nodes[*i as usize];
                         if dist(nd.x, nd.y, px, py) <= AOI {
                             if !nodes.is_empty() {
                                 nodes.push(',');
@@ -896,7 +1035,7 @@ impl World {
             "mp": p.s.mp.round() as i64, "mmp": p.st.mp.round() as i64,
             "stats": p.st.to_json(), "power": p.power(), "sp": p.s.sp, "cds": cds, "riding": p.riding,
             "buffs": buffs, "dead": p.dead, "gathering": gathering,
-            "x": p.s.x.round(), "y": p.s.y.round(), "ch": p.ch + 1,
+            "x": p.s.x.round(), "y": p.s.y.round(), "ch": self.chans[p.ch].num + 1, "map": p.s.map,
         })
     }
 
@@ -945,7 +1084,7 @@ impl World {
             "storage": storage,
             "quests": {"active": active, "done": p.s.quests_done},
             "guild": p.guild, "buffs": buffs, "dead": p.dead, "gathering": gathering,
-            "x": p.s.x.round(), "y": p.s.y.round(), "ch": p.ch + 1,
+            "x": p.s.x.round(), "y": p.s.y.round(), "ch": self.chans[p.ch].num + 1, "map": p.s.map,
         })
     }
 
@@ -967,13 +1106,12 @@ impl World {
 
     /// Is the player within NPC_RANGE of an NPC offering `service`?
     pub fn near_service(&self, p: &Player, service: &str) -> bool {
-        self.data
-            .npcs
-            .iter()
-            .any(|n| n.services.iter().any(|s| s == service) && dist(n.x, n.y, p.s.x, p.s.y) <= NPC_RANGE)
+        self.data.npcs.iter().any(|n| {
+            n.services.iter().any(|s| s == service) && n.map == p.s.map && dist(n.x, n.y, p.s.x, p.s.y) <= NPC_RANGE
+        })
     }
 
     pub fn near_npc(&self, p: &Player, npc: &str) -> bool {
-        self.data.npc(npc).map(|n| dist(n.x, n.y, p.s.x, p.s.y) <= NPC_RANGE).unwrap_or(false)
+        self.data.npc(npc).map(|n| n.map == p.s.map && dist(n.x, n.y, p.s.x, p.s.y) <= NPC_RANGE).unwrap_or(false)
     }
 }

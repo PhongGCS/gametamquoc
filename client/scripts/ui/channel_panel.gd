@@ -1,5 +1,5 @@
 extends "res://scripts/ui/base_panel.gd"
-## Kênh (nhiều bản sao của cùng bản đồ) + cài đặt hiển thị.
+## Kênh (nhiều bản sao của bản đồ hiện tại) + cài đặt hiển thị.
 
 var list: VBoxContainer
 var hide_cb: CheckBox
@@ -7,7 +7,7 @@ var hide_cb: CheckBox
 
 func build() -> void:
 	set_title("Kênh & cài đặt")
-	body.add_child(UI.label("Mỗi kênh là một bản sao của Trác Quận với quái và điểm khai thác riêng. Bang hội, chợ, chat thế giới dùng chung. Không đổi kênh được khi đang chiến đấu.", 16, Pal.UI_TEXT_DIM))
+	body.add_child(UI.label("Mỗi kênh là một bản sao của %s với quái và điểm khai thác riêng; qua cổng sang vùng khác vẫn giữ số kênh. Bang hội, chợ, chat thế giới dùng chung. Không đổi kênh được khi đang chiến đấu." % G.map_name(), 16, Pal.UI_TEXT_DIM))
 	list = UI.vbox(6)
 	body.add_child(UI.scroll(list))
 	var h := UI.hbox(12)

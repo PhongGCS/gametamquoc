@@ -83,7 +83,10 @@ static func map() -> Dictionary:
 			{"name": "Đồi Bắc", "rect": [1100, 0, 1000, 800], "ground": "hill"},
 			{"name": "Mỏ Nam", "rect": [1100, 1700, 1000, 700], "ground": "mine"},
 			{"name": "Trại", "rect": [0, 700, 1000, 1000], "ground": "camp"},
+			{"name": "Gò", "rect": [2300, 1800, 600, 500], "ground": "hill", "poly": [[2300, 2000], [2600, 1800], [2900, 2050], [2700, 2300], [2400, 2250]]},
 		],
+		"portals": [{"id": "to_rung_dong", "rect": [3110, 1040, 90, 320], "to": "rung_dong", "to_pos": [230, 1200], "label": "Rừng Đông"},
+			{"id": "to_doi_bac", "rect": [1440, 0, 320, 90], "to": "doi_bac", "to_pos": [1600, 2170], "label": "Đồi Bắc"}],
 		"walls": [[1250, 980, 160, 70], [600, 400, 200, 60]],
 		"deco": deco,
 		"nodes": [{"id": 1, "kind": "quang_sat", "x": 1620, "y": 1340}, {"id": 2, "kind": "cay_co_thu", "x": 1700, "y": 1500},
@@ -91,6 +94,14 @@ static func map() -> Dictionary:
 			{"id": 5, "kind": "linh_chi", "x": 2000, "y": 1500}, {"id": 6, "kind": "la", "x": 2100, "y": 1500},
 			{"id": 7, "kind": "cay", "x": 2200, "y": 1500}, {"id": 8, "kind": "thao_duoc", "x": 2300, "y": 1500}],
 	}
+
+
+static func maps() -> Array:
+	return [
+		{"id": "trac_quan", "name": "Trác Quận", "lv_range": [1, 1], "gx": 1, "gy": 1, "links": ["rung_dong", "doi_bac"], "ground": "town"},
+		{"id": "rung_dong", "name": "Rừng Đông", "lv_range": [1, 3], "gx": 2, "gy": 1, "links": ["trac_quan"], "ground": "forest"},
+		{"id": "doi_bac", "name": "Đồi Bắc", "lv_range": [5, 5], "gx": 1, "gy": 0, "links": ["trac_quan"], "ground": "hill"},
+	]
 
 
 static func me(cls: String) -> Dictionary:

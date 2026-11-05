@@ -8,6 +8,7 @@ signal chat_received(msg: Dictionary)
 signal toast(msg: String, kind: String)
 signal npc_opened(npc_id: String)
 signal channels_changed
+signal map_changed
 signal settings_changed
 
 const EQUIP_SLOTS := ["weapon", "armor", "helmet", "boots", "ring", "mount"]
@@ -29,7 +30,8 @@ const C_GREEN := Pal.UI_GOOD
 const C_BLUE := Pal.UI_INFO
 
 var defs: Dictionary = {}
-var map: Dictionary = {}
+var map: Dictionary = {}  # bản đồ hiện tại (welcome.map / map_change.map)
+var maps: Array = []  # chỉ mục bản đồ thế giới: [{id, name, lv_range, gx, gy, links}]
 var my_id: int = -1
 var me: Dictionary = {}
 var me_time: int = 0  # ticks_msec khi nhận `me` (để tính cooldown/gathering cục bộ)
@@ -76,6 +78,7 @@ func set_hide_others(v: bool) -> void:
 func reset() -> void:
 	defs = {}
 	map = {}
+	maps = []
 	my_id = -1
 	me = {}
 	cd_end = {}
@@ -92,7 +95,19 @@ func _on_message(t: String, d: Dictionary) -> void:
 		"welcome":
 			defs = d.get("defs", {}) if d.get("defs") is Dictionary else {}
 			map = d.get("map", {}) if d.get("map") is Dictionary else {}
+			maps = d.get("maps", []) if d.get("maps") is Array else []
 			my_id = int(d.get("id", -1))
+		"map_change":
+			# sang bản đồ khác: entity cũ không còn ý nghĩa — server gửi lại `ent` cho mọi thứ trong tầm nhìn mới
+			if d.get("map") is Dictionary:
+				map = d["map"]
+			ents = {}
+			if d.has("ch"):
+				me["ch"] = int(d["ch"])
+			me["map"] = str(map.get("id", ""))
+			me["x"] = d.get("x", 0)
+			me["y"] = d.get("y", 0)
+			map_changed.emit()
 		"me":
 			if d.get("partial", false) and not me.is_empty():
 				for k in d:
@@ -251,6 +266,28 @@ func monster_def(id) -> Dictionary:
 func npcs() -> Array:
 	var n = defs.get("npcs", [])
 	return n if n is Array else []
+
+
+func map_id() -> String:
+	return str(map.get("id", "trac_quan"))
+
+
+func map_name(id := "") -> String:
+	if id == "" or id == map_id():
+		return str(map.get("name", id))
+	for m in maps:
+		if m is Dictionary and str(m.get("id", "")) == id:
+			return str(m.get("name", id))
+	return id
+
+
+## NPC đứng trong bản đồ hiện tại.
+func npcs_here() -> Array:
+	var out: Array = []
+	for n in npcs():
+		if str(n.get("map", "trac_quan")) == map_id():
+			out.append(n)
+	return out
 
 
 func npc_def(id) -> Dictionary:
@@ -452,7 +489,7 @@ func near_npc(npc_id: String, dist := 170.0) -> bool:
 	if world == null:
 		return false
 	var n := npc_def(npc_id)
-	if n.is_empty():
+	if n.is_empty() or str(n.get("map", "trac_quan")) != map_id():
 		return false
 	return world.my_pos().distance_to(Vector2(float(n.get("x", 0)), float(n.get("y", 0)))) <= dist
 

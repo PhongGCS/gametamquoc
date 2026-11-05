@@ -195,7 +195,7 @@ Map 1 rộng **9600×7200 px** cho game online đông người. Game tự ghép 
 - **Decal `decal_<tên>.png`** (256×256, nền trong suốt): hoa dại, mảng cỏ, vết bùn, đá sỏi, lá rụng, tro bếp. Tạo trên nền magenta rồi xoá nền như G1.
 - **Vật thể** (nhà, cây, lều, vách đá, đèn lồng...): mỗi vật tạo riêng một ảnh trên nền magenta, rồi xoá nền như G1.
   Tất cả cùng góc nhìn 3/4, nguồn sáng từ trên-trái.
-- **Bố cục:** `docs/map_layout.svg` / `.png` xuất thẳng từ server. Dùng để biết vùng nào cần texture và vật thể gì, **không phải vẽ lại**.
+- **Bố cục:** `docs/map_layout_<map_id>.png` (5 map, mỗi map 4800×3600) và `docs/map_layout_world.png` xuất thẳng từ server. Dùng để biết vùng nào cần texture và vật thể gì, **không phải vẽ lại**.
 - Ảnh map liền và mẩu nền ở Bước 1 **vẫn dùng làm mẫu màu và không khí** cho texture.
 
 ### G3. Chọn model (tiết kiệm credit)

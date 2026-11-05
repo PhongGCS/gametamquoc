@@ -29,10 +29,17 @@ pub enum Ev {
 async fn main() {
     let args: Vec<String> = std::env::args().collect();
     if let Some(i) = args.iter().position(|a| a == "--dump-layout") {
-        let out = args.get(i + 1).cloned().unwrap_or_else(|| "map_layout.svg".into());
+        let dir = args.get(i + 1).cloned().unwrap_or_else(|| "docs".into());
         let d = data::Data::new();
-        std::fs::write(&out, layout::svg(&d)).expect("ghi file");
-        println!("đã ghi {out} ({} đường, {} node, {} trại quái)", d.map.roads.len(), d.map.nodes.len(), d.spawns.len());
+        let _ = std::fs::create_dir_all(&dir);
+        for (mi, m) in d.maps.iter().enumerate() {
+            let out = std::path::Path::new(&dir).join(format!("map_layout_{}.svg", m.id));
+            std::fs::write(&out, layout::svg(&d, mi)).expect("ghi file");
+            println!("đã ghi {} ({} đường, {} node, {} trại quái, {} cổng)", out.display(), m.roads.len(), m.nodes.len(), m.spawns.len(), m.portals.len());
+        }
+        let out = std::path::Path::new(&dir).join("map_layout_world.svg");
+        std::fs::write(&out, layout::world_svg(&d)).expect("ghi file");
+        println!("đã ghi {}", out.display());
         return;
     }
     let port: u16 = std::env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(7777);

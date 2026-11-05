@@ -55,7 +55,9 @@ pub struct PlayerSave {
     pub sp: u32,
     pub quests_active: Vec<QuestProg>,
     pub quests_done: Vec<String>,
-    /// Map layout version the saved x/y belong to (old saves = 0 → moved to spawn).
+    /// Map id the saved x/y belong to ("" = old save → town).
+    pub map: String,
+    /// Map layout version the saved x/y belong to (old saves → moved to the town plaza).
     pub map_ver: u32,
 }
 
@@ -135,8 +137,10 @@ pub struct Player {
     pub dirty: bool,
     pub guild: Option<String>,
     pub guild_lv: u32,
-    /// Channel index (World.chans).
+    /// Instance index (World.chans) = (map, channel number).
     pub ch: usize,
+    /// Portals are ignored until this time (ms) — set on map change / login.
+    pub portal_cd: u64,
     /// Entities this client knows: eid -> (static hash, dynamic hash) last sent.
     pub known: HashMap<u32, (u64, u64)>,
     /// Only light `me` fields changed (hp/mp/exp/cds...) → partial `me`.
@@ -170,6 +174,7 @@ impl Player {
             guild: None,
             guild_lv: 0,
             ch: 0,
+            portal_cd: 0,
             known: HashMap::new(),
             dirty_lite: false,
             last_chat: 0,

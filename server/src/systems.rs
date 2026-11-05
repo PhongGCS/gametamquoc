@@ -124,14 +124,19 @@ impl World {
             return;
         }
         p.dead = false;
-        p.s.x = data.map.spawn.0;
-        p.s.y = data.map.spawn.1;
         p.recalc(data);
         p.s.hp = p.st.hp;
         p.s.mp = p.st.mp;
         p.combat_until = 0;
         p.dirty = true;
         p.toast("Đã hồi sinh tại thành Trác Quận", "info");
+        let town = &data.maps[0];
+        if p.s.map == town.id {
+            p.s.x = town.spawn.0;
+            p.s.y = town.spawn.1;
+        } else {
+            self.transfer(eid, 0, town.spawn.0, town.spawn.1);
+        }
     }
 
     // ------------------------------------------------------------ gathering
@@ -140,9 +145,9 @@ impl World {
         let data = self.data;
         let now = self.now;
         let Some(id) = vu(v, "node").map(|n| n as u32) else { return };
-        let Some(nd) = data.map.nodes.iter().find(|n| n.id == id) else { return };
-        let idx = (id - 1) as usize;
         let Some(ch) = self.players.get(&eid).map(|p| p.ch) else { return };
+        let Some(nd) = self.map_of(ch).nodes.iter().find(|n| n.id == id) else { return };
+        let idx = (id - 1) as usize;
         let charges = self.chans[ch].nodes.get(idx).map(|n| n.charges).unwrap_or(0);
         let Some(p) = self.players.get_mut(&eid) else { return };
         if p.dead {
@@ -167,9 +172,9 @@ impl World {
         let data = self.data;
         let now = self.now;
         let idx = (node - 1) as usize;
-        let Some(nd) = data.map.nodes.get(idx) else { return };
-        let Some(kind) = data.node_kinds.get(&nd.kind) else { return };
         let Some(ch) = self.players.get(&eid).map(|p| p.ch) else { return };
+        let Some(nd) = self.map_of(ch).nodes.get(idx) else { return };
+        let Some(kind) = data.node_kinds.get(&nd.kind) else { return };
         if self.chans[ch].nodes[idx].charges == 0 {
             if let Some(p) = self.players.get(&eid) {
                 p.toast("Điểm khai thác đã cạn", "info");

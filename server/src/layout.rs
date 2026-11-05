@@ -1,5 +1,6 @@
-//! `tamquoc-server --dump-layout <out.svg>` — map layout at 1/10 scale for the artist
-//! (zones, roads with true widths, river + bridges, walls, NPCs, monster camps, nodes, boss, grid every 800px).
+//! `tamquoc-server --dump-layout <dir>` — one layout per map at 1/10 scale for the artist
+//! (zones, roads with true widths, river + bridges, walls, portals, NPCs, monster camps, nodes, boss, grid every 800px)
+//! plus `map_layout_world.svg`, how the maps connect.
 
 use crate::data::Data;
 use std::fmt::Write;
@@ -35,7 +36,7 @@ fn node_color(k: &str) -> &'static str {
 fn wall_color(k: &str) -> &'static str {
     match k {
         "town_wall" => "#5A3A22",
-        "house" => "#4F6B7A",
+        "house" | "house_1" | "house_2" | "house_3" | "forge" | "shop" | "warehouse" | "stable" | "guild_hall" | "market_stall" => "#4F6B7A",
         "cliff" => "#6E6A62",
         "fence" => "#8A5A34",
         _ => "#6E6A62",
@@ -46,29 +47,35 @@ fn esc(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
 }
 
-pub fn svg(d: &Data) -> String {
-    let m = &d.map;
+pub fn svg(d: &Data, mi: usize) -> String {
+    let m = &d.maps[mi];
     let (w, h) = (m.w * S, m.h * S);
     let mut o = String::new();
     let tw = w + LEGEND_W;
     let _ = writeln!(
         o,
-        r#"<svg xmlns="http://www.w3.org/2000/svg" width="{tw}" height="{h}" viewBox="0 0 {tw} {h}" font-family="Be Vietnam Pro, Arial, sans-serif">"#
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="{tw}" height="__TH__" viewBox="0 0 {tw} __TH__" font-family="Be Vietnam Pro, Arial, sans-serif">"#
     );
-    let _ = writeln!(o, r##"<rect x="0" y="0" width="{tw}" height="{h}" fill="#F4EEDF"/>"##);
+    let _ = writeln!(o, r##"<rect x="0" y="0" width="{tw}" height="__TH__" fill="#F4EEDF"/>"##);
     // base grass + zones
     let _ = writeln!(o, r#"<rect x="0" y="0" width="{w}" height="{h}" fill="{}"/>"#, ground_color("grass"));
-    for z in m.zones.iter().rev() {
+    // later zones are drawn on top (same as the client)
+    for z in m.zones.iter() {
         let r = z.rect;
-        let _ = writeln!(
-            o,
-            r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}" opacity="0.95"/>"#,
-            r[0] * S,
-            r[1] * S,
-            r[2] * S,
-            r[3] * S,
-            ground_color(&z.ground)
-        );
+        if z.poly.is_empty() {
+            let _ = writeln!(
+                o,
+                r#"<rect x="{}" y="{}" width="{}" height="{}" fill="{}" opacity="0.95"/>"#,
+                r[0] * S,
+                r[1] * S,
+                r[2] * S,
+                r[3] * S,
+                ground_color(&z.ground)
+            );
+        } else {
+            let pts = z.poly.iter().map(|(x, y)| format!("{},{}", x * S, y * S)).collect::<Vec<_>>().join(" ");
+            let _ = writeln!(o, r#"<polygon points="{pts}" fill="{}" opacity="0.95"/>"#, ground_color(&z.ground));
+        }
     }
     // grid every 800px
     let mut gx = 0.0;
@@ -106,7 +113,28 @@ pub fn svg(d: &Data) -> String {
         let _ = writeln!(o, r##"<rect x="{}" y="{}" width="{}" height="{}" fill="{}" stroke="#2A1A12" stroke-width="0.5"/>"##, r[0] * S, r[1] * S, r[2] * S, r[3] * S, wall_color(k));
     }
     // monster camps
-    for sp in &d.spawns {
+    // portals: glowing gate + destination label
+    for p in &m.portals {
+        let r = p.rect;
+        let (x, y, w, h) = (r[0] * S, r[1] * S, r[2] * S, r[3] * S);
+        let _ = writeln!(o, r##"<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#8FD3FF" fill-opacity="0.55" stroke="#3A6EA5" stroke-width="1.5"/>"##);
+        let (cx, cy) = (x + w / 2.0, y + h / 2.0);
+        let (lx, ly, anchor) = if r[1] <= 0.0 {
+            (cx, y + h + 12.0, "middle")
+        } else if r[1] + r[3] >= m.h {
+            (cx, y - 5.0, "middle")
+        } else if r[0] <= 0.0 {
+            (x + w + 4.0, cy + 3.0, "start")
+        } else {
+            (x - 4.0, cy + 3.0, "end")
+        };
+        let _ = writeln!(
+            o,
+            r##"<text x="{lx}" y="{ly}" font-size="9" text-anchor="{anchor}" font-weight="bold" fill="#1F3A5F">⇄ {}</text>"##,
+            esc(&p.label)
+        );
+    }
+    for sp in &m.spawns {
         let md = &d.monsters[&sp.mon];
         let col = if md.boss { "#E5352B" } else { "#B8322A" };
         let r = (sp.r.max(120.0)) * S;
@@ -125,16 +153,22 @@ pub fn svg(d: &Data) -> String {
         }
     }
     // npcs
-    for n in &d.npcs {
+    for n in d.npcs.iter().filter(|n| n.map == m.id) {
         let _ = writeln!(o, r##"<circle cx="{}" cy="{}" r="3" fill="#FFD34D" stroke="#2A1A12" stroke-width="0.8"/>"##, n.x * S, n.y * S);
         let _ = writeln!(o, r##"<text x="{}" y="{}" font-size="5.5" text-anchor="middle" fill="#2A1A12">{}</text>"##, n.x * S, n.y * S - 4.5, esc(&n.name));
     }
-    // spawn point
-    let _ = writeln!(o, r##"<circle cx="{}" cy="{}" r="4" fill="#FFFFFF" stroke="#E5352B" stroke-width="1.5"/>"##, m.spawn.0 * S, m.spawn.1 * S);
-    // zone names
-    for z in &m.zones {
+    // spawn point (login / respawn — town only)
+    if m.safe[2] > 0.0 {
+        let _ = writeln!(o, r##"<circle cx="{}" cy="{}" r="4" fill="#FFFFFF" stroke="#E5352B" stroke-width="1.5"/>"##, m.spawn.0 * S, m.spawn.1 * S);
+    }
+    // zone names (skip the full-map base zone)
+    for z in m.zones.iter().filter(|z| z.rect[2] < m.w || z.rect[3] < m.h) {
         let r = z.rect;
-        let (cx, cy) = ((r[0] + r[2] / 2.0) * S, (r[1] + 160.0) * S + if z.ground == "town" { 0.0 } else { 6.0 });
+        let (cx, cy) = if z.poly.is_empty() {
+            ((r[0] + r[2] / 2.0) * S, (r[1] + 160.0) * S + if z.ground == "town" { 0.0 } else { 6.0 })
+        } else {
+            ((r[0] + r[2] / 2.0) * S, (r[1] + r[3] * 0.3) * S + 6.0)
+        };
         let _ = writeln!(o, r##"<text x="{cx}" y="{cy}" font-size="12" text-anchor="middle" font-weight="bold" fill="#2A1A12" fill-opacity="0.75">{}</text>"##, esc(&z.name));
     }
     let _ = writeln!(o, r##"<rect x="0" y="0" width="{w}" height="{h}" fill="none" stroke="#2A1A12" stroke-width="2"/>"##);
@@ -144,7 +178,7 @@ pub fn svg(d: &Data) -> String {
     let mut ly = 22.0;
     let _ = writeln!(o, r##"<text x="{lx}" y="{ly}" font-size="14" font-weight="bold" fill="#2A1A12">{} — {}×{} px</text>"##, esc(&m.name), m.w, m.h);
     ly += 16.0;
-    let _ = writeln!(o, r##"<text x="{lx}" y="{ly}" font-size="9" fill="#2A1A12">Tỉ lệ 1/10 · lưới 800px · xuất từ dữ liệu server</text>"##);
+    let _ = writeln!(o, r##"<text x="{lx}" y="{ly}" font-size="9" fill="#2A1A12">map id `{}` · quái cấp {}–{} · tỉ lệ 1/10 · lưới 800px</text>"##, m.id, m.lv_range.0, m.lv_range.1);
     ly += 18.0;
     let item = |o: &mut String, ly: &mut f32, sw: &str, label: &str| {
         let _ = writeln!(o, "{}", sw.replace("{x}", &lx.to_string()).replace("{y}", &(*ly - 8.0).to_string()));
@@ -153,11 +187,11 @@ pub fn svg(d: &Data) -> String {
     };
     for (g, label) in [
         ("town", "Thành (sân lát đá, vùng an toàn)"),
-        ("grass", "Đồng cỏ"),
-        ("forest", "Rừng Đông"),
-        ("hill", "Đồi Bắc"),
-        ("mine", "Mỏ Đá Nam"),
-        ("camp", "Doanh trại Khăn Vàng"),
+        ("grass", "Cỏ"),
+        ("forest", "Rừng"),
+        ("hill", "Đồi"),
+        ("mine", "Mỏ đá"),
+        ("camp", "Doanh trại"),
     ] {
         item(&mut o, &mut ly, &format!(r##"<rect x="{{x}}" y="{{y}}" width="20" height="10" fill="{}" stroke="#2A1A12" stroke-width="0.5"/>"##, ground_color(g)), label);
     }
@@ -168,6 +202,7 @@ pub fn svg(d: &Data) -> String {
     for (k, label) in [("town_wall", "Tường thành"), ("house", "Nhà"), ("cliff", "Vách đá / đá lớn"), ("fence", "Hàng rào gỗ")] {
         item(&mut o, &mut ly, &format!(r##"<rect x="{{x}}" y="{{y}}" width="20" height="10" fill="{}" stroke="#2A1A12" stroke-width="0.5"/>"##, wall_color(k)), label);
     }
+    item(&mut o, &mut ly, r##"<rect x="{x}" y="{y}" width="20" height="10" fill="#8FD3FF" fill-opacity="0.55" stroke="#3A6EA5" stroke-width="1.5"/>"##, "Cổng sang map khác (⇄ tên map đích)");
     item(&mut o, &mut ly, r##"<rect x="{x}" y="{y}" width="20" height="10" fill="#B8322A" fill-opacity="0.15" stroke="#B8322A" stroke-dasharray="3 2"/>"##, "Trại quái (tên, cấp, số lượng)");
     item(&mut o, &mut ly, r##"<rect x="{x}" y="{y}" width="10" height="10" fill="#FFD34D" stroke="#2A1A12"/>"##, "NPC");
     item(&mut o, &mut ly, r##"<rect x="{x}" y="{y}" width="10" height="10" fill="#FFFFFF" stroke="#E5352B" stroke-width="1.5"/>"##, "Điểm xuất hiện");
@@ -178,12 +213,88 @@ pub fn svg(d: &Data) -> String {
     kinds.sort_by_key(|k| (k.rare, k.id.clone()));
     for k in kinds {
         let n = m.nodes.iter().filter(|n| n.kind == k.id).count();
+        if n == 0 {
+            continue;
+        }
         let sw = if k.rare {
             format!(r##"<rect x="{{x}}" y="{{y}}" width="10" height="10" rx="5" fill="{}" stroke="#FFD34D" stroke-width="1.6"/>"##, node_color(&k.id))
         } else {
             format!(r##"<rect x="{{x}}" y="{{y}}" width="10" height="10" fill="{}" stroke="#2A1A12" stroke-width="0.5"/>"##, node_color(&k.id))
         };
         item(&mut o, &mut ly, &sw, &format!("{} ({}) ×{}{}", k.name, k.id, n, if k.rare { " — quý" } else { "" }));
+    }
+    // monster totals
+    ly += 6.0;
+    let _ = writeln!(o, r##"<text x="{lx}" y="{ly}" font-size="10" font-weight="bold" fill="#2A1A12">Quái mỗi kênh</text>"##);
+    ly += 14.0;
+    let mut mons: Vec<(&str, u32, u32)> = vec![];
+    for s in &m.spawns {
+        let md = &d.monsters[&s.mon];
+        match mons.iter_mut().find(|e| e.0 == s.mon) {
+            Some(e) => e.2 += s.count,
+            None => mons.push((s.mon.as_str(), md.lv, s.count)),
+        }
+    }
+    mons.sort_by_key(|e| e.1);
+    for (id, lv, n) in mons {
+        let _ = writeln!(o, r##"<text x="{}" y="{ly}" font-size="9" fill="#2A1A12">{} lv{} ×{}</text>"##, lx, esc(&d.monsters[id].name), lv, n);
+        ly += 13.0;
+    }
+    let _ = writeln!(o, "</svg>");
+    o.replace("__TH__", &h.max(ly + 12.0).ceil().to_string())
+}
+
+/// The 5 maps as boxes in a cross, connected by their portals.
+pub fn world_svg(d: &Data) -> String {
+    let (bw, bh, gap) = (220.0f32, 165.0f32, 70.0f32);
+    let cols = d.maps.iter().map(|m| m.grid.0).max().unwrap_or(0) + 1;
+    let rows = d.maps.iter().map(|m| m.grid.1).max().unwrap_or(0) + 1;
+    let (w, h) = (cols as f32 * (bw + gap) + gap, rows as f32 * (bh + gap) + gap + 40.0);
+    let mut o = String::new();
+    let _ = writeln!(o, r#"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="Be Vietnam Pro, Arial, sans-serif">"#);
+    let _ = writeln!(o, r##"<rect x="0" y="0" width="{w}" height="{h}" fill="#F4EEDF"/>"##);
+    let _ = writeln!(o, r##"<text x="{}" y="28" font-size="18" font-weight="bold" text-anchor="middle" fill="#2A1A12">Trác Quận — 5 bản đồ nối bằng cổng ở mép map</text>"##, w / 2.0);
+    let origin = |m: &crate::data::MapDef| (gap + m.grid.0 as f32 * (bw + gap), 40.0 + gap + m.grid.1 as f32 * (bh + gap));
+    // links (drawn first, under the boxes)
+    for m in &d.maps {
+        let (x, y) = origin(m);
+        let (cx, cy) = (x + bw / 2.0, y + bh / 2.0);
+        for p in &m.portals {
+            if let Some(t) = d.map_idx(&p.to) {
+                let (tx, ty) = origin(&d.maps[t]);
+                let _ = writeln!(o, r##"<line x1="{cx}" y1="{cy}" x2="{}" y2="{}" stroke="#3A6EA5" stroke-width="6" stroke-linecap="round"/>"##, tx + bw / 2.0, ty + bh / 2.0);
+            }
+        }
+    }
+    for m in &d.maps {
+        let (x, y) = origin(m);
+        let ground = m.zones.first().map(|z| z.ground.as_str()).unwrap_or("grass");
+        let town = m.safe[2] > 0.0;
+        let _ = writeln!(o, r##"<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="10" fill="{}" stroke="#2A1A12" stroke-width="{}"/>"##, ground_color(if town { "town" } else { ground }), if town { 4 } else { 2 });
+        let _ = writeln!(o, r##"<text x="{}" y="{}" font-size="16" font-weight="bold" text-anchor="middle" fill="#2A1A12">{}</text>"##, x + bw / 2.0, y + 36.0, esc(&m.name));
+        let _ = writeln!(o, r##"<text x="{}" y="{}" font-size="11" text-anchor="middle" fill="#2A1A12">{} · {}×{}</text>"##, x + bw / 2.0, y + 56.0, m.id, m.w, m.h);
+        let lv = if town { "An toàn · quái cấp 1 ngoài thành".to_string() } else { format!("Quái cấp {}–{}", m.lv_range.0, m.lv_range.1) };
+        let _ = writeln!(o, r##"<text x="{}" y="{}" font-size="12" text-anchor="middle" fill="#2A1A12">{}</text>"##, x + bw / 2.0, y + 82.0, esc(&lv));
+        let mons: u32 = m.spawns.iter().map(|s| s.count).sum();
+        let rare = m.nodes.iter().filter(|n| d.node_kinds.get(&n.kind).map(|k| k.rare).unwrap_or(false)).count();
+        let _ = writeln!(o, r##"<text x="{}" y="{}" font-size="11" text-anchor="middle" fill="#2A1A12">{} quái · {} node ({} quý)</text>"##, x + bw / 2.0, y + 104.0, mons, m.nodes.len(), rare);
+        if m.spawns.iter().any(|s| d.monsters.get(&s.mon).map(|md| md.boss).unwrap_or(false)) {
+            let _ = writeln!(o, r##"<text x="{}" y="{}" font-size="12" font-weight="bold" text-anchor="middle" fill="#B8322A">BOSS Trình Viễn Chí</text>"##, x + bw / 2.0, y + 128.0);
+        }
+        // gate labels on the box edges
+        for p in &m.portals {
+            let r = p.rect;
+            let (gx, gy) = if r[1] <= 0.0 {
+                (x + bw / 2.0, y + 6.0)
+            } else if r[1] + r[3] >= m.h {
+                (x + bw / 2.0, y + bh - 6.0)
+            } else if r[0] <= 0.0 {
+                (x + 6.0, y + bh / 2.0)
+            } else {
+                (x + bw - 6.0, y + bh / 2.0)
+            };
+            let _ = writeln!(o, r##"<circle cx="{gx}" cy="{gy}" r="6" fill="#8FD3FF" stroke="#3A6EA5" stroke-width="2"/>"##);
+        }
     }
     let _ = writeln!(o, "</svg>");
     o

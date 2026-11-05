@@ -183,6 +183,42 @@ static func draw_fx(ci: CanvasItem, info: Dictionary, pos: Vector2, k: float, an
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+static var _prop_metrics: Dictionary = {}
+
+
+## Đo prop 1 lần (cache): `used` = vùng có hình (alpha > 40), `base0`/`base1` = cột trái/phải của phần rộng nhất
+## trong 32 hàng dưới cùng (chân nhà / mặt tiền). Server (mapgen PROP_BASE) dùng cùng cách đo để đặt khối va chạm.
+static func prop_metrics(code: String) -> Dictionary:
+	if _prop_metrics.has(code):
+		return _prop_metrics[code]
+	var t := tex(code)
+	var out := {}
+	if t != null:
+		var w := t.get_width()
+		var h := t.get_height()
+		out = {"used": Rect2(0, 0, w, h), "base0": 0.0, "base1": float(w)}
+		var img := t.get_image()
+		if img != null:
+			if img.is_compressed():
+				img.decompress()
+			var ur := img.get_used_rect()  # native (nhanh); alpha > 0
+			var x0 := ur.position.x
+			var x1 := ur.end.x - 1
+			var y0 := ur.position.y
+			var y1 := ur.end.y - 1
+			if x1 >= 0:
+				var b0 := w
+				var b1 := -1
+				for y in range(maxi(y0, y1 - 31), y1 + 1):
+					for x in range(x0, x1 + 1):
+						if img.get_pixel(x, y).a > 0.16:
+							b0 = mini(b0, x)
+							b1 = maxi(b1, x)
+				out = {"used": Rect2(x0, y0, x1 - x0 + 1, y1 - y0 + 1), "base0": float(b0), "base1": float(b1 + 1)}
+	_prop_metrics[code] = out
+	return out
+
+
 static func icon(item_id: String) -> Texture2D:
 	return tex("icon_" + item_id)
 

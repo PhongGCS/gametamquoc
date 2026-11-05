@@ -1,5 +1,7 @@
 extends Node2D
 ## Nền bản đồ (docs/YEU_CAU_SPRITE.md §8) cho map lớn 9600×7200:
+## Mỗi bản đồ (5 map 4800×3600, nối bằng cổng ở mép) dựng lại renderer này khi `map_change`.
+## Vùng (`zones`) có thể là hình chữ nhật hoặc đa giác hữu cơ (`poly`); vùng sau đè vùng trước.
 ##  - Chia ô 1200×900 (mỗi ô là 1 CanvasItem riêng → Godot tự bỏ qua ô ngoài màn hình).
 ##  - Có `map_<id>_ground_<cx>_<cy>.png` (mảng 2400×1800, lưới 4×4) → vẽ ảnh đó cho phần map tương ứng.
 ##  - Không có: texture lặp `terrain_<loại>.png` theo vùng (grass/forest/hill/mine/camp/town), nếu thiếu thì màu procedural.
@@ -13,18 +15,19 @@ const ROAD_EDGE := Color("6B4A22")
 const GROUNDS := ["grass", "forest", "hill", "mine", "camp", "town"]
 ## Decal theo vùng (≈3–4 mẫu/vùng). Thiếu file nào thì bỏ mẫu đó.
 const DECALS := {
-	"grass": ["decal_hoa_dai", "decal_co_dam", "decal_soi"],
-	"forest": ["decal_la_rung", "decal_hoa_dao", "decal_co_dam", "decal_bun"],
-	"hill": ["decal_soi", "decal_co_kho", "decal_da_vun"],
-	"mine": ["decal_soi", "decal_da_vun", "decal_vet_banh_xe"],
-	"camp": ["decal_tro_bep", "decal_vet_chan", "decal_vet_banh_xe", "decal_bun"],
+	"grass": ["decal_grass_flowers", "decal_grass_mud", "decal_grass_pebbles", "decal_grass_tufts", "decal_hoa_dai", "decal_co_dam", "decal_soi"],
+	"forest": ["decal_forest_leaves", "decal_forest_moss", "decal_forest_petals", "decal_forest_twigs", "decal_la_rung", "decal_hoa_dao", "decal_bun"],
+	"hill": ["decal_hill_drygrass", "decal_hill_pebbles", "decal_hill_slab", "decal_co_kho", "decal_da_vun"],
+	"mine": ["decal_mine_cracks", "decal_mine_gravel", "decal_mine_ore_chips", "decal_vet_banh_xe"],
+	"camp": ["decal_camp_ash", "decal_camp_footprints", "decal_camp_ruts", "decal_camp_straw", "decal_tro_bep", "decal_vet_chan"],
+	"town": ["decal_town_leaves", "decal_town_moss", "decal_town_puddle", "decal_town_wheel_marks"],
 }
 const DECALS_PER_CHUNK := 7
 
 var map: Dictionary = {}
 var map_id := "trac_quan"
 var size_px := Vector2(9600, 7200)
-var zones: Array = []  # [{rect: Rect2, ground: String}]
+var zones: Array = []  # [{rect: Rect2, ground: String, poly: PackedVector2Array (rỗng = rect)}]
 var roads: Array = []  # [{k, w, pts: PackedVector2Array}]
 var water: Array = []
 var bridges: Array = []  # Rect2
@@ -53,7 +56,13 @@ func setup(m: Dictionary) -> void:
 	safe = _r(m.get("safe"))
 	for z in _arr(m.get("zones")):
 		if z is Dictionary:
-			zones.append({"rect": _r(z.get("rect")), "ground": str(z.get("ground", "grass"))})
+			var poly := PackedVector2Array()
+			for q in _arr(z.get("poly")):
+				if q is Array and q.size() >= 2:
+					poly.append(Vector2(float(q[0]), float(q[1])))
+			if poly.size() < 3:
+				poly = PackedVector2Array()
+			zones.append({"rect": _r(z.get("rect")), "ground": str(z.get("ground", "grass")), "poly": poly})
 	roads = _lines(m.get("roads"))
 	water = _lines(m.get("water"))
 	for b in _arr(m.get("bridges")):
@@ -168,8 +177,9 @@ func color_of(g: String) -> Color:
 
 
 func ground_at(p: Vector2) -> String:
-	for z in zones:
-		if z.rect.has_point(p):
+	for i in range(zones.size() - 1, -1, -1):
+		var z: Dictionary = zones[i]
+		if z.rect.has_point(p) and (z.poly.is_empty() or Geometry2D.is_point_in_polygon(p, z.poly)):
 			return z.ground
 	return "grass"
 
@@ -293,11 +303,16 @@ class GroundChunk extends Node2D:
 		# 3) các vùng (mép mềm bằng các vệt tròn cùng texture)
 		for z in R.zones:
 			var zr: Rect2 = z.rect
-			var inter := zr.intersection(rect)
+			var inter := zr.grow(60).intersection(rect)
 			if inter.size.x <= 0 or inter.size.y <= 0:
 				continue
-			_fill(inter, z.ground, rng)
-			_soft_edges(zr, z.ground, rng)
+			var poly: PackedVector2Array = z.poly
+			if poly.is_empty():
+				_fill(zr.intersection(rect), z.ground, rng)
+				_soft_edges(zr, z.ground, rng)
+			else:
+				_fill_poly(poly, z.ground, rng)
+				_soft_poly(poly, z.ground, rng)
 		# 4) sân lát đá trong thành
 		if R.safe.size.x > 0 and R.terrain.get("town") == null:
 			var inter2: Rect2 = R.safe.intersection(rect)
@@ -307,6 +322,8 @@ class GroundChunk extends Node2D:
 		_decals(rng)
 
 	func _fill(rc: Rect2, g: String, rng: RandomNumberGenerator) -> void:
+		if rc.size.x <= 0 or rc.size.y <= 0:
+			return
 		var tex: Texture2D = r.terrain.get(g)
 		if tex != null:
 			r.tex_rect(self, tex, rc)
@@ -316,14 +333,66 @@ class GroundChunk extends Node2D:
 		# chi tiết procedural
 		for i in int(rc.get_area() / 9000):
 			var p := Vector2(rng.randf_range(rc.position.x, rc.end.x), rng.randf_range(rc.position.y, rc.end.y))
-			if g == "grass":
-				draw_circle(p, rng.randf_range(10, 26), Pal.GRASS[1 + (i % 2)])
-			elif g == "forest":
-				draw_circle(p, rng.randf_range(3, 6), Pal.PEACH if rng.randf() < 0.3 else Pal.shade(c))
-			elif g in ["hill", "mine", "camp"]:
-				Cel.circle(self, p, rng.randf_range(3, 7), c.lightened(0.08), 1.5)
-			elif g != "town":
-				draw_circle(p, rng.randf_range(3, 6), Pal.shade(c))
+			_detail(p, g, c, i, rng)
+
+	func _detail(p: Vector2, g: String, c: Color, i: int, rng: RandomNumberGenerator) -> void:
+		if g == "grass":
+			draw_circle(p, rng.randf_range(10, 26), Pal.GRASS[1 + (i % 2)])
+		elif g == "forest":
+			draw_circle(p, rng.randf_range(3, 6), Pal.PEACH if rng.randf() < 0.3 else Pal.shade(c))
+		elif g in ["hill", "mine", "camp"]:
+			Cel.circle(self, p, rng.randf_range(3, 7), c.lightened(0.08), 1.5)
+		elif g != "town":
+			draw_circle(p, rng.randf_range(3, 6), Pal.shade(c))
+
+	## Vùng đa giác: cắt theo ô này rồi phủ texture / màu, chi tiết chỉ rải bên trong đa giác.
+	func _fill_poly(poly: PackedVector2Array, g: String, rng: RandomNumberGenerator) -> void:
+		var clip := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)])
+		var parts: Array = Geometry2D.intersect_polygons(poly, clip)
+		if parts.is_empty():
+			return
+		var tex: Texture2D = r.terrain.get(g)
+		var c: Color = r.color_of(g)
+		for part in parts:
+			var pp: PackedVector2Array = part
+			if pp.size() < 3:
+				continue
+			if tex != null:
+				r.tex_poly(self, pp, tex)
+			else:
+				draw_colored_polygon(pp, c)
+		if tex != null:
+			return
+		for i in int(rect.get_area() / 9000):
+			var p := Vector2(rng.randf_range(rect.position.x, rect.end.x), rng.randf_range(rect.position.y, rect.end.y))
+			if Geometry2D.is_point_in_polygon(p, poly):
+				_detail(p, g, c, i, rng)
+
+	## Mép mềm cho vùng đa giác: vệt tròn dọc các cạnh (bỏ cạnh nằm trên mép bản đồ).
+	func _soft_poly(poly: PackedVector2Array, g: String, rng: RandomNumberGenerator) -> void:
+		if g == "town":
+			return
+		var tex: Texture2D = r.terrain.get(g)
+		var col: Color = r.color_of(g)
+		var view := rect.grow(60)
+		var sz: Vector2 = r.size_px
+		for i in poly.size():
+			var a: Vector2 = poly[i]
+			var b: Vector2 = poly[(i + 1) % poly.size()]
+			if (a.x <= 0 and b.x <= 0) or (a.y <= 0 and b.y <= 0) or (a.x >= sz.x and b.x >= sz.x) or (a.y >= sz.y and b.y >= sz.y):
+				continue
+			if not Rect2(a, Vector2.ZERO).expand(b).grow(60).intersects(view):
+				continue
+			var n: int = max(1, int(a.distance_to(b) / 70))
+			for j in n:
+				var p := a.lerp(b, (j + rng.randf()) / n)
+				if not view.has_point(p):
+					continue
+				var rad := rng.randf_range(30, 52)
+				if tex != null:
+					r.tex_poly(self, r.circle_pts(p, rad), tex)
+				else:
+					draw_circle(p, rad, col)
 
 	func _soft_edges(zr: Rect2, g: String, rng: RandomNumberGenerator) -> void:
 		if g == "town":

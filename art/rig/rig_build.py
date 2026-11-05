@@ -75,6 +75,17 @@ def cut_parts(src, parts, line_px):
                 for j, sz in enumerate(sizes):
                     if sz < 0.15 * sizes.max():
                         owner[lab == j + 1] = rest_idx
+        # ngược lại: mẩu nhỏ của thân bị tách rời (đầu ngón tay, viền lọt ngoài đa giác) -> nhập vào
+        # bộ phận chạm nó nhiều nhất, tránh mẩu vụn đứng yên khi bộ phận đó cử động
+        lab, n = ndimage.label(owner == rest_idx, structure=np.ones((3, 3)))
+        if n > 1:
+            sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+            for j, sz in enumerate(sizes):
+                if sz < 0.02 * sizes.max():
+                    m = lab == j + 1
+                    ring = ndimage.binary_dilation(m, iterations=2) & ~m & (owner >= 0) & (owner != rest_idx)
+                    if ring.any():
+                        owner[m] = np.bincount(owner[ring]).argmax()
 
     out = {}
     for i, p in enumerate(parts):
@@ -394,8 +405,8 @@ def build_direction(code, dname, D, common):
     # hông = trung bình điểm xoay 2 chân, toạ độ trong ô 128 (gốc chân ở (64, 118) trước khi nới viền)
     legs = [b for b in abs4 if b.startswith("leg")]
     role = dict(D["role"])
-    role["hip_cell"] = (64 + sum(abs4[b][0] for b in legs) / len(legs) / 4,
-                        118 + sum(abs4[b][1] for b in legs) / len(legs) / 4)
+    role["hip_cell"] = ((64 + sum(abs4[b][0] for b in legs) / len(legs) / 4,
+                         118 + sum(abs4[b][1] for b in legs) / len(legs) / 4) if legs else (64, 118))
     for aname, (nf, fps, loop, fn) in common["anims"].items():
         frames = [fn(i, nf, role) for i in range(nf)]
         tracks = {}

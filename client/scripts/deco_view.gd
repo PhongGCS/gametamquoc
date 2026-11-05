@@ -7,10 +7,28 @@ var kind := "tree"
 var zone := "grass"  # ground của khu chứa vật (đổi màu cây/vách)
 var wall_size := Vector2.ZERO  # chỉ dùng cho kind "wall"
 var in_town := false
-var wall_kind := "cliff"  # town_wall | house | cliff | fence | rock (map.wall_kinds)
+var wall_kind := "cliff"  # town_wall | <prop nhà> | cliff | fence | rock (map.wall_kinds)
 var tex: Texture2D = null
 var seed_v := 0.0
 var _t := 0.0
+## Prop ảnh: tỉ lệ vẽ (đều 2 chiều) và vùng ảnh nguồn đã cắt viền trong suốt.
+var prop_scale := 1.0
+var _used := Rect2()
+var _pivot := Vector2.ZERO  # điểm trong ảnh đặt trùng gốc (giữa chân)
+## Tường thành dọc: 1 khúc (y-sort riêng từng khúc); `wall_end` = khúc cuối (vẽ mặt tiền đầu tường).
+var wall_end := false
+var wall_east := false
+var wall_off := 0.0  # khoảng cách từ đầu tường tới khúc này (để vân gỗ nối liền)
+## Vùng vẽ (toạ độ cục bộ) — world.gd làm mờ vật khi nhân vật mình đứng khuất sau nó.
+var fade_rect := Rect2()
+
+## Deco điểm (server `deco`) → [ảnh, tỉ lệ]. Cổng N/S phóng 1,25 để cửa rộng 140 px (mapgen GATE_DOOR).
+const DECO_PROP := {"gate": ["prop_gate", 1.25], "gate_side": ["prop_gate", 1.0], "wall_corner": ["prop_wall_corner", 1.0]}
+## Nhà trong thành (wall kind = tên prop). "house" cũ → prop_house_1.
+const BUILDINGS := ["forge", "shop", "warehouse", "stable", "guild_hall", "house_1", "house_2", "house_3", "market_stall", "notice_board"]
+## Tường thành: mặt trên (gờ ngói + mặt + răng cưa) cao TOP_BAND px ảnh tính từ mép trên vùng có hình, phần dưới là mặt tiền.
+const TOP_BAND := 56.0
+const WALL_W := 56.0  # bề rộng hiển thị tường dọc (khối va chạm 40)
 
 
 func setup(k: String, pos: Vector2, z: String) -> void:
@@ -18,8 +36,25 @@ func setup(k: String, pos: Vector2, z: String) -> void:
 	position = pos
 	zone = z
 	seed_v = fmod(pos.x * 0.37 + pos.y * 0.11, 10.0)
-	tex = SpriteSheets.tex("prop_" + k)
+	var code := "prop_" + k
+	if DECO_PROP.has(k):
+		code = DECO_PROP[k][0]
+		prop_scale = DECO_PROP[k][1]
+	tex = SpriteSheets.tex(code)
+	if tex != null:
+		_use_metrics(code)
 	set_process(tex == null and kind in ["fire", "flag", "lantern"])
+
+
+func _use_metrics(code: String) -> void:
+	var m := SpriteSheets.prop_metrics(code)
+	if m.is_empty():
+		_used = Rect2(Vector2.ZERO, tex.get_size())
+		_pivot = Vector2(tex.get_width() / 2.0, tex.get_height() - 8)
+	else:
+		_used = m.used
+		_pivot = Vector2((float(m.base0) + float(m.base1)) / 2.0, _used.end.y)
+	fade_rect = Rect2((_used.position - _pivot) * prop_scale, _used.size * prop_scale)
 
 
 ## Tường chặn từ server: rect thế giới. Gốc đặt ở giữa cạnh dưới.
@@ -29,11 +64,42 @@ func setup_wall(rc: Rect2, town: bool, z: String, wk := "") -> void:
 	in_town = town
 	zone = z
 	wall_kind = wk if wk != "" else ("house" if town else "cliff")
+	if wall_kind == "house":
+		wall_kind = "house_1"
 	seed_v = fmod(rc.position.x * 0.37 + rc.position.y * 0.11, 10.0)
 	position = Vector2(rc.get_center().x, rc.end.y)
+	set_process(false)
+	if wall_kind == "town_wall":
+		tex = SpriteSheets.tex("prop_wall_town")
+		if tex != null:
+			_use_metrics("prop_wall_town")
+			fade_rect = Rect2(-wall_size.x / 2, -_used.size.y, wall_size.x, _used.size.y)
+		return
 	tex = SpriteSheets.tex("prop_" + wall_kind)
+	if wall_kind in BUILDINGS and tex != null:
+		var m := SpriteSheets.prop_metrics("prop_" + wall_kind)
+		var bw: float = float(m.get("base1", tex.get_width())) - float(m.get("base0", 0))
+		prop_scale = rc.size.x / maxf(1.0, bw)  # chân nhà rộng đúng bằng khối va chạm, không kéo méo
+		_use_metrics("prop_" + wall_kind)
+		return
 	if tex == null and wall_kind == "rock":
 		tex = SpriteSheets.tex("prop_cliff")
+
+
+## 1 khúc tường thành dọc (world.gd cắt tường dọc thành khúc ~48 px để y-sort đúng với nhân vật).
+func setup_wall_piece(rc: Rect2, off: float, last: bool, east: bool) -> void:
+	kind = "wall_v"
+	wall_kind = "town_wall"
+	wall_size = rc.size
+	wall_off = off
+	wall_end = last
+	wall_east = east
+	position = Vector2(rc.get_center().x, rc.end.y)
+	tex = SpriteSheets.tex("prop_wall_town")
+	if tex != null:
+		_use_metrics("prop_wall_town")
+		var face := _used.size.y - TOP_BAND
+		fade_rect = Rect2(-WALL_W / 2, -rc.size.y - face, WALL_W, rc.size.y + face)
 	set_process(false)
 
 
@@ -44,10 +110,15 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if tex != null:
-		if kind == "wall":
+		if kind == "wall_v":
+			_draw_wall_piece()
+		elif kind == "wall" and wall_kind == "town_wall":
+			_draw_wall_h()
+		elif kind == "wall" and not (wall_kind in BUILDINGS):
 			draw_texture_rect(tex, Rect2(-wall_size.x / 2, -wall_size.y - 48, wall_size.x, wall_size.y + 48), false)
 		else:
-			draw_texture(tex, Vector2(-tex.get_width() / 2.0, -tex.get_height() + 8))
+			# prop đúng tỉ lệ: giữa chân ảnh (pivot) trùng gốc, phóng đều 2 chiều
+			draw_texture_rect_region(tex, Rect2((_used.position - _pivot) * prop_scale, _used.size * prop_scale), _used)
 		return
 	Cel.ellipse(self, Vector2.ZERO, 30, 10, Pal.FOOT_SHADOW)
 	match kind:
@@ -147,6 +218,9 @@ func _house(sz: Vector2) -> void:
 func _wall() -> void:
 	var w := wall_size.x
 	var h := wall_size.y
+	if wall_kind in BUILDINGS:
+		_house(Vector2(w, max(h, 50.0)))
+		return
 	match wall_kind:
 		"house":
 			_house(Vector2(w, max(h, 50.0)))
@@ -196,3 +270,56 @@ func _fence(w: float, h: float) -> void:
 		Cel.poly(self, PackedVector2Array([p + Vector2(-8, 0), p + Vector2(-8, -46), p + Vector2(0, -58), p + Vector2(8, -46), p + Vector2(8, 0)]), Pal.WOOD_WALL)
 	if horiz:
 		draw_line(Vector2(-w / 2, -30), Vector2(w / 2, -30), Pal.shade(Pal.WOOD_WALL), 5)
+
+
+## Tường thành ngang: lặp ảnh liền mép `prop_wall_town` theo chiều dài (không kéo giãn), chân ảnh = mép dưới khối.
+func _draw_wall_h() -> void:
+	var tw := _used.size.x
+	var x := -wall_size.x / 2
+	var x_end := wall_size.x / 2
+	while x < x_end - 0.5:
+		var w := minf(tw, x_end - x)
+		draw_texture_rect_region(tex, Rect2(x, -_used.size.y, w, _used.size.y), Rect2(_used.position, Vector2(w, _used.size.y)))
+		x += w
+
+
+## Tường thành dọc nhìn 3/4: thấy mặt trên chạy dọc (dải mặt trên của ảnh xoay 90°, nâng cao bằng mặt tiền)
+## và mặt tiền ở đầu dưới. Răng cưa quay ra ngoài thành.
+func _draw_wall_piece() -> void:
+	var face := _used.size.y - TOP_BAND
+	var l := wall_size.y
+	var vt := SpriteSheets.tex("prop_wall_town_v")
+	if vt != null:
+		# ảnh tường dọc (khi người vẽ giao): dải liền mép theo chiều dọc, giữ nguyên bề rộng ảnh, lặp mỗi chiều cao ảnh;
+		# mép trên khúc nâng lên bằng mặt tiền tường ngang để khớp góc. Hướng đông lật ngang.
+		var vm := SpriteSheets.prop_metrics("prop_wall_town_v")
+		var vu: Rect2 = vm.get("used", Rect2(Vector2.ZERO, vt.get_size()))
+		var sy := vu.position.y + fposmod(wall_off, vu.size.y)
+		var y := -l - face
+		var left := l
+		while left > 0.5:
+			var h := minf(left, vu.end.y - sy)
+			var dst := Rect2(-vu.size.x / 2, y, vu.size.x, h)
+			if wall_east:
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
+			draw_texture_rect_region(vt, dst, Rect2(vu.position.x, sy, vu.size.x, h))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			y += h
+			left -= h
+			sy = vu.position.y
+		if wall_end:
+			var fs0 := Rect2(_used.position.x + 40, _used.position.y + TOP_BAND, WALL_W, face)
+			draw_texture_rect_region(tex, Rect2(-WALL_W / 2, -face, WALL_W, face), fs0)
+		return
+	var src_x := _used.position.x + fposmod(wall_off, _used.size.x - l) if l < _used.size.x else _used.position.x
+	var src := Rect2(src_x, _used.position.y, minf(l, _used.size.x), TOP_BAND)
+	if wall_east:
+		draw_set_transform(Vector2(-WALL_W / 2, -face), -PI / 2, Vector2(1, WALL_W / TOP_BAND))
+	else:
+		draw_set_transform(Vector2(WALL_W / 2, -l - face), PI / 2, Vector2(1, WALL_W / TOP_BAND))
+	draw_texture_rect_region(tex, Rect2(0, 0, l, TOP_BAND), src)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if wall_end:
+		var fs := Rect2(_used.position.x + 40, _used.position.y + TOP_BAND, WALL_W, face)
+		draw_texture_rect_region(tex, Rect2(-WALL_W / 2, -face, WALL_W, face), fs)
+		draw_line(Vector2(-WALL_W / 2, -face), Vector2(WALL_W / 2, -face), Pal.OUTLINE, 2)

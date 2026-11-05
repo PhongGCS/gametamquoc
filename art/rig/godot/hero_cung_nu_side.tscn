@@ -440,7 +440,7 @@ tracks/12/enabled = true
 tracks/12/path = NodePath("Skeleton/root/leg_b:rotation")
 tracks/12/interp = 0
 tracks/12/loop_wrap = true
-tracks/12/keys = {"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1), "update": 1, "values": [0, 0.42322, 0.42322, 5.9848e-17, -0.42322, -0.42322]}
+tracks/12/keys = {"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1), "update": 1, "values": [0, 0.3023, 0.3023, 4.2748e-17, -0.3023, -0.3023]}
 tracks/13/type = "value"
 tracks/13/imported = false
 tracks/13/enabled = true
@@ -461,7 +461,7 @@ tracks/15/enabled = true
 tracks/15/path = NodePath("Skeleton/root/leg_f:rotation")
 tracks/15/interp = 0
 tracks/15/loop_wrap = true
-tracks/15/keys = {"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1), "update": 1, "values": [-0, -0.42322, -0.42322, -5.9848e-17, 0.42322, 0.42322]}
+tracks/15/keys = {"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1), "update": 1, "values": [-0, -0.3023, -0.3023, -4.2748e-17, 0.3023, 0.3023]}
 tracks/16/type = "value"
 tracks/16/imported = false
 tracks/16/enabled = true
@@ -3111,13 +3111,13 @@ position = Vector2(-26.557, -12.899)
 z_index = 1
 texture = ExtResource("t3")
 centered = false
-position = Vector2(-36.421, -3.4144)
+position = Vector2(-23.19, -3.4144)
 
 [node name="spr_leg_f" type="Sprite2D" parent="Skeleton/root/leg_f"]
 z_index = 1
 texture = ExtResource("t4")
 centered = false
-position = Vector2(-40.594, -3.4144)
+position = Vector2(-53.825, -3.4144)
 
 [node name="spr_torso" type="Sprite2D" parent="Skeleton/root/body"]
 z_index = 3

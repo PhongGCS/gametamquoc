@@ -53,3 +53,10 @@ Ngày: 2026-11-05 · Cùng quy trình đợt 1 (Meshy pro → cắt bộ phận 
 - Mãnh Tướng nữ hướng lên: lần tạo đầu bị xoay chéo, đã tạo lại với ảnh lưng của bản nam làm tham chiếu tư thế
   (tóc đuôi ngựa buông dọc lưng).
 - Credit Meshy đợt này: 840 → 750 (tốn 90 = 9 ảnh pro + 1 ảnh tạo lại).
+
+## Sửa thêm: chân hướng ngang dạng quá xa (cả 6 hero)
+
+Ảnh gốc hướng ngang vẽ sẵn 1 bước sải, cộng thêm góc vung khi walk nên 2 chân trông lệch xa thân.
+- Hướng ngang: 2 chân kéo lại gần nhau 45% quanh điểm giữa hông (`leg_squeeze` trong `rig_build.py`), điểm xoay giữ nguyên.
+- Walk hướng ngang: góc sải ±28° → ±20°.
+Đã render lại bằng Godot và copy lại 18 sheet vào client (792 frame, IoU ≥ 0.9993, 0 chạm mép / mảnh rời).

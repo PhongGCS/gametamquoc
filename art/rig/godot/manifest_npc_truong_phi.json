@@ -1,0 +1,37 @@
+[
+ {
+  "scene": "npc_truong_phi_down.tscn",
+  "name": "npc_truong_phi_down",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "talk",
+    "frames": 4,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.35350624399615754,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    0.0
+   ],
+   "head": [
+    -0.44,
+    -46.57
+   ],
+   "arm": [
+    13.7,
+    -42.16
+   ]
+  }
+ }
+]

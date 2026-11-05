@@ -6,6 +6,7 @@ const DecoView := preload("res://scripts/deco_view.gd")
 const NodeView := preload("res://scripts/node_view.gd")
 const MapRenderer := preload("res://scripts/map_renderer.gd")
 const Fx := preload("res://scripts/fx.gd")
+const PortalView := preload("res://scripts/portal_view.gd")
 
 const BASE_SPEED := 200.0
 const PLAYER_R := 14.0
@@ -16,6 +17,7 @@ const MAX_OTHERS := 60
 const MAX_NAMES := 30
 
 var ground: Node2D
+var portals: Node2D  # cổng sang bản đồ khác (PortalView)
 var ysort: Node2D
 var fx: Node2D
 var cam: Camera2D
@@ -24,6 +26,10 @@ var entities: Dictionary = {}  # id -> EntityView
 var npc_views: Dictionary = {}  # npc_id -> EntityView
 var node_views: Dictionary = {}  # node_id -> NodeView
 var walls: Array = []  # Rect2
+## Vật cao (nhà, cổng, tường, cây có ảnh) — làm mờ khi nhân vật mình đứng khuất sau.
+var fade_views: Array = []
+const WALL_PIECE := 48.0
+const FADE_ALPHA := 0.45
 var map_size := Vector2(3200, 2400)
 
 var me_view = null
@@ -38,33 +44,63 @@ var _resend_t := 0.0
 # tự đi tới: {"kind":"npc"|"node"|"cast"|"point", ...}
 var goal: Dictionary = {}
 
+# đổi bản đồ
+var fade_layer: CanvasLayer
+var fade_rect: ColorRect
+var title_label: Label
+var _fade_tw: Tween
+var _title_tw: Tween
+var _transit := false  # đang tối màn hình chờ dựng bản đồ mới
+var _held: Array = []  # snap đến trong lúc chuyển
+
 
 func setup() -> void:
-	var m := G.map
-	map_size = Vector2(float(m.get("w", 3200)), float(m.get("h", 2400)))
-	ground = MapRenderer.new()
-	add_child(ground)
-	ground.setup(m)
-	ysort = Node2D.new()
-	ysort.y_sort_enabled = true
-	add_child(ysort)
-	fx = Fx.new()
-	fx.world = self
-	fx.z_index = 5
-	add_child(fx)
 	cam = Camera2D.new()
-	cam.limit_left = 0
-	cam.limit_top = 0
-	cam.limit_right = int(map_size.x)
-	cam.limit_bottom = int(map_size.y)
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = 10.0
 	add_child(cam)
 	cam.make_current()
-	var sp = m.get("spawn", [map_size.x / 2, map_size.y / 2])
+	_build_fade()
+	_build_map(G.map)
+	var sp = G.map.get("spawn", [map_size.x / 2, map_size.y / 2])
 	if sp is Array and sp.size() >= 2:
 		pred_pos = Vector2(float(sp[0]), float(sp[1]))
 		cam.position = pred_pos
+	Net.message.connect(_on_message)
+	G.me_changed.connect(_refresh_npc_markers)
+	G.settings_changed.connect(_apply_visibility)
+	_refresh_npc_markers()
+	_show_title(str(G.map.get("name", "")), 0.0)
+
+
+## Dựng mọi thứ của 1 bản đồ: nền, cổng, tường/vật thể, node, NPC. Gọi lại khi `map_change`.
+func _build_map(m: Dictionary) -> void:
+	map_size = Vector2(float(m.get("w", 3200)), float(m.get("h", 2400)))
+	ground = MapRenderer.new()
+	add_child(ground)
+	move_child(ground, 0)
+	ground.setup(m)
+	portals = Node2D.new()
+	add_child(portals)
+	move_child(portals, 1)
+	for p in _arr(m.get("portals")):
+		if p is Dictionary:
+			var pv := PortalView.new()
+			pv.setup(p, map_size)
+			portals.add_child(pv)
+	ysort = Node2D.new()
+	ysort.y_sort_enabled = true
+	add_child(ysort)
+	move_child(ysort, 2)
+	fx = Fx.new()
+	fx.world = self
+	fx.z_index = 5
+	add_child(fx)
+	move_child(fx, 3)
+	cam.limit_left = 0
+	cam.limit_top = 0
+	cam.limit_right = int(map_size.x)
+	cam.limit_bottom = int(map_size.y)
 	# tường / vật thể / node / npc
 	var safe := _rect(m.get("safe"))
 	var wl = m.get("walls", [])
@@ -75,28 +111,46 @@ func setup() -> void:
 			if rc.size.x <= 0:
 				continue
 			walls.append(rc)
-			var dv := DecoView.new()
-			var town := safe.grow(10).has_point(rc.get_center())
+			var town := safe.size.x > 0 and safe.grow(10).has_point(rc.get_center())
 			var k := str(wk[i]) if wk is Array and i < wk.size() else ("house" if town else "cliff")
+			if k == "town_wall" and rc.size.y > rc.size.x * 2.0 and SpriteSheets.tex("prop_wall_town") != null:
+				# tường dọc: cắt khúc 48 px, mỗi khúc y-sort riêng (nhân vật đi dọc tường bị che đúng chỗ)
+				var east := rc.get_center().x > safe.get_center().x
+				var off := 0.0
+				while off < rc.size.y - 0.5:
+					var l := minf(WALL_PIECE, rc.size.y - off)
+					var pv := DecoView.new()
+					pv.setup_wall_piece(Rect2(rc.position.x, rc.position.y + off, rc.size.x, l), off, off + l >= rc.size.y - 0.5, east)
+					ysort.add_child(pv)
+					_fade_add(pv)
+					off += l
+				continue
+			var dv := DecoView.new()
 			dv.setup_wall(rc, town, zone_at(rc.get_center()), k)
 			ysort.add_child(dv)
-	var deco = m.get("deco", [])
-	if deco is Array:
-		for d in deco:
-			if d is Dictionary:
-				var dv2 := DecoView.new()
-				var p := Vector2(float(d.get("x", 0)), float(d.get("y", 0)))
-				dv2.setup(str(d.get("k", "rock")), p, zone_at(p))
-				ysort.add_child(dv2)
-	var nodes = m.get("nodes", [])
-	if nodes is Array:
-		for n in nodes:
-			if n is Dictionary:
-				var nv := NodeView.new()
-				nv.setup(n)
-				ysort.add_child(nv)
-				node_views[nv.node_id] = nv
-	for n in G.npcs():
+			_fade_add(dv)
+	# tháp góc thành (chỉ khi có ảnh prop_wall_corner; chưa có thì tường dọc + ngang tự nối)
+	if safe.size.x > 0 and SpriteSheets.tex("prop_wall_corner") != null:
+		for c in [Vector2(safe.position.x + 20, safe.position.y + 42), Vector2(safe.end.x - 20, safe.position.y + 42),
+				Vector2(safe.position.x + 20, safe.end.y + 2), Vector2(safe.end.x - 20, safe.end.y + 2)]:
+			var cv := DecoView.new()
+			cv.setup("wall_corner", c, "town")
+			ysort.add_child(cv)
+			_fade_add(cv)
+	for d in _arr(m.get("deco")):
+		if d is Dictionary:
+			var dv2 := DecoView.new()
+			var p := Vector2(float(d.get("x", 0)), float(d.get("y", 0)))
+			dv2.setup(str(d.get("k", "rock")), p, zone_at(p))
+			ysort.add_child(dv2)
+			_fade_add(dv2)
+	for n in _arr(m.get("nodes")):
+		if n is Dictionary:
+			var nv := NodeView.new()
+			nv.setup(n)
+			ysort.add_child(nv)
+			node_views[nv.node_id] = nv
+	for n in G.npcs_here():
 		var ev := EntityView.new()
 		var inf: Dictionary = n.duplicate()
 		inf["k"] = "n"
@@ -106,10 +160,103 @@ func setup() -> void:
 		ev.setup_from(inf)
 		ysort.add_child(ev)
 		npc_views[str(n.get("id", ""))] = ev
-	Net.message.connect(_on_message)
-	G.me_changed.connect(_refresh_npc_markers)
-	G.settings_changed.connect(_apply_visibility)
+
+
+func _clear_map() -> void:
+	for n in [ground, portals, ysort, fx]:
+		if n != null and is_instance_valid(n):
+			remove_child(n)
+			n.queue_free()
+	ground = null
+	portals = null
+	ysort = null
+	fx = null
+	entities.clear()
+	npc_views.clear()
+	node_views.clear()
+	walls.clear()
+	fade_views.clear()
+	me_view = null
+	target_id = -1
+	goal = {}
+
+
+# ------------------------------------------------------------------ đổi bản đồ (cổng ở mép map)
+
+func _build_fade() -> void:
+	fade_layer = CanvasLayer.new()
+	fade_layer.layer = 20
+	add_child(fade_layer)
+	fade_rect = ColorRect.new()
+	fade_rect.color = Color(Pal.OUTLINE, 0.0)
+	fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade_layer.add_child(fade_rect)
+	title_label = Label.new()
+	title_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_label.add_theme_font_override("font", G.title_font)
+	title_label.add_theme_font_size_override("font_size", 64)
+	title_label.add_theme_color_override("font_color", Pal.UI_TITLE)
+	title_label.add_theme_color_override("font_outline_color", Pal.OUTLINE)
+	title_label.add_theme_constant_override("outline_size", 14)
+	title_label.modulate.a = 0.0
+	fade_layer.add_child(title_label)
+
+
+## Tên bản đồ to giữa màn hình rồi mờ dần (delay = chờ trước khi mờ).
+func _show_title(t: String, delay: float) -> void:
+	if title_label == null or t == "":
+		return
+	title_label.text = t
+	if _title_tw:
+		_title_tw.kill()
+	title_label.modulate.a = 1.0
+	_title_tw = create_tween()
+	_title_tw.tween_interval(delay + 1.4)
+	_title_tw.tween_property(title_label, "modulate:a", 0.0, 0.8)
+
+
+## `map_change {map, x, y, ch}`: tối dần → dọn & dựng bản đồ mới → sáng dần.
+## Trong lúc tối, `snap` được giữ lại và phát lại sau khi dựng xong (entity của bản đồ mới).
+func _begin_map_change(d: Dictionary) -> void:
+	var m = d.get("map", {})
+	if not (m is Dictionary):
+		return
+	var pos := Vector2(float(d.get("x", 0)), float(d.get("y", 0)))
+	if _fade_tw:
+		_fade_tw.kill()
+	_transit = true
+	_held.clear()
+	goal = {}
+	_show_title(str(m.get("name", "")), 0.6)
+	_fade_tw = create_tween()
+	_fade_tw.tween_property(fade_rect, "color:a", 1.0, 0.25)
+	_fade_tw.tween_callback(_swap_map.bind(m, pos))
+	_fade_tw.tween_interval(0.3)
+	_fade_tw.tween_property(fade_rect, "color:a", 0.0, 0.5)
+
+
+func _swap_map(m: Dictionary, pos: Vector2) -> void:
+	_clear_map()
+	_build_map(m)
+	pred_pos = pos
+	server_pos = pos
+	has_pos = true
+	cam.position = pos
+	cam.reset_smoothing()
+	_transit = false
+	var held := _held.duplicate()
+	_held.clear()
+	for sd in held:
+		_on_snap(sd)
 	_refresh_npc_markers()
+
+
+func _arr(v) -> Array:
+	return v if v is Array else []
 
 
 func _rect(a) -> Rect2:
@@ -118,12 +265,22 @@ func _rect(a) -> Rect2:
 	return Rect2()
 
 
+## Loại nền tại điểm p — vùng sau đè vùng trước (cùng thứ tự vẽ của map_renderer).
 func zone_at(p: Vector2) -> String:
-	var zs = G.map.get("zones", [])
-	if zs is Array:
-		for z in zs:
-			if z is Dictionary and _rect(z.get("rect")).has_point(p):
-				return str(z.get("ground", "grass"))
+	var zs := _arr(G.map.get("zones"))
+	for i in range(zs.size() - 1, -1, -1):
+		var z = zs[i]
+		if not (z is Dictionary) or not _rect(z.get("rect")).has_point(p):
+			continue
+		var poly = z.get("poly")
+		if poly is Array and poly.size() >= 3:
+			var pts := PackedVector2Array()
+			for q in poly:
+				if q is Array and q.size() >= 2:
+					pts.append(Vector2(float(q[0]), float(q[1])))
+			if not Geometry2D.is_point_in_polygon(p, pts):
+				continue
+		return str(z.get("ground", "grass"))
 	return "grass"
 
 
@@ -144,8 +301,13 @@ func entity_pos(id: int):
 
 func _on_message(t: String, d: Dictionary) -> void:
 	match t:
+		"map_change":
+			_begin_map_change(d)
 		"snap":
-			_on_snap(d)
+			if _transit:
+				_held.append(d)
+			else:
+				_on_snap(d)
 		"ent":
 			# thông tin tĩnh đổi (lên cấp, đổi bang, lên/xuống ngựa) cho entity đang thấy
 			var l = d.get("e", [])
@@ -157,6 +319,8 @@ func _on_message(t: String, d: Dictionary) -> void:
 							for k in e:
 								ev.info[k] = e[k]
 		"fx":
+			if _transit or fx == null:
+				return
 			var k := str(d.get("k", ""))
 			match k:
 				"dmg":
@@ -294,6 +458,8 @@ func _process(delta: float) -> void:
 	elif not goal.is_empty():
 		dirv = _goal_dir()
 	_send_dir(dirv, delta)
+	if _transit:
+		return
 	# dự đoán
 	if has_pos and not dead:
 		var step := dirv * _speed() * delta
@@ -321,6 +487,26 @@ func _process(delta: float) -> void:
 		me_view.gather_progress = _gather_progress()
 	cam.position = pred_pos
 	_update_target_mark()
+	_update_fade(delta)
+
+
+func _fade_add(dv) -> void:
+	if dv.tex != null and dv.fade_rect.size.y >= 90:
+		fade_views.append(dv)
+
+
+## Nhân vật mình ở sau (y nhỏ hơn chân vật) và thân nằm trong vùng vẽ của vật → vật mờ đi để thấy người.
+func _update_fade(delta: float) -> void:
+	if not has_pos:
+		return
+	var body := Rect2(pred_pos + Vector2(-18, -80), Vector2(36, 80))
+	for dv in fade_views:
+		if not is_instance_valid(dv):
+			continue
+		var behind: bool = pred_pos.y < dv.position.y and Rect2(dv.position + dv.fade_rect.position, dv.fade_rect.size).intersects(body)
+		var a: float = FADE_ALPHA if behind else 1.0
+		if not is_equal_approx(dv.modulate.a, a):
+			dv.modulate.a = move_toward(dv.modulate.a, a, delta * 4.0)
 
 
 func _keyboard_dir() -> Vector2:
@@ -443,6 +629,10 @@ func _arrive() -> void:
 func go_to_npc(npc_id: String) -> void:
 	var n := G.npc_def(npc_id)
 	if n.is_empty():
+		return
+	if str(n.get("map", "trac_quan")) != G.map_id():
+		if G.hud:
+			G.hud.show_toast("%s ở %s" % [str(n.get("name", npc_id)), G.map_name(str(n.get("map", "trac_quan")))], "info")
 		return
 	if pred_pos.distance_to(Vector2(float(n.get("x", 0)), float(n.get("y", 0)))) <= NPC_RANGE:
 		Net.send("npc", {"npc": npc_id})

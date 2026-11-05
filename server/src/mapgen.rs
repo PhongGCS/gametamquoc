@@ -1,215 +1,175 @@
-//! Map 1 "Trác Quận" — 9600×7200. Layout: town in the centre, 4 zones around it, a river with
-//! bridges between town and the east forest, roads as polylines with real widths.
-//! Everything here is deterministic (seeded) so the server, the client and docs/map_layout.svg agree.
+//! World of Trác Quận — 5 zone maps (4800×3600 each, own coordinate space) connected by edge portals:
+//!
+//! ```text
+//!                       [doi_bac]
+//!                           │ (N)
+//!  [trai_khan_vang] ─(W)─ [trac_quan] ─(E)─ [rung_dong]
+//!                           │ (S)
+//!                      [mo_da_nam]
+//! ```
+//! Town map in the middle; each zone map has one portal on the edge facing the town.
+//! Everything here is deterministic (seeded) so the server, the client and docs/map_layout_*.svg agree.
 
-use crate::data::{MapDef, NodeDef, NpcPos, Rect, Road, SpawnDef, Zone};
+use crate::data::{MapDef, NodeDef, NpcPos, Portal, Rect, Road, SpawnDef, Zone};
 use rand::{rngs::StdRng, Rng, SeedableRng};
+use std::f32::consts::TAU;
 
-pub const W: f32 = 9600.0;
-pub const H: f32 = 7200.0;
-pub const TOWN: Rect = [3700.0, 2800.0, 2200.0, 1600.0];
-pub const SPAWN: (f32, f32) = (4800.0, 3650.0);
-/// Bump when the layout changes so saved positions are reset to spawn.
-pub const MAP_VER: u32 = 2;
+pub const W: f32 = 4800.0;
+pub const H: f32 = 3600.0;
+pub const TOWN_ID: &str = "trac_quan";
+/// Walled town on the town map (safe zone).
+pub const TOWN: Rect = [1300.0, 1000.0, 2200.0, 1600.0];
+/// Plaza in front of Lưu Bị — login / respawn point.
+pub const SPAWN: (f32, f32) = (2400.0, 1850.0);
+/// Bump when the layout changes so saved positions are reset to the town plaza.
+/// v3 = split into 5 zone maps.
+pub const MAP_VER: u32 = 3;
 
 /// Road widths (px): main 256, branch 160, trail 96. "street" = paved road inside town.
 pub const W_MAIN: f32 = 256.0;
 pub const W_BRANCH: f32 = 160.0;
 pub const W_TRAIL: f32 = 96.0;
 
+/// Portal gate: depth from the edge × span along the edge, and how far inside the destination edge you arrive.
+const P_DEPTH: f32 = 90.0;
+const P_SPAN: f32 = 320.0;
+const ARRIVE: f32 = 230.0;
+
+#[derive(Clone, Copy)]
+enum Edge {
+    North,
+    South,
+    East,
+    West,
+}
+
+/// Portal at the middle of an edge (all maps have the same size, so the arrival point mirrors it).
+fn portal(edge: Edge, to: &str, label: &str) -> Portal {
+    let (cx, cy) = (W / 2.0, H / 2.0);
+    let (rect, to_pos) = match edge {
+        Edge::North => ([cx - P_SPAN / 2.0, 0.0, P_SPAN, P_DEPTH], (cx, H - ARRIVE)),
+        Edge::South => ([cx - P_SPAN / 2.0, H - P_DEPTH, P_SPAN, P_DEPTH], (cx, ARRIVE)),
+        Edge::East => ([W - P_DEPTH, cy - P_SPAN / 2.0, P_DEPTH, P_SPAN], (ARRIVE, cy)),
+        Edge::West => ([0.0, cy - P_SPAN / 2.0, P_DEPTH, P_SPAN], (W - ARRIVE, cy)),
+    };
+    Portal { id: format!("to_{to}"), rect, to: to.into(), to_pos, label: label.into() }
+}
+
 fn road(kind: &str, w: f32, pts: &[(f32, f32)]) -> Road {
     Road { kind: kind.into(), w, pts: pts.to_vec() }
 }
 
-pub fn roads() -> Vec<Road> {
-    vec![
-        // streets inside town (paved)
-        road("street", W_MAIN, &[(4800.0, 2800.0), (4800.0, 4400.0)]),
-        road("street", W_MAIN, &[(3700.0, 3600.0), (5900.0, 3600.0)]),
-        // main roads from the 4 gates
-        road("main", W_MAIN, &[(4800.0, 2800.0), (4800.0, 2200.0), (4750.0, 1500.0), (4800.0, 800.0)]),
-        road("main", W_MAIN, &[(4800.0, 4400.0), (4800.0, 5000.0), (4850.0, 5800.0), (4800.0, 6600.0)]),
-        road("main", W_MAIN, &[(5900.0, 3600.0), (6600.0, 3600.0), (7300.0, 3550.0), (8100.0, 3600.0), (9000.0, 3600.0)]),
-        road("main", W_MAIN, &[(3700.0, 3600.0), (3000.0, 3600.0), (2200.0, 3650.0), (1400.0, 3600.0), (900.0, 3600.0)]),
-        // branch roads to the camps
-        road("branch", W_BRANCH, &[(4800.0, 2200.0), (4000.0, 1800.0), (3700.0, 1000.0)]),
-        road("branch", W_BRANCH, &[(4800.0, 2200.0), (5600.0, 1800.0), (5900.0, 1000.0)]),
-        road("branch", W_BRANCH, &[(4800.0, 5000.0), (4000.0, 5400.0), (3900.0, 6200.0)]),
-        road("branch", W_BRANCH, &[(4800.0, 5000.0), (5600.0, 5400.0), (5800.0, 6200.0)]),
-        road("branch", W_BRANCH, &[(7300.0, 3550.0), (7600.0, 2800.0), (8200.0, 2000.0)]),
-        road("branch", W_BRANCH, &[(7300.0, 3550.0), (7600.0, 4400.0), (8200.0, 5200.0)]),
-        road("branch", W_BRANCH, &[(3000.0, 3600.0), (2700.0, 2800.0), (1900.0, 2000.0), (1000.0, 1200.0)]),
-        road("branch", W_BRANCH, &[(3000.0, 3600.0), (2700.0, 4400.0), (1900.0, 5200.0), (1000.0, 6000.0)]),
-        // trails
-        road("trail", W_TRAIL, &[(3700.0, 1000.0), (3000.0, 700.0), (2300.0, 900.0)]),
-        road("trail", W_TRAIL, &[(5900.0, 1000.0), (6300.0, 1500.0), (6950.0, 1480.0), (7600.0, 1200.0), (8200.0, 2000.0)]),
-        road("trail", W_TRAIL, &[(5800.0, 6200.0), (6300.0, 5700.0), (6950.0, 5600.0), (7600.0, 5600.0), (8200.0, 5200.0)]),
-        road("trail", W_TRAIL, &[(8200.0, 2000.0), (8800.0, 1000.0)]),
-        road("trail", W_TRAIL, &[(8200.0, 5200.0), (8800.0, 6300.0)]),
-        road("trail", W_TRAIL, &[(3900.0, 6200.0), (3000.0, 6600.0), (2200.0, 6400.0)]),
-        road("trail", W_TRAIL, &[(4800.0, 800.0), (4800.0, 300.0)]),
-    ]
+fn main_road(pts: &[(f32, f32)]) -> Road {
+    road("main", W_MAIN, pts)
 }
 
-pub fn water() -> Vec<Road> {
-    vec![road(
-        "river",
-        200.0,
-        &[
-            (6900.0, 0.0),
-            (6850.0, 800.0),
-            (6950.0, 1500.0),
-            (6800.0, 2400.0),
-            (6900.0, 3550.0),
-            (6750.0, 4600.0),
-            (6950.0, 5600.0),
-            (6850.0, 6400.0),
-            (6900.0, 7200.0),
-        ],
-    )]
+fn branch(pts: &[(f32, f32)]) -> Road {
+    road("branch", W_BRANCH, pts)
 }
 
-/// Bridges: rectangles where the river can be crossed.
-pub fn bridges() -> Vec<Rect> {
-    vec![
-        [6740.0, 3430.0, 320.0, 290.0], // main east road
-        [6800.0, 1380.0, 300.0, 200.0], // north trail
-        [6800.0, 5500.0, 300.0, 200.0], // south trail
-    ]
+fn trail(pts: &[(f32, f32)]) -> Road {
+    road("trail", W_TRAIL, pts)
 }
 
-pub fn zones() -> Vec<Zone> {
-    let z = |name: &str, rect: Rect, ground: &str| Zone { name: name.into(), rect, ground: ground.into() };
-    vec![
-        z("Thành Trác Quận", TOWN, "town"),
-        z("Đồi Bắc", [3300.0, 0.0, 3000.0, 2540.0], "hill"),
-        z("Mỏ Đá Nam", [3300.0, 4740.0, 3000.0, 2460.0], "mine"),
-        z("Rừng Đông", [6300.0, 0.0, 3300.0, 7200.0], "forest"),
-        z("Doanh trại Khăn Vàng", [0.0, 0.0, 3300.0, 7200.0], "camp"),
-    ]
+fn sp(mon: &str, x: f32, y: f32, r: f32, count: u32) -> SpawnDef {
+    SpawnDef { mon: mon.into(), x, y, r, count }
 }
 
-/// (wall rect, kind) — kind is a hint for renderers: town_wall / house / cliff / fence / rock.
-pub fn walls() -> Vec<(Rect, &'static str)> {
-    let mut v: Vec<(Rect, &'static str)> = vec![];
-    let (tx, ty, tw, th) = (TOWN[0], TOWN[1], TOWN[2], TOWN[3]);
-    let gate = W_MAIN; // gate opening
-    let t = 40.0;
-    let half_w = (tw - gate) / 2.0;
-    let half_h = (th - gate) / 2.0;
-    // town walls with 4 gates
-    v.push(([tx, ty, half_w, t], "town_wall"));
-    v.push(([tx + half_w + gate, ty, half_w, t], "town_wall"));
-    v.push(([tx, ty + th - t, half_w, t], "town_wall"));
-    v.push(([tx + half_w + gate, ty + th - t, half_w, t], "town_wall"));
-    v.push(([tx, ty, t, half_h], "town_wall"));
-    v.push(([tx, ty + half_h + gate, t, half_h], "town_wall"));
-    v.push(([tx + tw - t, ty, t, half_h], "town_wall"));
-    v.push(([tx + tw - t, ty + half_h + gate, t, half_h], "town_wall"));
-    // houses inside town (forge NW, shop NE, storage SW, stable SE, guild hall, market hall, 2 homes)
-    for r in [
-        [3850.0, 2930.0, 300.0, 180.0],
-        [5450.0, 2930.0, 300.0, 180.0],
-        [3850.0, 4120.0, 300.0, 180.0],
-        [5450.0, 4120.0, 300.0, 180.0],
-        [4250.0, 2900.0, 320.0, 170.0],
-        [5030.0, 2900.0, 320.0, 170.0],
-        [4250.0, 4170.0, 320.0, 170.0],
-        [5030.0, 4170.0, 320.0, 170.0],
-    ] {
-        v.push((r, "house"));
+/// Organic closed polygon: an ellipse whose radius is perturbed by a few seeded sine harmonics.
+fn blob(cx: f32, cy: f32, rx: f32, ry: f32, seed: u64, amp: f32) -> Vec<(f32, f32)> {
+    let mut rng = StdRng::seed_from_u64(seed);
+    let ph: Vec<f32> = (0..4).map(|_| rng.gen_range(0.0..TAU)).collect();
+    let n = 40;
+    let mut pts: Vec<(f32, f32)> = (0..n)
+        .map(|i| {
+            let a = TAU * i as f32 / n as f32;
+            let mut k = 1.0;
+            for (j, p) in ph.iter().enumerate() {
+                let f = (j + 2) as f32;
+                k += amp * 1.6 / f * (f * a + p).sin();
+            }
+            ((cx + a.cos() * rx * k).clamp(0.0, W).round(), (cy + a.sin() * ry * k).clamp(0.0, H).round())
+        })
+        .collect();
+    // clamping to the map edge can produce repeated / collinear points — drop them (cleaner triangulation client-side)
+    pts.dedup();
+    let mut i = 0;
+    while pts.len() > 3 && i < pts.len() {
+        let (a, b, c) = (pts[(i + pts.len() - 1) % pts.len()], pts[i], pts[(i + 1) % pts.len()]);
+        let cross = (b.0 - a.0) * (c.1 - b.1) - (b.1 - a.1) * (c.0 - b.0);
+        if cross.abs() < 1e-3 {
+            pts.remove(i);
+        } else {
+            i += 1;
+        }
     }
-    // north hill cliffs with a pass for the main road; south mine cliffs likewise
-    v.push(([3300.0, 2480.0, 1350.0, 60.0], "cliff"));
-    v.push(([4950.0, 2480.0, 1350.0, 60.0], "cliff"));
-    v.push(([3300.0, 4740.0, 1350.0, 60.0], "cliff"));
-    v.push(([4950.0, 4740.0, 1350.0, 60.0], "cliff"));
-    // boss fort (opening on the east side where the west road enters)
-    v.push(([200.0, 3100.0, 800.0, 40.0], "fence"));
-    v.push(([200.0, 4060.0, 800.0, 40.0], "fence"));
-    v.push(([200.0, 3100.0, 40.0, 1000.0], "fence"));
-    v.push(([960.0, 3100.0, 40.0, 350.0], "fence"));
-    v.push(([960.0, 3750.0, 40.0, 350.0], "fence"));
-    // bandit fort in the north (gap for the trail)
-    v.push(([4400.0, 600.0, 280.0, 30.0], "fence"));
-    v.push(([4920.0, 600.0, 280.0, 30.0], "fence"));
-    // Yellow Turban palisades
-    v.push(([1700.0, 1700.0, 30.0, 300.0], "fence"));
-    v.push(([2100.0, 5300.0, 30.0, 300.0], "fence"));
-    v.push(([1300.0, 3150.0, 400.0, 30.0], "fence"));
-    v.push(([1300.0, 4100.0, 400.0, 30.0], "fence"));
-    // rocks / cliffs in forest and mine
-    for r in [
-        [8000.0, 2950.0, 120.0, 80.0],
-        [8500.0, 4300.0, 100.0, 100.0],
-        [7800.0, 6400.0, 120.0, 90.0],
-        [8900.0, 1500.0, 100.0, 100.0],
-        [3500.0, 5600.0, 200.0, 80.0],
-        [6000.0, 5900.0, 150.0, 80.0],
-        [4300.0, 7000.0, 300.0, 60.0],
-    ] {
-        v.push((r, "rock"));
+    pts
+}
+
+fn bbox(pts: &[(f32, f32)]) -> Rect {
+    let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
+    for &(x, y) in pts {
+        x0 = x0.min(x);
+        y0 = y0.min(y);
+        x1 = x1.max(x);
+        y1 = y1.max(y);
+    }
+    [x0, y0, x1 - x0, y1 - y0]
+}
+
+/// Point-in-polygon (even-odd rule).
+pub fn in_poly(pts: &[(f32, f32)], x: f32, y: f32) -> bool {
+    let mut inside = false;
+    let n = pts.len();
+    let mut j = n.wrapping_sub(1);
+    for i in 0..n {
+        let (xi, yi) = pts[i];
+        let (xj, yj) = pts[j];
+        if (yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi {
+            inside = !inside;
+        }
+        j = i;
+    }
+    inside
+}
+
+fn zone_rect(name: &str, ground: &str, rect: Rect) -> Zone {
+    Zone { name: name.into(), rect, ground: ground.into(), poly: vec![] }
+}
+
+fn zone_blob(name: &str, ground: &str, pts: Vec<(f32, f32)>) -> Zone {
+    Zone { name: name.into(), rect: bbox(&pts), ground: ground.into(), poly: pts }
+}
+
+/// A wavy line of cliff segments from x0 to x1 around `y`, leaving `gaps` (centre x, width) open.
+/// Neighbouring segments overlap so there are no accidental holes.
+fn cliff_band(x0: f32, x1: f32, y: f32, amp: f32, phase: f32, gaps: &[(f32, f32)]) -> Vec<(Rect, &'static str)> {
+    let seg: f32 = 260.0;
+    let mut v = vec![];
+    let mut x = x0;
+    while x < x1 {
+        let w = seg.min(x1 - x);
+        let blocked_gap = gaps.iter().any(|(g, gw)| x < g + gw / 2.0 && x + w > g - gw / 2.0);
+        if !blocked_gap {
+            let cx = x + w / 2.0;
+            let yy = (y + amp * (cx * 0.004 + phase).sin()).round();
+            v.push(([x, yy, w + 20.0, 60.0], "cliff"));
+        }
+        x += seg;
     }
     v
 }
 
-pub fn spawns() -> Vec<SpawnDef> {
-    let sp = |mon: &str, x: f32, y: f32, r: f32, count: u32| SpawnDef { mon: mon.into(), x, y, r, count };
-    vec![
-        // Thỏ Rừng lv1 — grass right outside the gates
-        sp("tho_rung", 6150.0, 3150.0, 250.0, 10),
-        sp("tho_rung", 6150.0, 4050.0, 250.0, 10),
-        sp("tho_rung", 4200.0, 2660.0, 150.0, 6),
-        sp("tho_rung", 3500.0, 3200.0, 180.0, 8),
-        sp("tho_rung", 3500.0, 4000.0, 180.0, 8),
-        sp("tho_rung", 5300.0, 4580.0, 120.0, 6),
-        // Sói Xám lv3 — forest, both sides of the river; mine entrance
-        sp("soi_xam", 6500.0, 2200.0, 300.0, 10),
-        sp("soi_xam", 6500.0, 5000.0, 300.0, 10),
-        sp("soi_xam", 7600.0, 2800.0, 400.0, 12),
-        sp("soi_xam", 7600.0, 4400.0, 400.0, 12),
-        sp("soi_xam", 8200.0, 2000.0, 450.0, 12),
-        sp("soi_xam", 8200.0, 5200.0, 450.0, 12),
-        sp("soi_xam", 8800.0, 3600.0, 450.0, 14),
-        sp("soi_xam", 4000.0, 5400.0, 350.0, 8),
-        sp("soi_xam", 5600.0, 5400.0, 350.0, 8),
-        // Sơn Tặc lv5 — north hill and deep mine
-        sp("son_tac", 3700.0, 1000.0, 400.0, 12),
-        sp("son_tac", 5900.0, 1000.0, 400.0, 12),
-        sp("son_tac", 4800.0, 1500.0, 400.0, 12),
-        sp("son_tac", 4800.0, 380.0, 300.0, 10),
-        sp("son_tac", 6000.0, 2100.0, 300.0, 8),
-        sp("son_tac", 3900.0, 6200.0, 400.0, 12),
-        sp("son_tac", 5800.0, 6200.0, 400.0, 12),
-        sp("son_tac", 4800.0, 6750.0, 350.0, 10),
-        // Lính Khăn Vàng lv8 — the west camp, deeper = denser
-        sp("khan_vang", 2700.0, 2800.0, 400.0, 12),
-        sp("khan_vang", 2700.0, 4400.0, 400.0, 12),
-        sp("khan_vang", 1900.0, 2000.0, 450.0, 12),
-        sp("khan_vang", 1900.0, 5200.0, 450.0, 12),
-        sp("khan_vang", 1500.0, 2900.0, 300.0, 10),
-        sp("khan_vang", 1500.0, 4300.0, 300.0, 10),
-        sp("khan_vang", 1000.0, 1200.0, 400.0, 12),
-        sp("khan_vang", 1000.0, 6000.0, 400.0, 12),
-        sp("khan_vang", 2300.0, 900.0, 300.0, 8),
-        sp("khan_vang", 2200.0, 6400.0, 300.0, 8),
-        // Boss in the fort deep west
-        sp("trinh_vien_chi", 500.0, 3600.0, 0.0, 1),
-    ]
-}
-
-pub fn npc_positions() -> Vec<NpcPos> {
-    vec![
-        ("luu_bi", 4690.0, 3540.0),
-        ("truong_phi", 4910.0, 3540.0),
-        ("quan_vu", 3860.0, 3560.0),
-        ("tap_hoa", 5600.0, 3170.0),
-        ("tho_ren", 4000.0, 3170.0),
-        ("ma_phu", 5600.0, 4060.0),
-        ("thu_kho", 4000.0, 4060.0),
-        ("thuong_nhan", 5190.0, 3130.0),
-        ("bang_hoi", 4410.0, 3130.0),
-    ]
+/// x of a north→south polyline at height y.
+fn line_x_at(pts: &[(f32, f32)], y: f32) -> f32 {
+    for s in pts.windows(2) {
+        let (a, b) = (s[0], s[1]);
+        if (a.1 <= y && y <= b.1) || (b.1 <= y && y <= a.1) {
+            let t = if (b.1 - a.1).abs() < 1e-3 { 0.0 } else { (y - a.1) / (b.1 - a.1) };
+            return a.0 + (b.0 - a.0) * t;
+        }
+    }
+    pts[0].0
 }
 
 /// Distance from point to segment.
@@ -229,140 +189,614 @@ fn in_r(r: &Rect, x: f32, y: f32, pad: f32) -> bool {
     x > r[0] - pad && x < r[0] + r[2] + pad && y > r[1] - pad && y < r[1] + r[3] + pad
 }
 
-/// Builds the whole map (deco + nodes are scattered deterministically).
-pub fn build() -> MapDef {
-    let walls_k = walls();
-    let roads = roads();
-    let water = water();
-    let bridges = bridges();
-    let zones = zones();
-    let mut rng = StdRng::seed_from_u64(184_0001);
+/// Placement rule: (kind, area, count, optional polygon the point must be inside).
+type Rule = (&'static str, Rect, usize, Option<Vec<(f32, f32)>>);
 
-    // "free" = not on walls, water, roads (with pad), not in town
-    let free = |x: f32, y: f32, pad: f32| -> bool {
-        if x < 60.0 || y < 60.0 || x > W - 60.0 || y > H - 60.0 {
-            return false;
-        }
-        if walls_k.iter().any(|(w, _)| in_r(w, x, y, pad)) {
-            return false;
-        }
-        if water.iter().any(|r| poly_dist(x, y, &r.pts) < r.w / 2.0 + pad) {
-            return false;
-        }
-        if roads.iter().any(|r| poly_dist(x, y, &r.pts) < r.w / 2.0 + pad) {
-            return false;
-        }
-        !in_r(&TOWN, x, y, pad)
-    };
+/// Everything a map is made of before deco/nodes are scattered.
+struct Spec {
+    id: &'static str,
+    name: &'static str,
+    seed: u64,
+    grid: (i32, i32),
+    spawn: (f32, f32),
+    safe: Rect,
+    zones: Vec<Zone>,
+    walls: Vec<(Rect, &'static str)>,
+    roads: Vec<Road>,
+    water: Vec<Road>,
+    bridges: Vec<Rect>,
+    spawns: Vec<SpawnDef>,
+    portals: Vec<Portal>,
+    nodes: Vec<Rule>,
+    /// (deco kind, area, count, min clearance, optional polygon)
+    scatter: Vec<(&'static str, Rect, usize, f32, Option<Vec<(f32, f32)>>)>,
+    furniture: Vec<(String, f32, f32)>,
+}
 
-    // ---------------- nodes
-    let mut nodes: Vec<NodeDef> = vec![];
-    let place_nodes = |kind: &str, area: Rect, n: usize, nodes: &mut Vec<NodeDef>, rng: &mut StdRng| {
-        let mut placed = 0;
-        let mut tries = 0;
-        while placed < n && tries < n * 200 {
-            tries += 1;
-            let x = rng.gen_range(area[0]..area[0] + area[2]);
-            let y = rng.gen_range(area[1]..area[1] + area[3]);
-            if !free(x, y, 50.0) || nodes.iter().any(|o| (o.x - x).abs() < 140.0 && (o.y - y).abs() < 140.0) {
-                continue;
+impl Spec {
+    fn new(id: &'static str, name: &'static str, seed: u64, grid: (i32, i32)) -> Spec {
+        Spec {
+            id,
+            name,
+            seed,
+            grid,
+            spawn: (W / 2.0, H / 2.0),
+            safe: [0.0, 0.0, 0.0, 0.0],
+            zones: vec![],
+            walls: vec![],
+            roads: vec![],
+            water: vec![],
+            bridges: vec![],
+            spawns: vec![],
+            portals: vec![],
+            nodes: vec![],
+            scatter: vec![],
+            furniture: vec![],
+        }
+    }
+
+    /// Bridge across river `ri` at height y (spans the river with margin).
+    fn bridge(&mut self, ri: usize, y: f32, h: f32) {
+        let x = line_x_at(&self.water[ri].pts, y);
+        self.bridges.push([(x - 170.0).round(), (y - h / 2.0).round(), 340.0, h]);
+    }
+
+    fn finish(self) -> MapDef {
+        let Spec { id, name, seed, grid, spawn, safe, zones, walls, roads, water, bridges, spawns, portals, nodes: node_rules, scatter: scatter_rules, furniture } = self;
+        let mut rng = StdRng::seed_from_u64(seed);
+        // "free" = inside the map, not on walls, water, roads (with pad), the safe zone or a portal gate
+        let free = |x: f32, y: f32, pad: f32| -> bool {
+            if x < 60.0 || y < 60.0 || x > W - 60.0 || y > H - 60.0 {
+                return false;
             }
-            let id = nodes.len() as u32 + 1;
-            nodes.push(NodeDef { id, kind: kind.into(), x: x.round(), y: y.round() });
-            placed += 1;
-        }
-    };
-    let mine = [3400.0, 4850.0, 2800.0, 2250.0];
-    let forest_w = [6350.0, 300.0, 400.0, 6600.0];
-    let forest_e = [7050.0, 300.0, 2400.0, 6600.0];
-    place_nodes("quang_sat", mine, 36, &mut nodes, &mut rng);
-    place_nodes("quang_dong", mine, 24, &mut nodes, &mut rng);
-    place_nodes("cay", forest_w, 10, &mut nodes, &mut rng);
-    place_nodes("cay", forest_e, 26, &mut nodes, &mut rng);
-    place_nodes("thao_duoc", forest_w, 8, &mut nodes, &mut rng);
-    place_nodes("thao_duoc", forest_e, 20, &mut nodes, &mut rng);
-    place_nodes("thao_duoc", [5950.0, 2700.0, 340.0, 1900.0], 6, &mut nodes, &mut rng); // grass east of town
-    // rare nodes, deep in zones
-    place_nodes("cay_co_thu", [8700.0, 600.0, 800.0, 6000.0], 4, &mut nodes, &mut rng);
-    place_nodes("mach_ngoc", [3500.0, 6650.0, 2600.0, 450.0], 4, &mut nodes, &mut rng);
-    place_nodes("huyen_thiet", [2200.0, 600.0, 900.0, 6000.0], 4, &mut nodes, &mut rng);
-    place_nodes("linh_chi", [8200.0, 600.0, 1300.0, 6000.0], 4, &mut nodes, &mut rng);
-
-    // ---------------- deco
-    let mut deco: Vec<(String, f32, f32)> = vec![];
-    let scatter = |k: &str, area: Rect, n: usize, pad: f32, deco: &mut Vec<(String, f32, f32)>, rng: &mut StdRng| {
-        let mut placed = 0;
-        let mut tries = 0;
-        while placed < n && tries < n * 60 {
-            tries += 1;
-            let x = rng.gen_range(area[0]..area[0] + area[2]);
-            let y = rng.gen_range(area[1]..area[1] + area[3]);
-            if !free(x, y, pad) || nodes.iter().any(|o| (o.x - x).abs() < 70.0 && (o.y - y).abs() < 70.0) {
-                continue;
+            if walls.iter().any(|(w, _)| in_r(w, x, y, pad)) {
+                return false;
             }
-            deco.push((k.to_string(), x.round(), y.round()));
-            placed += 1;
+            if water.iter().any(|r| poly_dist(x, y, &r.pts) < r.w / 2.0 + pad) {
+                return false;
+            }
+            if roads.iter().any(|r| poly_dist(x, y, &r.pts) < r.w / 2.0 + pad) {
+                return false;
+            }
+            if portals.iter().any(|p| in_r(&p.rect, x, y, pad + 160.0)) {
+                return false;
+            }
+            safe[2] <= 0.0 || !in_r(&safe, x, y, pad)
+        };
+        // ---------------- nodes
+        let mut nodes: Vec<NodeDef> = vec![];
+        for (kind, area, n, poly) in &node_rules {
+            let mut placed = 0;
+            let mut tries = 0;
+            while placed < *n && tries < n * 300 {
+                tries += 1;
+                let x = rng.gen_range(area[0]..area[0] + area[2]);
+                let y = rng.gen_range(area[1]..area[1] + area[3]);
+                if poly.as_ref().map(|p| !in_poly(p, x, y)).unwrap_or(false) {
+                    continue;
+                }
+                if !free(x, y, 50.0) || nodes.iter().any(|o| (o.x - x).abs() < 140.0 && (o.y - y).abs() < 140.0) {
+                    continue;
+                }
+                let id = nodes.len() as u32 + 1;
+                nodes.push(NodeDef { id, kind: kind.to_string(), x: x.round(), y: y.round() });
+                placed += 1;
+            }
+            if placed < *n {
+                eprintln!("[mapgen] {id}: chỉ đặt được {placed}/{n} node {kind}");
+            }
         }
-    };
-    // forest (dense), grass outskirts, camp edges
-    scatter("tree", [6300.0, 0.0, 3300.0, 7200.0], 520, 50.0, &mut deco, &mut rng);
-    scatter("tree", [3300.0, 2540.0, 3000.0, 2200.0], 50, 60.0, &mut deco, &mut rng);
-    scatter("tree", [0.0, 0.0, 3300.0, 7200.0], 90, 60.0, &mut deco, &mut rng);
-    scatter("tree", [3300.0, 0.0, 3000.0, 2500.0], 50, 60.0, &mut deco, &mut rng);
-    scatter("rock", [3300.0, 0.0, 3000.0, 2500.0], 130, 40.0, &mut deco, &mut rng);
-    scatter("rock", [3300.0, 4800.0, 3000.0, 2400.0], 130, 40.0, &mut deco, &mut rng);
-    scatter("rock", [0.0, 0.0, 3300.0, 7200.0], 50, 40.0, &mut deco, &mut rng);
-    // town furniture
-    let mut push = |k: &str, x: f32, y: f32| deco.push((k.to_string(), x, y));
-    push("well", 4800.0, 3330.0);
+        // ---------------- deco
+        let mut deco: Vec<(String, f32, f32)> = vec![];
+        for (k, area, n, pad, poly) in &scatter_rules {
+            let mut placed = 0;
+            let mut tries = 0;
+            while placed < *n && tries < n * 60 {
+                tries += 1;
+                let x = rng.gen_range(area[0]..area[0] + area[2]);
+                let y = rng.gen_range(area[1]..area[1] + area[3]);
+                if poly.as_ref().map(|p| !in_poly(p, x, y)).unwrap_or(false) {
+                    continue;
+                }
+                if !free(x, y, *pad) || nodes.iter().any(|o| (o.x - x).abs() < 70.0 && (o.y - y).abs() < 70.0) {
+                    continue;
+                }
+                deco.push((k.to_string(), x.round(), y.round()));
+                placed += 1;
+            }
+        }
+        deco.extend(furniture);
+        // camps: tents + fire + flag at each khan_vang / son_tac camp centre, boss command tents
+        for s in &spawns {
+            let (x, y) = (s.x, s.y);
+            let mut push = |k: &str, dx: f32, dy: f32| deco.push((k.to_string(), x + dx, y + dy));
+            match s.mon.as_str() {
+                "khan_vang" => {
+                    push("tent", -110.0, -60.0);
+                    push("tent", 120.0, -40.0);
+                    push("fire", 0.0, 40.0);
+                    push("flag", 30.0, -150.0);
+                }
+                "son_tac" => {
+                    push("tent", -100.0, -50.0);
+                    push("fire", 40.0, 30.0);
+                }
+                "trinh_vien_chi" => {
+                    push("tent", -80.0, -220.0);
+                    push("tent", 120.0, -200.0);
+                    push("tent", -60.0, 260.0);
+                    push("fire", 150.0, 60.0);
+                    push("flag", -200.0, -120.0);
+                }
+                _ => {}
+            }
+        }
+        MapDef {
+            id: id.into(),
+            name: name.into(),
+            w: W,
+            h: H,
+            spawn,
+            safe,
+            zones,
+            walls: walls.iter().map(|(r, _)| *r).collect(),
+            wall_kinds: walls.iter().map(|(_, k)| k.to_string()).collect(),
+            deco,
+            nodes,
+            roads,
+            water,
+            bridges,
+            spawns,
+            portals,
+            lv_range: (0, 0),
+            grid,
+        }
+    }
+}
+
+// ====================================================================== Thành Trác Quận
+
+/// NPC positions in the town map (all around the plaza / streets).
+pub fn npc_positions() -> Vec<NpcPos> {
+    vec![
+        ("luu_bi", 2290.0, 1740.0),
+        ("truong_phi", 2510.0, 1740.0),
+        ("quan_vu", 1460.0, 1760.0),
+        ("tap_hoa", 3200.0, 1370.0),
+        ("tho_ren", 1600.0, 1370.0),
+        ("ma_phu", 3200.0, 2260.0),
+        ("thu_kho", 1600.0, 2260.0),
+        ("thuong_nhan", 2790.0, 1330.0),
+        ("bang_hoi", 2010.0, 1330.0),
+    ]
+}
+
+/// Width of the doorway of `prop_gate` (112 px in the image) at the N/S gate scale 1.25 (client deco "gate").
+pub const GATE_DOOR: f32 = 140.0;
+/// Town buildings are drawn at 1.2× the artist's size (client scales each prop to its rect width).
+const BUILDING_SCALE: f32 = 1.2;
+
+/// (prop, base width px in the image = widest opaque run in the bottom 32 rows, footprint depth in world px).
+/// Keep in sync with the PNGs in client/assets/sprites (the client measures the same base width at runtime).
+const PROP_BASE: [(&str, f32, f32); 10] = [
+    ("forge", 158.0, 90.0),
+    ("shop", 194.0, 90.0),
+    ("warehouse", 236.0, 100.0),
+    ("stable", 331.0, 110.0),
+    ("guild_hall", 335.0, 130.0),
+    ("house_1", 197.0, 90.0),
+    ("house_2", 204.0, 90.0),
+    ("house_3", 176.0, 90.0),
+    ("market_stall", 83.0, 40.0),
+    ("notice_board", 53.0, 20.0),
+];
+
+/// Collision rect of a building prop standing with its base centred on x and its bottom edge on `bottom`.
+fn building(kind: &str, x: f32, bottom: f32) -> Rect {
+    let (_, bw, depth) = PROP_BASE.iter().find(|p| p.0 == kind).copied().unwrap_or(("", 200.0, 90.0));
+    let w = (bw * BUILDING_SCALE).round();
+    [(x - w / 2.0).round(), bottom - depth, w, depth]
+}
+
+/// Town buildings: (prop, centre x, bottom y). NPCs (npc_positions) stand ~50 px in front of their building.
+const TOWN_BUILDINGS: &[(&str, f32, f32)] = &[
+    // NW: Thợ rèn + Bang hội
+    ("forge", 1600.0, 1320.0),
+    ("guild_hall", 2010.0, 1290.0),
+    ("house_2", 1700.0, 1600.0),
+    ("house_1", 2000.0, 1600.0),
+    // NE: Thương nhân (3 sạp) + Tạp hóa
+    ("market_stall", 2680.0, 1290.0),
+    ("market_stall", 2790.0, 1290.0),
+    ("market_stall", 2900.0, 1290.0),
+    ("shop", 3200.0, 1320.0),
+    ("house_3", 2700.0, 1600.0),
+    ("house_1", 3100.0, 1600.0),
+    // SW: Thủ kho
+    ("warehouse", 1600.0, 2210.0),
+    ("house_3", 2050.0, 2210.0),
+    ("house_2", 1560.0, 2500.0),
+    ("house_1", 2050.0, 2500.0),
+    // SE: Mã phu
+    ("stable", 3200.0, 2210.0),
+    ("house_2", 2750.0, 2210.0),
+    ("house_3", 2780.0, 2500.0),
+    ("house_1", 3240.0, 2500.0),
+];
+
+fn trac_quan() -> MapDef {
+    let mut s = Spec::new(TOWN_ID, "Thành Trác Quận", 184_0001, (1, 1));
+    s.spawn = SPAWN;
+    s.safe = TOWN;
+    let ne_wood = blob(4250.0, 380.0, 650.0, 420.0, 11, 0.22);
+    let sw_wood = blob(520.0, 3240.0, 650.0, 420.0, 12, 0.22);
+    let nw_hill = blob(470.0, 420.0, 560.0, 380.0, 13, 0.22);
+    let se_meadow = blob(4200.0, 3150.0, 700.0, 480.0, 14, 0.2);
+    s.zones = vec![
+        zone_rect("Đồng cỏ Trác Quận", "grass", [0.0, 0.0, W, H]),
+        zone_blob("Gò Đá", "hill", nw_hill.clone()),
+        zone_blob("Rừng Thưa", "forest", ne_wood.clone()),
+        zone_blob("Rừng Thưa", "forest", sw_wood.clone()),
+        zone_blob("Bãi Cỏ Nam", "grass", se_meadow),
+        zone_rect("Thành Trác Quận", "town", TOWN),
+    ];
+    // ---- town walls with 4 gates. Each gate is the `prop_gate` deco (client) over a gap in the wall;
+    // the wall collision runs up to the door edges so only the doorway (N/S) / the street (E/W) is open.
+    let (tx, ty, tw, th) = (TOWN[0], TOWN[1], TOWN[2], TOWN[3]);
+    let t = 40.0;
+    let (cx, cy) = (tx + tw / 2.0, ty + th / 2.0);
+    let door = GATE_DOOR / 2.0;
+    let side = W_MAIN / 2.0;
+    let mut walls: Vec<(Rect, &'static str)> = vec![
+        ([tx, ty, cx - door - tx, t], "town_wall"),
+        ([cx + door, ty, tx + tw - cx - door, t], "town_wall"),
+        ([tx, ty + th - t, cx - door - tx, t], "town_wall"),
+        ([cx + door, ty + th - t, tx + tw - cx - door, t], "town_wall"),
+        ([tx, ty, t, cy - side - ty], "town_wall"),
+        ([tx, cy + side, t, ty + th - cy - side], "town_wall"),
+        ([tx + tw - t, ty, t, cy - side - ty], "town_wall"),
+        ([tx + tw - t, cy + side, t, ty + th - cy - side], "town_wall"),
+    ];
+    // buildings: one prop each (wall kind = prop name). Rect = the prop's base at BUILDING_SCALE,
+    // bottom edge = where the sprite stands; each special building faces its NPC (NPC just south of it).
+    for (kind, x, bottom) in TOWN_BUILDINGS {
+        walls.push((building(kind, *x, *bottom), kind));
+    }
+    for r in [[800.0, 900.0, 110.0, 90.0], [3950.0, 2950.0, 120.0, 80.0], [4100.0, 1150.0, 100.0, 100.0], [700.0, 2550.0, 120.0, 80.0]] {
+        walls.push((r, "rock"));
+    }
+    s.walls = walls;
+    s.roads = vec![
+        road("street", W_MAIN, &[(2400.0, 1000.0), (2400.0, 2600.0)]),
+        road("street", W_MAIN, &[(1300.0, 1800.0), (3500.0, 1800.0)]),
+        main_road(&[(2400.0, 1000.0), (2380.0, 600.0), (2430.0, 250.0), (2400.0, 0.0)]),
+        main_road(&[(2400.0, 2600.0), (2420.0, 3000.0), (2370.0, 3350.0), (2400.0, 3600.0)]),
+        main_road(&[(3500.0, 1800.0), (3900.0, 1780.0), (4350.0, 1830.0), (4800.0, 1800.0)]),
+        main_road(&[(1300.0, 1800.0), (900.0, 1820.0), (450.0, 1770.0), (0.0, 1800.0)]),
+        trail(&[(2380.0, 600.0), (1900.0, 500.0), (1500.0, 420.0)]),
+        trail(&[(2430.0, 400.0), (2900.0, 470.0), (3300.0, 420.0)]),
+        trail(&[(2420.0, 3000.0), (1900.0, 3120.0), (1500.0, 3200.0)]),
+        trail(&[(2400.0, 3150.0), (2900.0, 3150.0), (3300.0, 3200.0)]),
+    ];
+    s.portals = vec![
+        portal(Edge::North, "doi_bac", "Đồi Bắc"),
+        portal(Edge::South, "mo_da_nam", "Mỏ Đá Nam"),
+        portal(Edge::East, "rung_dong", "Rừng Đông"),
+        portal(Edge::West, "trai_khan_vang", "Doanh trại Khăn Vàng"),
+    ];
+    // Thỏ Rừng lv1 — 12 camps in the grass ring around the walls
+    s.spawns = vec![
+        sp("tho_rung", 560.0, 450.0, 200.0, 4),
+        sp("tho_rung", 1500.0, 420.0, 200.0, 4),
+        sp("tho_rung", 3300.0, 420.0, 200.0, 4),
+        sp("tho_rung", 4250.0, 460.0, 200.0, 4),
+        sp("tho_rung", 450.0, 1150.0, 200.0, 4),
+        sp("tho_rung", 4350.0, 1150.0, 200.0, 4),
+        sp("tho_rung", 450.0, 2450.0, 200.0, 4),
+        sp("tho_rung", 4350.0, 2450.0, 200.0, 4),
+        sp("tho_rung", 560.0, 3150.0, 200.0, 4),
+        sp("tho_rung", 1500.0, 3200.0, 200.0, 4),
+        sp("tho_rung", 3300.0, 3200.0, 200.0, 5),
+        sp("tho_rung", 4250.0, 3150.0, 200.0, 5),
+    ];
+    let all = [0.0, 0.0, W, H];
+    s.nodes = vec![
+        ("thao_duoc", all, 6, None),
+        ("cay", bbox(&ne_wood), 2, Some(ne_wood.clone())),
+        ("cay", bbox(&sw_wood), 2, Some(sw_wood.clone())),
+    ];
+    s.scatter = vec![
+        ("tree", bbox(&ne_wood), 60, 50.0, Some(ne_wood)),
+        ("tree", bbox(&sw_wood), 60, 50.0, Some(sw_wood)),
+        ("rock", bbox(&nw_hill), 40, 40.0, Some(nw_hill)),
+        ("tree", all, 90, 60.0, None),
+        ("rock", all, 25, 40.0, None),
+    ];
+    // town furniture: well + notice board on the plaza, lanterns along the streets, the 4 gate props
+    s.furniture.push(("well".into(), 2620.0, 1620.0));
+    s.furniture.push(("notice_board".into(), 2170.0, 1650.0));
     for (x, y) in [
-        (4560.0, 3330.0), (5040.0, 3330.0), (4560.0, 3880.0), (5040.0, 3880.0),
-        (3800.0, 3420.0), (3800.0, 3780.0), (5800.0, 3420.0), (5800.0, 3780.0),
-        (4620.0, 2900.0), (4980.0, 2900.0), (4620.0, 4300.0), (4980.0, 4300.0),
-        (4300.0, 3600.0), (5300.0, 3600.0),
+        (2245.0, 1520.0), (2555.0, 1520.0), (2245.0, 2080.0), (2555.0, 2080.0),
+        (1700.0, 1650.0), (3100.0, 1650.0), (1700.0, 1950.0), (3100.0, 1950.0),
+        (2245.0, 1250.0), (2555.0, 1250.0), (2245.0, 2400.0), (2555.0, 2400.0),
     ] {
-        push("lantern", x, y);
+        s.furniture.push(("lantern".into(), x, y));
     }
-    // camps: tents + fire + flag at each khan_vang / son_tac camp centre
-    for s in spawns() {
-        let (x, y) = (s.x, s.y);
-        match s.mon.as_str() {
-            "khan_vang" => {
-                push("tent", x - 110.0, y - 60.0);
-                push("tent", x + 120.0, y - 40.0);
-                push("fire", x, y + 40.0);
-                push("flag", x + 30.0, y - 150.0);
-            }
-            "son_tac" => {
-                push("tent", x - 100.0, y - 50.0);
-                push("fire", x + 40.0, y + 30.0);
-            }
-            "trinh_vien_chi" => {
-                push("tent", x - 80.0, y - 220.0);
-                push("tent", x + 120.0, y - 200.0);
-                push("tent", x - 60.0, y + 260.0);
-                push("fire", x + 150.0, y + 60.0);
-                push("flag", 960.0, 3420.0);
-                push("flag", 960.0, 3780.0);
-            }
-            _ => {}
-        }
-    }
+    // gates: deco y = wall bottom + 1 so the gate sorts in front of the wall it sits on
+    s.furniture.push(("gate".into(), cx, ty + t + 1.0));
+    s.furniture.push(("gate".into(), cx, ty + th + 1.0));
+    s.furniture.push(("gate_side".into(), tx + t / 2.0, cy + side + 1.0));
+    s.furniture.push(("gate_side".into(), tx + tw - t / 2.0, cy + side + 1.0));
+    s.finish()
+}
 
-    MapDef {
-        id: "trac_quan".into(),
-        name: "Trác Quận".into(),
-        w: W,
-        h: H,
-        spawn: SPAWN,
-        safe: TOWN,
-        zones,
-        walls: walls_k.iter().map(|(r, _)| *r).collect(),
-        wall_kinds: walls_k.iter().map(|(_, k)| k.to_string()).collect(),
-        deco,
-        nodes,
-        roads,
-        water,
-        bridges,
-    }
+// ====================================================================== Rừng Đông (portal W → town)
+
+fn rung_dong() -> MapDef {
+    let mut s = Spec::new("rung_dong", "Rừng Đông", 184_0002, (2, 1));
+    s.spawn = (ARRIVE, H / 2.0);
+    let edge = blob(380.0, 1800.0, 760.0, 1350.0, 21, 0.18);
+    let glade = blob(3250.0, 3250.0, 520.0, 330.0, 22, 0.25);
+    let peach = blob(3000.0, 450.0, 600.0, 360.0, 23, 0.25);
+    s.zones = vec![
+        zone_rect("Rừng Đông", "forest", [0.0, 0.0, W, H]),
+        zone_blob("Bìa Rừng", "grass", edge.clone()),
+        zone_blob("Bãi Đá Suối", "hill", glade),
+        zone_blob("Rừng Đào", "forest", peach),
+    ];
+    s.water = vec![road(
+        "river",
+        200.0,
+        &[(2000.0, 0.0), (1950.0, 500.0), (2050.0, 1100.0), (1980.0, 1800.0), (2060.0, 2400.0), (1960.0, 3000.0), (2020.0, 3600.0)],
+    )];
+    s.bridge(0, 700.0, 200.0);
+    s.bridge(0, 1800.0, 290.0);
+    s.bridge(0, 2900.0, 200.0);
+    s.roads = vec![
+        main_road(&[(0.0, 1800.0), (600.0, 1770.0), (1300.0, 1830.0), (1980.0, 1800.0), (2700.0, 1780.0), (3300.0, 1800.0)]),
+        branch(&[(3300.0, 1800.0), (3800.0, 1860.0), (4300.0, 1800.0)]),
+        trail(&[(1300.0, 1830.0), (1250.0, 1100.0), (1550.0, 760.0), (1983.0, 700.0), (2500.0, 760.0), (2700.0, 1000.0)]),
+        trail(&[(2500.0, 760.0), (3300.0, 620.0), (3900.0, 800.0)]),
+        trail(&[(1300.0, 1830.0), (1220.0, 2550.0), (1550.0, 2850.0), (1977.0, 2900.0), (2500.0, 2850.0), (2700.0, 2600.0)]),
+        trail(&[(2500.0, 2850.0), (3300.0, 3000.0), (3900.0, 2800.0)]),
+    ];
+    s.walls = vec![
+        ([3000.0, 1300.0, 120.0, 80.0], "rock"),
+        ([3600.0, 2300.0, 100.0, 100.0], "rock"),
+        ([4400.0, 600.0, 100.0, 100.0], "rock"),
+        ([2600.0, 3300.0, 120.0, 90.0], "rock"),
+        ([4500.0, 2600.0, 110.0, 90.0], "rock"),
+    ];
+    s.portals = vec![portal(Edge::West, TOWN_ID, "Thành Trác Quận")];
+    s.spawns = vec![
+        // a few rabbits at the forest edge, wolves deeper — denser on the far side of the river
+        sp("tho_rung", 420.0, 1200.0, 200.0, 4),
+        sp("tho_rung", 450.0, 2400.0, 200.0, 4),
+        sp("soi_xam", 1050.0, 950.0, 300.0, 8),
+        sp("soi_xam", 1050.0, 2650.0, 300.0, 8),
+        sp("soi_xam", 2700.0, 1050.0, 320.0, 9),
+        sp("soi_xam", 2700.0, 2550.0, 320.0, 9),
+        sp("soi_xam", 3300.0, 1800.0, 350.0, 10),
+        sp("soi_xam", 3900.0, 850.0, 350.0, 9),
+        sp("soi_xam", 3900.0, 2750.0, 350.0, 9),
+        sp("soi_xam", 4300.0, 1800.0, 320.0, 8),
+    ];
+    s.nodes = vec![
+        ("cay", [100.0, 100.0, 1750.0, 3400.0], 8, None),
+        ("cay", [2200.0, 100.0, 2500.0, 3400.0], 24, None),
+        ("thao_duoc", [100.0, 100.0, 1750.0, 3400.0], 8, Some(edge.clone())),
+        ("thao_duoc", [2200.0, 100.0, 2500.0, 3400.0], 14, None),
+        ("cay_co_thu", [3900.0, 150.0, 800.0, 3300.0], 4, None),
+        ("linh_chi", [3700.0, 150.0, 1000.0, 3300.0], 4, None),
+    ];
+    s.scatter = vec![
+        ("tree", [0.0, 0.0, W, H], 420, 50.0, None),
+        ("tree", bbox(&edge), 25, 60.0, Some(edge)),
+        ("rock", [0.0, 0.0, W, H], 30, 40.0, None),
+    ];
+    s.finish()
+}
+
+// ====================================================================== Đồi Bắc (portal S → town)
+
+fn doi_bac() -> MapDef {
+    let mut s = Spec::new("doi_bac", "Đồi Bắc", 184_0003, (1, 0));
+    s.spawn = (W / 2.0, H - ARRIVE);
+    let foot = blob(2400.0, 3330.0, 1400.0, 480.0, 31, 0.18);
+    let fort = blob(2400.0, 430.0, 720.0, 430.0, 32, 0.15);
+    s.zones = vec![
+        zone_rect("Đồi Bắc", "hill", [0.0, 0.0, W, H]),
+        zone_blob("Chân Đồi", "grass", foot.clone()),
+        zone_blob("Sơn Trại", "camp", fort),
+    ];
+    let main = [(2400.0, 3600.0), (2380.0, 3000.0), (2450.0, 2350.0), (2400.0, 1700.0), (2350.0, 1100.0), (2400.0, 600.0)];
+    s.roads = vec![
+        main_road(&main),
+        branch(&[(2450.0, 2350.0), (1600.0, 2150.0), (900.0, 1850.0)]),
+        branch(&[(2450.0, 2350.0), (3200.0, 2150.0), (3900.0, 1850.0)]),
+        trail(&[(2350.0, 1100.0), (1900.0, 950.0), (1500.0, 850.0)]),
+        trail(&[(2350.0, 1100.0), (2800.0, 950.0), (3300.0, 850.0)]),
+        trail(&[(2380.0, 3000.0), (1800.0, 2950.0), (1300.0, 2950.0)]),
+        trail(&[(2380.0, 3000.0), (2950.0, 2950.0), (3500.0, 2950.0)]),
+    ];
+    // two wavy cliff lines across the hills; the main road climbs through a pass in each
+    let mut walls = cliff_band(150.0, 4650.0, 2600.0, 30.0, 0.3, &[(line_x_at(&main, 2600.0), 340.0)]);
+    walls.extend(cliff_band(150.0, 4650.0, 1350.0, 30.0, 1.7, &[(line_x_at(&main, 1350.0), 340.0)]));
+    // bandit fort (gap in the south fence for the road)
+    walls.extend([
+        ([2000.0, 150.0, 800.0, 30.0], "fence"),
+        ([2000.0, 150.0, 30.0, 580.0], "fence"),
+        ([2770.0, 150.0, 30.0, 580.0], "fence"),
+        ([2000.0, 700.0, 270.0, 30.0], "fence"),
+        ([2530.0, 700.0, 270.0, 30.0], "fence"),
+        // palisades & boulders
+        ([600.0, 1600.0, 300.0, 30.0], "fence"),
+        ([3950.0, 2100.0, 300.0, 30.0], "fence"),
+        ([1000.0, 500.0, 120.0, 90.0], "rock"),
+        ([3800.0, 450.0, 120.0, 90.0], "rock"),
+        ([300.0, 2300.0, 100.0, 100.0], "rock"),
+        ([4400.0, 3000.0, 120.0, 80.0], "rock"),
+    ]);
+    s.walls = walls;
+    s.portals = vec![portal(Edge::South, TOWN_ID, "Thành Trác Quận")];
+    s.spawns = vec![
+        sp("son_tac", 1300.0, 2950.0, 280.0, 6),
+        sp("son_tac", 3500.0, 2950.0, 280.0, 6),
+        sp("son_tac", 900.0, 1850.0, 320.0, 9),
+        sp("son_tac", 3900.0, 1850.0, 320.0, 9),
+        sp("son_tac", 1500.0, 850.0, 320.0, 9),
+        sp("son_tac", 3300.0, 850.0, 320.0, 9),
+        sp("son_tac", 2400.0, 430.0, 240.0, 12),
+    ];
+    let upper = [150.0, 150.0, 4500.0, 2350.0];
+    s.nodes = vec![
+        ("quang_sat", upper, 8, None),
+        ("quang_dong", upper, 4, None),
+        ("thao_duoc", bbox(&foot), 6, Some(foot.clone())),
+    ];
+    s.scatter = vec![
+        ("rock", [0.0, 0.0, W, H], 170, 40.0, None),
+        ("tree", [0.0, 0.0, W, H], 60, 60.0, None),
+        ("tree", bbox(&foot), 30, 60.0, Some(foot)),
+    ];
+    s.finish()
+}
+
+// ====================================================================== Mỏ Đá Nam (portal N → town)
+
+fn mo_da_nam() -> MapDef {
+    let mut s = Spec::new("mo_da_nam", "Mỏ Đá Nam", 184_0004, (1, 2));
+    s.spawn = (W / 2.0, ARRIVE);
+    let mouth = blob(2400.0, 260.0, 1400.0, 460.0, 41, 0.18);
+    let west_rock = blob(700.0, 2900.0, 650.0, 520.0, 42, 0.25);
+    let east_rock = blob(4150.0, 2950.0, 620.0, 500.0, 43, 0.25);
+    s.zones = vec![
+        zone_rect("Mỏ Đá Nam", "mine", [0.0, 0.0, W, H]),
+        zone_blob("Cửa Mỏ", "grass", mouth.clone()),
+        zone_blob("Vách Tây", "hill", west_rock),
+        zone_blob("Vách Đông", "hill", east_rock),
+    ];
+    let main = [(2400.0, 0.0), (2420.0, 600.0), (2350.0, 1200.0), (2400.0, 1800.0), (2450.0, 2500.0), (2400.0, 3150.0)];
+    s.roads = vec![
+        main_road(&main),
+        trail(&[(2420.0, 600.0), (1800.0, 650.0), (1300.0, 750.0)]),
+        trail(&[(2420.0, 600.0), (3000.0, 650.0), (3500.0, 750.0)]),
+        branch(&[(2400.0, 1800.0), (1700.0, 1850.0), (1100.0, 1800.0)]),
+        branch(&[(2400.0, 1800.0), (3100.0, 1850.0), (3700.0, 1800.0)]),
+        trail(&[(2450.0, 2500.0), (2000.0, 2700.0), (1600.0, 2850.0)]),
+        trail(&[(2450.0, 2500.0), (2850.0, 2700.0), (3200.0, 2850.0)]),
+    ];
+    let mut walls = cliff_band(150.0, 4650.0, 1300.0, 30.0, 0.9, &[(line_x_at(&main, 1300.0), 340.0)]);
+    walls.extend(cliff_band(150.0, 4650.0, 2350.0, 30.0, 2.4, &[(line_x_at(&main, 2350.0), 340.0)]));
+    walls.extend([
+        ([700.0, 400.0, 120.0, 90.0], "rock"),
+        ([4000.0, 350.0, 120.0, 90.0], "rock"),
+        ([1700.0, 1600.0, 100.0, 100.0], "rock"),
+        ([3300.0, 2050.0, 150.0, 80.0], "rock"),
+        ([2000.0, 3350.0, 300.0, 60.0], "rock"),
+        ([2900.0, 3300.0, 200.0, 70.0], "rock"),
+    ]);
+    s.walls = walls;
+    s.portals = vec![portal(Edge::North, TOWN_ID, "Thành Trác Quận")];
+    s.spawns = vec![
+        // wolves around the mine mouth, bandits in the pits below
+        sp("soi_xam", 1300.0, 750.0, 300.0, 10),
+        sp("soi_xam", 3500.0, 750.0, 300.0, 10),
+        sp("son_tac", 1100.0, 1800.0, 320.0, 8),
+        sp("son_tac", 3700.0, 1800.0, 320.0, 8),
+        sp("son_tac", 1600.0, 2850.0, 320.0, 8),
+        sp("son_tac", 3200.0, 2850.0, 320.0, 8),
+        sp("son_tac", 2400.0, 3250.0, 260.0, 8),
+    ];
+    let entry = [150.0, 150.0, 4500.0, 1050.0];
+    let deep = [150.0, 1450.0, 4500.0, 2000.0];
+    s.nodes = vec![
+        ("quang_sat", entry, 10, None),
+        ("quang_sat", deep, 18, None),
+        ("quang_dong", entry, 6, None),
+        ("quang_dong", deep, 14, None),
+        ("mach_ngoc", [300.0, 2750.0, 4200.0, 750.0], 4, None),
+    ];
+    s.scatter = vec![
+        ("rock", [0.0, 0.0, W, H], 220, 40.0, None),
+        ("tree", bbox(&mouth), 35, 60.0, Some(mouth)),
+    ];
+    s.finish()
+}
+
+// ====================================================================== Doanh trại Khăn Vàng (portal E → town)
+
+/// Fenced command tent area in the far south-west corner (gate on its east side).
+pub const HQ: Rect = [150.0, 2450.0, 1000.0, 1000.0];
+
+fn trai_khan_vang() -> MapDef {
+    let mut s = Spec::new("trai_khan_vang", "Doanh trại Khăn Vàng", 184_0005, (0, 1));
+    s.spawn = (W - ARRIVE, H / 2.0);
+    let outside = blob(4380.0, 1800.0, 700.0, 1350.0, 51, 0.18);
+    let burnt = blob(1700.0, 350.0, 650.0, 330.0, 52, 0.25);
+    s.zones = vec![
+        zone_rect("Doanh trại Khăn Vàng", "camp", [0.0, 0.0, W, H]),
+        zone_blob("Ngoài Trại", "grass", outside.clone()),
+        zone_blob("Rừng Cháy", "forest", burnt.clone()),
+        zone_rect("Lều Chỉ Huy", "camp", HQ),
+    ];
+    s.roads = vec![
+        main_road(&[
+            (4800.0, 1800.0), (4100.0, 1830.0), (3400.0, 1770.0), (2700.0, 1830.0), (2000.0, 1900.0),
+            (1500.0, 2300.0), (1350.0, 2850.0), (1120.0, 2930.0), (800.0, 2950.0),
+        ]),
+        branch(&[(3400.0, 1770.0), (3300.0, 1200.0), (3100.0, 900.0)]),
+        branch(&[(3400.0, 1770.0), (3300.0, 2300.0), (3100.0, 2700.0)]),
+        branch(&[(2000.0, 1900.0), (2100.0, 1300.0), (2300.0, 1000.0)]),
+        branch(&[(2000.0, 1900.0), (2200.0, 2400.0), (2300.0, 2700.0)]),
+        trail(&[(2300.0, 1000.0), (1800.0, 950.0), (1300.0, 900.0)]),
+        trail(&[(2000.0, 1900.0), (1500.0, 1650.0), (600.0, 1500.0)]),
+    ];
+    let (hx, hy, hw, hh) = (HQ[0], HQ[1], HQ[2], HQ[3]);
+    s.walls = vec![
+        // command tent palisade (gate y 2780..3080 on the east side)
+        ([hx, hy, hw, 30.0], "fence"),
+        ([hx, hy + hh - 30.0, hw, 30.0], "fence"),
+        ([hx, hy, 30.0, hh], "fence"),
+        ([hx + hw - 30.0, hy, 30.0, 330.0], "fence"),
+        ([hx + hw - 30.0, 3080.0, 30.0, hy + hh - 3080.0], "fence"),
+        // camp palisades
+        ([2700.0, 650.0, 30.0, 300.0], "fence"),
+        ([2700.0, 2650.0, 30.0, 300.0], "fence"),
+        ([1100.0, 1280.0, 400.0, 30.0], "fence"),
+        ([1950.0, 2950.0, 300.0, 30.0], "fence"),
+        ([3700.0, 1250.0, 30.0, 300.0], "fence"),
+        ([3700.0, 2150.0, 30.0, 300.0], "fence"),
+        ([400.0, 700.0, 120.0, 90.0], "rock"),
+        ([2600.0, 3300.0, 150.0, 80.0], "rock"),
+    ];
+    s.portals = vec![portal(Edge::East, TOWN_ID, "Thành Trác Quận")];
+    s.spawns = vec![
+        sp("khan_vang", 4000.0, 1000.0, 300.0, 8),
+        sp("khan_vang", 4000.0, 2600.0, 300.0, 8),
+        sp("khan_vang", 3100.0, 900.0, 350.0, 10),
+        sp("khan_vang", 3100.0, 2700.0, 350.0, 10),
+        sp("khan_vang", 2300.0, 1000.0, 380.0, 12),
+        sp("khan_vang", 2300.0, 2700.0, 380.0, 12),
+        sp("khan_vang", 1300.0, 900.0, 300.0, 12),
+        sp("khan_vang", 1500.0, 1650.0, 320.0, 12),
+        sp("khan_vang", 600.0, 1500.0, 300.0, 12),
+        sp("khan_vang", 1700.0, 3150.0, 300.0, 12),
+        // boss inside the command tent area
+        sp("trinh_vien_chi", 600.0, 2950.0, 0.0, 1),
+    ];
+    s.nodes = vec![("huyen_thiet", [150.0, 150.0, 1700.0, 2150.0], 4, None)];
+    s.scatter = vec![
+        ("tree", bbox(&burnt), 40, 60.0, Some(burnt)),
+        ("tree", bbox(&outside), 30, 60.0, Some(outside)),
+        ("tree", [0.0, 0.0, W, H], 40, 60.0, None),
+        ("rock", [0.0, 0.0, W, H], 60, 40.0, None),
+    ];
+    s.furniture = vec![("flag".into(), hx + hw, 2770.0), ("flag".into(), hx + hw, 3090.0), ("fire".into(), 380.0, 2700.0)];
+    s.finish()
+}
+
+/// All maps; index 0 is the town (login / respawn map).
+pub fn build_all() -> Vec<MapDef> {
+    vec![trac_quan(), rung_dong(), doi_bac(), mo_da_nam(), trai_khan_vang()]
 }

@@ -10,6 +10,7 @@ const SkillPanel := preload("res://scripts/ui/skill_panel.gd")
 const QuestPanel := preload("res://scripts/ui/quest_panel.gd")
 const ChatPanel := preload("res://scripts/ui/chat_panel.gd")
 const ChannelPanel := preload("res://scripts/ui/channel_panel.gd")
+const WorldMapPanel := preload("res://scripts/ui/world_map_panel.gd")
 const TabPanel := preload("res://scripts/ui/tab_panel.gd")
 const MarketTab := preload("res://scripts/ui/market_tab.gd")
 const GuildTab := preload("res://scripts/ui/guild_tab.gd")
@@ -34,6 +35,7 @@ var panel_layer: Control
 var current_panel: Control = null
 var ping_label: Label
 var ch_btn: Button
+var map_btn: Button
 
 var _atk_held := false
 var _atk_t := 0.0
@@ -54,7 +56,11 @@ func setup() -> void:
 	target_frame = TargetFrame.new()
 	root.add_child(target_frame)
 	minimap = Minimap.new()
+	minimap.gui_input.connect(_tap_to.bind("worldmap"))
 	root.add_child(minimap)
+	map_btn = UI.btn("Bản đồ", open_panel.bind("worldmap"), 84, 36)
+	map_btn.add_theme_font_size_override("font_size", 15)
+	root.add_child(map_btn)
 
 	tracker = UI.vbox(2)
 	tracker.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -68,6 +74,7 @@ func setup() -> void:
 	ch_btn.add_theme_font_size_override("font_size", 15)
 	root.add_child(ch_btn)
 	G.channels_changed.connect(_update_channel_label)
+	G.map_changed.connect(_on_map_changed)
 	for m in [["Túi đồ", "inventory"], ["Kỹ năng", "skills"], ["N.vụ", "quests"], ["Bang", "guild"], ["Chợ", "market"], ["Chat", "chat"]]:
 		var b := UI.btn(m[0], open_panel.bind(m[1]), 70, 50)
 		b.add_theme_font_size_override("font_size", 16)
@@ -200,6 +207,8 @@ func _layout() -> void:
 	target_frame.position = Vector2((vs.x - 320) / 2, 10)
 	minimap.size = Vector2(200, 150)
 	minimap.position = Vector2(vs.x - 210, 10)
+	map_btn.size = Vector2(84, 36)
+	map_btn.position = Vector2(vs.x - 302, 10)
 	ch_btn.position = Vector2(vs.x - 210, 166)
 	ch_btn.size = Vector2(110, 36)
 	menu.position = Vector2(vs.x - 238, 208)
@@ -404,6 +413,15 @@ func show_toast(msg: String, kind := "info") -> void:
 func _update_channel_label() -> void:
 	if ch_btn:
 		ch_btn.text = "Kênh %d" % int(G.channels.get("cur", G.me.get("ch", 1)))
+	if minimap:
+		minimap.queue_redraw()
+
+
+func _on_map_changed() -> void:
+	# cửa sổ NPC / chợ... không còn hợp lệ ở bản đồ mới
+	if current_panel and is_instance_valid(current_panel) and current_panel.get_script() == NpcPanel:
+		close_panel()
+	_update_channel_label()
 
 
 func open_panel(what: String, arg = null) -> void:
@@ -422,6 +440,8 @@ func open_panel(what: String, arg = null) -> void:
 			p = ChatPanel.new()
 		"channels":
 			p = ChannelPanel.new()
+		"worldmap":
+			p = WorldMapPanel.new()
 		"npc":
 			p = NpcPanel.new()
 			p.npc_id = str(arg)
@@ -536,9 +556,10 @@ class TargetFrame extends Control:
 
 
 class Minimap extends Control:
-	## Toàn bản đồ thu nhỏ: vùng, suối, đường, thành, NPC, quái/người chơi trong tầm nhìn, vị trí mình.
+	## Bản đồ hiện tại thu nhỏ: vùng, suối, đường, thành, cổng, NPC, quái/người chơi trong tầm nhìn, vị trí mình;
+	## dải tên bản đồ + kênh ở trên. Chạm để mở bản đồ thế giới.
 	func _ready() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mouse_filter = Control.MOUSE_FILTER_STOP
 
 	func _poly(v, sc: float, w: float, col: Color) -> void:
 		if not (v is Array):
@@ -553,10 +574,15 @@ class Minimap extends Control:
 			if pts.size() >= 2:
 				draw_polyline(pts, col, max(w, float(r.get("w", 128)) * sc), true)
 
+	func _rc(a, sc: float) -> Rect2:
+		if a is Array and a.size() >= 4:
+			return Rect2(Vector2(float(a[0]), float(a[1])) * sc, Vector2(float(a[2]), float(a[3])) * sc)
+		return Rect2()
+
 	func _draw() -> void:
 		var m := G.map
-		var w := float(m.get("w", 9600))
-		var h := float(m.get("h", 7200))
+		var w := float(m.get("w", 4800))
+		var h := float(m.get("h", 3600))
 		var sc: float = min(size.x / w, size.y / h)
 		var r := Rect2(Vector2.ZERO, Vector2(w, h) * sc)
 		draw_rect(r.grow(3), Pal.UI_WOOD)
@@ -565,17 +591,33 @@ class Minimap extends Control:
 		var zs = m.get("zones", [])
 		if zs is Array:
 			for z in zs:
-				if z is Dictionary and z.get("rect") is Array and z.rect.size() >= 4:
-					var zr := Rect2(float(z.rect[0]), float(z.rect[1]), float(z.rect[2]), float(z.rect[3]))
-					draw_rect(Rect2(zr.position * sc, zr.size * sc), Pal.shade(MR.ground_color(str(z.get("ground", "grass")))))
+				if not (z is Dictionary):
+					continue
+				var col: Color = Pal.shade(MR.ground_color(str(z.get("ground", "grass"))))
+				var poly = z.get("poly")
+				if poly is Array and poly.size() >= 3:
+					var pts := PackedVector2Array()
+					for q in poly:
+						if q is Array and q.size() >= 2:
+							pts.append(Vector2(float(q[0]), float(q[1])) * sc)
+					if pts.size() >= 3:
+						draw_colored_polygon(pts, col)
+				else:
+					draw_rect(_rc(z.get("rect"), sc), col)
 		_poly(m.get("water", []), sc, 2.0, Pal.WATER)
 		_poly(m.get("roads", []), sc, 1.5, Pal.DIRT)
-		var safe = m.get("safe", null)
-		if safe is Array and safe.size() >= 4:
-			var sr := Rect2(Vector2(float(safe[0]), float(safe[1])) * sc, Vector2(float(safe[2]), float(safe[3])) * sc)
+		var sr := _rc(m.get("safe", null), sc)
+		if sr.size.x > 0:
 			draw_rect(sr, Pal.PAVING)
 			draw_rect(sr, Pal.EARTH_WALL.darkened(0.4), false, 1.5)
-		for n in G.npcs():
+		# cổng sang bản đồ khác
+		var pulse := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 300.0)
+		for p in m.get("portals", []):
+			if p is Dictionary:
+				var pr := _rc(p.get("rect"), sc).grow(2)
+				draw_rect(pr, Color(Pal.FX_WIND[1], pulse))
+				draw_rect(pr, Pal.FX_WIND[2], false, 1)
+		for n in G.npcs_here():
 			draw_circle(Vector2(float(n.get("x", 0)), float(n.get("y", 0))) * sc, 1.5, Pal.UI_TITLE)
 		if G.world:
 			for id in G.world.entities:
@@ -590,4 +632,8 @@ class Minimap extends Control:
 			draw_circle(me_p, 4, Pal.OUTLINE)
 			draw_circle(me_p, 3, Pal.UI_PAPER)
 		draw_rect(r, Pal.UI_GOLD, false, 2)
-
+		# tên bản đồ + kênh
+		var title := "%s · Kênh %d" % [str(m.get("name", "")), int(G.channels.get("cur", G.me.get("ch", 1)))]
+		draw_rect(Rect2(0, 0, r.size.x, 20), Color(Pal.UI_PANEL_SOLID, 0.75))
+		draw_string_outline(G.font, Vector2(0, 15), title, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, 3, Pal.OUTLINE)
+		draw_string(G.font, Vector2(0, 15), title, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, Pal.UI_TITLE)

@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="415" viewBox="0 0 780 415" font-family="Be Vietnam Pro, Arial, sans-serif">
+<rect x="0" y="0" width="780" height="415" fill="#F4EEDF"/>
+<rect x="0" y="0" width="480" height="360" fill="#7DB35A"/>
+<rect x="0" y="0" width="480" height="360" fill="#A89A7E" opacity="0.95"/>
+<polygon points="413.7,333 399.1,341.6 382,348.80002 366.6,355.1 353.1,360 121.5,360 110.1,355.7 101.6,348.4 94.9,340.9 90.700005,333 90.700005,324.9 96.1,317 106.6,309.7 120.4,303.2 135.8,297.30002 152.7,291.80002 171.8,287.1 193.90001,284.4 217.7,284.80002 240,288.5 257.80002,294.5 270.80002,300.5 282.7,304.2 299.2,305.1 323.9,304.2 355.4,304.2 387.1,307.30002 410.30002,314 419.2,323.30002" fill="#7DB35A" opacity="0.95"/>
+<polygon points="322.80002,43 323.7,50.9 319.4,58.4 309.80002,64.200005 296.80002,67.700005 283.6,69.1 272.6,69.8 264.2,71.3 257.1,74.5 249.5,78.9 240,83.200005 228.6,86.1 216.2,86.8 204,85.200005 192.8,81.8 183.2,76.9 175.6,70.9 170.40001,64.200005 168,57 167.90001,49.8 169.1,43 170.6,36.4 171.90001,29.800001 174,22.9 178.3,16.2 186,10.7 196.7,7.4 208.90001,6.5 220.6,7.3 230.8,8.3 240,8.1 249.6,6.6 260.80002,4.8 273.2,4.1 285.30002,5.8 295.30002,10 302.7,15.8 308.30002,22.2 313.4,28.800001 318.6,35.600002" fill="#C8A866" opacity="0.95"/>
+<line x1="0" y1="0" x2="0" y2="360" stroke="#000" stroke-opacity="0.15" stroke-width="0.6"/>
+<text x="2" y="9" font-size="7" fill="#000" fill-opacity="0.55">0</text>
+<line x1="80" y1="0" x2="80" y2="360" stroke="#000" stroke-opacity="0.15" stroke-width="0.6"/>
+<text x="82" y="9" font-size="7" fill="#000" fill-opacity="0.55">800</text>
+<line x1="160" y1="0" x2="160" y2="360" stroke="#000" stroke-opacity="0.15" stroke-width="0.6"/>
+<text x="162" y="9" font-size="7" fill="#000" fill-opacity="0.55">1600</text>
+<line x1="240" y1="0" x2="240" y2="360" stroke="#000" stroke-opacity="0.15" stroke-width="0.6"/>
+<text x="242" y="9" font-size="7" fill="#000" fill-opacity="0.55">2400</text>
+<line x1="320" y1="0" x2="320" y2="360" stroke="#000" stroke-opacity="0.15" stroke-width="0.6"/>
+<text x="322" y="9" font-size="7" fill="#000" fill-opacity="0.55">3200</text>
+<line x1="400" y1="0" x2="400" y2="360" stroke="#000" stroke-opacity="0.15" stroke-width="0.6"/>
+<text x="402" y="9" font-size="7" fill="#000" fill-opacity="0.55">4000</text>
+<line x1="480" y1="0" x2="480" y2="360" stroke="#000" stroke-opacity="0.15" stroke-width="0.6"/>
+<text x="482" y="9" font-size="7" fill="#000" fill-opacity="0.55">4800</text>
+<line x1="0" y1="0" x2="480" y2="0" stroke="#000" stroke-opacity="0.15" stroke-width="0.6"/>
+<line x1="0" y1="80" x2="480" y2="80" stroke="#000" stroke-opacity="0.15" stroke-width="0.6"/>
+<text x="2" y="78" font-size="7" fill="#000" fill-opacity="0.55">800</text>
+<line x1="0" y1="160" x2="480" y2="160" stroke="#000" stroke-opacity="0.15" stroke-width="0.6"/>
+<text x="2" y="158" font-size="7" fill="#000" fill-opacity="0.55">1600</text>
+<line x1="0" y1="240" x2="480" y2="240" stroke="#000" stroke-opacity="0.15" stroke-width="0.6"/>
+<text x="2" y="238" font-size="7" fill="#000" fill-opacity="0.55">2400</text>
+<line x1="0" y1="320" x2="480" y2="320" stroke="#000" stroke-opacity="0.15" stroke-width="0.6"/>
+<text x="2" y="318" font-size="7" fill="#000" fill-opacity="0.55">3200</text>
+<polyline points="240,360 238,300 245,235 240,170 235,110 240,60" fill="none" stroke="#6B4A22" stroke-width="27.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="240,360 238,300 245,235 240,170 235,110 240,60" fill="none" stroke="#C9A66B" stroke-width="25.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="245,235 160,215 90,185" fill="none" stroke="#6B4A22" stroke-width="17.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="245,235 160,215 90,185" fill="none" stroke="#C9A66B" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="245,235 320,215 390,185" fill="none" stroke="#6B4A22" stroke-width="17.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="245,235 320,215 390,185" fill="none" stroke="#C9A66B" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,110 190,95 150,85" fill="none" stroke="#6B4A22" stroke-width="11.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,110 190,95 150,85" fill="none" stroke="#C9A66B" stroke-width="9.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,110 280,95 330,85" fill="none" stroke="#6B4A22" stroke-width="11.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235,110 280,95 330,85" fill="none" stroke="#C9A66B" stroke-width="9.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="238,300 180,295 130,295" fill="none" stroke="#6B4A22" stroke-width="11.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="238,300 180,295 130,295" fill="none" stroke="#C9A66B" stroke-width="9.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="238,300 295,295 350,295" fill="none" stroke="#6B4A22" stroke-width="11.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="238,300 295,295 350,295" fill="none" stroke="#C9A66B" stroke-width="9.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="15" y="263" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="41" y="261.9" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="67" y="258.9" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="93" y="257" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="119" y="258.1" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="145" y="261" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="171" y="262.9" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="197" y="262" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="275" y="258" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="301" y="260.9" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="327" y="262.9" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="353" y="262.1" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="379" y="259.2" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="405" y="257.1" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="431" y="257.9" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="457" y="259.7" width="10" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="15" y="135.90001" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="41" y="133" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="67" y="132.1" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="93" y="134" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="119" y="136.90001" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="145" y="138" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="171" y="136.1" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="275" y="136.8" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="301" y="138" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="327" y="136.2" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="353" y="133.2" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="379" y="132" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="405" y="133.8" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="431" y="136.7" width="28" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="457" y="137.90001" width="10" height="6" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="200" y="15" width="80" height="3" fill="#8A5A34" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="200" y="15" width="3" height="58" fill="#8A5A34" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="277" y="15" width="3" height="58" fill="#8A5A34" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="200" y="70" width="27" height="3" fill="#8A5A34" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="253" y="70" width="27" height="3" fill="#8A5A34" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="60" y="160" width="30" height="3" fill="#8A5A34" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="395" y="210" width="30" height="3" fill="#8A5A34" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="100" y="50" width="12" height="9" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="380" y="45" width="12" height="9" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="30" y="230" width="10" height="10" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="440" y="300" width="12" height="8" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<rect x="224" y="351" width="32" height="9" fill="#8FD3FF" fill-opacity="0.55" stroke="#3A6EA5" stroke-width="1.5"/>
+<text x="240" y="346" font-size="9" text-anchor="middle" font-weight="bold" fill="#1F3A5F">⇄ Thành Trác Quận</text>
+<circle cx="130" cy="295" r="28" fill="#B8322A" fill-opacity="0.12" stroke="#B8322A" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="130" y="297.5" font-size="6" text-anchor="middle" fill="#2A1A12" font-weight="bold">Sơn Tặc lv5 ×6</text>
+<circle cx="350" cy="295" r="28" fill="#B8322A" fill-opacity="0.12" stroke="#B8322A" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="350" y="297.5" font-size="6" text-anchor="middle" fill="#2A1A12" font-weight="bold">Sơn Tặc lv5 ×6</text>
+<circle cx="90" cy="185" r="32" fill="#B8322A" fill-opacity="0.12" stroke="#B8322A" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="90" y="187.5" font-size="6" text-anchor="middle" fill="#2A1A12" font-weight="bold">Sơn Tặc lv5 ×9</text>
+<circle cx="390" cy="185" r="32" fill="#B8322A" fill-opacity="0.12" stroke="#B8322A" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="390" y="187.5" font-size="6" text-anchor="middle" fill="#2A1A12" font-weight="bold">Sơn Tặc lv5 ×9</text>
+<circle cx="150" cy="85" r="32" fill="#B8322A" fill-opacity="0.12" stroke="#B8322A" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="150" y="87.5" font-size="6" text-anchor="middle" fill="#2A1A12" font-weight="bold">Sơn Tặc lv5 ×9</text>
+<circle cx="330" cy="85" r="32" fill="#B8322A" fill-opacity="0.12" stroke="#B8322A" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="330" y="87.5" font-size="6" text-anchor="middle" fill="#2A1A12" font-weight="bold">Sơn Tặc lv5 ×9</text>
+<circle cx="240" cy="43" r="24" fill="#B8322A" fill-opacity="0.12" stroke="#B8322A" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="240" y="45.5" font-size="6" text-anchor="middle" fill="#2A1A12" font-weight="bold">Sơn Tặc lv5 ×12</text>
+<rect x="422.80002" y="156.8" width="4" height="4" fill="#9AA3AD" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="411.1" y="200.1" width="4" height="4" fill="#9AA3AD" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="48.2" y="17.1" width="4" height="4" fill="#9AA3AD" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="330.80002" y="22.5" width="4" height="4" fill="#9AA3AD" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="379.30002" y="207" width="4" height="4" fill="#9AA3AD" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="69.200005" y="172" width="4" height="4" fill="#9AA3AD" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="431.30002" y="83.5" width="4" height="4" fill="#9AA3AD" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="453.80002" y="25.7" width="4" height="4" fill="#9AA3AD" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="406.4" y="83.8" width="4" height="4" fill="#C9873A" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="65.6" y="41.100002" width="4" height="4" fill="#C9873A" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="309.2" y="124.8" width="4" height="4" fill="#C9873A" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="261.30002" y="199" width="4" height="4" fill="#C9873A" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="377" y="321.9" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="172.8" y="335.9" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="112.700005" y="325.5" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="200.6" y="328.1" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="295.2" y="314.30002" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="113.1" y="346.80002" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
+<text x="254.95" y="313.08002" font-size="12" text-anchor="middle" font-weight="bold" fill="#2A1A12" fill-opacity="0.75">Chân Đồi</text>
+<text x="245.8" y="34.910004" font-size="12" text-anchor="middle" font-weight="bold" fill="#2A1A12" fill-opacity="0.75">Sơn Trại</text>
+<rect x="0" y="0" width="480" height="360" fill="none" stroke="#2A1A12" stroke-width="2"/>
+<text x="494" y="22" font-size="14" font-weight="bold" fill="#2A1A12">Đồi Bắc — 4800×3600 px</text>
+<text x="494" y="38" font-size="9" fill="#2A1A12">map id `doi_bac` · quái cấp 5–5 · tỉ lệ 1/10 · lưới 800px</text>
+<rect x="494" y="48" width="20" height="10" fill="#B7AFA0" stroke="#2A1A12" stroke-width="0.5"/>
+<text x="520" y="56" font-size="9" fill="#2A1A12">Thành (sân lát đá, vùng an toàn)</text>
+<rect x="494" y="62" width="20" height="10" fill="#7DB35A" stroke="#2A1A12" stroke-width="0.5"/>
+<text x="520" y="70" font-size="9" fill="#2A1A12">Cỏ</text>
+<rect x="494" y="76" width="20" height="10" fill="#5E8F45" stroke="#2A1A12" stroke-width="0.5"/>
+<text x="520" y="84" font-size="9" fill="#2A1A12">Rừng</text>
+<rect x="494" y="90" width="20" height="10" fill="#A89A7E" stroke="#2A1A12" stroke-width="0.5"/>
+<text x="520" y="98" font-size="9" fill="#2A1A12">Đồi</text>
+<rect x="494" y="104" width="20" height="10" fill="#8C8579" stroke="#2A1A12" stroke-width="0.5"/>
+<text x="520" y="112" font-size="9" fill="#2A1A12">Mỏ đá</text>
+<rect x="494" y="118" width="20" height="10" fill="#C8A866" stroke="#2A1A12" stroke-width="0.5"/>
+<text x="520" y="126" font-size="9" fill="#2A1A12">Doanh trại</text>
+<rect x="494" y="132" width="20" height="10" fill="#4FA3C7"/>
+<text x="520" y="140" font-size="9" fill="#2A1A12">Suối (không qua được, trừ cầu)</text>
+<rect x="494" y="146" width="20" height="10" fill="#8A5A34" stroke="#2A1A12" stroke-width="0.5"/>
+<text x="520" y="154" font-size="9" fill="#2A1A12">Cầu</text>
+<rect x="494" y="160" width="20" height="10" fill="#C9A66B" stroke="#6B4A22" stroke-width="1"/>
+<text x="520" y="168" font-size="9" fill="#2A1A12">Đường: chính 256 · nhánh 160 · mòn 96 px</text>
+<rect x="494" y="174" width="20" height="10" fill="#B7AFA0" stroke="#8C8579" stroke-width="1"/>
+<text x="520" y="182" font-size="9" fill="#2A1A12">Phố trong thành 256 px</text>
+<rect x="494" y="188" width="20" height="10" fill="#5A3A22" stroke="#2A1A12" stroke-width="0.5"/>
+<text x="520" y="196" font-size="9" fill="#2A1A12">Tường thành</text>
+<rect x="494" y="202" width="20" height="10" fill="#4F6B7A" stroke="#2A1A12" stroke-width="0.5"/>
+<text x="520" y="210" font-size="9" fill="#2A1A12">Nhà</text>
+<rect x="494" y="216" width="20" height="10" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
+<text x="520" y="224" font-size="9" fill="#2A1A12">Vách đá / đá lớn</text>
+<rect x="494" y="230" width="20" height="10" fill="#8A5A34" stroke="#2A1A12" stroke-width="0.5"/>
+<text x="520" y="238" font-size="9" fill="#2A1A12">Hàng rào gỗ</text>
+<rect x="494" y="244" width="20" height="10" fill="#8FD3FF" fill-opacity="0.55" stroke="#3A6EA5" stroke-width="1.5"/>
+<text x="520" y="252" font-size="9" fill="#2A1A12">Cổng sang map khác (⇄ tên map đích)</text>
+<rect x="494" y="258" width="20" height="10" fill="#B8322A" fill-opacity="0.15" stroke="#B8322A" stroke-dasharray="3 2"/>
+<text x="520" y="266" font-size="9" fill="#2A1A12">Trại quái (tên, cấp, số lượng)</text>
+<rect x="494" y="272" width="10" height="10" fill="#FFD34D" stroke="#2A1A12"/>
+<text x="520" y="280" font-size="9" fill="#2A1A12">NPC</text>
+<rect x="494" y="286" width="10" height="10" fill="#FFFFFF" stroke="#E5352B" stroke-width="1.5"/>
+<text x="520" y="294" font-size="9" fill="#2A1A12">Điểm xuất hiện</text>
+<text x="494" y="314" font-size="10" font-weight="bold" fill="#2A1A12">Điểm khai thác</text>
+<rect x="494" y="320" width="10" height="10" fill="#C9873A" stroke="#2A1A12" stroke-width="0.5"/>
+<text x="520" y="328" font-size="9" fill="#2A1A12">Mỏ Đồng (quang_dong) ×4</text>
+<rect x="494" y="334" width="10" height="10" fill="#9AA3AD" stroke="#2A1A12" stroke-width="0.5"/>
+<text x="520" y="342" font-size="9" fill="#2A1A12">Mỏ Sắt (quang_sat) ×8</text>
+<rect x="494" y="348" width="10" height="10" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.5"/>
+<text x="520" y="356" font-size="9" fill="#2A1A12">Bụi Thảo Dược (thao_duoc) ×6</text>
+<text x="494" y="376" font-size="10" font-weight="bold" fill="#2A1A12">Quái mỗi kênh</text>
+<text x="494" y="390" font-size="9" fill="#2A1A12">Sơn Tặc lv5 ×60</text>
+</svg>

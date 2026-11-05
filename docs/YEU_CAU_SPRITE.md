@@ -158,7 +158,7 @@ Map 1 là game online, rộng **9600×7200 px** (khoảng 7,5 × 10 màn hình �
 Đặt rải rác để nền đỡ lặp: cụm hoa dại, mảng cỏ đậm, vết bùn, đá sỏi, lá rụng, vết bánh xe, tro bếp (trại Khăn Vàng).
 Khoảng 3–4 mẫu cho mỗi vùng.
 
-**Bố cục** (vị trí thành, đường, sông và cầu, các khu, trại quái, điểm khai thác) theo **sơ đồ `docs/map_layout.svg` / `map_layout.png`**.
+**Bố cục** (vị trí thành, đường, sông và cầu, các khu, trại quái, điểm khai thác) theo **sơ đồ từng map `docs/map_layout_<map_id>.png` (5 map: trac_quan, rung_dong, doi_bac, mo_da_nam, trai_khan_vang) và `docs/map_layout_world.png` (cách 5 map nối nhau)**.
 Sơ đồ được xuất thẳng từ dữ liệu server, nên luôn khớp vùng va chạm. Không cần vẽ lại bố cục, chỉ cần vẽ texture, decal và vật thể.
 
 *(Tuỳ chọn, làm sau)* Nếu muốn nền được vẽ tay đẹp hơn: vẽ theo từng mảng **2400×1800** (lưới 4×4), đặt tên `map_trac_quan_ground_<cx>_<cy>.png` với cx, cy chạy từ 0 đến 3. Có mảng nào thì game dùng mảng đó, mảng nào chưa có vẫn dùng texture lặp.

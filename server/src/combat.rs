@@ -89,14 +89,15 @@ fn mon_dmg(rng: &mut impl Rng, atk: f32, mult: f32, def: f32) -> f32 {
 }
 
 impl World {
-    /// Fresh monster set for channel `ch` (eid = MON_BASE + ch*MON_STRIDE + index).
-    pub fn new_monsters(&mut self, ch: usize) -> Vec<Monster> {
+    /// Fresh monster set of `map` for instance `ch` (eid = MON_BASE + ch*MON_STRIDE + index).
+    pub fn new_monsters(&mut self, ch: usize, map: usize) -> Vec<Monster> {
         let data = self.data;
+        let md = &data.maps[map];
         let mut out: Vec<Monster> = vec![];
-        for sp in &data.spawns {
+        for sp in &md.spawns {
             let def = &data.monsters[&sp.mon];
             for _ in 0..sp.count {
-                let (x, y) = random_point(&mut self.rng, &data.map, sp.x, sp.y, sp.r);
+                let (x, y) = random_point(&mut self.rng, md, sp.x, sp.y, sp.r);
                 let eid = MON_BASE + ch as u32 * MON_STRIDE + out.len() as u32;
                 out.push(Monster {
                     eid,
@@ -176,18 +177,19 @@ impl World {
     pub fn update_monsters(&mut self, dt: f32) {
         let now = self.now;
         let data = self.data;
-        let map = &data.map;
+        let chans = &self.chans;
         // eid -> (x, y, attackable)
         let pinfo: HashMap<u32, (f32, f32, bool)> = self
             .players
             .values()
-            .map(|p| (p.eid, (p.s.x, p.s.y, !p.dead && !map.in_safe(p.s.x, p.s.y))))
+            .map(|p| (p.eid, (p.s.x, p.s.y, !p.dead && !data.maps[chans[p.ch].map].in_safe(p.s.x, p.s.y))))
             .collect();
         let mut hits: Vec<(u32, f32, usize, usize)> = vec![]; // (player, dmg, ch, monster idx)
         let mut slams: Vec<(usize, usize)> = vec![];
         let mut near: Vec<u32> = Vec::new();
         for c in 0..self.chans.len() {
             let empty = self.chans[c].players.is_empty();
+            let map = &data.maps[self.chans[c].map];
             let rng = &mut self.rng;
             let ch = &mut self.chans[c];
             for i in 0..ch.monsters.len() {
@@ -308,6 +310,7 @@ impl World {
                 (m.x, m.y, m.def.atk, m.eid)
             };
             self.push_fx(c, mx, my, json!({"t": "fx", "k": "skill", "src": eid, "skill": "boss_slam", "x": mx.round(), "y": my.round(), "tid": null}));
+            let map = &data.maps[self.chans[c].map];
             let mut ids = Vec::new();
             self.chans[c].pgrid.query(mx, my, BOSS_SLAM_R, &mut ids);
             let targets: Vec<(u32, f32)> = ids
@@ -441,7 +444,7 @@ impl World {
             let d = dist(px, py, tx, ty).max(1.0);
             let k = ((d - 40.0) / d).max(0.0);
             let (nx, ny) = (px + (tx - px) * k, py + (ty - py) * k);
-            if !data.map.blocked(nx, ny, PLAYER_R) {
+            if !self.map_of(ch).blocked(nx, ny, PLAYER_R) {
                 dash_to = Some((nx, ny));
             }
         }
@@ -592,7 +595,8 @@ impl World {
             p.toast("Túi đồ đã đầy, vật phẩm bị mất!", "bad");
         }
         if def.boss {
-            let msg = format!("{} đã trảm {} (kênh {})!", p.s.name, def.name, ch + 1);
+            let (mname, num) = (&data.maps[self.chans[ch].map].name, self.chans[ch].num);
+            let msg = format!("{} đã trảm {} ({}, kênh {})!", p.s.name, def.name, mname, num + 1);
             let v = json!({"t": "chat", "ch": "world", "from": "Hệ thống", "text": msg}).to_string();
             for p in self.players.values() {
                 p.send_str(v.clone());

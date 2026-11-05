@@ -31,8 +31,10 @@ Server: `ws://HOST:7777/` (env `PORT`, mặc định 7777). Server-authoritative
     }
   },
   "monsters": { "<mon_id>": {"name":"Sói Xám","lv":3,"hp":140,"boss":false,"color":"#8a8a8a","size":1.0} },
-  "npcs":   [ {"id":"luu_bi","name":"Lưu Bị","title":"Nhiệm vụ","x":1600,"y":1180,"color":"#2e8b57","services":["quest"]} ],
-                // services ⊂ quest|shop|forge|storage|market|guild|mount
+  "npcs":   [ {"id":"luu_bi","name":"Lưu Bị","title":"Nhiệm vụ","x":2290,"y":1740,"color":"#2e8b57","services":["quest"],
+               "line":"...","map":"trac_quan"} ],
+                // services ⊂ quest|shop|forge|storage|market|guild|mount; `map` = bản đồ NPC đứng (toạ độ thuộc map đó).
+                // Client chỉ vẽ NPC có map == bản đồ hiện tại; server chỉ cho tương tác NPC khi cùng map.
   "quests": { "<quest_id>": {"name":"...","npc":"luu_bi","desc":"...","kind":"talk|kill|gather|craft|collect",
                "target":"soi_xam","count":8,"lv":1,"repeat":false,
                "rewards":{"exp":250,"gold":0,"items":[["giay_vai",1]]}} },
@@ -48,25 +50,51 @@ Server: `ws://HOST:7777/` (env `PORT`, mặc định 7777). Server-authoritative
 }
 ```
 
-## 2. Map (`welcome.map`)
+## 2. Bản đồ (`welcome.map`, `map_change.map`) và chỉ mục thế giới (`welcome.maps`)
+
+Thế giới gồm **5 bản đồ**, mỗi bản đồ có hệ toạ độ riêng (4800×3600), nối nhau bằng **cổng ở mép map**:
+
+```
+                       [doi_bac  Đồi Bắc  lv5]
+                                │ cổng N ↔ cổng S
+[trai_khan_vang lv8–12] ─ W ↔ E ─ [trac_quan Thành Trác Quận] ─ E ↔ W ─ [rung_dong Rừng Đông lv1–3]
+                                │ cổng S ↔ cổng N
+                       [mo_da_nam Mỏ Đá Nam lv3–5]
+```
+
+Client chỉ giữ **bản đồ hiện tại**. `welcome.map` = bản đồ người chơi đang đứng; đi qua cổng thì nhận `map_change` với bản đồ mới.
 
 ```jsonc
 "map": {
-  "id":"trac_quan","name":"Trác Quận","w":9600,"h":7200,
-  "spawn":[4800,3650],
-  "safe":[x,y,w,h],                         // vùng an toàn (thành 2200×1600 ở giữa)
-  "zones":[ {"name":"Rừng Đông","rect":[x,y,w,h],"ground":"forest|hill|mine|camp|town|grass"} ],  // không phủ = grass
+  "id":"trac_quan","name":"Thành Trác Quận","w":4800,"h":3600,
+  "spawn":[2400,1850],                      // town: điểm hồi sinh / đăng nhập; map khác: điểm tới từ thành
+  "safe":[x,y,w,h],                         // vùng an toàn (chỉ thành Trác Quận; map khác = [0,0,0,0])
+  "lv_range":[1,1],                         // cấp quái thấp nhất / cao nhất trong map
+  "zones":[ {"name":"Rừng Thưa","rect":[x,y,w,h],"ground":"forest|hill|mine|camp|town|grass",
+             "poly":[[x,y],...]} ],         // `poly` (tuỳ chọn) = viền hữu cơ, `rect` = khung bao. Vùng SAU đè vùng TRƯỚC.
   "walls":[ [x,y,w,h], ... ],               // chướng ngại — client vẽ, server chặn
   "wall_kinds":[ "town_wall|house|cliff|fence|rock", ... ],   // cùng thứ tự với walls (gợi ý cách vẽ)
   "deco": [ {"k":"tree|rock|tent|fire|flag|well|lantern","x":..,"y":..} ],
-  "nodes":[ {"id":1,"kind":"quang_sat","x":..,"y":..} ],
+  "nodes":[ {"id":1,"kind":"quang_sat","x":..,"y":..} ],     // id đánh lại từ 1 trong mỗi map
   "roads":[ {"k":"street|main|branch|trail","w":256|160|96,"pts":[[x,y],...]} ],  // polyline + bề rộng thật (px)
   "water":[ {"k":"river","w":200,"pts":[[x,y],...]} ],     // suối: server chặn đi qua, trừ trong `bridges`
-  "bridges":[ [x,y,w,h], ... ]
+  "bridges":[ [x,y,w,h], ... ],
+  "portals":[ {"id":"to_rung_dong","rect":[x,y,w,h],"to":"rung_dong","to_pos":[230,1800],"label":"Rừng Đông"} ]
+    // cổng: đứng trong `rect` (còn sống) → server chuyển sang map `to`, đặt ở `to_pos` (toạ độ của map đích,
+    // trên đường, cách mép ~230px — ngoài cổng của map đích). Client vẽ cổng sáng + biển tên `label`.
 }
 ```
 
-Bố cục trực quan: `docs/map_layout.svg` / `.png` — sinh bằng `tamquoc-server --dump-layout docs/map_layout.svg`.
+`welcome.maps` — chỉ mục cho bản đồ thế giới (gửi 1 lần):
+```jsonc
+"maps":[ {"id":"trac_quan","name":"Thành Trác Quận","lv_range":[1,1],
+          "gx":1,"gy":1,                   // ô trong lưới chữ thập (cột, hàng)
+          "links":["doi_bac","mo_da_nam","rung_dong","trai_khan_vang"],   // map nối tới bằng cổng
+          "ground":"town"}, ... ]           // nền chủ đạo (tô màu ô)
+```
+
+Bố cục trực quan: `docs/map_layout_<map_id>.svg` / `.png` cho từng map (có cổng + tên map đích) và
+`docs/map_layout_world.svg` / `.png` (5 map nối nhau) — sinh bằng `tamquoc-server --dump-layout docs`.
 
 ## 3. Client → Server
 
@@ -79,9 +107,9 @@ Bố cục trực quan: `docs/map_layout.svg` / `.png` — sinh bằng `tamquoc-
 | `unequip` | `slot` | slot ∈ weapon/armor/helmet/boots/ring/mount |
 | `drop` | `slot, qty` | Huỷ item |
 | `ride` | — | Bật/tắt cưỡi thú (cần đã trang bị mount, không trong combat 3s) |
-| `respawn` | — | Hồi sinh ở thành khi chết |
+| `respawn` | — | Hồi sinh ở quảng trường thành Trác Quận khi chết (đang ở map khác → kèm `map_change`) |
 | `gather` | `node` | Bắt đầu khai thác node (đứng ≤ 80px). Di chuyển sẽ huỷ. |
-| `npc` | `npc` | Mở NPC (≤ 160px). Server trả `npc_open`. Đồng thời tiến độ nhiệm vụ `talk`. |
+| `npc` | `npc` | Mở NPC (≤ 160px, cùng map với NPC). Server trả `npc_open`. Đồng thời tiến độ nhiệm vụ `talk`. |
 | `quest_accept` | `quest` | |
 | `quest_turnin` | `quest` | |
 | `quest_abandon` | `quest` | |
@@ -106,19 +134,29 @@ Bố cục trực quan: `docs/map_layout.svg` / `.png` — sinh bằng `tamquoc-
 | `guild_donate` | `gold` | Góp vàng → exp bang + cống hiến |
 | `guild_query` | — | Trả `guild_info` + `guild_list` |
 | `chat` | `ch` (`world`/`guild`), `text` | ≤ 120 ký tự, tối đa 1 tin / 1,5s |
-| `channel_list` | — | Trả `channels` |
-| `channel_switch` | `ch` (số kênh, từ 1) | Không được khi đang chiến đấu / đã chết / kênh đầy. Giữ nguyên vị trí. |
+| `channel_list` | — | Trả `channels` (của map hiện tại) |
+| `channel_switch` | `ch` (số kênh, từ 1) | Đổi kênh **trong map hiện tại**. Không được khi đang chiến đấu / đã chết / kênh đầy. Giữ nguyên vị trí. |
 | `ping` | `c` | Server trả `pong` với cùng `c` |
 
 ## 4. Server → Client
 
 ### `welcome`
-`{t:"welcome", id:<my entity id>, defs:{...}, map:{...}}` rồi ngay sau đó là `me` và `channels`.
+`{t:"welcome", id:<my entity id>, defs:{...}, map:{...bản đồ hiện tại}, maps:[...chỉ mục]}` rồi ngay sau đó là `me` và `channels`.
 
-### `channels` — kênh (mỗi kênh là một bản sao của map: quái, node, fx riêng; tài khoản, bang, chợ, chat thế giới dùng chung)
-`{t:"channels", cur:<kênh hiện tại, từ 1>, list:[{id, count, cap}]}` — gửi khi login, khi đổi kênh và khi `channel_list`.
-Server vào kênh ít người nhất còn chỗ; mọi kênh đầy (env `CHANNEL_CAP`, mặc định 150) thì mở kênh mới.
-Khi đổi kênh, server gửi trước 1 `snap` có `gone` = mọi entity của kênh cũ.
+### `map_change` — sang bản đồ khác (đi vào cổng, hoặc hồi sinh khi đang ở ngoài thành)
+`{t:"map_change", map:{...như welcome.map}, x, y, ch}` — `x, y` = vị trí mới (toạ độ map mới), `ch` = kênh ở map mới.
+Client: tối màn hình, hiện tên map, **xoá mọi entity / node / vật thể**, dựng lại nền, minimap, tường, giới hạn camera,
+đặt vị trí dự đoán = (x, y), rồi sáng lại. Ngay sau đó server gửi `channels`, và luồng `ent`/`snap` tiếp tục
+từ đầu (server quên mọi entity client đã biết → gửi lại `ent` cho mọi thứ trong tầm nhìn mới, kể cả chính mình).
+Sau khi đổi map, cổng bị bỏ qua 1,5s (không bị dội ngược).
+
+### `channels` — kênh (mỗi (map, kênh) là một bản sao: quái, node, fx riêng; tài khoản, bang, chợ, chat thế giới dùng chung)
+`{t:"channels", cur:<kênh hiện tại, từ 1>, map:"<map id>", list:[{id, count, cap}]}` — gửi khi login, khi đổi kênh,
+khi đổi map và khi `channel_list`. `list` liệt kê mọi số kênh đang dùng ở bất kỳ map nào; `count` = số người ở
+(map hiện tại, kênh đó) — 0 nếu bản sao chưa mở (vào là mở). `cap` (env `CHANNEL_CAP`, mặc định 150) tính **mỗi bản sao**.
+- Đăng nhập: vào kênh ít người nhất còn chỗ của map đang đứng; đầy hết thì mở số kênh mới.
+- Qua cổng: **giữ nguyên số kênh** (bản sao của map đích mở khi cần). Bản sao đó đầy → vào kênh khác của map đích + `toast` báo.
+- Đổi kênh (`channel_switch`) chỉ trong map hiện tại; server gửi trước 1 `snap` có `gone` = mọi entity của kênh cũ.
 
 ### `err`
 `{t:"err", msg:"Sai mật khẩu"}` (login lỗi → client ở lại màn login).
@@ -126,10 +164,10 @@ Khi đổi kênh, server gửi trước 1 `snap` có `gone` = mọi entity của
 ### `me` — trạng thái người chơi, tối đa 5 lần/giây
 Hai dạng:
 - **Đầy đủ** (khi túi đồ / trang bị / nhiệm vụ / kỹ năng / bang... đổi): như dưới.
-- **Một phần** `{t:"me", partial:true, lv, exp, exp_next, gold, hp, mhp, mp, mmp, stats, power, sp, cds, riding, buffs, dead, gathering, x, y, ch}`
+- **Một phần** `{t:"me", partial:true, lv, exp, exp_next, gold, hp, mhp, mp, mmp, stats, power, sp, cds, riding, buffs, dead, gathering, x, y, ch, map}`
   (khi chỉ máu / nội lực / exp / hồi chiêu đổi) → client **gộp** các khoá vào `me` hiện có.
 ```jsonc
-{t:"me", name, cls, gender, lv, exp, exp_next, gold, hp, mhp, mp, mmp,
+{t:"me", id, name, cls, gender, lv, exp, exp_next, gold, hp, mhp, mp, mmp,
  stats:{atk,def,crit,spd,hp,mp}, power:1234,       // power = Lực chiến
  sp: 2,                                             // điểm kỹ năng
  skills:{ "<skill_id>": lv },                       // chỉ các skill của hệ; lv 0 = chưa mở
@@ -142,8 +180,9 @@ Hai dạng:
  guild: null | "Tên bang",
  buffs:[ {skill, ms} ],
  dead:false, gathering: null | {node, ms, total},
- x, y,                                              // số nguyên
- ch: 1 }                                            // kênh hiện tại
+ x, y,                                              // số nguyên, toạ độ trong map hiện tại
+ ch: 1,                                             // kênh hiện tại (trong map hiện tại)
+ map: "trac_quan" }                                 // id map đang đứng
 ```
 
 ### `ent` + `snap` — 10Hz, tối đa 80 entity gần nhất trong bán kính 1100px (luôn gồm chính mình)
@@ -167,7 +206,8 @@ Luôn đến **trước** `snap` cùng tick.
  nodes:[ [node_id, 0|1] ] }                      // 2 lần/giây (không phải snap nào cũng có); 1 = còn khai thác
 ```
 Entity **không** có trong `e` = không đổi, client giữ nguyên trạng thái cũ. Không có gì đổi thì có thể không gửi `snap`
-(mỗi giây vẫn gửi ít nhất 1 cái). Id quái = `1000000 + kênh×100000 + chỉ số`.
+(mỗi giây vẫn gửi ít nhất 1 cái). Id quái = `1000000 + bản sao×100000 + chỉ số` (bản sao = chỉ số (map, kênh) nội bộ
+của server; id quái là duy nhất trên toàn server). `snap.nodes` dùng id node của map hiện tại.
 
 ### `fx` — sự kiện hiệu ứng (broadcast cho người gần)
 ```jsonc
@@ -184,8 +224,8 @@ Entity **không** có trong `e` = không đổi, client giữ nguyên trạng th
 | `loot` | `items:[[item_id, qty]], gold` — vật phẩm nhặt được |
 | `npc_open` | `npc` — mở bảng NPC |
 | `market` | `listings:[ {id, seller, item:{item,qty,plus}, price} ], mine:[...]` |
-| `guild_info` | `null` hoặc `{name, leader, lv, exp, exp_next, notice, members:[{name, rank:"leader|officer|member", contrib, online, lv}], applicants:[name]}` |
-| `guild_list` | `[{name, lv, members, leader}]` |
+| `guild_info` | `info`: `null` hoặc `{name, leader, lv, exp, exp_next, notice, members:[{name, rank:"leader|officer|member", contrib, online, lv}], applicants:[name]}` |
+| `guild_list` | `list:[{name, lv, members, leader}]` |
 | `chat` | `ch, from, text` |
 | `pong` | `c` |
 
@@ -194,12 +234,17 @@ Entity **không** có trong `e` = không đổi, client giữ nguyên trạng th
 - Tốc chạy cơ bản 200 px/s × (1 + spd%/100), cưỡi ngựa cộng thêm % của mount.
 - Combat: đánh/bị đánh → `in_combat` 4s → tự xuống ngựa, không lên ngựa được.
 - Sát thương = `atk*mult*(1+0.12*(skill_lv-1))*rand(0.9..1.1) - def*0.6`, tối thiểu 1, chí mạng ×1.8.
-- Chết: mất 2% exp hiện tại, nút hồi sinh → về `spawn` đầy máu.
+- Chết: mất 2% exp hiện tại, nút hồi sinh → về quảng trường thành Trác Quận (`spawn` của map `trac_quan`) đầy máu.
 - Hồi phục ngoài combat: 2% máu/s, 3% nội lực/s.
-- Vùng an toàn: quái không vào, không bị tấn công.
+- Vùng an toàn (chỉ trong thành Trác Quận): quái không vào, không bị tấn công.
+- Cổng: đứng trong `portal.rect` (không chết, hết hồi cổng 1,5s) → `map_change`. Quái đang đuổi theo thì bỏ về.
+- Mọi NPC đứng trong thành Trác Quận → các thao tác cần đứng cạnh NPC (shop, lò rèn, kho, chợ, lập bang...) chỉ làm được ở đó.
+  Bang hội, chợ, chat thế giới vẫn là dữ liệu chung của toàn server.
 - Item rơi tự động vào túi (`loot`); túi đầy → `toast` báo mất.
-- Lưu: `data/players/<name>.json`, `data/guilds.json`, `data/market.json` — lưu rải đều trong mỗi 30s và khi thoát.
-- Quy mô: lưới không gian 400px cho tầm nhìn / aggro / AoE; quái cách mọi người chơi > 1500px trong kênh thì "ngủ" (không chạy AI).
+- Lưu: `data/players/<name>.json` (gồm `map` + `x, y` + `map_ver`), `data/guilds.json`, `data/market.json` — lưu rải đều trong mỗi 30s và khi thoát.
+  `map_ver` khác bản hiện tại (hiện là 3 — tách 5 map), map không tồn tại hoặc vị trí bị chặn → đưa về quảng trường thành.
+- Quy mô: mỗi bản sao (map, kênh) có lưới không gian 400px riêng cho tầm nhìn / aggro / AoE; quái cách mọi người chơi > 1500px
+  trong bản sao thì "ngủ" (không chạy AI); bản sao không có ai thì không chạy AI, không gửi gì.
 
 ## 6. Sprite override (client)
 

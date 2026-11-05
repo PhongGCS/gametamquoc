@@ -1,4 +1,4 @@
-//! Static game definitions for Map 1 (Trác Quận) and the `defs` / `map` JSON sent to clients.
+//! Static game definitions, the map registry (5 zone maps, see mapgen.rs) and the `defs` / `map` JSON sent to clients.
 
 use serde_json::{json, Map, Value};
 use std::collections::HashMap;
@@ -135,6 +135,8 @@ pub struct NpcDef {
     pub color: String,
     pub services: Vec<String>,
     pub line: String,
+    /// Map id the NPC stands in (all NPCs live in the town map).
+    pub map: String,
 }
 
 pub struct QuestDef {
@@ -183,8 +185,20 @@ pub struct NodeDef {
 
 pub struct Zone {
     pub name: String,
+    /// Bounding box (the whole zone when `poly` is empty).
     pub rect: Rect,
     pub ground: String,
+    /// Organic outline; empty = plain rect.
+    pub poly: Vec<(f32, f32)>,
+}
+
+/// Edge gate: walking into `rect` moves the player to map `to` at `to_pos`.
+pub struct Portal {
+    pub id: String,
+    pub rect: Rect,
+    pub to: String,
+    pub to_pos: (f32, f32),
+    pub label: String,
 }
 
 pub struct Road {
@@ -210,6 +224,12 @@ pub struct MapDef {
     pub roads: Vec<Road>,
     pub water: Vec<Road>,
     pub bridges: Vec<Rect>,
+    pub spawns: Vec<SpawnDef>,
+    pub portals: Vec<Portal>,
+    /// (min, max) monster level, filled by Data::new.
+    pub lv_range: (u32, u32),
+    /// Cell in the world-map cross (column, row).
+    pub grid: (i32, i32),
 }
 
 impl MapDef {
@@ -233,7 +253,11 @@ impl MapDef {
         false
     }
     pub fn in_safe(&self, x: f32, y: f32) -> bool {
-        in_rect(&self.safe, x, y)
+        self.safe[2] > 0.0 && in_rect(&self.safe, x, y)
+    }
+    /// Index of the portal whose gate contains (x,y).
+    pub fn portal_at(&self, x: f32, y: f32) -> Option<usize> {
+        self.portals.iter().position(|p| in_rect(&p.rect, x, y))
     }
 }
 
@@ -260,17 +284,20 @@ pub struct Data {
     pub skills: HashMap<String, SkillDef>,
     pub skill_order: Vec<String>,
     pub monsters: HashMap<String, MonDef>,
-    pub spawns: Vec<SpawnDef>,
     pub npcs: Vec<NpcDef>,
     pub quests: HashMap<String, QuestDef>,
     pub quest_order: Vec<String>,
     pub recipes: Vec<Recipe>,
     pub shops: Vec<(String, Vec<String>)>,
     pub node_kinds: HashMap<String, NodeKind>,
-    pub map: MapDef,
+    /// Map registry; index 0 = town (login / respawn).
+    pub maps: Vec<MapDef>,
     pub exp_table: Vec<u64>,
     pub defs_json: Value,
-    pub map_json: Value,
+    /// `map` JSON per map (same index as `maps`).
+    pub map_json: Vec<Value>,
+    /// `welcome.maps` — world map index.
+    pub maps_index: Value,
 }
 
 /// Base stats of a class at a level (before equipment).
@@ -301,17 +328,17 @@ impl Data {
             skills: HashMap::new(),
             skill_order: vec![],
             monsters: HashMap::new(),
-            spawns: vec![],
             npcs: vec![],
             quests: HashMap::new(),
             quest_order: vec![],
             recipes: vec![],
             shops: vec![],
             node_kinds: HashMap::new(),
-            map: crate::mapgen::build(),
+            maps: crate::mapgen::build_all(),
             exp_table: vec![],
             defs_json: Value::Null,
-            map_json: Value::Null,
+            map_json: vec![],
+            maps_index: Value::Null,
         };
         d.items_init();
         d.skills_init();
@@ -357,9 +384,63 @@ impl Data {
         d.exp_table = (0..=MAX_LV)
             .map(|lv| if lv == 0 || lv >= MAX_LV { 0 } else { (100.0 * (lv as f64).powf(1.6)).round() as u64 })
             .collect();
+        for i in 0..d.maps.len() {
+            let lvs: Vec<u32> = d.maps[i].spawns.iter().filter_map(|s| d.monsters.get(&s.mon)).map(|m| m.lv).collect();
+            d.maps[i].lv_range = (lvs.iter().copied().min().unwrap_or(0), lvs.iter().copied().max().unwrap_or(0));
+        }
         d.defs_json = d.build_defs_json();
-        d.map_json = d.build_map_json();
+        d.map_json = d.maps.iter().map(build_map_json).collect();
+        d.maps_index = Value::Array(
+            d.maps
+                .iter()
+                .map(|m| {
+                    let links: Vec<&str> = m.portals.iter().map(|p| p.to.as_str()).collect();
+                    // dominant ground (town for the safe map) — colour of the box on the world map
+                    let ground = if m.safe[2] > 0.0 { "town" } else { m.zones.first().map(|z| z.ground.as_str()).unwrap_or("grass") };
+                    json!({"id": m.id, "name": m.name, "lv_range": [m.lv_range.0, m.lv_range.1],
+                           "gx": m.grid.0, "gy": m.grid.1, "links": links, "ground": ground})
+                })
+                .collect(),
+        );
+        d.validate();
         d
+    }
+
+    pub fn map_idx(&self, id: &str) -> Option<usize> {
+        self.maps.iter().position(|m| m.id == id)
+    }
+
+    /// Sanity checks of the generated layout (printed, never fatal).
+    fn validate(&self) {
+        for m in &self.maps {
+            for s in &m.spawns {
+                if m.blocked(s.x, s.y, 16.0) || m.in_safe(s.x, s.y) || m.portal_at(s.x, s.y).is_some() {
+                    eprintln!("[map] {}: tâm trại {} ({}, {}) bị chặn", m.id, s.mon, s.x, s.y);
+                }
+            }
+            for p in &m.portals {
+                match self.map_idx(&p.to) {
+                    None => eprintln!("[map] {}: cổng {} tới map không tồn tại {}", m.id, p.id, p.to),
+                    Some(t) => {
+                        let d = &self.maps[t];
+                        if d.blocked(p.to_pos.0, p.to_pos.1, 14.0) || d.portal_at(p.to_pos.0, p.to_pos.1).is_some() {
+                            eprintln!("[map] {}: điểm đến của cổng {} ({:?}) bị chặn / nằm trong cổng", m.id, p.id, p.to_pos);
+                        }
+                    }
+                }
+            }
+        }
+        for n in &self.npcs {
+            if let Some(m) = self.map_idx(&n.map).map(|i| &self.maps[i]) {
+                if m.blocked(n.x, n.y, 14.0) {
+                    eprintln!("[map] NPC {} ({}, {}) bị chặn", n.id, n.x, n.y);
+                }
+            }
+        }
+        let t = &self.maps[0];
+        if t.blocked(t.spawn.0, t.spawn.1, 14.0) {
+            eprintln!("[map] điểm hồi sinh bị chặn");
+        }
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -575,7 +656,6 @@ impl Data {
         for m in mons {
             self.monsters.insert(m.id.clone(), m);
         }
-        self.spawns = crate::mapgen::spawns();
     }
 
     fn npcs_init(&mut self) {
@@ -588,6 +668,7 @@ impl Data {
             color: color.into(),
             services: sv.iter().map(|s| s.to_string()).collect(),
             line: line.into(),
+            map: crate::mapgen::TOWN_ID.into(),
         };
         self.npcs = vec![
             n("luu_bi", "Lưu Bị", "Nhiệm vụ", 1560.0, 1180.0, "#2E8B57", &["quest"], "Thiên hạ đại loạn, kẻ có chí há ngồi yên? Ngươi muốn theo ta dẹp giặc chăng?"),
@@ -649,7 +730,7 @@ impl Data {
         self.quest("q1", "Bảng cáo thị", "luu_bi", "talk", "truong_phi", 1, 1, None, 50, 100, &[("binh_hp", 5)],
             "Khăn Vàng sắp kéo tới Trác Quận. Hãy đến gặp em ta là Trương Phi để nhập ngũ nghĩa quân.");
         self.quest("q2", "Luyện tay", "truong_phi", "kill", "tho_rung", 5, 1, Some("q1"), 100, 50, &[],
-            "Ra Rừng Đông diệt 5 con Thỏ Rừng để luyện tay chân.");
+            "Ra đồng cỏ ngoài thành Trác Quận diệt 5 con Thỏ Rừng để luyện tay chân.");
         self.quest("q3", "Sói dữ hại dân", "luu_bi", "kill", "soi_xam", 8, 2, Some("q2"), 250, 0, &[("giay_vai", 1)],
             "Sói xám ở Rừng Đông thường xuống bắt gia súc. Hãy diệt 8 con.");
         self.quest("q4", "Chuẩn bị binh khí", "luu_bi", "gather", "quang_sat", 5, 3, Some("q3"), 200, 0, &[("da_cuong_hoa", 3)],
@@ -739,7 +820,7 @@ impl Data {
             .iter()
             .map(|n| {
                 json!({"id": n.id, "name": n.name, "title": n.title, "x": n.x, "y": n.y,
-                       "color": n.color, "services": n.services, "line": n.line})
+                       "color": n.color, "services": n.services, "line": n.line, "map": n.map})
             })
             .collect();
         let mut quests = Map::new();
@@ -792,27 +873,38 @@ impl Data {
             "exp_table": self.exp_table,
         })
     }
+}
 
-    fn build_map_json(&self) -> Value {
-        let m = &self.map;
-        let zones: Vec<Value> =
-            m.zones.iter().map(|z| json!({"name": z.name, "rect": z.rect, "ground": z.ground})).collect();
-        let deco: Vec<Value> = m.deco.iter().map(|(k, x, y)| json!({"k": k, "x": x, "y": y})).collect();
-        let nodes: Vec<Value> =
-            m.nodes.iter().map(|n| json!({"id": n.id, "kind": n.kind, "x": n.x, "y": n.y})).collect();
-        let road_json = |r: &Road| {
-            let pts: Vec<Value> = r.pts.iter().map(|(x, y)| json!([x, y])).collect();
-            json!({"k": r.kind, "w": r.w, "pts": pts})
-        };
-        let roads: Vec<Value> = m.roads.iter().map(road_json).collect();
-        let water: Vec<Value> = m.water.iter().map(road_json).collect();
-        json!({
-            "id": m.id, "name": m.name, "w": m.w, "h": m.h,
-            "spawn": [m.spawn.0, m.spawn.1], "safe": m.safe,
-            "zones": zones, "walls": m.walls, "wall_kinds": m.wall_kinds, "deco": deco, "nodes": nodes,
-            "roads": roads, "water": water, "bridges": m.bridges,
+/// `map` JSON for one map (`welcome.map`, `map_change.map`).
+pub fn build_map_json(m: &MapDef) -> Value {
+    let pts_json = |pts: &[(f32, f32)]| -> Vec<Value> { pts.iter().map(|(x, y)| json!([x, y])).collect() };
+    let zones: Vec<Value> = m
+        .zones
+        .iter()
+        .map(|z| {
+            let mut v = json!({"name": z.name, "rect": z.rect, "ground": z.ground});
+            if !z.poly.is_empty() {
+                v["poly"] = Value::Array(pts_json(&z.poly));
+            }
+            v
         })
-    }
+        .collect();
+    let deco: Vec<Value> = m.deco.iter().map(|(k, x, y)| json!({"k": k, "x": x, "y": y})).collect();
+    let nodes: Vec<Value> = m.nodes.iter().map(|n| json!({"id": n.id, "kind": n.kind, "x": n.x, "y": n.y})).collect();
+    let road_json = |r: &Road| json!({"k": r.kind, "w": r.w, "pts": pts_json(&r.pts)});
+    let roads: Vec<Value> = m.roads.iter().map(road_json).collect();
+    let water: Vec<Value> = m.water.iter().map(road_json).collect();
+    let portals: Vec<Value> = m
+        .portals
+        .iter()
+        .map(|p| json!({"id": p.id, "rect": p.rect, "to": p.to, "to_pos": [p.to_pos.0, p.to_pos.1], "label": p.label}))
+        .collect();
+    json!({
+        "id": m.id, "name": m.name, "w": m.w, "h": m.h,
+        "spawn": [m.spawn.0, m.spawn.1], "safe": m.safe, "lv_range": [m.lv_range.0, m.lv_range.1],
+        "zones": zones, "walls": m.walls, "wall_kinds": m.wall_kinds, "deco": deco, "nodes": nodes,
+        "roads": roads, "water": water, "bridges": m.bridges, "portals": portals,
+    })
 }
 
 impl Default for Data {

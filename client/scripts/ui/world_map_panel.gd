@@ -1,0 +1,82 @@
+extends "res://scripts/ui/base_panel.gd"
+## Bản đồ thế giới: các map (welcome.maps) là các ô xếp hình chữ thập theo (gx, gy), nối nhau bằng cổng; ô đang đứng sáng lên.
+
+var view: Control
+
+
+func build() -> void:
+	set_title("Bản đồ thế giới")
+	body.add_child(UI.label("Đi vào cổng sáng ở mép bản đồ để sang vùng kế bên. Càng xa thành, quái càng mạnh.", 16, Pal.UI_TEXT_DIM))
+	view = WorldView.new()
+	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	view.custom_minimum_size = Vector2(560, 380)
+	body.add_child(view)
+
+
+class WorldView extends Control:
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _maps() -> Array:
+		var out: Array = []
+		for m in G.maps:
+			if m is Dictionary:
+				out.append(m)
+		if out.is_empty() and not G.map.is_empty():
+			out.append({"id": G.map_id(), "name": G.map.get("name", ""), "lv_range": G.map.get("lv_range", [0, 0]), "gx": 0, "gy": 0, "links": [], "ground": "grass"})
+		return out
+
+	func _draw() -> void:
+		var maps := _maps()
+		if maps.is_empty():
+			return
+		var cols := 1
+		var rows := 1
+		for m in maps:
+			cols = maxi(cols, int(m.get("gx", 0)) + 1)
+			rows = maxi(rows, int(m.get("gy", 0)) + 1)
+		var gap := 26.0
+		var bw: float = min(220.0, (size.x - gap * (cols + 1)) / cols)
+		var bh: float = min(120.0, (size.y - gap * (rows + 1)) / rows)
+		var total := Vector2(cols * bw + (cols - 1) * gap, rows * bh + (rows - 1) * gap)
+		var origin := (size - total) / 2
+		var boxes: Dictionary = {}
+		for m in maps:
+			boxes[str(m.get("id", ""))] = Rect2(origin + Vector2(int(m.get("gx", 0)) * (bw + gap), int(m.get("gy", 0)) * (bh + gap)), Vector2(bw, bh))
+		# đường nối (cổng)
+		for m in maps:
+			var a: Rect2 = boxes[str(m.get("id", ""))]
+			for to in m.get("links", []):
+				if boxes.has(str(to)):
+					var b: Rect2 = boxes[str(to)]
+					draw_line(a.get_center(), b.get_center(), Pal.OUTLINE, 10)
+					draw_line(a.get_center(), b.get_center(), Pal.FX_WIND[1], 6)
+		var cur := G.map_id()
+		var MR = preload("res://scripts/map_renderer.gd")
+		for m in maps:
+			var id := str(m.get("id", ""))
+			var r: Rect2 = boxes[id]
+			var here := id == cur
+			var lv = m.get("lv_range", [0, 0])
+			var lo := int(lv[0]) if lv is Array and lv.size() >= 2 else 0
+			var hi := int(lv[1]) if lv is Array and lv.size() >= 2 else 0
+			var ground := str(m.get("ground", "grass"))
+			if here:
+				draw_rect(r.grow(6), Color(Pal.UI_TITLE, 0.35 + 0.25 * sin(Time.get_ticks_msec() / 250.0)))
+			draw_rect(r.grow(3), Pal.OUTLINE)
+			draw_rect(r, MR.ground_color(ground).darkened(0.25))
+			draw_rect(r, Pal.UI_TITLE if here else Pal.UI_GOLD, false, 3 if here else 2)
+			var nm := str(m.get("name", id))
+			draw_string_outline(G.title_font, Vector2(r.position.x, r.position.y + 34), nm, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 19, 4, Pal.OUTLINE)
+			draw_string(G.title_font, Vector2(r.position.x, r.position.y + 34), nm, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 19, Pal.UI_TITLE if here else Pal.UI_TEXT)
+			var sub := "An toàn · quái cấp %d" % lo if ground == "town" else ("Quái cấp %d" % lo if lo == hi else "Quái cấp %d–%d" % [lo, hi])
+			draw_string_outline(G.font, Vector2(r.position.x, r.position.y + 62), sub, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15, 3, Pal.OUTLINE)
+			draw_string(G.font, Vector2(r.position.x, r.position.y + 62), sub, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15, Pal.UI_TEXT)
+			if here:
+				var t := "● Bạn đang ở đây"
+				draw_string_outline(G.font, Vector2(r.position.x, r.position.y + 90), t, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15, 3, Pal.OUTLINE)
+				draw_string(G.font, Vector2(r.position.x, r.position.y + 90), t, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15, Pal.UI_GOOD)
+
+	func _process(_d: float) -> void:
+		queue_redraw()
