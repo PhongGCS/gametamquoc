@@ -750,9 +750,9 @@ fn rung_dong() -> MapDef {
     ];
     s.scatter = vec![
         // thưa hơn + nửa là thông xanh (đỡ rối mắt, quái không bị tán đào hồng che kín)
-        ("tree", [0.0, 0.0, W, H], 110, 80.0, None),
-        ("pine", [0.0, 0.0, W, H], 80, 80.0, None),
-        ("tree", bbox(&edge), 25, 60.0, Some(edge.clone())),
+        ("tree", [0.0, 0.0, W, H], 70, 100.0, None),
+        ("pine", [0.0, 0.0, W, H], 60, 100.0, None),
+        ("tree", bbox(&edge), 15, 90.0, Some(edge.clone())),
         ("rock", [0.0, 0.0, W, H], 30, 40.0, None),
         ("bush", [0.0, 0.0, W, H], 170, 40.0, None),
         ("bush", bbox(&edge), 20, 40.0, Some(edge)),
@@ -820,10 +820,10 @@ fn doi_bac() -> MapDef {
     ];
     s.scatter = vec![
         ("rock", [0.0, 0.0, W, H], 170, 40.0, None),
-        ("pine", [0.0, 0.0, W, H], 60, 60.0, None),
+        ("pine", [0.0, 0.0, W, H], 45, 90.0, None),
         // peach trees only on the grassy foothills, pines up the hills
-        ("tree", bbox(&foot), 18, 60.0, Some(foot.clone())),
-        ("pine", bbox(&foot), 12, 60.0, Some(foot)),
+        ("tree", bbox(&foot), 10, 90.0, Some(foot.clone())),
+        ("pine", bbox(&foot), 8, 90.0, Some(foot)),
     ];
     s.finish()
 }
@@ -885,8 +885,8 @@ fn mo_da_nam() -> MapDef {
     ];
     s.scatter = vec![
         ("rock", [0.0, 0.0, W, H], 220, 40.0, None),
-        ("pine", bbox(&mouth), 25, 60.0, Some(mouth.clone())),
-        ("tree", bbox(&mouth), 10, 60.0, Some(mouth)),
+        ("pine", bbox(&mouth), 25, 90.0, Some(mouth.clone())),
+        ("tree", bbox(&mouth), 10, 90.0, Some(mouth)),
         ("minecart", deep, 6, 70.0, None),
         ("minecart", entry, 3, 70.0, None),
     ];
@@ -963,9 +963,9 @@ fn trai_khan_vang() -> MapDef {
     s.nodes = vec![("huyen_thiet", [150.0, 150.0, 1700.0, 2150.0], 4, None)];
     s.scatter = vec![
         // "Rừng Cháy": burnt trees (`prop_tree_burnt`)
-        ("tree_burnt", bbox(&burnt), 40, 60.0, Some(burnt.clone())),
-        ("tree", bbox(&outside), 30, 60.0, Some(outside)),
-        ("tree", [0.0, 0.0, W, H], 40, 60.0, None),
+        ("tree_burnt", bbox(&burnt), 28, 90.0, Some(burnt.clone())),
+        ("tree", bbox(&outside), 15, 90.0, Some(outside)),
+        ("tree", [0.0, 0.0, W, H], 20, 90.0, None),
         ("rock", [0.0, 0.0, W, H], 60, 40.0, None),
     ];
     s.furniture = vec![("flag".into(), hx + hw, 2770.0), ("flag".into(), hx + hw, 3090.0), ("fire".into(), 280.0, 2640.0)];
