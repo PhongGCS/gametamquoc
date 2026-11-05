@@ -89,6 +89,7 @@ func setup() -> void:
 	Net.message.connect(_on_message)
 	G.me_changed.connect(_refresh_npc_markers)
 	G.settings_changed.connect(_apply_visibility)
+	G.chat_received.connect(_on_chat_bubble)
 	_refresh_npc_markers()
 	_show_title(str(G.map.get("name", "")), 0.0)
 
@@ -1012,6 +1013,23 @@ func _after_cast(skill_id: String, sd: Dictionary, at) -> void:
 
 
 # ------------------------------------------------------------------ npc
+
+## Bong bóng chat trên đầu nhân vật đang thấy (kênh Gần / Thế giới; tin riêng, bang thì không).
+func _on_chat_bubble(m: Dictionary) -> void:
+	var c := str(m.get("ch", ""))
+	if c != "near" and c != "world":
+		return
+	var ev = entities.get(int(m.get("eid", -1))) if m.has("eid") else null
+	if ev == null:
+		var from := str(m.get("from", ""))
+		for id in entities:
+			var e2 = entities[id]
+			if e2.kind == "p" and str(e2.info.get("n", "")) == from:
+				ev = e2
+				break
+	if ev and ev.kind == "p":
+		ev.say(str(m.get("text", "")))
+
 
 func _refresh_npc_markers() -> void:
 	for nid in npc_views:

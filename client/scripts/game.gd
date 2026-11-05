@@ -48,6 +48,9 @@ var me: Dictionary = {}
 var me_time: int = 0  # ticks_msec khi nhận `me` (để tính cooldown/gathering cục bộ)
 var cd_end: Dictionary = {}  # skill_id -> ticks_msec kết thúc hồi chiêu
 var chat_log: Array = []
+## Nhắn riêng: người vừa nhắn mình (cho /r) và số tin riêng chưa đọc (badge nút Chat).
+var last_pm_from := ""
+var pm_unread := 0
 var market: Dictionary = {"listings": [], "mine": []}
 var guild_info = null
 var guild_list: Array = []
@@ -94,6 +97,8 @@ func reset() -> void:
 	me = {}
 	cd_end = {}
 	chat_log = []
+	last_pm_from = ""
+	pm_unread = 0
 	market = {"listings": [], "mine": []}
 	guild_info = null
 	guild_list = []
@@ -165,6 +170,9 @@ func _on_message(t: String, d: Dictionary) -> void:
 			guild_changed.emit()
 		"chat":
 			chat_log.append(d)
+			if str(d.get("ch", "")) == "pm" and str(d.get("from", "")) != str(me.get("name", "")):
+				last_pm_from = str(d.get("from", ""))
+				pm_unread += 1
 			if chat_log.size() > 50:
 				chat_log.pop_front()
 			chat_received.emit(d)

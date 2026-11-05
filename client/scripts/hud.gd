@@ -25,6 +25,8 @@ var menu: GridContainer
 var tracker: VBoxContainer
 var toasts: VBoxContainer
 var ticker: RichTextLabel
+var chat_btn: Button
+var pm_btn: Button  # hiện dưới khung mục tiêu khi đang chọn người chơi khác
 var joystick: Control
 var atk_btn: Control
 var skill_btns: Array = []  # [TouchButton, skill_id]
@@ -86,6 +88,12 @@ func setup() -> void:
 		var b := UI.btn(m[0], open_panel.bind(m[1]), 70, 50)
 		b.add_theme_font_size_override("font_size", 16)
 		menu.add_child(b)
+		if m[1] == "chat":
+			chat_btn = b
+	pm_btn = UI.btn("Nhắn riêng", _pm_target, 120, 40)
+	pm_btn.add_theme_font_size_override("font_size", 15)
+	pm_btn.visible = false
+	root.add_child(pm_btn)
 
 	ping_label = UI.label("", 13, Pal.UI_TEXT_DIM)
 	ping_label.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -163,6 +171,7 @@ func setup() -> void:
 	G.toast.connect(show_toast)
 	G.npc_opened.connect(func(nid): open_panel("npc", nid))
 	G.chat_received.connect(func(_m): _refresh_ticker())
+	G.chat_received.connect(_on_chat)
 	G.me_changed.connect(_on_me)
 	root.resized.connect(_layout)
 	_layout()
@@ -241,6 +250,8 @@ func _layout() -> void:
 	tracker.size = Vector2(330, 10)
 	target_frame.size = Vector2(320, 84 if UI.ui_tex("ui_panel_dark") != null else 64)
 	target_frame.position = Vector2((vs.x - 320) / 2, 10)
+	pm_btn.size = Vector2(120, 40)
+	pm_btn.position = Vector2((vs.x - 120) / 2, target_frame.position.y + target_frame.size.y + 6)
 	minimap.size = Vector2(200, 150)
 	minimap.position = Vector2(vs.x - 210, 10)
 	map_btn.size = Vector2(84, 36)
@@ -332,6 +343,7 @@ func _process(delta: float) -> void:
 	var fps := "FPS %d" % int(Engine.get_frames_per_second())
 	ping_label.text = ("Ping %d ms\n%s" % [Net.latency_ms, fps]) if Net.latency_ms >= 0 else fps
 	player_frame.queue_redraw()
+	_update_pm_btn()
 	target_frame.queue_redraw()
 	minimap.queue_redraw()
 
@@ -448,6 +460,44 @@ func _use_potion(kind: String) -> void:
 
 func on_target_changed() -> void:
 	target_frame.queue_redraw()
+	_update_pm_btn()
+
+
+func _target_player_name() -> String:
+	var tv = G.world.target_view() if G.world else null
+	if tv == null or tv.kind != "p" or tv.is_me:
+		return ""
+	return str(tv.info.get("n", ""))
+
+
+func _update_pm_btn() -> void:
+	if pm_btn:
+		pm_btn.visible = _target_player_name() != ""
+
+
+func _pm_target() -> void:
+	var n := _target_player_name()
+	if n != "":
+		open_panel("chat", n)
+
+
+## Tin riêng tới khi khung chat đang đóng → toast + chấm đỏ trên nút Chat.
+func _on_chat(m: Dictionary) -> void:
+	var chat_open: bool = current_panel != null and is_instance_valid(current_panel) and current_panel is ChatPanel
+	if chat_open:
+		G.pm_unread = 0
+	elif str(m.get("ch", "")) == "pm" and str(m.get("from", "")) != str(G.me.get("name", "")):
+		show_toast("Tin riêng từ %s: %s" % [str(m.get("from", "")), str(m.get("text", "")).substr(0, 40)], "info")
+	_update_chat_badge()
+
+
+func _update_chat_badge() -> void:
+	if chat_btn:
+		chat_btn.text = "Chat" if G.pm_unread <= 0 else "Chat •%d" % G.pm_unread
+		if G.pm_unread > 0:
+			chat_btn.add_theme_color_override("font_color", Color("#F59BE0"))
+		else:
+			chat_btn.remove_theme_color_override("font_color")
 
 
 func show_toast(msg: String, kind := "info") -> void:
@@ -507,6 +557,10 @@ func open_panel(what: String, arg = null) -> void:
 			p = QuestPanel.new()
 		"chat":
 			p = ChatPanel.new()
+			if arg != null:
+				p.pm_to = str(arg)
+			G.pm_unread = 0
+			_update_chat_badge()
 		"channels":
 			p = ChannelPanel.new()
 		"worldmap":

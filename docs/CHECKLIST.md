@@ -127,6 +127,14 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 - [~] Giữ ô ≥ 0,5 s trên cảm ứng hiện tooltip — chưa test trên điện thoại thật
 - [~] `world.auto_move_toward()` dùng tìm đường (goal `auto` đi qua A* sau khi gộp nhánh) — chờ kiểm trên web
 
+## K. Chat cá nhân + bong bóng chat
+- [x] Server kênh `pm`: tìm tên không phân biệt hoa/thường trên mọi map/kênh, offline → "Người chơi không trực tuyến", chặn tự nhắn mình, chung giới hạn 1 tin/1,5s + 120 ký tự, gửi người nhận + echo người gửi; chỉ online, không lưu tin — bot 78/78 PASS
+- [x] Kênh `near` (Gần): chỉ người cùng bản sao trong bán kính AOI (bot: nghe ở gần, không nghe ở ~1500px); `eid` người nói trong tin `world`/`near`
+- [x] Bong bóng chat trên đầu nhân vật (5 s, ≤ 60 ký tự, xuống dòng, tin mới thay tin cũ, z cao trên tên/cây; tin riêng không có bong bóng) — web (`screens/chat_01_*`)
+- [x] Tab Gần (mặc định gửi) / Thế giới / Bang hội / Riêng (màu hồng), ô "Gửi tới", `/w tên nội dung` — web (`screens/chat_02_*`)
+- [x] Chọn người chơi khác → nút "Nhắn riêng" dưới khung mục tiêu; tin riêng khi chat đóng → toast + "Chat •N" — web
+- [~] `/r` trả lời người vừa nhắn, chạm tên trong dòng chat để nhắn riêng — smoke OK, chưa thử trên web/điện thoại
+
 ## F. Hệ thống làm sau (quay lại sau khi màn hình hoàn chỉnh)
 - [ ] Rà soát và hoàn thiện từng hệ thống: bang phái, chợ, đúc đồ / cường hóa, kho, thú cưỡi
 - [ ] Cân bằng chỉ số và kinh nghiệm

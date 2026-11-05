@@ -47,6 +47,24 @@ func run(m) -> void:
 	_emit({"t": "loot", "items": [["quang_sat", 2]], "gold": 15})
 	_emit({"t": "chat", "ch": "world", "from": "A", "text": "Xin chào [b]"})
 	_emit({"t": "chat", "ch": "guild", "from": "B", "text": "Bang ơi"})
+	if not w.entities.has(G.my_id):  # snap giả dạng dict không tạo entity → tự thêm nhân vật mình để thử bong bóng
+		var ev0 = load("res://scripts/entity_view.gd").new()
+		ev0.setup_from({"id": G.my_id, "k": "p", "x": 1600, "y": 1300, "n": str(G.me.get("name", "")), "lv": 6, "c": "chien", "s": "nu", "g": "Đào Viên"})
+		ev0.position = Vector2(1600, 1300)
+		w.ysort.add_child(ev0)
+		w.entities[G.my_id] = ev0
+	_emit({"t": "chat", "ch": "near", "from": str(G.me.get("name", "")), "eid": G.my_id, "text": "Chào mọi người, hôm nay đi đánh boss Trình Viễn Chí không? Ai đi thì vào tổ đội nhé!"})
+	_emit({"t": "chat", "ch": "pm", "from": "B", "to": str(G.me.get("name", "")), "text": "Nhắn riêng nè"})
+	_emit({"t": "chat", "ch": "pm", "from": str(G.me.get("name", "")), "to": "B", "text": "Ừ"})
+	var mev = w.entities.get(G.my_id)
+	assert(mev != null and mev.bubble_t > 0.0, "chat bubble not shown")
+	assert(G.last_pm_from == "B" and G.pm_unread == 1, "pm unread/last_pm_from")
+	G.hud.open_panel("chat", "B")
+	await _wait(0.2)
+	assert(G.hud.current_panel.ch == "pm" and G.hud.current_panel.to_input.text == "B", "chat panel pm tab")
+	G.hud.current_panel.input.text = "/r xin chào"
+	G.hud.current_panel._send()
+	print("SMOKE chat bubble=%s pm_unread=%d" % [mev != null and mev.bubble_t > 0.0, G.pm_unread])
 	_emit({"t": "market", "listings": [{"id": 1, "seller": "X", "item": {"item": "dao_sat", "qty": 1, "plus": 2}, "price": 500}],
 		"mine": [{"id": 2, "seller": "TuongQuan", "item": {"item": "quang_sat", "qty": 5, "plus": 0}, "price": 50}]})
 	_emit({"t": "guild_info", "name": "Đào Viên", "leader": "TuongQuan", "lv": 2, "exp": 1500, "exp_next": 3000, "notice": "Kết nghĩa!",

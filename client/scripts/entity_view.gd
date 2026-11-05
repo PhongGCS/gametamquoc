@@ -31,6 +31,16 @@ const H_RABBIT := 44.0
 const H_WOLF := 60.0
 const BOSS_SCALE := 2.08  # ~200px
 
+# Bong bóng chat trên đầu (kênh Gần / Thế giới): node con z_index cao → vẽ trên tên, cây, nhà
+const BUBBLE_SECS := 5.0
+const BUBBLE_MAX := 60
+const BUBBLE_W := 230.0
+const BUBBLE_FS := 15
+var bubble_text := ""
+var bubble_t := 0.0
+var _bubble: Node2D
+var _bubble_lines: PackedStringArray = []
+
 
 func setup_from(e: Dictionary) -> void:
 	kind = str(e.get("k", "p"))
@@ -81,6 +91,12 @@ func set_local_anim(a: String) -> void:
 func _process(delta: float) -> void:
 	t += delta
 	life += delta
+	if bubble_t > 0.0:
+		bubble_t -= delta
+		if bubble_t <= 0.0:
+			_bubble.visible = false
+		elif bubble_t < 0.4:
+			_bubble.modulate.a = bubble_t / 0.4
 	if kind == "p" and (not _embers.is_empty() or info.get("m", null) == "xich_tho"):
 		_ember_tick(delta)
 	if hurt_t > 0:
@@ -128,6 +144,9 @@ func _draw() -> void:
 	if not _embers.is_empty():
 		_draw_embers()
 	_draw_overhead(height, dead)
+	if _bubble and bubble_t > 0.0:
+		var g = info.get("g", null)
+		_bubble.position = Vector2(0, -height - (44 if g is String and g != "" else 28))
 
 
 func _size_mul() -> float:
@@ -760,3 +779,74 @@ func _ellipse_line(c: Vector2, rx: float, ry: float, col: Color, w: float) -> vo
 		var ang := TAU * i / 24.0
 		pts.append(c + Vector2(cos(ang) * rx, sin(ang) * ry))
 	draw_polyline(pts, col, w)
+
+
+# ------------------------------------------------------------------ bong bóng chat
+
+## Hiện `text` trong bong bóng trên đầu ~5s (tối đa 60 ký tự, tự xuống dòng; tin mới thay tin cũ).
+func say(text: String) -> void:
+	text = text.strip_edges()
+	if text == "":
+		return
+	if text.length() > BUBBLE_MAX:
+		text = text.substr(0, BUBBLE_MAX - 1) + "…"
+	bubble_text = text
+	bubble_t = BUBBLE_SECS
+	_bubble_lines = _wrap(text, BUBBLE_W - 20)
+	if _bubble == null:
+		_bubble = Node2D.new()
+		_bubble.z_index = 50  # trên cây/nhà (y-sort z 0) và chữ tên
+		_bubble.draw.connect(_draw_bubble)
+		add_child(_bubble)
+	_bubble.visible = true
+	_bubble.modulate.a = 1.0
+	_bubble.position = Vector2(0, -H_HUMAN - 28)
+	_bubble.queue_redraw()
+	queue_redraw()
+
+
+func _wrap(text: String, max_w: float) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var cur := ""
+	for word in text.split(" ", false):
+		var tryl: String = word if cur == "" else cur + " " + word
+		if cur != "" and G.font.get_string_size(tryl, HORIZONTAL_ALIGNMENT_LEFT, -1, BUBBLE_FS).x > max_w:
+			out.append(cur)
+			cur = word
+		else:
+			cur = tryl
+		# từ quá dài: cắt cứng
+		while G.font.get_string_size(cur, HORIZONTAL_ALIGNMENT_LEFT, -1, BUBBLE_FS).x > max_w and cur.length() > 1:
+			var n := cur.length() - 1
+			while n > 1 and G.font.get_string_size(cur.substr(0, n), HORIZONTAL_ALIGNMENT_LEFT, -1, BUBBLE_FS).x > max_w:
+				n -= 1
+			out.append(cur.substr(0, n))
+			cur = cur.substr(n)
+	if cur != "":
+		out.append(cur)
+	return out
+
+
+func _draw_bubble() -> void:
+	if _bubble_lines.is_empty():
+		return
+	var lh := BUBBLE_FS + 4.0
+	var w := 0.0
+	for l in _bubble_lines:
+		w = maxf(w, G.font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, BUBBLE_FS).x)
+	w = clampf(w + 20.0, 48.0, BUBBLE_W)
+	var h := lh * _bubble_lines.size() + 10.0
+	var r := Rect2(-w / 2, -h - 8, w, h)  # đáy bong bóng cách đuôi 8px, đuôi chỉ xuống (0, 0)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1.0, 0.98, 0.92, 0.94)
+	sb.border_color = Pal.OUTLINE
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(9)
+	_bubble.draw_style_box(sb, r)
+	var tail := PackedVector2Array([Vector2(-7, -9), Vector2(7, -9), Vector2(0, 0)])
+	_bubble.draw_colored_polygon(tail, sb.bg_color)
+	_bubble.draw_polyline(PackedVector2Array([Vector2(-7, -8), Vector2(0, 0), Vector2(7, -8)]), Pal.OUTLINE, 2.0)
+	var col := Color("#2A1A10") if not is_me else Color("#5A2A00")
+	for i in _bubble_lines.size():
+		var y := r.position.y + 5 + lh * (i + 1) - 4
+		_bubble.draw_string(G.font, Vector2(r.position.x, y), _bubble_lines[i], HORIZONTAL_ALIGNMENT_CENTER, w, BUBBLE_FS, col)
