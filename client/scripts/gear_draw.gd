@@ -1,7 +1,7 @@
 class_name GearDraw
 extends RefCounted
 ## Nhân vật ghép lớp theo trang bị đang mặc (docs/KE_HOACH_TRANG_BI.md §5, art/gear/notes.md).
-## Thứ tự mỗi frame: [áo choàng] → sheet giáp hero_<hệ>_<giới>_p<a> → [mũ/tóc nếu helm_over_weapon = false]
+## Thứ tự mỗi frame: [áo choàng down/side] → sheet giáp hero_<hệ>_<giới>_p<a> → [mũ/tóc nếu helm_over_weapon = false]
 ##   → vũ khí weapon_<loại>_p<n> đặt theo hand_anchor.json → lớp fg hero_<hệ>_<giới>_p<a>_fg → [mũ/tóc nếu true].
 ## Sheet giáp bị cắt phẳng đầu nên LUÔN chồng mũ (helm_<hệ>_p<h>[_<giới>]) hoặc tóc (hair_<hệ>_<giới>).
 ## Điểm tay: hand_anchor.json classes.<hệ>_<giới> (vd cung_nu) nếu có, không thì classes.<hệ>.
@@ -10,6 +10,8 @@ extends RefCounted
 ## (viền vũ khí theo độ hiếm dựng 1 lần / vũ khí).
 
 const ANCHOR := "res://assets/sprites/hand_anchor.json"
+## Áo choàng: 1 ảnh 64×64 (cape_p<n>_<dir>) gắn theo điểm cổ áo từng frame (cape_anchor.json, xem note trong file)
+const CAPE_ANCHOR := "res://assets/sprites/cape_anchor.json"
 ## Tên animation của game → tên hàng trong hand_anchor.json
 const ROW_KEY := {"idle": "idle", "walk": "walk", "atk": "attack", "cast": "cast", "hurt": "hurt", "dead": "die",
 	"gather": "gather", "ride_idle": "ride_idle", "ride_walk": "ride_walk"}
@@ -17,6 +19,7 @@ const ROW_KEY := {"idle": "idle", "walk": "walk", "atk": "attack", "cast": "cast
 const WEAPON_A := {"chien": "dao", "muu": "quat", "cung": "cung"}
 
 static var _anchor = null
+static var _cape_anchor = null
 static var _plans: Dictionary = {}
 static var _outlines: Dictionary = {}
 
@@ -29,6 +32,35 @@ static func anchor() -> Dictionary:
 			if j is Dictionary:
 				_anchor = j
 	return _anchor
+
+
+static func cape_anchor() -> Dictionary:
+	if _cape_anchor == null:
+		_cape_anchor = {}
+		if FileAccess.file_exists(CAPE_ANCHOR):
+			var j = JSON.parse_string(FileAccess.get_file_as_string(CAPE_ANCHOR))
+			if j is Dictionary:
+				_cape_anchor = j
+	return _cape_anchor
+
+
+## Biến đổi (trong ô sheet 1x) của ảnh áo choàng cho frame này; null = không vẽ.
+static func _cape_xf(cls: String, gender: String, dir: String, anim: String, f: int, cell: Vector2):
+	var ca := cape_anchor()
+	var h = ca.get("heroes", {}).get("%s_%s" % [cls, gender], {})
+	if not (h is Dictionary):
+		return null
+	var frs = h.get(dir, {}).get(ROW_KEY.get(anim, "idle"), [])
+	if not (frs is Array) or frs.is_empty():
+		return null
+	var fr = frs[mini(f, frs.size() - 1)]
+	if not (fr is Dictionary):
+		return null
+	var k := cell.x / float(ca.get("cell", 128))  # sheet 1x = 128; @2x → 2
+	var an = ca.get("image", {}).get("anchor", {}).get(dir, [32, 7])
+	var m = fr.get("m", [1.0, 0.0, 0.0, 1.0])
+	return Transform2D(Vector2(float(m[0]), float(m[2])) * k, Vector2(float(m[1]), float(m[3])) * k,
+		Vector2(float(fr.get("x", 64)), float(fr.get("y", 68))) * k) * Transform2D(0.0, -Vector2(float(an[0]), float(an[1])))
 
 
 static func _weapon_code(cls: String, w: String, a: int) -> String:
@@ -154,10 +186,15 @@ static func draw(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, 
 	if fr is Dictionary:
 		hov = fr.get("helm_over_weapon", true) == true
 	ci.draw_set_transform_matrix(base)
-	if plan.cape != null:
-		ci.draw_texture_rect_region(plan.cape, dst, src, modulate)
+	# áo choàng: down / side vẽ đầu tiên (sau lưng); up vẽ sau fg, dưới mũ / tóc (cape_anchor.json "layer")
+	var cxf = _cape_xf(cls, gender, dir, anim, f, cell) if plan.cape != null else null
+	var cape_up: bool = cxf != null and dir == "up"
+	if cxf != null and not cape_up:
+		ci.draw_set_transform_matrix(base * cxf)
+		ci.draw_texture(plan.cape, Vector2.ZERO, modulate)
+		ci.draw_set_transform_matrix(base)
 	ci.draw_texture_rect_region(armor, dst, src, modulate)
-	if not hov:
+	if not hov and not cape_up:
 		ci.draw_texture_rect_region(plan.head, dst, src, modulate)
 	var wtex: Texture2D = plan.weapon
 	if wtex != null and fr is Dictionary and fr.get("visible", true) == true:
@@ -176,7 +213,11 @@ static func draw(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, 
 		ci.draw_set_transform_matrix(base)
 	if plan.fg != null:
 		ci.draw_texture_rect_region(plan.fg, dst, src, modulate)
-	if hov:
+	if cape_up:
+		ci.draw_set_transform_matrix(base * cxf)
+		ci.draw_texture(plan.cape, Vector2.ZERO, modulate)
+		ci.draw_set_transform_matrix(base)
+	if hov or cape_up:
 		ci.draw_texture_rect_region(plan.head, dst, src, modulate)
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 	return true

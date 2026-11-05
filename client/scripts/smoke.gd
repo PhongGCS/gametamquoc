@@ -93,6 +93,9 @@ func run(m) -> void:
 		"applicants": ["C"]})
 	_emit({"t": "guild_list", "list": [{"name": "Đào Viên", "lv": 2, "members": 2, "leader": "TuongQuan"}]})
 	# PK: nút PK (đếm ngược), tên cam/đỏ, khung mục tiêu, thành Trác Quận = không đánh được người, AUTO chỉ đánh quái
+	# đặt lại mốc đếm ngược ngay trước khi kiểm (các bước trên có thể đã quá 3 s)
+	G.me["pk"] = {"on": true, "active": false, "ready_ms": 3000, "lock_ms": 0, "pts": 1, "red": false, "killed_by": null}
+	G.me_time = Time.get_ticks_msec()
 	G.hud._update_pk_btn()
 	assert(G.hud.pk_btn.sub.ends_with("s"), "pk countdown")
 	var pkme := FakeData.me("chien")
