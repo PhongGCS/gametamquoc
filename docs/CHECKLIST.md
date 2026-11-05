@@ -141,6 +141,13 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 - [x] Client: nút PK (TẮT / đếm ngược 5 s / BẬT), tên cam + hình thoi khi bật PK, chạm người chơi đánh được → chọn + đánh (khung mục tiêu "» tên [PK] «") — web (`screens/pk_01_*`, `pk_02_*`)
 - [~] "Vùng an toàn" ở thành, tên đỏ, màn tử trận ghi ai hạ gục, số điểm PK trên nút — smoke OK, chưa xem trên web
 
+## M. Trang bị (chi tiết: `KE_HOACH_TRANG_BI.md`) — ảnh: agent Meshy
+- [x] M0 — Thử pipeline: P3 Thiết Giáp `chien_nam` 3 hướng + lớp mũ `helm_chien_p3` + lớp tóc `hair_chien_nam` + lớp `hero_chien_nam_p3_fg` + `weapon_dao_p3` + `hand_anchor.json` (chien) — 2026-11-05: đã chép client + sprites.json, đạt §10, tốn 33 credit (còn 225); thứ tự vẽ lớp xem `art/gear/notes.md`; AD duyệt; chỉnh màu (thép lạnh sáng, viền đỏ rõ) + thu mũ side 92% / up 85%, đã chép lại client (0 credit). Ảnh gốc rig 5 hero còn lại đã dựng lại từ kho Meshy (sẵn cho M2). M1 chờ nạp credit
+- [ ] M1 — Vũ khí P1–P4 (24 cái) + `hand_anchor.json` cả 3 hệ
+- [ ] M2 — Giáp P1, P2: 3 hệ × 2 giới
+- [ ] M3 — Giáp P3, P4: 3 hệ × 2 giới
+- [ ] M4 — Icon giày / nhẫn / dây chuyền P1–P4
+
 ## F. Hệ thống làm sau (quay lại sau khi màn hình hoàn chỉnh)
 - [ ] Rà soát và hoàn thiện từng hệ thống: bang phái, chợ, đúc đồ / cường hóa, kho, thú cưỡi
 - [ ] Cân bằng chỉ số và kinh nghiệm

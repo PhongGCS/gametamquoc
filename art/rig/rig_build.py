@@ -197,12 +197,16 @@ def draw_ride_leg(kind, mirror, colors, darken=1.0, scale=4, ss=3, line=4):
     return rgba, (px, py)
 
 
-def crop_scale(rgba, s, origin):
-    """Cắt sát + thu nhỏ theo s. Trả (ảnh, toạ độ góc trên-trái trong hệ rig 4x so với origin gốc)."""
+def crop_scale(rgba, s, origin, full=False):
+    """Cắt sát + thu nhỏ theo s. Trả (ảnh, toạ độ góc trên-trái trong hệ rig 4x so với origin gốc).
+    full=True (spec "crop_full", tuỳ chọn): không cắt sát, dùng nguyên khung ảnh gốc -> lưới lấy mẫu cố định,
+    các biến thể ảnh gốc cùng khung (giáp có / không mũ) cho điểm ảnh thân GIỐNG HỆT nhau."""
     ys, xs = np.nonzero(rgba[..., 3] > 0)
     pad = 4
     y0, y1 = max(0, ys.min() - pad), min(rgba.shape[0], ys.max() + pad + 1)
     x0, x1 = max(0, xs.min() - pad), min(rgba.shape[1], xs.max() + pad + 1)
+    if full:
+        y0, y1, x0, x1 = 0, rgba.shape[0], 0, rgba.shape[1]
     c = rgba[y0:y1, x0:x1]
     w, h = max(1, round(c.shape[1] * s)), max(1, round(c.shape[0] * s))
     small = resize_premult(c, (w, h))
@@ -309,11 +313,13 @@ def build_direction(code, dname, D, common):
         D = mirror_spec(D, src.shape[1])
     opaque = src[..., 3] > 127
     ys, xs = np.nonzero(opaque)
-    fig_h = ys.max() - ys.min() + 1
+    # "fig_h" / "feet_y" (tuỳ chọn): khoá tỉ lệ và gốc chân theo ảnh gốc khác — dùng cho ảnh giáp vẽ lại
+    # cùng khung (mũ cao hơn đầu cũ thì vẫn giữ đúng cỡ người và pivot như sheet cũ)
+    fig_h = D.get("fig_h") or (ys.max() - ys.min() + 1)
     # chiều cao trong ô 1x (STYLE_GUIDE §3): người 96 px mặc định; quái nhỏ đặt "height_px" (thỏ ~44)
     h4 = (D["height_px"] * 2 - 2 * STROKE2) * 2 if D.get("height_px") else HEIGHT4
     s = h4 / fig_h
-    origin = (D["feet_x"], ys.max())            # gốc chân trong ảnh gốc
+    origin = (D["feet_x"], D.get("feet_y") or ys.max())   # gốc chân trong ảnh gốc
     to4 = lambda p: ((p[0] - origin[0]) * s, (p[1] - origin[1]) * s)
 
     parts, _ = cut_parts(src, D["parts"], line_px=D.get("line_px", 9))
@@ -360,7 +366,7 @@ def build_direction(code, dname, D, common):
             if p.get("darken"):
                 rgba = rgba.copy()
                 rgba[..., :3] = (rgba[..., :3] * p["darken"]).astype(np.uint8)
-            small, tl = crop_scale(rgba, s, origin)
+            small, tl = crop_scale(rgba, s, origin, full=D.get("crop_full", False))
             ba = abs4[p["bone"]]
             off = p.get("offset", (0, 0))
             pos = (tl[0] - ba[0] + off[0] * s, tl[1] - ba[1] + off[1] * s)
