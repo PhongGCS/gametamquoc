@@ -30,6 +30,15 @@ const C_GREEN := Pal.UI_GOOD
 const C_BLUE := Pal.UI_INFO
 
 var defs: Dictionary = {}
+var server_ver: String = ""  # welcome.ver — giữ lại sau khi mất kết nối để màn đăng nhập hiện
+
+
+## Phiên bản client: res://scripts/build_info.gd do deploy/gen-version.sh sinh lúc build (không vào git).
+func client_ver() -> String:
+	if ResourceLoader.exists("res://scripts/build_info.gd"):
+		var bi = load("res://scripts/build_info.gd")
+		return "%s (%s)" % [bi.REV, bi.DATE]
+	return "dev"
 ## Lớp debug tìm đường (F3, chat "/nav", hoặc chạy với `-- --nav-debug`).
 var nav_debug: bool = "--nav-debug" in OS.get_cmdline_user_args()
 var map: Dictionary = {}  # bản đồ hiện tại (welcome.map / map_change.map)

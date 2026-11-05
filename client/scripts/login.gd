@@ -125,6 +125,17 @@ func _ready() -> void:
 	status.add_theme_color_override("font_color", G.C_RED)
 	v.add_child(status)
 	pass_edit.text_submitted.connect(func(_s): _go())
+	var ver := Label.new()
+	ver.text = "Phiên bản " + G.client_ver() + ("  ·  máy chủ " + G.server_ver if G.server_ver != "" else "")
+	ver.add_theme_font_size_override("font_size", 14)
+	ver.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
+	ver.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	ver.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	ver.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	ver.offset_right = -12
+	ver.offset_bottom = -8
+	ver.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ver)
 
 
 func _field(parent: Control, label: String, value: String) -> LineEdit:

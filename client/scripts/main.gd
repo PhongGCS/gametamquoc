@@ -92,6 +92,7 @@ func _clear_world() -> void:
 func _on_message(t: String, d: Dictionary) -> void:
 	match t:
 		"welcome":
+			G.server_ver = str(d.get("ver", ""))
 			start_world()
 		"err":
 			if world == null and login:

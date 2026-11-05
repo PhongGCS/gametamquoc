@@ -3,6 +3,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+bash deploy/gen-version.sh
 docker build -f docker/web.Dockerfile --target export -t tamquoc-export .
 rm -rf deploy/out && mkdir -p deploy/out
 cid=$(docker create tamquoc-export)

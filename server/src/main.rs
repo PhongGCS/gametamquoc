@@ -1,5 +1,7 @@
 //! Anh Hùng Tam Quốc — realtime game server (server-authoritative, 20Hz).
 
+/// Phiên bản server: commit git + giờ build (build.rs), "dev" nếu build ngoài git.
+pub const VERSION: &str = env!("TAMQUOC_VERSION");
 mod auth;
 mod combat;
 mod data;
@@ -86,7 +88,7 @@ async fn main() {
     // BIND=127.0.0.1 trên VPS (chỉ nginx gọi vào); Docker/local giữ 0.0.0.0
     let bind = std::env::var("BIND").unwrap_or_else(|_| "0.0.0.0".into());
     let listener = TcpListener::bind((bind.as_str(), port)).await.expect("không bind được cổng");
-    println!("[server] Anh Hùng Tam Quốc lắng nghe ws://{bind}:{port}  (data: {data_dir})");
+    println!("[server] Anh Hùng Tam Quốc {VERSION} lắng nghe ws://{bind}:{port}  (data: {data_dir})");
 
     let (ev_tx, mut ev_rx) = mpsc::unbounded_channel::<Ev>();
     tokio::spawn(net::accept_loop(listener, ev_tx.clone()));

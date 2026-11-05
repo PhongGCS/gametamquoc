@@ -683,7 +683,7 @@ impl World {
             p.s.mp = p.st.mp;
         }
         let p = &self.players[&eid];
-        p.send(&json!({"t": "welcome", "id": eid, "defs": data.defs_json, "map": data.map_json[mi], "maps": data.maps_index}));
+        p.send(&json!({"t": "welcome", "ver": crate::VERSION, "id": eid, "defs": data.defs_json, "map": data.map_json[mi], "maps": data.maps_index}));
         let me = self.me_json(p);
         p.send(&me);
         p.send(&self.channels_json(ch));

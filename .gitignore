@@ -16,3 +16,5 @@ art/**/godot/frames_py/
 data/
 .tools/
 deploy/tamquoc.env
+client/scripts/build_info.gd
+client/scripts/build_info.gd.uid
