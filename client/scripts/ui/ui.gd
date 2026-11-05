@@ -32,6 +32,17 @@ static func title(text: String, sz := 26) -> Label:
 	return l
 
 
+## Nhãn đứng cạnh ô nhập trong HBox: không xuống dòng (label autowrap trong HBox bị co về 0 → mỗi chữ một dòng).
+static func field_label(text: String, sz := 18, min_w := 0.0) -> Label:
+	var l := label(text, sz)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if min_w > 0:
+		l.custom_minimum_size = Vector2(min_w, 0)
+	return l
+
+
 static func rich(bb: String, ink := false) -> RichTextLabel:
 	var r := RichTextLabel.new()
 	r.bbcode_enabled = true
@@ -106,6 +117,7 @@ static func num_edit(value: int, min_w := 120.0) -> LineEdit:
 	var e := LineEdit.new()
 	e.text = str(value)
 	e.custom_minimum_size = Vector2(min_w, 48)
+	e.size_flags_vertical = Control.SIZE_SHRINK_CENTER  # không bị kéo cao theo hàng
 	e.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	return e
 
