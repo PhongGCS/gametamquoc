@@ -115,3 +115,9 @@ Admin: chạy server với `ADMIN_TOKEN=... ADMIN_PORT=7791` và bot với `BOT_
 | `src/bin/bot.rs` | Bot test tích hợp |
 
 Để thêm nội dung (quái, đồ, nhiệm vụ, map mới) chỉ cần sửa `src/data.rs` — client nhận định nghĩa qua `welcome.defs`.
+
+
+### Admin trên server thật (không cần sửa nginx)
+- Trên VPS thêm vào `deploy/tamquoc.env`: `ADMIN_TOKEN=<openssl rand -base64 36>` (≥ 32 ký tự, KHÁC key dev trong docker-compose.yml), rồi build web + restart daemon.
+- Mở `https://dichuaonline.site/anh-hung-tam-quoc/admin.html`, dán key. Lệnh đi qua WebSocket game (`…/ws`); sai key 5 lần / 10 phút → khoá IP 15 phút; mọi lệnh ghi log `[admin] (ws <ip>) <lệnh>`.
+- Tắt: xoá dòng ADMIN_TOKEN rồi restart.

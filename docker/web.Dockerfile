@@ -23,3 +23,4 @@ RUN godot --headless --import >/dev/null 2>&1 || true; \
 FROM nginx:1.27-alpine
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=export /src/build/web /usr/share/nginx/html
+COPY server/src/admin.html /usr/share/nginx/html/admin.html

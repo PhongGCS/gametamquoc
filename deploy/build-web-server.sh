@@ -37,6 +37,7 @@ NEW="$ROOT/deploy/out/web.new"
 rm -rf "$NEW" && mkdir -p "$NEW"
 "$GODOT" --headless --export-release "Web" "$NEW/index.html"
 test -f "$NEW/index.wasm"
+cp "$ROOT/server/src/admin.html" "$NEW/admin.html"  # trang admin (chỉ chạy khi server bật ADMIN_TOKEN ≥ 32 ký tự)
 # đổi thư mục một lần để người đang tải trang không nhận file dở dang
 rm -rf "$ROOT/deploy/out/web.old"
 [ -d "$ROOT/deploy/out/web" ] && mv "$ROOT/deploy/out/web" "$ROOT/deploy/out/web.old"

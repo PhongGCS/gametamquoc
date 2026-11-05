@@ -107,11 +107,14 @@ async fn main() {
     if let Some(a) = admin::Settings::from_env(&data_dir) {
         world.cfg = admin::load_cfg(&a.cfg_path);
         world.admin_cfg_path = Some(a.cfg_path.clone());
+        if admin::enable_ws(&a.token, ev_tx.clone(), data, admin_db.clone()) {
+            eprintln!("[admin] admin.html qua WebSocket game ĐANG BẬT (key ≥ {} ký tự) — sai key 5 lần → khoá IP 15 phút", admin::TOKEN_MIN_PUBLIC);
+        }
         match TcpListener::bind((a.bind.as_str(), a.port)).await {
             Ok(l) => {
                 eprintln!("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
                 eprintln!("[admin] CẢNH BÁO: TRANG ADMIN ĐANG BẬT (ADMIN_TOKEN) — http://127.0.0.1:{} (nghe {}:{})", a.port, a.bind, a.port);
-                eprintln!("[admin] CHỈ DÙNG Ở MÁY LOCAL ĐỂ TEST. KHÔNG BAO GIỜ đặt ADMIN_TOKEN trên production!");
+                eprintln!("[admin] Production: chỉ dùng key riêng ≥ 32 ký tự (deploy/tamquoc.env), không dùng key dev trong docker-compose.yml.");
                 eprintln!("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
                 tokio::spawn(admin::serve(l, a, ev_tx.clone(), data, admin_db));
             }

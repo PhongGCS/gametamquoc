@@ -63,6 +63,8 @@ async fn handle(stream: TcpStream, addr: SocketAddr, id: u64, ev: mpsc::Unbounde
     };
     let (mut write, mut read) = ws.split();
     let (tx, mut rx) = mpsc::unbounded_channel::<String>();
+    let admin_tx = tx.clone();
+    let admin_ip = ip.clone();
     if ev.send(Ev::Connect(id, tx, ip)).is_err() {
         return;
     }
@@ -85,6 +87,18 @@ async fn handle(stream: TcpStream, addr: SocketAddr, id: u64, ev: mpsc::Unbounde
             Ok(Message::Text(t)) => {
                 if t.len() > 8192 {
                     continue;
+                }
+                // lệnh admin (admin.html) không vào world như tin game: kiểm key + chạy riêng
+                if t.contains("\"admin\"") {
+                    if let Ok(v) = serde_json::from_str::<serde_json::Value>(&t) {
+                        if v.get("t").and_then(|x| x.as_str()) == Some("admin") {
+                            let (atx, aip) = (admin_tx.clone(), admin_ip.clone());
+                            tokio::spawn(async move {
+                                let _ = atx.send(crate::admin::ws_request(v, aip).await.to_string());
+                            });
+                            continue;
+                        }
+                    }
                 }
                 if ev.send(Ev::Msg(id, t)).is_err() {
                     break;

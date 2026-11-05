@@ -21,6 +21,12 @@ use tokio::sync::{mpsc, oneshot};
 
 const PAGE: &str = include_str!("admin.html");
 pub const TOKEN_MIN: usize = 12;
+/// Token tối thiểu để bật admin qua WebSocket (trang admin.html trên web thật).
+pub const TOKEN_MIN_PUBLIC: usize = 32;
+/// Sai token: mỗi IP tối đa FAIL_MAX lần / FAIL_WINDOW giây, quá thì khoá FAIL_LOCK giây.
+const FAIL_MAX: u32 = 5;
+const FAIL_WINDOW: u64 = 600;
+const FAIL_LOCK: u64 = 900;
 
 /// Runtime gameplay config. Defaults = normal game behaviour.
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -123,16 +129,125 @@ fn ct_eq(a: &[u8], b: &[u8]) -> bool {
 
 pub async fn serve(listener: TcpListener, s: Settings, ev: mpsc::UnboundedSender<Ev>, data: &'static Data, db: Db) {
     let s = std::sync::Arc::new(s);
+    let fails: Fails = std::sync::Arc::new(std::sync::Mutex::new(std::collections::HashMap::new()));
     loop {
         let Ok((stream, _)) = listener.accept().await else { continue };
-        let (s, ev, db) = (s.clone(), ev.clone(), db.clone());
+        let (s, ev, db, fails) = (s.clone(), ev.clone(), db.clone(), fails.clone());
         tokio::spawn(async move {
-            let _ = tokio::time::timeout(std::time::Duration::from_secs(15), conn(stream, &s, ev, data, db)).await;
+            let _ = tokio::time::timeout(std::time::Duration::from_secs(15), conn(stream, &s, ev, data, db, fails)).await;
         });
     }
 }
 
-async fn conn(mut st: TcpStream, s: &Settings, ev: mpsc::UnboundedSender<Ev>, data: &'static Data, db: Db) -> std::io::Result<()> {
+/// Chạy 1 lệnh admin (đã qua kiểm token) → JSON {ok, ...} hoặc {ok:false, err}. Dùng chung cho HTTP local và WebSocket.
+pub async fn dispatch(action: &str, v: Value, ev: &mpsc::UnboundedSender<Ev>, data: &'static Data, db: &Db) -> Value {
+    let res: Result<Value, String> = match action {
+        "meta" => Ok(meta(data)),
+        "search" => {
+            let (tx, rx) = oneshot::channel();
+            db.search_players(vs(&v, "q").trim().to_string(), Box::new(move |r| {
+                let _ = tx.send(r);
+            }));
+            match tokio::time::timeout(std::time::Duration::from_secs(5), rx).await {
+                Ok(Ok(r)) => r.map(|list| json!({"list": list})),
+                _ => Err("DB không phản hồi".into()),
+            }
+        }
+        _ => {
+            let (tx, rx) = oneshot::channel();
+            if ev.send(Ev::Admin(Box::new(Req { action: action.to_string(), body: v, reply: tx }))).is_err() {
+                Err("world stopped".into())
+            } else {
+                match tokio::time::timeout(std::time::Duration::from_secs(8), rx).await {
+                    Ok(Ok(r)) => r,
+                    _ => Err("World không phản hồi".into()),
+                }
+            }
+        }
+    };
+    match res {
+        Ok(mut o) => {
+            if !o.is_object() {
+                o = json!({"data": o});
+            }
+            o["ok"] = json!(true);
+            o
+        }
+        Err(e) => json!({"ok": false, "err": e}),
+    }
+}
+
+// ====================================================================== WebSocket (production, không cần sửa nginx)
+// Trang admin.html nằm cạnh game (…/anh-hung-tam-quoc/admin.html) gửi {"t":"admin","id","token","action","body"}
+// qua đúng WebSocket của game; chỉ bật khi ADMIN_TOKEN ≥ TOKEN_MIN_PUBLIC ký tự. Sai token 5 lần/10 phút → khoá IP 15 phút.
+
+pub struct WsAdmin {
+    token: String,
+    fails: Fails,
+    ev: mpsc::UnboundedSender<Ev>,
+    data: &'static Data,
+    db: Db,
+}
+
+static WS_ADMIN: std::sync::OnceLock<WsAdmin> = std::sync::OnceLock::new();
+
+pub fn enable_ws(token: &str, ev: mpsc::UnboundedSender<Ev>, data: &'static Data, db: Db) -> bool {
+    if token.chars().count() < TOKEN_MIN_PUBLIC {
+        eprintln!("[admin] ADMIN_TOKEN < {TOKEN_MIN_PUBLIC} ký tự → admin qua WebSocket (admin.html trên web) TẮT, chỉ còn trang local");
+        return false;
+    }
+    let fails: Fails = std::sync::Arc::new(std::sync::Mutex::new(std::collections::HashMap::new()));
+    WS_ADMIN.set(WsAdmin { token: token.to_string(), fails, ev, data, db }).is_ok()
+}
+
+/// Gọi từ net.rs cho mỗi tin {"t":"admin"}; trả JSON gửi lại client (luôn có t = "admin_res").
+pub async fn ws_request(v: Value, ip: String) -> Value {
+    let id = v.get("id").cloned().unwrap_or(Value::Null);
+    let mut out = match WS_ADMIN.get() {
+        None => json!({"ok": false, "err": "admin tắt trên server này"}),
+        Some(a) => {
+            let now = now_s();
+            let locked = a.fails.lock().unwrap().get(&ip).map(|e| e.2 > now).unwrap_or(false);
+            if locked {
+                json!({"ok": false, "err": "sai key quá nhiều lần, khoá 15 phút"})
+            } else if !ct_eq(vs(&v, "token").as_bytes(), a.token.as_bytes()) {
+                note_fail(&a.fails, &ip, now);
+                eprintln!("[admin] sai token (ws) từ {ip}");
+                json!({"ok": false, "err": "sai ADMIN_TOKEN"})
+            } else {
+                let action = vs(&v, "action").to_string();
+                let body = v.get("body").cloned().filter(|b| b.is_object()).unwrap_or_else(|| json!({}));
+                eprintln!("[admin] (ws {ip}) {action}");
+                dispatch(&action, body, &a.ev, a.data, &a.db).await
+            }
+        }
+    };
+    out["t"] = json!("admin_res");
+    out["id"] = id;
+    out
+}
+
+fn note_fail(fails: &Fails, ip: &str, now: u64) {
+    let mut f = fails.lock().unwrap();
+    let e = f.entry(ip.to_string()).or_insert((0, now, 0));
+    if now - e.1 > FAIL_WINDOW {
+        *e = (0, now, 0);
+    }
+    e.0 += 1;
+    if e.0 >= FAIL_MAX {
+        e.2 = now + FAIL_LOCK;
+        eprintln!("[admin] KHOÁ {ip} {FAIL_LOCK}s sau {FAIL_MAX} lần sai token");
+    }
+}
+
+/// IP → (số lần sai trong cửa sổ, đầu cửa sổ, khoá tới) — giây unix.
+type Fails = std::sync::Arc<std::sync::Mutex<std::collections::HashMap<String, (u32, u64, u64)>>>;
+
+fn now_s() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+async fn conn(mut st: TcpStream, s: &Settings, ev: mpsc::UnboundedSender<Ev>, data: &'static Data, db: Db, fails: Fails) -> std::io::Result<()> {
     let mut buf: Vec<u8> = Vec::with_capacity(4096);
     let mut tmp = [0u8; 4096];
     let head_end = loop {
@@ -153,7 +268,7 @@ async fn conn(mut st: TcpStream, s: &Settings, ev: mpsc::UnboundedSender<Ev>, da
     let mut rl = lines.next().unwrap_or("").split(' ');
     let (method, path) = (rl.next().unwrap_or("").to_string(), rl.next().unwrap_or("").to_string());
     let path = path.split('?').next().unwrap_or("").to_string();
-    let (mut clen, mut token, mut host) = (0usize, String::new(), String::new());
+    let (mut clen, mut token, mut host, mut ip) = (0usize, String::new(), String::new(), String::new());
     for l in lines {
         let Some((k, v)) = l.split_once(':') else { continue };
         let v = v.trim();
@@ -161,6 +276,9 @@ async fn conn(mut st: TcpStream, s: &Settings, ev: mpsc::UnboundedSender<Ev>, da
             "content-length" => clen = v.parse().unwrap_or(0),
             "x-admin-token" => token = v.to_string(),
             "host" => host = v.to_ascii_lowercase(),
+            // nginx đặt X-Real-IP (Cloudflare: CF-Connecting-IP); listener chỉ nghe 127.0.0.1 nên header đến từ nginx
+            "x-real-ip" if ip.is_empty() => ip = v.to_string(),
+            "cf-connecting-ip" => ip = v.to_string(),
             _ => {}
         }
     }
@@ -188,7 +306,17 @@ async fn conn(mut st: TcpStream, s: &Settings, ev: mpsc::UnboundedSender<Ev>, da
     if !path.starts_with("/api/") {
         return respond(&mut st, 404, "application/json", b"{\"ok\":false,\"err\":\"not found\"}").await;
     }
+    let ip = if ip.is_empty() { "local".to_string() } else { ip };
+    let now = now_s();
+    let locked = fails.lock().unwrap().get(&ip).map(|e| e.2 > now).unwrap_or(false);
+    {
+        if locked {
+            return respond(&mut st, 429, "application/json", b"{\"ok\":false,\"err\":\"too many wrong tokens, locked 15 min\"}").await;
+        }
+    }
     if !ct_eq(token.as_bytes(), s.token.as_bytes()) {
+        note_fail(&fails, &ip, now);
+        eprintln!("[admin] sai token từ {ip} ({method} {path})");
         return respond(&mut st, 401, "application/json", b"{\"ok\":false,\"err\":\"invalid or missing X-Admin-Token\"}").await;
     }
     if method != "POST" && path != "/api/meta" {
@@ -199,40 +327,7 @@ async fn conn(mut st: TcpStream, s: &Settings, ev: mpsc::UnboundedSender<Ev>, da
     if !v.is_object() {
         return respond(&mut st, 400, "application/json", b"{\"ok\":false,\"err\":\"JSON body required\"}").await;
     }
-    let res: Result<Value, String> = match action.as_str() {
-        "meta" => Ok(meta(data)),
-        "search" => {
-            let (tx, rx) = oneshot::channel();
-            db.search_players(vs(&v, "q").trim().to_string(), Box::new(move |r| {
-                let _ = tx.send(r);
-            }));
-            match tokio::time::timeout(std::time::Duration::from_secs(5), rx).await {
-                Ok(Ok(r)) => r.map(|list| json!({"list": list})),
-                _ => Err("DB không phản hồi".into()),
-            }
-        }
-        _ => {
-            let (tx, rx) = oneshot::channel();
-            if ev.send(Ev::Admin(Box::new(Req { action: action.clone(), body: v, reply: tx }))).is_err() {
-                Err("world stopped".into())
-            } else {
-                match tokio::time::timeout(std::time::Duration::from_secs(8), rx).await {
-                    Ok(Ok(r)) => r,
-                    _ => Err("World không phản hồi".into()),
-                }
-            }
-        }
-    };
-    let out = match res {
-        Ok(mut o) => {
-            if !o.is_object() {
-                o = json!({"data": o});
-            }
-            o["ok"] = json!(true);
-            o
-        }
-        Err(e) => json!({"ok": false, "err": e}),
-    };
+    let out = dispatch(&action, v, &ev, data, &db).await;
     respond(&mut st, 200, "application/json; charset=utf-8", out.to_string().as_bytes()).await
 }
 
@@ -244,6 +339,7 @@ async fn respond(st: &mut TcpStream, code: u16, ctype: &str, body: &[u8]) -> std
         403 => "Forbidden",
         404 => "Not Found",
         405 => "Method Not Allowed",
+        429 => "Too Many Requests",
         413 => "Payload Too Large",
         _ => "Error",
     };

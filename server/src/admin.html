@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="vi">
 <head>
+<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin Tam Quốc (local)</title>
@@ -164,9 +165,41 @@ function saveTok() {
   try { localStorage.setItem('tq_admin_token', TOKEN); } catch (e) {}
   init();
 }
+// Trang local (127.0.0.1:7780) gọi HTTP /api; trang trên web game (…/admin.html) gọi qua WebSocket của game (…/ws).
+const VIA_WS = location.port !== '7780';
+let WS = null, WS_SEQ = 0;
+const WS_WAIT = {};
+function wsUrl() {
+  const dir = location.pathname.substring(0, location.pathname.lastIndexOf('/') + 1);
+  return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + dir + 'ws';
+}
+function wsOpen() {
+  if (WS && WS.readyState <= 1) return new Promise(res => WS.readyState === 1 ? res() : WS.addEventListener('open', res, {once: true}));
+  WS = new WebSocket(wsUrl());
+  WS.onmessage = (e) => {
+    let j; try { j = JSON.parse(e.data); } catch (_) { return; }
+    if (j.t === 'admin_res' && WS_WAIT[j.id]) { WS_WAIT[j.id](j); delete WS_WAIT[j.id]; }
+  };
+  WS.onclose = () => { for (const k in WS_WAIT) { WS_WAIT[k]({ok: false, err: 'mất kết nối'}); delete WS_WAIT[k]; } };
+  return new Promise((res, rej) => { WS.onopen = res; WS.onerror = () => rej('không nối được ' + wsUrl()); });
+}
+async function wsCall(action, body) {
+  await wsOpen();
+  const id = ++WS_SEQ;
+  return new Promise(res => {
+    WS_WAIT[id] = res;
+    WS.send(JSON.stringify({t: 'admin', id, token: TOKEN, action, body: body || {}}));
+    setTimeout(() => { if (WS_WAIT[id]) { WS_WAIT[id]({ok: false, err: 'hết giờ chờ'}); delete WS_WAIT[id]; } }, 12000);
+  });
+}
 async function call(action, body, quiet) {
   try {
-    const r = await fetch('/api/' + action, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Admin-Token': TOKEN}, body: JSON.stringify(body || {})});
+    if (VIA_WS) {
+      const j = await wsCall(action, body);
+      if (!quiet || !j.ok) log(j.ok, j.ok ? (j.msg || action) : (j.err || 'lỗi'));
+      return j;
+    }
+    const r = await fetch('api/' + action, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Admin-Token': TOKEN}, body: JSON.stringify(body || {})});
     const j = await r.json();
     if (!quiet || !j.ok) log(j.ok, j.ok ? (j.msg || action) : (j.err || r.status));
     return j;

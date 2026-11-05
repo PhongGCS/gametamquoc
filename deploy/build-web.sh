@@ -8,6 +8,7 @@ docker build -f docker/web.Dockerfile --target export -t tamquoc-export .
 rm -rf deploy/out && mkdir -p deploy/out
 cid=$(docker create tamquoc-export)
 docker cp "$cid:/src/build/web" deploy/out/web
+cp server/src/admin.html deploy/out/web/admin.html
 docker rm "$cid" >/dev/null
 tar -C deploy/out/web -czf deploy/out/tamquoc-web.tar.gz .
 echo "Xong: deploy/out/tamquoc-web.tar.gz ($(du -h deploy/out/tamquoc-web.tar.gz | cut -f1))"
