@@ -602,6 +602,49 @@ async fn main() {
     b.send(json!({"t": "guild_create", "name": "Dao Vien"})).await;
     let ok = b.wait_for(1000, |x| x.toasts.iter().any(|s| s.contains("Quan bang hội") || s.contains("cấp"))).await;
     t.check(ok, "guild_create rejected (too far / low level)");
+    // ---------------------------------------------------------- chat: eid, pm (whisper), near
+    let (aname, bname) = (format!("botA{suffix}"), format!("botB{suffix}"));
+    let bid = b.id;
+    t.check(
+        a.msgs.iter().any(|m| m["t"] == "chat" && m["ch"] == "world" && m["eid"].as_u64() == Some(bid)),
+        "world chat carries sender eid",
+    );
+    b.pump(1600).await;
+    b.send(json!({"t": "chat", "ch": "pm", "to": aname.to_uppercase(), "text": "Thì thầm 1"})).await;
+    let ok = a.wait_for(1000, |x| x.msgs.iter().any(|m| m["t"] == "chat" && m["ch"] == "pm" && m["text"] == "Thì thầm 1" && m["from"] == bname.as_str() && m["to"] == aname.as_str())).await;
+    t.check(ok, "pm delivered to recipient (case-insensitive name)");
+    let ok = b.wait_for(1000, |x| x.msgs.iter().any(|m| m["t"] == "chat" && m["ch"] == "pm" && m["text"] == "Thì thầm 1" && m["to"] == aname.as_str())).await;
+    t.check(ok, "pm echoed to sender");
+    b.toasts.clear();
+    b.send(json!({"t": "chat", "ch": "pm", "to": aname, "text": "Thì thầm 2"})).await;
+    let ok = b.wait_for(1000, |x| x.toasts.iter().any(|s| s == "Nói chậm thôi!")).await;
+    a.pump(300).await;
+    t.check(ok && !a.msgs.iter().any(|m| m["text"] == "Thì thầm 2"), "pm rate-limited");
+    b.send(json!({"t": "chat", "ch": "pm", "to": format!("khongco{suffix}"), "text": "alo"})).await;
+    let ok = b.wait_for(1000, |x| x.toasts.iter().any(|s| s == "Người chơi không trực tuyến")).await;
+    t.check(ok, "pm to offline/unknown → toast");
+    b.send(json!({"t": "chat", "ch": "pm", "to": bname, "text": "tự nói"})).await;
+    let ok = b.wait_for(1000, |x| x.toasts.iter().any(|s| s.contains("chính mình"))).await;
+    t.check(ok && !b.msgs.iter().any(|m| m["text"] == "tự nói"), "pm to self rejected");
+    b.pump(1600).await;
+    b.send(json!({"t": "chat", "ch": "near", "text": "Gần 1"})).await;
+    let ok = a.wait_for(1000, |x| x.msgs.iter().any(|m| m["t"] == "chat" && m["ch"] == "near" && m["text"] == "Gần 1" && m["eid"].as_u64() == Some(bid))).await;
+    t.check(ok, "near chat reaches nearby player (same instance)");
+    // A walks far away (> AOI) → doesn't hear B's near chat
+    let far = a.defs["npcs"].as_array().cloned().unwrap_or_default().into_iter()
+        .filter(|n| n["map"] == "trac_quan")
+        .map(|n| (n["x"].as_f64().unwrap_or(0.0), n["y"].as_f64().unwrap_or(0.0)))
+        .max_by(|p, q| dist(*p, b.pos).total_cmp(&dist(*q, b.pos)))
+        .unwrap_or((0.0, 0.0));
+    a.walk_to(far.0, far.1 + 50.0, 30.0, 15000).await;
+    b.pump(200).await;
+    let d = dist(a.pos, b.pos);
+    b.pump(1000).await;
+    b.send(json!({"t": "chat", "ch": "near", "text": "Gần 2"})).await;
+    a.pump(800).await;
+    b.wait_for(1000, |x| x.msgs.iter().any(|m| m["text"] == "Gần 2")).await;
+    println!("    near test distance {d:.0}");
+    t.check(d > 1150.0 && !a.msgs.iter().any(|m| m["text"] == "Gần 2") && b.msgs.iter().any(|m| m["text"] == "Gần 2"), "near chat not heard beyond AOI");
     drop(b);
 
     t.check(a.statics.get(&a.id).map(|e| e["k"] == "p").unwrap_or(false), "ent message for self");

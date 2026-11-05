@@ -144,7 +144,7 @@ Bố cục trực quan: `docs/map_layout_<map_id>.svg` / `.png` cho từng map (
 | `guild_promote` | `name` | member ↔ officer |
 | `guild_donate` | `gold` | Góp vàng → exp bang + cống hiến |
 | `guild_query` | — | Trả `guild_info` + `guild_list` |
-| `chat` | `ch` (`world`/`guild`), `text` | ≤ 120 ký tự, tối đa 1 tin / 1,5s |
+| `chat` | `ch` (`world`/`guild`/`near`/`pm`), `text`, [`to`] | ≤ 120 ký tự, tối đa 1 tin / 1,5s. `near` (Gần): chỉ người cùng bản sao (map+kênh) trong bán kính AOI. `pm` (nhắn riêng): `to` = tên người nhận, không phân biệt hoa/thường, mọi map/kênh; offline/không có → toast "Người chơi không trực tuyến"; tự nhắn mình bị từ chối. Chỉ người đang online, không lưu tin. |
 | `channel_list` | — | Trả `channels` (của map hiện tại) |
 | `channel_switch` | `ch` (số kênh, từ 1) | Đổi kênh **trong map hiện tại**. Không được khi đang chiến đấu / đã chết / kênh đầy. Giữ nguyên vị trí. |
 | `ping` | `c` | Server trả `pong` với cùng `c` |
@@ -239,7 +239,7 @@ của server; id quái là duy nhất trên toàn server). `snap.nodes` dùng id
 | `market` | `listings:[ {id, seller, item:{item,qty,plus}, price} ], mine:[...]` |
 | `guild_info` | `info`: `null` hoặc `{name, leader, lv, exp, exp_next, notice, members:[{name, rank:"leader|officer|member", contrib, online, lv}], applicants:[name]}` |
 | `guild_list` | `list:[{name, lv, members, leader}]` |
-| `chat` | `ch, from, text` |
+| `chat` | `ch, from, text`, [`eid`], [`to`] | `eid` (id thực thể người nói) có ở `world`/`near` → client vẽ bong bóng chat trên đầu nhân vật nếu đang thấy. `pm`: gửi cho người nhận và gửi lại (echo) cho người gửi, có `to`. Client cũ bỏ qua trường lạ. |
 | `pong` | `c` |
 
 ## 5. Quy tắc chính (server)

@@ -379,6 +379,17 @@ impl World {
         if text.starts_with('/') && std::env::var("TEST_CHEATS").map(|v| v == "1").unwrap_or(false) {
             return self.test_cheat(eid, &text);
         }
+        // pm: resolve the recipient first (case-insensitive, any map/channel) so a typo doesn't burn the cooldown
+        let pm_to = if ch == "pm" {
+            let Some(p) = self.players.get(&eid) else { return };
+            match self.player_by_name(vs(v, "to").trim()) {
+                None => return p.toast("Người chơi không trực tuyến", "info"),
+                Some(t) if t == eid => return p.toast("Không thể nhắn riêng cho chính mình", "info"),
+                Some(t) => Some(t),
+            }
+        } else {
+            None
+        };
         let now = self.now;
         let Some(p) = self.players.get_mut(&eid) else { return };
         if now < p.last_chat + crate::world::CHAT_CD_MS {
@@ -389,7 +400,7 @@ impl World {
         let from = p.s.name.clone();
         match ch {
             "world" => {
-                let msg = json!({"t": "chat", "ch": "world", "from": from, "text": text}).to_string();
+                let msg = json!({"t": "chat", "ch": "world", "from": from, "eid": eid, "text": text}).to_string();
                 for p in self.players.values() {
                     p.send_str(msg.clone());
                 }
@@ -404,6 +415,24 @@ impl World {
                         self.players[&e].send(&msg);
                     }
                 }
+            }
+            "near" => {
+                // same instance (map + channel), within AOI of the speaker
+                let (c, x, y) = (p.ch, p.s.x, p.s.y);
+                let msg = json!({"t": "chat", "ch": "near", "from": from, "eid": eid, "text": text}).to_string();
+                for q in self.players.values() {
+                    let (dx, dy) = (q.s.x - x, q.s.y - y);
+                    if q.ch == c && dx * dx + dy * dy <= crate::world::AOI * crate::world::AOI {
+                        q.send_str(msg.clone());
+                    }
+                }
+            }
+            "pm" => {
+                let Some(t) = pm_to else { return };
+                let Some(q) = self.players.get(&t) else { return };
+                let msg = json!({"t": "chat", "ch": "pm", "from": from, "to": q.s.name, "text": text});
+                q.send(&msg);
+                p.send(&msg);
             }
             _ => {}
         }
