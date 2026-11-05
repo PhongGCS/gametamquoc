@@ -26,8 +26,11 @@ if [ ! -f "$TPL_DIR/web_nothreads_release.zip" ]; then
     templates/web_nothreads_release.zip "$TPL_DIR/web_nothreads_release.zip"
   echo "$GODOT_VERSION.stable" > "$TPL_DIR/version.txt"
 fi
+# Godot kiểm tra cả template debug dù chỉ export bản release → dùng chung file release cho đủ điều kiện
+[ -f "$TPL_DIR/web_nothreads_debug.zip" ] || cp "$TPL_DIR/web_nothreads_release.zip" "$TPL_DIR/web_nothreads_debug.zip"
 
 cd "$ROOT/client"
+export GODOT_SILENCE_ROOT_WARNING=1
 "$GODOT" --headless --import >/dev/null 2>&1 || true
 NEW="$ROOT/deploy/out/web.new"
 rm -rf "$NEW" && mkdir -p "$NEW"
