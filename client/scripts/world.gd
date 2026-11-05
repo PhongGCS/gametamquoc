@@ -99,6 +99,11 @@ func _build_map(m: Dictionary) -> void:
 	fx.z_index = 5
 	add_child(fx)
 	move_child(fx, 3)
+	# hiệu ứng mặt đất (blend thường) nằm dưới nhân vật / prop: chuyển lớp `ground` của Fx xuống trước ysort
+	fx.remove_child(fx.ground)
+	fx.ground.show_behind_parent = false  # nếu không sẽ vẽ trước cả nền map (con của world)
+	add_child(fx.ground)
+	move_child(fx.ground, 2)
 	cam.limit_left = 0
 	cam.limit_top = 0
 	cam.limit_right = int(map_size.x)
@@ -166,7 +171,8 @@ func _build_map(m: Dictionary) -> void:
 
 
 func _clear_map() -> void:
-	for n in [ground, portals, ysort, fx]:
+	var fx_ground: Node = fx.ground if fx != null and is_instance_valid(fx) else null
+	for n in [ground, portals, ysort, fx, fx_ground]:
 		if n != null and is_instance_valid(n):
 			remove_child(n)
 			n.queue_free()

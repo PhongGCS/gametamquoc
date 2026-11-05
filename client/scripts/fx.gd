@@ -32,7 +32,8 @@ func _ready() -> void:
 	ground.draw.connect(_draw_ground)
 	add_child(ground)
 	ground.use_parent_material = false
-	ground.show_behind_parent = true  # mặt đất nằm dưới các vệt sáng cộng
+	# world.gd chuyển `ground` xuống dưới lớp ysort (dưới nhân vật); khi chạy riêng thì nằm dưới các vệt sáng cộng
+	ground.show_behind_parent = true
 	texts = Node2D.new()
 	texts.z_index = 1
 	texts.draw.connect(_draw_texts)

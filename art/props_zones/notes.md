@@ -109,3 +109,13 @@ Bổ sung (art director): **1 lượt nano-banana = 3 credit** (`prop_pine_v1`);
 ## Còn mở
 - Đã chốt (art director): thông cho Đồi Bắc + Mỏ (`prop_pine`), chữ phồn thể 黃天, biển 帥, `fence_v` nhìn từ trên.
 - Đợt 3 (2026-11-05): đã làm `prop_tree_burnt` và `prop_gate_side`.
+
+
+## Cổng nghiêng vẽ lại đúng phối cảnh (2026-11-05)
+Bản cũ (quay vòm về phía Nam, đọc như cái cửa nằm trên mặt thành) lưu ở `work/prop_gate_side_v1_quaynam.png`.
+Bản mới vẽ bằng thuật toán `art/tools/make_gate_side.py`, 0 credit:
+- đế đất nện rộng hơn dải tường, thấy mặt trên + mặt Nam ĐẶC (không vòm), răng cưa mép Nam;
+- 2 miệng vòm tối ở mép Tây và mép Đông: đường Đông–Tây chui qua lòng cổng;
+- lầu cổng mái ngói nóc chạy DỌC (Bắc–Nam), thấy 2 mái nghiêng + đầu hồi Nam, cột đỏ và cửa song dưới hiên Nam.
+Ô, pivot, cách đặt giữ nguyên như bản cũ (256×384, chân giữa đáy cách đáy 8 px = mép Nam khoảng hở, tâm x = tâm dải tường dọc).
+Vẽ là cổng TÂY (lan can răng cưa bên trái như `prop_wall_town_v`); cổng ĐÔNG lật ngang, giống tường dọc.
