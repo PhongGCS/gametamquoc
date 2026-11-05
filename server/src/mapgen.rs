@@ -745,7 +745,7 @@ fn rung_dong() -> MapDef {
         ("linh_chi", [3700.0, 150.0, 1000.0, 3300.0], 4, None),
     ];
     s.scatter = vec![
-        ("tree", [0.0, 0.0, W, H], 420, 50.0, None),
+        ("tree", [0.0, 0.0, W, H], 260, 70.0, None),  // thưa hơn: quái không bị tán cây che kín
         ("tree", bbox(&edge), 25, 60.0, Some(edge.clone())),
         ("rock", [0.0, 0.0, W, H], 30, 40.0, None),
         ("bush", [0.0, 0.0, W, H], 170, 40.0, None),

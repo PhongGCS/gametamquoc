@@ -619,15 +619,27 @@ func _fade_add(dv) -> void:
 		fade_views.append(dv)
 
 
-## Nhân vật mình ở sau (y nhỏ hơn chân vật) và thân nằm trong vùng vẽ của vật → vật mờ đi để thấy người.
+## Nhân vật mình, quái hay người chơi khác ở sau vật (y nhỏ hơn chân vật) và thân nằm trong vùng vẽ của vật
+## → vật mờ đi để thấy người / quái núp sau tán cây. Chỉ xét vật + entity trong khung hình (rẻ).
 func _update_fade(delta: float) -> void:
 	if not has_pos:
 		return
-	var body := Rect2(pred_pos + Vector2(-18, -90), Vector2(36, 60))  # thân trên (đầu, ngực)
+	var view := Rect2(cam.get_screen_center_position() - get_viewport_rect().size / cam.zoom / 2.0 - Vector2(200, 200),
+		get_viewport_rect().size / cam.zoom + Vector2(400, 400))
+	var feet: Array = [pred_pos]
+	for id in entities:
+		var ev = entities[id]
+		if is_instance_valid(ev) and ev.visible and view.has_point(ev.position):
+			feet.append(ev.position)
 	for dv in fade_views:
-		if not is_instance_valid(dv):
+		if not is_instance_valid(dv) or not view.has_point(dv.position):
 			continue
-		var behind: bool = pred_pos.y < dv.position.y and Rect2(dv.position + dv.fade_rect.position, dv.fade_rect.size).intersects(body)
+		var fr := Rect2(dv.position + dv.fade_rect.position, dv.fade_rect.size)
+		var behind := false
+		for f in feet:
+			if f.y < dv.position.y and fr.intersects(Rect2(f + Vector2(-18, -90), Vector2(36, 60))):  # thân trên
+				behind = true
+				break
 		var a: float = FADE_ALPHA if behind else 1.0
 		if not is_equal_approx(dv.modulate.a, a):
 			dv.modulate.a = move_toward(dv.modulate.a, a, delta * 4.0)
