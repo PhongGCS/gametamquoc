@@ -304,9 +304,9 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [  97% ] [90m[1m_update_scan_actions[22m | tool.png[39m[0m
 [  97% ] [90m[1m_update_scan_actions[22m | torso.png[39m[0m
 [  98% ] [90m[1m_update_scan_actions[22m | weapon.png[39m[0m
-[  98% ] [90m[1m_update_scan_actions[22m | rest_hero_muu_nam_down.png[39m[0m
-[  98% ] [90m[1m_update_scan_actions[22m | rest_hero_muu_nam_side.png[39m[0m
-[  99% ] [90m[1m_update_scan_actions[22m | rest_hero_muu_nam_up.png[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | rest_hero_cung_nam_down.png[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | rest_hero_cung_nam_side.png[39m[0m
+[  99% ] [90m[1m_update_scan_actions[22m | rest_hero_cung_nam_up.png[39m[0m
 [92m[ DONE ][39m [1m_update_scan_actions[22m
 [0m
 [   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (167 steps)[39m[0m
@@ -539,7 +539,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [  34% ] [90m[1mreimport[22m | walk_3.png[39m[0m
 [  35% ] [90m[1mreimport[22m | walk_4.png[39m[0m
 [  35% ] [90m[1mreimport[22m | walk_5.png[39m[0m
-[  36% ] [90m[1mreimport[22m | rest_hero_muu_nam_side.png[39m[0m
+[  36% ] [90m[1mreimport[22m | rest_hero_cung_nam_side.png[39m[0m
 [  36% ] [90m[1mreimport[22m | ride_walk_5.png[39m[0m
 [  37% ] [90m[1mreimport[22m | walk_0.png[39m[0m
 [  38% ] [90m[1mreimport[22m | walk_1.png[39m[0m
@@ -662,30 +662,30 @@ WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by 
      at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
 OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 128 bits)
 
-hero_muu_nam_down idle x4
-hero_muu_nam_down walk x6
-hero_muu_nam_down attack x6
-hero_muu_nam_down cast x6
-hero_muu_nam_down hurt x2
-hero_muu_nam_down die x6
-hero_muu_nam_down gather x4
-hero_muu_nam_down ride_idle x4
-hero_muu_nam_down ride_walk x6
-hero_muu_nam_up idle x4
-hero_muu_nam_up walk x6
-hero_muu_nam_up attack x6
-hero_muu_nam_up cast x6
-hero_muu_nam_up hurt x2
-hero_muu_nam_up die x6
-hero_muu_nam_up gather x4
-hero_muu_nam_up ride_idle x4
-hero_muu_nam_up ride_walk x6
-hero_muu_nam_side idle x4
-hero_muu_nam_side walk x6
-hero_muu_nam_side attack x6
-hero_muu_nam_side cast x6
-hero_muu_nam_side hurt x2
-hero_muu_nam_side die x6
-hero_muu_nam_side gather x4
-hero_muu_nam_side ride_idle x4
-hero_muu_nam_side ride_walk x6
+hero_cung_nam_down idle x4
+hero_cung_nam_down walk x6
+hero_cung_nam_down attack x6
+hero_cung_nam_down cast x6
+hero_cung_nam_down hurt x2
+hero_cung_nam_down die x6
+hero_cung_nam_down gather x4
+hero_cung_nam_down ride_idle x4
+hero_cung_nam_down ride_walk x6
+hero_cung_nam_up idle x4
+hero_cung_nam_up walk x6
+hero_cung_nam_up attack x6
+hero_cung_nam_up cast x6
+hero_cung_nam_up hurt x2
+hero_cung_nam_up die x6
+hero_cung_nam_up gather x4
+hero_cung_nam_up ride_idle x4
+hero_cung_nam_up ride_walk x6
+hero_cung_nam_side idle x4
+hero_cung_nam_side walk x6
+hero_cung_nam_side attack x6
+hero_cung_nam_side cast x6
+hero_cung_nam_side hurt x2
+hero_cung_nam_side die x6
+hero_cung_nam_side gather x4
+hero_cung_nam_side ride_idle x4
+hero_cung_nam_side ride_walk x6

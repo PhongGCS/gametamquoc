@@ -1,0 +1,272 @@
+[
+ {
+  "scene": "hero_muu_nu_down.tscn",
+  "name": "hero_muu_nu_down",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "cast",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "gather",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "ride_idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "ride_walk",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.35797665369649806,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    -10.74
+   ],
+   "head": [
+    0.0,
+    -48.77
+   ],
+   "arm_l": [
+    -13.25,
+    -41.44
+   ],
+   "arm_r": [
+    13.25,
+    -41.44
+   ],
+   "weapon": [
+    -21.48,
+    -22.64
+   ],
+   "tool": [
+    -21.48,
+    -22.64
+   ],
+   "leg_l": [
+    -8.95,
+    -9.4
+   ],
+   "leg_r": [
+    8.95,
+    -9.4
+   ]
+  }
+ },
+ {
+  "scene": "hero_muu_nu_up.tscn",
+  "name": "hero_muu_nu_up",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "cast",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "gather",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "ride_idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "ride_walk",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.3586744639376218,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    -10.58
+   ],
+   "head": [
+    0.0,
+    -48.69
+   ],
+   "arm_l": [
+    -13.27,
+    -41.34
+   ],
+   "arm_r": [
+    13.27,
+    -41.34
+   ],
+   "weapon": [
+    21.52,
+    -22.51
+   ],
+   "tool": [
+    21.52,
+    -22.51
+   ],
+   "leg_l": [
+    -8.97,
+    -9.24
+   ],
+   "leg_r": [
+    8.97,
+    -9.24
+   ]
+  }
+ },
+ {
+  "scene": "hero_muu_nu_side.tscn",
+  "name": "hero_muu_nu_side",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "cast",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "gather",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "ride_idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "ride_walk",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.35350624399615754,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    -10.52
+   ],
+   "head": [
+    -0.71,
+    -49.84
+   ],
+   "arm_f": [
+    -7.34,
+    -42.33
+   ],
+   "arm_n": [
+    -5.13,
+    -42.33
+   ],
+   "weapon": [
+    -7.78,
+    -21.12
+   ],
+   "tool": [
+    -7.78,
+    -21.12
+   ],
+   "leg_b": [
+    -11.31,
+    -10.52
+   ],
+   "leg_f": [
+    10.78,
+    -10.52
+   ]
+  }
+ }
+]
