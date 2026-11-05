@@ -158,6 +158,7 @@ func setup() -> void:
 	panel_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(panel_layer)
+	root.move_child(toasts, -1)  # thông báo phải nổi trên bảng (Chợ, Cửa hàng…), nếu không lỗi từ server bị che
 
 	G.toast.connect(show_toast)
 	G.npc_opened.connect(func(nid): open_panel("npc", nid))

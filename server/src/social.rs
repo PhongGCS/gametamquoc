@@ -506,14 +506,14 @@ impl World {
             return p.toast(&format!("Tối đa {MAX_LISTINGS} món đang bán"), "bad");
         }
         if slot >= BAG_SIZE {
-            return;
+            return p.toast("Ô túi không hợp lệ", "bad");
         }
-        let Some(Some(st)) = p.s.bag.get(slot) else { return };
+        let Some(Some(st)) = p.s.bag.get(slot) else { return p.toast("Ô túi trống — chọn lại vật phẩm", "bad") };
         if data.items.get(&st.item).map(|d| d.kind == "quest").unwrap_or(true) {
             return p.toast("Không thể bán vật phẩm này", "bad");
         }
         let p = self.players.get_mut(&eid).unwrap();
-        let Some(item) = items::take_slot(&mut p.s.bag, slot, qty) else { return };
+        let Some(item) = items::take_slot(&mut p.s.bag, slot, qty) else { return p.toast("Số lượng không hợp lệ", "bad") };
         p.dirty = true;
         let seller = p.s.name.clone();
         self.market.next_id += 1;

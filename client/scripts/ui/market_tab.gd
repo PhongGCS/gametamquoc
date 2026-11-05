@@ -146,6 +146,21 @@ func _pick(i: int) -> void:
 func _list_item() -> void:
 	var b := G.bag()
 	if sel < 0 or sel >= b.size() or not (b[sel] is Dictionary):
+		sell_info.text = "[color=#E5735C]Hãy chọn một vật phẩm trong túi bên trái trước.[/color]"
+		return
+	var sv := G.service_npc("market")
+	if not sv[1]:
+		if sv[0] == null:
+			sell_info.text = "[color=#E5735C]Map này không có Thương nhân. Hãy về Thành Trác Quận để đăng bán.[/color]"
+		else:
+			sell_info.text = "[color=#E5735C]Phải đứng gần %s mới đăng bán được.[/color] Đang tự đi tới đó…" % str(sv[0].get("name", "Thương nhân"))
+			if G.world:
+				G.world.go_to_npc(str(sv[0].get("id", "")))
+			var n: Node = self
+			while n and not n.has_method("close"):
+				n = n.get_parent()
+			if n:
+				n.close()
 		return
 	var q: int = clamp(UI.to_int(qty_edit, 1), 1, int(b[sel].get("qty", 1)))
 	var price: int = max(1, UI.to_int(price_edit, 1))

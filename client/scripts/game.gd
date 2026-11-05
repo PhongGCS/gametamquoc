@@ -293,6 +293,20 @@ func map_name(id := "") -> String:
 
 
 ## NPC đứng trong bản đồ hiện tại.
+## NPC cung cấp `service` trên map này: [npc gần nhất, đang trong tầm 140 (như server near_service)?]
+func service_npc(service: String) -> Array:
+	var best = null
+	var bd := INF
+	var me: Vector2 = world.my_pos() if world else Vector2.ZERO
+	for n in npcs_here():
+		if service in n.get("services", []):
+			var d := me.distance_to(Vector2(float(n.get("x", 0)), float(n.get("y", 0))))
+			if d < bd:
+				bd = d
+				best = n
+	return [best, best != null and bd <= 140.0]
+
+
 func npcs_here() -> Array:
 	var out: Array = []
 	for n in npcs():
