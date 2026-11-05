@@ -138,7 +138,8 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 ## L. PK (đánh người chơi)
 - [x] Server: cờ PK tự nguyện (cấp ≥ 10, bật sau 5 s, tắt chỉ khi 30 s không giao tranh), chỉ hai người cùng bật mới đánh được nhau, Trác Quận không PvP, điểm PK + đỏ tên (≥ 3), giảm 1 điểm/10 phút, mất 2%/5% exp, thông báo kênh Gần, lưu qua relog — bot (TEST_CHEATS=1) PASS
 - [x] AUTO / đánh không mục tiêu không bao giờ chọn người chơi — bot + smoke
-- [~] Client: nút PK (TẮT / đếm ngược / BẬT, số điểm PK), "Vùng an toàn", tên cam/đỏ + hình thoi, khung mục tiêu [PK]/[Đỏ tên], chạm người chơi đánh được → đánh, màn tử trận ghi ai hạ gục — smoke OK, chưa thử trên web
+- [x] Client: nút PK (TẮT / đếm ngược 5 s / BẬT), tên cam + hình thoi khi bật PK, chạm người chơi đánh được → chọn + đánh (khung mục tiêu "» tên [PK] «") — web (`screens/pk_01_*`, `pk_02_*`)
+- [~] "Vùng an toàn" ở thành, tên đỏ, màn tử trận ghi ai hạ gục, số điểm PK trên nút — smoke OK, chưa xem trên web
 
 ## F. Hệ thống làm sau (quay lại sau khi màn hình hoàn chỉnh)
 - [ ] Rà soát và hoàn thiện từng hệ thống: bang phái, chợ, đúc đồ / cường hóa, kho, thú cưỡi
