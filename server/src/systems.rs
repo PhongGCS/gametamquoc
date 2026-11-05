@@ -169,7 +169,9 @@ impl World {
             p.recalc(data);
         }
         p.input = (0.0, 0.0);
-        p.gathering = Some(Gathering { node: id, end: now + GATHER_MS, total: GATHER_MS });
+        let ms = ((GATHER_MS as f32 / self.cfg.gather_mul.max(0.01)) as u64).max(50);
+        let Some(p) = self.players.get_mut(&eid) else { return };
+        p.gathering = Some(Gathering { node: id, end: now + ms, total: ms });
         p.dirty = true;
     }
 
@@ -425,6 +427,7 @@ impl World {
     pub fn enhance(&mut self, eid: u32, v: &Value) {
         let data = self.data;
         let roll: u32 = self.rng.gen_range(0..100);
+        let force_ok = self.cfg.force_success;
         let Some(p) = self.players.get(&eid) else { return };
         if !self.near_service(p, "forge") {
             return p.toast("Hãy đến lò rèn", "info");
@@ -457,7 +460,7 @@ impl World {
             return p.toast(&format!("Thiếu {stone_name}"), "bad");
         }
         p.s.gold -= cost;
-        let ok = roll < ENH_RATES[stack.plus as usize];
+        let ok = force_ok || roll < ENH_RATES[stack.plus as usize];
         let new_plus = if ok {
             stack.plus + 1
         } else if stack.plus > 5 {

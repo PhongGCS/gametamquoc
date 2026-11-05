@@ -50,6 +50,8 @@ pub struct Monster {
     /// Target position the path was planned for, and when.
     pub path_goal: (f32, f32),
     pub path_at: u64,
+    /// Spawned by the admin web: never respawns after death.
+    pub temp: bool,
 }
 
 impl Monster {
@@ -139,10 +141,35 @@ impl World {
                     path: vec![],
                     path_goal: (0.0, 0.0),
                     path_at: 0,
+                    temp: false,
                 });
             }
         }
         out
+    }
+
+    /// Admin: spawn one extra monster of `def` near (x,y) in instance `ch` (never respawns). Returns its eid.
+    pub fn spawn_temp_monster(&mut self, ch: usize, def: &'static MonDef, x: f32, y: f32) -> Option<u32> {
+        let i = self.chans[ch].monsters.len();
+        if i as u32 >= MON_STRIDE {
+            return None;
+        }
+        let map = &self.data.maps[self.chans[ch].map];
+        let (x, y) = random_point(&mut self.rng, map, x, y, 60.0);
+        let eid = MON_BASE + ch as u32 * MON_STRIDE + i as u32;
+        let mut m = self.new_monsters_one(def, eid, x, y);
+        m.temp = true;
+        self.chans[ch].monsters.push(m);
+        Some(eid)
+    }
+
+    fn new_monsters_one(&self, def: &'static MonDef, eid: u32, x: f32, y: f32) -> Monster {
+        Monster {
+            eid, def, x, y, hx: x, hy: y, spawn_r: 0.0, hp: def.hp, dead: false, died_at: 0, respawn_at: 0, target: None,
+            atk_ready: 0, wander: None, next_wander: 0, slow_until: 0, facing: 1, dir: "down", anim: "idle", anim_until: 0,
+            moving: false, returning: false, dmg: HashMap::new(), next_slam: 0, slam_at: 0, path: vec![], path_goal: (0.0, 0.0), path_at: 0,
+            temp: false,
+        }
     }
 
     /// (channel, index) of a monster eid.
@@ -361,8 +388,9 @@ impl World {
     /// Damage a player; `by` = attacking player (PvP: combat lock, kill credit, PvP death penalty).
     pub fn damage_player_by(&mut self, pid: u32, dmg: f32, by: Option<u32>, crit: bool) {
         let now = self.now;
+        let lock_ms = self.cfg.pk_combat_lock_ms;
         let Some(p) = self.players.get(&pid) else { return };
-        if p.dead {
+        if p.dead || p.god {
             return;
         }
         let dies = p.s.hp - dmg <= 0.0;
@@ -370,14 +398,14 @@ impl World {
         let lost = if dies { self.death_exp_loss(p, by.is_some()) } else { 0 };
         let killer_name = by.and_then(|k| self.players.get(&k)).map(|k| k.s.name.clone());
         if let Some(k) = by.and_then(|k| self.players.get_mut(&k)) {
-            k.pvp_until = now + crate::pk::PK_COMBAT_LOCK_MS;
+            k.pvp_until = now + lock_ms;
             k.combat_until = now + 4000;
         }
         let p = self.players.get_mut(&pid).unwrap();
         p.s.hp -= dmg;
         p.combat_until = now + 4000;
         if by.is_some() {
-            p.pvp_until = now + crate::pk::PK_COMBAT_LOCK_MS;
+            p.pvp_until = now + lock_ms;
         }
         p.gathering = None;
         if now >= p.anim_until {
@@ -610,15 +638,17 @@ impl World {
             }
             _ => ptarget.into_iter().collect(),
         };
+        let dmg_mul = self.players.get(&eid).map(|p| p.dmg_mul).unwrap_or(1.0);
         for q in phits {
             let def = self.players[&q].st.def;
             let (dmg, is_crit) = calc_dmg(&mut self.rng, atk, sk.mult, slv, crit, def);
-            let dmg = (dmg * crate::pk::PVP_DMG_PCT / 100.0).max(1.0).round();
+            let dmg = (dmg * dmg_mul * crate::pk::PVP_DMG_PCT / 100.0).max(1.0).round();
             self.damage_player_by(q, dmg, Some(eid), is_crit);
         }
         for i in hits {
             let def = self.chans[ch].monsters[i].def.def;
             let (dmg, is_crit) = calc_dmg(&mut self.rng, atk, sk.mult, slv, crit, def);
+            let dmg = (dmg * dmg_mul).round();
             if sk.slow {
                 self.chans[ch].monsters[i].slow_until = now + 3000;
             }
@@ -651,7 +681,7 @@ impl World {
         }
     }
 
-    fn kill_monster(&mut self, ch: usize, i: usize) {
+    pub(crate) fn kill_monster(&mut self, ch: usize, i: usize) {
         let now = self.now;
         let data = self.data;
         let (def, mx, my, dmg_map) = {
@@ -659,7 +689,7 @@ impl World {
             m.dead = true;
             m.hp = 0.0;
             m.died_at = now;
-            m.respawn_at = now + m.def.respawn;
+            m.respawn_at = if m.temp { u64::MAX } else { now + (m.def.respawn as f32 * self.cfg.respawn_mul.max(0.0)) as u64 };
             m.target = None;
             (m.def, m.x, m.y, std::mem::take(&mut m.dmg))
         };
@@ -672,21 +702,28 @@ impl World {
             .collect();
         contrib.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
         for (pid, _) in &contrib {
-            self.give_exp(*pid, def.exp);
+            self.give_exp(*pid, (def.exp as f64 * self.cfg.exp_mul.max(0.0) as f64).round() as u64);
             self.quest_event(*pid, "kill", &def.id, 1);
         }
         // loot to top damage dealer
         let Some(&(winner, _)) = contrib.first() else { return };
-        let gold = self.rng.gen_range(def.gold.0..=def.gold.1);
+        let gold = (self.rng.gen_range(def.gold.0..=def.gold.1) as f64 * self.cfg.gold_mul.max(0.0) as f64).round() as u64;
+        let drop_mul = self.cfg.drop_mul.max(0.0);
         let mut got: Vec<(String, u32)> = vec![];
         for d in &def.drops {
-            if self.rng.gen::<f32>() < d.chance {
+            if self.rng.gen::<f32>() < d.chance * drop_mul {
                 let q = self.rng.gen_range(d.min..=d.max);
                 got.push((d.item.clone(), q));
             }
         }
-        if let Some(g) = crate::gear::roll_drop(data, def.lv, def.boss, &mut self.rng) {
-            got.push((g, 1));
+        // drop ×: roll the gear drop round(×) times (max 5); × < 1 → one roll kept with that probability
+        let rolls = if drop_mul >= 1.0 { (drop_mul.round() as u32).min(5) } else { 1 };
+        for _ in 0..rolls {
+            if let Some(g) = crate::gear::roll_drop(data, def.lv, def.boss, &mut self.rng) {
+                if drop_mul >= 1.0 || self.rng.gen::<f32>() < drop_mul {
+                    got.push((g, 1));
+                }
+            }
         }
         let p = self.players.get_mut(&winner).unwrap();
         p.s.gold += gold;
@@ -722,21 +759,7 @@ impl World {
         if p.s.lv >= MAX_LV {
             return;
         }
-        p.s.exp += amount;
-        let mut leveled = false;
-        while p.s.lv < MAX_LV {
-            let need = data.exp_table[p.s.lv as usize];
-            if need == 0 || p.s.exp < need {
-                break;
-            }
-            p.s.exp -= need;
-            p.s.lv += 1;
-            p.s.sp += 1;
-            leveled = true;
-        }
-        if p.s.lv >= MAX_LV {
-            p.s.exp = 0;
-        }
+        let leveled = apply_exp(data, &mut p.s, amount);
         p.dirty_lite = true;
         if leveled {
             p.recalc(data);
@@ -748,6 +771,29 @@ impl World {
             self.push_fx(ch, x, y, json!({"t": "fx", "k": "lvup", "id": pid}));
         }
     }
+}
+
+/// Adds exp to a save, levelling up (+1 skill point per level) up to MAX_LV. Returns true if it levelled.
+pub fn apply_exp(data: &crate::data::Data, s: &mut crate::player::PlayerSave, amount: u64) -> bool {
+    if s.lv >= MAX_LV {
+        return false;
+    }
+    s.exp += amount;
+    let mut leveled = false;
+    while s.lv < MAX_LV {
+        let need = data.exp_table[s.lv as usize];
+        if need == 0 || s.exp < need {
+            break;
+        }
+        s.exp -= need;
+        s.lv += 1;
+        s.sp += 1;
+        leveled = true;
+    }
+    if s.lv >= MAX_LV {
+        s.exp = 0;
+    }
+    leveled
 }
 
 fn self_rand_reset(r: f32) -> f32 {
@@ -885,7 +931,7 @@ mod tests {
         Monster {
             eid: 1, def, x, y, hx: x, hy: y, spawn_r: 0.0, hp: def.hp, dead: false, died_at: 0, respawn_at: 0, target: None,
             atk_ready: 0, wander: None, next_wander: 0, slow_until: 0, facing: 1, dir: "down", anim: "idle", anim_until: 0,
-            moving: false, returning: false, dmg: HashMap::new(), next_slam: 0, slam_at: 0, path: vec![], path_goal: (0.0, 0.0), path_at: 0,
+            moving: false, returning: false, dmg: HashMap::new(), next_slam: 0, slam_at: 0, path: vec![], path_goal: (0.0, 0.0), path_at: 0, temp: false,
         }
     }
 

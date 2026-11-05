@@ -166,6 +166,10 @@ pub struct Player {
     pub pvp_until: u64,
     /// Name of the player who killed us (cleared on respawn).
     pub killed_by: Option<String>,
+    /// Admin test flags (admin web only; reset on relog): no damage taken, outgoing damage ×, move speed ×.
+    pub god: bool,
+    pub dmg_mul: f32,
+    pub spd_mul: f32,
 }
 
 impl Player {
@@ -203,6 +207,9 @@ impl Player {
             pk_ready_at: 0,
             pvp_until: 0,
             killed_by: None,
+            god: false,
+            dmg_mul: 1.0,
+            spd_mul: 1.0,
         }
     }
 

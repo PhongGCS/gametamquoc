@@ -530,6 +530,42 @@ impl T {
     }
 }
 
+/// Minimal HTTP/1.1 request to the admin web (127.0.0.1). Err = could not connect.
+async fn admin_http(port: u16, method: &str, path: &str, token: Option<&str>, body: &str) -> Result<(u16, String), String> {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let mut s = TcpStream::connect(("127.0.0.1", port)).await.map_err(|e| e.to_string())?;
+    let tok = token.map(|t| format!("X-Admin-Token: {t}\r\n")).unwrap_or_default();
+    let req = format!("{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n{tok}Content-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+    s.write_all(req.as_bytes()).await.map_err(|e| e.to_string())?;
+    let mut out = vec![];
+    let _ = tokio::time::timeout(Duration::from_secs(10), s.read_to_end(&mut out)).await;
+    let txt = String::from_utf8_lossy(&out).to_string();
+    let code = txt.split(' ').nth(1).and_then(|c| c.parse().ok()).unwrap_or(0);
+    let body = txt.split_once("\r\n\r\n").map(|x| x.1.to_string()).unwrap_or_default();
+    Ok((code, body))
+}
+
+async fn admin_checks(t: &mut T, a: &mut Bot, name: &str) {
+    let port: u16 = std::env::var("BOT_ADMIN_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(7780);
+    let token = std::env::var("BOT_ADMIN_TOKEN").unwrap_or_default();
+    if token.is_empty() {
+        let r = admin_http(port, "POST", "/api/state", None, "{}").await;
+        t.check(matches!(r, Err(_)) || matches!(r, Ok((c, _)) if c == 404 || c == 401), "admin: tắt khi không có ADMIN_TOKEN (không có cổng admin)");
+        return;
+    }
+    let page = admin_http(port, "GET", "/", None, "").await;
+    t.check(matches!(&page, Ok((200, b)) if b.contains("Admin")), "admin: GET / trả trang UI");
+    let r = admin_http(port, "POST", "/api/state", None, "{}").await;
+    let r2 = admin_http(port, "POST", "/api/state", Some("sai-token-123456"), "{}").await;
+    t.check(matches!(r, Ok((401, _))) && matches!(r2, Ok((401, _))), "admin: API thiếu/sai token → 401");
+    let before = a.bag_count("da_cuong_hoa");
+    let body = json!({"name": name, "item": "da_cuong_hoa", "qty": 3}).to_string();
+    let r = admin_http(port, "POST", "/api/give", Some(&token), &body).await;
+    let api_ok = matches!(&r, Ok((200, b)) if b.contains("\"ok\":true"));
+    let ok = a.wait_for(2000, move |b| b.bag_count("da_cuong_hoa") == before + 3).await;
+    t.check(api_ok && ok, "admin: give-item (token) → người chơi online nhận ngay");
+}
+
 #[tokio::main]
 async fn main() {
     let url = std::env::args().nth(1).unwrap_or_else(|| "ws://127.0.0.1:7777".into());
@@ -544,6 +580,12 @@ async fn main() {
     t.check(a.me["gender"] == "nu" && a.me["cls"] == "chien", "me.gender / me.cls");
     t.check(a.bag_count("binh_hp") == 5 && a.me["equip"]["weapon"]["item"] == "kiem_go", "starter kit");
     t.check(a.me["gold"] == 100 && a.me["lv"] == 1 && a.me["sp"] == 1, "starter gold/lv/sp");
+    // admin web (local only): BOT_ADMIN_TOKEN set → server must run with the same ADMIN_TOKEN; unset → admin must be off
+    admin_checks(&mut t, &mut a, &format!("botA{suffix}")).await;
+    if std::env::args().any(|x| x == "--only-admin") {
+        println!("\n{} lỗi", t.fails);
+        std::process::exit(if t.fails == 0 { 0 } else { 1 });
+    }
     let me_ent = a.ents.iter().find(|e| e["id"].as_u64() == Some(a.id)).cloned().unwrap_or(Value::Null);
     t.check(me_ent["s"] == "nu" && me_ent["c"] == "chien" && me_ent["k"] == "p", "snap self entity (s/c/k)");
 

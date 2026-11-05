@@ -20,6 +20,8 @@ PORT=9000 DATA_DIR=/tmp/tq cargo run --release
 | `CHANNEL_CAP` | `150` | Số người tối đa mỗi kênh / map |
 | `LOGIN_MAX_FAIL_ACCOUNT` | `5` | Số lần sai mật khẩu tối đa trong 5 phút cho mỗi tài khoản |
 | `LOGIN_MAX_FAIL_IP` | `20` | Số lần sai mật khẩu tối đa trong 5 phút cho mỗi IP |
+| `ADMIN_TOKEN` | *(trống = tắt)* | Bật trang admin **chỉ local** (≥ 12 ký tự). KHÔNG BAO GIỜ đặt ở production |
+| `ADMIN_PORT` | `7780` | Cổng trang admin (luôn nghe 127.0.0.1; `ADMIN_BIND=0.0.0.0` chỉ được nhận trong docker) |
 
 ### Lưu dữ liệu (SQLite)
 
@@ -55,6 +57,30 @@ thành `game.db` (xoá `game.db-wal`/`game.db-shm` cũ nếu có), chạy lại.
 - IP người chơi: lấy từ header `CF-Connecting-IP` / `X-Real-IP` (nginx đặt) **chỉ khi** kết nối đến từ localhost hoặc mạng nội bộ;
   còn lại dùng địa chỉ kết nối.
 
+## Admin web (chỉ local)
+
+Trang test nhanh: tặng đồ / nguyên liệu / vàng, đặt cấp, cộng EXP, max kỹ năng, bất tử, một đòn ×100, tốc độ ×,
+dịch chuyển (NPC / cổng / trại quái / x,y), gọi quái (boss) cạnh người chơi, giết hết quái, hồi boss, thông báo toàn server,
+xem map/kênh, và cấu hình runtime (EXP ×, vàng ×, rơi đồ ×, khai thác ×, hồi quái ×, cường hóa 100%, thời gian PK).
+Người online thấy thay đổi ngay; người offline được sửa trực tiếp trong `game.db`.
+
+```bash
+# docker (từ thư mục server-hero-tam-quoc): compose chỉ mở 127.0.0.1:7780
+ADMIN_TOKEN=doi-thanh-chuoi-dai-bi-mat docker compose up -d --build server
+# hoặc chạy thẳng
+cd server && ADMIN_TOKEN=doi-thanh-chuoi-dai-bi-mat PORT=7777 cargo run --release
+```
+
+Mở http://127.0.0.1:7780, dán token, bấm "Lưu token" (lưu trong localStorage của trình duyệt).
+
+- **Tắt mặc định**: không có `ADMIN_TOKEN` (hoặc < 12 ký tự) → không mở cổng admin, cấu hình runtime giữ nguyên như game thường.
+- Chỉ nghe `127.0.0.1`; chặn Host lạ (chống DNS rebinding); mọi `/api/*` cần header `X-Admin-Token`; log `[admin] <hành động>`.
+- Thay đổi chạy trong tick của world (qua channel như input người chơi). Cờ bất tử / một đòn / tốc độ chỉ cho người online, mất khi thoát.
+- Cấu hình runtime chỉ lưu khi bấm "Áp dụng + Lưu" → `DATA_DIR/admin_config.json` (bản native: `server/data/admin_config.json`),
+  chỉ được nạp khi admin bật.
+- Cấp tối đa của game hiện là 30 (`MAX_LV`), đồ có cấp 10–100.
+- Production (`deploy/`): `run-server.sh` và `tamquoc.service` chủ động xoá `ADMIN_TOKEN` — **không bao giờ** đặt biến này trên VPS.
+
 ## Test tích hợp (bot)
 
 ```bash
@@ -65,6 +91,10 @@ cargo run --release --bin bot -- ws://127.0.0.1:7790
 Bot tạo 2 nhân vật, kiểm tra: login/welcome/me/snap, ping, học kỹ năng, nhiệm vụ q1 (nhận → nói chuyện Trương Phi → trả),
 chợ (đăng bán → người khác mua → thuế 5%), chat, bang hội, mua đồ tạp hóa, đi ra Rừng Đông đánh Thỏ Rừng, khai thác thảo dược,
 tháo/mặc trang bị. Thoát mã 1 nếu có lỗi.
+
+Admin: chạy server với `ADMIN_TOKEN=... ADMIN_PORT=7791` và bot với `BOT_ADMIN_TOKEN=... BOT_ADMIN_PORT=7791` → kiểm trang `/`,
+401 khi thiếu/sai token, tặng đồ cho người online. Không đặt `BOT_ADMIN_TOKEN` → bot kiểm cổng admin đang tắt
+(`--only-admin` chỉ chạy phần này).
 
 ## Cấu trúc
 
@@ -81,6 +111,7 @@ tháo/mặc trang bị. Thoát mã 1 nếu có lỗi.
 | `src/db.rs` | SQLite: schema, luồng ghi riêng, chuyển dữ liệu JSON cũ |
 | `src/auth.rs` | Băm mật khẩu argon2id, đổi hash cũ, giới hạn sai mật khẩu |
 | `src/save.rs` | Đọc file JSON cũ (chỉ dùng khi chuyển dữ liệu) |
+| `src/admin.rs`, `src/admin.html` | Trang admin chỉ local (bật bằng `ADMIN_TOKEN`) |
 | `src/bin/bot.rs` | Bot test tích hợp |
 
 Để thêm nội dung (quái, đồ, nhiệm vụ, map mới) chỉ cần sửa `src/data.rs` — client nhận định nghĩa qua `welcome.defs`.

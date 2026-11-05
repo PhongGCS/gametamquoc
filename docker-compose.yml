@@ -9,10 +9,15 @@ services:
     environment:
       PORT: "7777"
       DATA_DIR: /data
+      # Trang admin (CHỈ LOCAL): tắt khi ADMIN_TOKEN rỗng. Bật: ADMIN_TOKEN=<>=12 ký tự> docker compose up -d --build
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      ADMIN_PORT: "7780"
+      ADMIN_BIND: 0.0.0.0   # chỉ trong container; máy host chỉ mở 127.0.0.1:7780 (bên dưới)
     volumes:
       - game-data:/data
     ports:
       - "7777:7777"   # cho client Godot bản desktop/mobile nối thẳng (tuỳ chọn)
+      - "127.0.0.1:7780:7780"   # admin web — CHỈ localhost, không bao giờ mở ra ngoài
     stop_signal: SIGINT  # server lưu dữ liệu khi nhận Ctrl-C
     restart: unless-stopped
 

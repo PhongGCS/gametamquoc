@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Tam Quốc (local)</title>
+<style>
+:root{--bg:#14161a;--panel:#1d2026;--line:#30343c;--fg:#e6e6e6;--mut:#9aa0aa;--acc:#e0a84a;--ok:#5ec27a;--bad:#e36161}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;gap:12px;align-items:center;padding:10px 16px;background:#0d0f12;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;color:var(--acc)}
+header .warn{color:var(--bad);font-weight:600;font-size:12px}
+main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(420px,1.4fr);gap:14px;padding:14px 16px;max-width:1500px;margin:auto}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:14px}
+h2{font-size:14px;margin:0 0 10px;color:var(--acc)}
+input,select,button,textarea{font:inherit;color:var(--fg);background:#262a31;border:1px solid var(--line);border-radius:5px;padding:5px 8px}
+input[type=number]{width:90px}
+button{cursor:pointer;background:#2f3540}
+button:hover{border-color:var(--acc)}
+button.pri{background:#6b4d1c;border-color:#8a6526}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+tr.sel{background:#3a3020}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#262a31}
+.mut{color:var(--mut);font-size:12px}
+#log{font:12px/1.4 ui-monospace,Menlo,monospace;max-height:220px;overflow:auto;background:#0d0f12;border-radius:6px;padding:6px 8px}
+#log .ok{color:var(--ok)} #log .bad{color:var(--bad)}
+#target{font-weight:700;color:var(--acc)}
+label{display:inline-flex;gap:4px;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 12px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Admin Anh Hùng Tam Quốc</h1>
+  <span class="warn">CHỈ DÙNG LOCAL ĐỂ TEST</span>
+  <span style="flex:1"></span>
+  <input id="tok" type="password" placeholder="ADMIN_TOKEN" style="width:220px">
+  <button onclick="saveTok()">Lưu token</button>
+  <button onclick="refresh()">Làm mới</button>
+  <label class="mut"><input type="checkbox" id="auto" checked> tự làm mới 3s</label>
+</header>
+<main>
+<div>
+  <section>
+    <h2>Người chơi online</h2>
+    <table><thead><tr><th>Tên</th><th>Hệ</th><th>Cấp</th><th>Map / kênh</th><th>Vàng</th><th>Cờ</th></tr></thead><tbody id="plist"></tbody></table>
+    <div class="row" style="margin-top:10px">
+      <input id="q" placeholder="Tìm nhân vật đã lưu (cả offline)" onkeydown="if(event.key==='Enter')search()">
+      <button onclick="search()">Tìm</button>
+    </div>
+    <table><tbody id="slist"></tbody></table>
+  </section>
+  <section>
+    <h2>Máy chủ: map / kênh</h2>
+    <table><thead><tr><th>Map</th><th>Kênh</th><th>Người</th><th>Quái sống</th><th>Boss</th></tr></thead><tbody id="ilist"></tbody></table>
+    <div class="row" style="margin-top:8px">
+      <select id="mmap"></select> kênh <input id="mch" type="number" value="1" min="0" title="0 = mọi kênh">
+      <button onclick="api('kill_all',{map:v('mmap'),ch:+v('mch')})">Giết hết quái</button>
+      <button onclick="api('boss_reset',{map:v('mmap'),ch:+v('mch')})">Hồi boss ngay</button>
+    </div>
+    <div class="row">
+      <input id="bc" placeholder="Thông báo hệ thống" style="flex:1">
+      <button onclick="api('broadcast',{text:v('bc')})">Gửi toàn server</button>
+    </div>
+  </section>
+  <section>
+    <h2>Cấu hình runtime (toàn server)</h2>
+    <div class="grid2" id="cfg"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="pri" onclick="sendCfg(false)">Áp dụng</button>
+      <button onclick="sendCfg(true)">Áp dụng + Lưu</button>
+      <button onclick="api('config',{reset:true}).then(refresh)">Về mặc định</button>
+      <span class="mut" id="cfgpath"></span>
+    </div>
+    <div class="mut">Không lưu thì mất khi khởi động lại. File lưu chỉ được nạp khi admin bật.</div>
+  </section>
+</div>
+<div>
+  <section>
+    <h2>Mục tiêu: <span id="target">(chọn người chơi)</span></h2>
+    <div class="row"><input id="tname" placeholder="Tên nhân vật" oninput="setTarget(this.value,false)"> <span class="mut">online: sửa ngay; offline: sửa trong DB</span></div>
+  </section>
+  <section>
+    <h2>Tặng đồ</h2>
+    <div class="row">
+      <input id="ifilter" placeholder="Lọc vật phẩm (tên / id / loại)" oninput="fillItems()" style="flex:1">
+    </div>
+    <div class="row">
+      <select id="item" size="8" style="width:100%"></select>
+    </div>
+    <div class="row">
+      SL <input id="qty" type="number" value="1" min="1" max="9999">
+      <button class="pri" onclick="pa('give',{item:v('item'),qty:+v('qty')})">Tặng</button>
+    </div>
+    <div class="row">
+      <button onclick="pa('give_mats',{n:+v('matn')})">Bộ nguyên liệu chế đồ</button> ×<input id="matn" type="number" value="1" min="1" max="20">
+      <button onclick="pa('give_potions',{})">Bình máu/nội lực ×50</button>
+      <button onclick="pa('gold',{amount:100000})">Vàng +100k</button>
+    </div>
+    <div class="row">
+      Bộ đồ cấp <select id="glv"></select>
+      <label><input type="checkbox" id="gb"> vũ khí B</label>
+      <button onclick="pa('give_gear',{lv:+v('glv'),b:el('gb').checked})">Mặc bộ đồ cấp X</button>
+    </div>
+  </section>
+  <section>
+    <h2>Sức mạnh</h2>
+    <div class="row">Cấp <input id="lv" type="number" value="30" min="1" max="100"> <button onclick="pa('level',{lv:+v('lv')})">Đặt cấp</button>
+      EXP <input id="exp" type="number" value="10000"> <button onclick="pa('exp',{amount:+v('exp')})">Cộng EXP</button></div>
+    <div class="row">Điểm KN <input id="sp" type="number" value="20"> <button onclick="pa('sp',{sp:+v('sp')})">Đặt</button>
+      <button onclick="pa('skills_max',{})">Học + max mọi kỹ năng</button>
+      <button onclick="pa('heal',{})">Hồi đầy HP/MP</button></div>
+    <div class="row">
+      <button onclick="pa('flags',{god:true})">Bất tử BẬT</button><button onclick="pa('flags',{god:false})">Bất tử TẮT</button>
+      <button onclick="pa('flags',{onehit:true})">Một đòn (×100) BẬT</button><button onclick="pa('flags',{onehit:false})">TẮT</button>
+    </div>
+    <div class="row">Tốc độ × <input id="spd" type="number" value="2" step="0.1" min="0.2" max="5"> <button onclick="pa('flags',{speed:+v('spd')})">Đặt tốc độ</button>
+      <span class="mut">(cờ chỉ cho người online, mất khi thoát)</span></div>
+  </section>
+  <section>
+    <h2>Dịch chuyển</h2>
+    <div class="row"><select id="tmap" onchange="fillPts()"></select><select id="tpt" style="flex:1" onchange="pickPt()"></select></div>
+    <div class="row">x <input id="tx" type="number"> y <input id="ty" type="number"> <button class="pri" onclick="pa('teleport',{map:v('tmap'),x:+v('tx'),y:+v('ty')})">Dịch chuyển</button></div>
+  </section>
+  <section>
+    <h2>Gọi quái cạnh người chơi</h2>
+    <div class="row"><select id="mon" style="flex:1"></select> × <input id="monn" type="number" value="1" min="1" max="20">
+      <button onclick="pa('spawn',{mon:v('mon'),n:+v('monn')})">Gọi quái</button></div>
+    <div class="mut">Quái gọi ra không hồi sinh sau khi chết.</div>
+  </section>
+  <section>
+    <h2>Kết quả</h2>
+    <div id="log"></div>
+  </section>
+</div>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const v = id => el(id).value;
+let TOKEN = '';
+try { TOKEN = localStorage.getItem('tq_admin_token') || ''; } catch (e) {}
+el('tok').value = TOKEN;
+let META = null, TARGET = '', STATE = null;
+const CLS = {chien: 'Chiến', muu: 'Mưu', cung: 'Cung'};
+const CFG = [
+  ['exp_mul', 'EXP quái ×', 'n'], ['gold_mul', 'Vàng quái ×', 'n'], ['drop_mul', 'Tỉ lệ rơi đồ ×', 'n'],
+  ['gather_mul', 'Tốc độ khai thác ×', 'n'], ['respawn_mul', 'Thời gian hồi quái ×', 'n'],
+  ['force_success', 'Cường hóa luôn thành công', 'b'], ['pk_on_delay_ms', 'PK: chờ bật (ms)', 'n'], ['pk_combat_lock_ms', 'PK: khoá giao tranh (ms)', 'n'],
+];
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])); }
+function log(ok, msg) {
+  const d = document.createElement('div');
+  d.className = ok ? 'ok' : 'bad';
+  d.textContent = new Date().toLocaleTimeString() + (ok ? '  OK  ' : '  LỖI  ') + msg;
+  el('log').prepend(d);
+}
+function saveTok() {
+  TOKEN = v('tok').trim();
+  try { localStorage.setItem('tq_admin_token', TOKEN); } catch (e) {}
+  init();
+}
+async function call(action, body, quiet) {
+  try {
+    const r = await fetch('/api/' + action, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Admin-Token': TOKEN}, body: JSON.stringify(body || {})});
+    const j = await r.json();
+    if (!quiet || !j.ok) log(j.ok, j.ok ? (j.msg || action) : (j.err || r.status));
+    return j;
+  } catch (e) { log(false, action + ': ' + e); return {ok: false}; }
+}
+async function api(action, body) { const j = await call(action, body); refresh(); return j; }
+function pa(action, body) {
+  if (!TARGET) return log(false, 'Chưa chọn người chơi');
+  return api(action, Object.assign({name: TARGET}, body));
+}
+function setTarget(n, fill = true) {
+  TARGET = n.trim();
+  el('target').textContent = TARGET || '(chọn người chơi)';
+  if (fill) el('tname').value = TARGET;
+  document.querySelectorAll('#plist tr,#slist tr').forEach(tr => tr.classList.toggle('sel', tr.dataset.n === TARGET));
+}
+function flags(p) { return [p.god ? 'bất tử' : '', p.onehit ? '×100' : '', p.speed != 1 ? 'tốc ×' + p.speed : '', p.dead ? 'chết' : ''].filter(Boolean).join(', '); }
+async function refresh() {
+  const j = await call('state', {}, true);
+  if (!j.ok) return;
+  STATE = j;
+  el('plist').innerHTML = j.players.map(p => `<tr data-n="${esc(p.name)}"><td>${esc(p.name)}</td><td>${CLS[p.cls] || p.cls} ${p.gender === 'nu' ? 'nữ' : 'nam'}</td><td>${p.lv}</td><td>${esc(p.map)} / ${p.ch}</td><td>${p.gold}</td><td class="mut">${flags(p)}</td></tr>`).join('') || '<tr><td colspan=6 class="mut">Không ai online</td></tr>';
+  el('ilist').innerHTML = j.instances.map(i => `<tr><td>${esc(i.map_name)} <span class="mut">${esc(i.map)}</span></td><td>${i.ch}</td><td>${i.players}</td><td>${i.monsters}/${i.monsters_total}</td><td class="mut">${i.bosses.map(b => esc(b.name) + (b.dead ? (b.respawn_s >= 0 ? ' (hồi sau ' + b.respawn_s + 's)' : ' (chết)') : ' (sống)')).join(', ')}</td></tr>`).join('');
+  if (!el('cfg').dataset.done) fillCfg(j.cfg);
+  el('cfgpath').textContent = j.cfg_path ? 'Lưu vào ' + j.cfg_path : '';
+  setTarget(TARGET, false);
+}
+function fillCfg(c) {
+  el('cfg').innerHTML = CFG.map(([k, label, t]) => t === 'b'
+    ? `<label><input type="checkbox" id="cfg_${k}" ${c[k] ? 'checked' : ''}> ${label}</label>`
+    : `<label>${label} <input type="number" step="any" id="cfg_${k}" value="${c[k]}"></label>`).join('');
+  el('cfg').dataset.done = 1;
+}
+function sendCfg(save) {
+  const cfg = {};
+  for (const [k, , t] of CFG) cfg[k] = t === 'b' ? el('cfg_' + k).checked : +el('cfg_' + k).value;
+  api('config', {cfg, save}).then(() => { el('cfg').dataset.done = ''; refresh(); });
+}
+async function search() {
+  const j = await call('search', {q: v('q')}, true);
+  if (!j.ok) return;
+  el('slist').innerHTML = j.list.map(p => `<tr data-n="${esc(p.name)}"><td>${esc(p.name)}</td><td>${CLS[p.cls] || p.cls} ${p.gender === 'nu' ? 'nữ' : 'nam'}</td><td>cấp ${p.lv}</td><td>${esc(p.map)}</td><td>${p.gold ?? ''} vàng</td></tr>`).join('') || '<tr><td class="mut">Không tìm thấy</td></tr>';
+  setTarget(TARGET, false);
+}
+document.addEventListener('click', e => { const tr = e.target.closest('#plist tr[data-n],#slist tr[data-n]'); if (tr) setTarget(tr.dataset.n); });
+const KIND = {weapon: 'Vũ khí', helmet: 'Mũ', armor: 'Giáp', boots: 'Giày', ring: 'Nhẫn', gloves: 'Găng', belt: 'Đai', neck: 'Dây chuyền', jade: 'Ngọc bội', cape: 'Áo choàng', mount: 'Thú cưỡi', material: 'Nguyên liệu', consumable: 'Tiêu hao', quest: 'Nhiệm vụ'};
+function fillItems() {
+  if (!META) return;
+  const f = v('ifilter').toLowerCase();
+  const groups = {};
+  for (const it of META.items) {
+    const s = (it.name + ' ' + it.id + ' ' + it.kind + ' ' + (KIND[it.kind] || '')).toLowerCase();
+    if (f && !s.includes(f)) continue;
+    (groups[it.kind] = groups[it.kind] || []).push(it);
+  }
+  el('item').innerHTML = Object.keys(groups).sort().map(k => `<optgroup label="${esc(KIND[k] || k)}">` +
+    groups[k].map(it => `<option value="${esc(it.id)}">${esc(it.name)} — ${esc(it.id)} — cấp ${it.lv}${it.cls ? ' (' + (CLS[it.cls] || it.cls) + ')' : ''}</option>`).join('') + '</optgroup>').join('');
+  if (el('item').options.length) el('item').selectedIndex = 0;
+}
+function fillPts() {
+  const m = META.maps.find(m => m.id === v('tmap'));
+  el('tpt').innerHTML = m.points.map((p, i) => `<option value="${i}">${esc(p.label)} (${Math.round(p.x)},${Math.round(p.y)})</option>`).join('');
+  pickPt();
+}
+function pickPt() {
+  const m = META.maps.find(m => m.id === v('tmap'));
+  const p = m && m.points[+v('tpt')];
+  if (p) { el('tx').value = Math.round(p.x); el('ty').value = Math.round(p.y); }
+}
+async function init() {
+  const j = await call('meta', {}, true);
+  if (!j.ok) { log(false, 'Nhập ADMIN_TOKEN rồi bấm "Lưu token"'); return; }
+  META = j;
+  fillItems();
+  const mapOpts = j.maps.map(m => `<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.id)}, cấp ${m.lv[0]}–${m.lv[1]})</option>`).join('');
+  el('tmap').innerHTML = mapOpts; el('mmap').innerHTML = mapOpts;
+  fillPts();
+  el('mon').innerHTML = j.monsters.map(m => `<option value="${esc(m.id)}">${esc(m.name)} — cấp ${m.lv}${m.boss ? ' — BOSS' : ''}</option>`).join('');
+  el('glv').innerHTML = j.gear_levels.map(l => `<option>${l}</option>`).join('');
+  el('lv').max = j.max_lv;
+  refresh();
+}
+setInterval(() => { if (el('auto').checked && META) refresh(); }, 3000);
+init();
+</script>
+</body>
+</html>

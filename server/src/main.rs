@@ -2,6 +2,7 @@
 
 /// Phiên bản server: commit git + giờ build (build.rs), "dev" nếu build ngoài git.
 pub const VERSION: &str = env!("TAMQUOC_VERSION");
+mod admin;
 mod auth;
 mod combat;
 mod data;
@@ -34,6 +35,10 @@ pub enum Ev {
     Disconnect(u64),
     /// Off-thread login step finished (DB load + argon2).
     Login(Box<auth::LoginDone>),
+    /// Admin web request (only when ADMIN_TOKEN is set) — applied inside the world tick.
+    Admin(Box<admin::Req>),
+    /// Offline player loaded from the DB for an admin edit.
+    AdminOffline(Box<admin::Req>, Result<Option<player::PlayerSave>, String>),
 }
 
 /// Resolves on Ctrl-C (SIGINT) or SIGTERM.
@@ -96,7 +101,23 @@ async fn main() {
     tokio::spawn(net::accept_loop(listener, ev_tx.clone()));
 
     let data: &'static data::Data = Box::leak(Box::new(data::Data::new()));
-    let mut world = world::World::new(data, db, guilds, market, ev_tx);
+    let admin_db = db.clone();
+    let mut world = world::World::new(data, db, guilds, market, ev_tx.clone());
+    // Admin web (LOCAL ONLY): off unless ADMIN_TOKEN (>= 12 chars) is set — never set it in production.
+    if let Some(a) = admin::Settings::from_env(&data_dir) {
+        world.cfg = admin::load_cfg(&a.cfg_path);
+        world.admin_cfg_path = Some(a.cfg_path.clone());
+        match TcpListener::bind((a.bind.as_str(), a.port)).await {
+            Ok(l) => {
+                eprintln!("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+                eprintln!("[admin] CẢNH BÁO: TRANG ADMIN ĐANG BẬT (ADMIN_TOKEN) — http://127.0.0.1:{} (nghe {}:{})", a.port, a.bind, a.port);
+                eprintln!("[admin] CHỈ DÙNG Ở MÁY LOCAL ĐỂ TEST. KHÔNG BAO GIỜ đặt ADMIN_TOKEN trên production!");
+                eprintln!("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+                tokio::spawn(admin::serve(l, a, ev_tx.clone(), data, admin_db));
+            }
+            Err(e) => eprintln!("[admin] không bind được {}:{} — {e}", a.bind, a.port),
+        }
+    }
 
     let mut iv = tokio::time::interval(Duration::from_millis(world::TICK_MS));
     iv.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);

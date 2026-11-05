@@ -178,3 +178,4 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 - [ ] M4 — Vùng 6 Kinh Châu / Xích Bích
 - [ ] M5 — Cân bằng 1→60, test tải, đánh bóng
 
+- [x] Admin web chỉ local (`ADMIN_TOKEN` ≥ 12 ký tự, http://127.0.0.1:7780): tặng đồ/nguyên liệu/vàng/bộ đồ, cấp/EXP/kỹ năng, bất tử/một đòn/tốc độ, dịch chuyển, gọi/giết quái, hồi boss, thông báo, cấu hình runtime (EXP/vàng/rơi/khai thác/hồi quái ×, cường hóa 100%, thời gian PK) — 2026-11-06: bot 104/104 PASS (+3 kiểm admin), kiểm admin tắt khi không có token; xem `server/README.md`

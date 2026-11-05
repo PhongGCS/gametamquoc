@@ -7,6 +7,8 @@ After=network.target
 WorkingDirectory=/opt/tamquoc
 ExecStart=/opt/tamquoc/tamquoc-server
 EnvironmentFile=/etc/tamquoc/tamquoc.env
+# Trang admin chỉ dùng local — KHÔNG BAO GIỜ đặt ADMIN_TOKEN ở production; xoá nếu lỡ có trong env file
+UnsetEnvironment=ADMIN_TOKEN ADMIN_PORT ADMIN_BIND
 # Server lưu dữ liệu khi nhận SIGINT (Ctrl-C) → dùng SIGINT khi dừng
 KillSignal=SIGINT
 TimeoutStopSec=20

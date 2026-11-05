@@ -70,6 +70,8 @@ impl World {
     /// `pk_toggle {on}` → `pk_res {ok, on, reason?, msg}` (+ toast).
     pub fn pk_toggle(&mut self, eid: u32, v: &Value) {
         let now = self.now;
+        let on_delay = self.cfg.pk_on_delay_ms;
+        let on_msg = if on_delay == PK_ON_DELAY_MS { "PK sẽ bật sau 5 giây".to_string() } else { format!("PK sẽ bật sau {:.1} giây", on_delay as f32 / 1000.0) };
         let Some(p) = self.players.get_mut(&eid) else { return };
         let want = v.get("on").and_then(|x| x.as_bool()).unwrap_or(!p.s.pk_flag);
         let res: Result<&str, (&str, String)> = if want == p.s.pk_flag {
@@ -79,8 +81,8 @@ impl World {
                 Err(("level", format!("Cần đạt cấp {PK_MIN_LV} để bật PK")))
             } else {
                 p.s.pk_flag = true;
-                p.pk_ready_at = now + PK_ON_DELAY_MS;
-                Ok("PK sẽ bật sau 5 giây")
+                p.pk_ready_at = now + on_delay;
+                Ok(on_msg.as_str())
             }
         } else if now < p.pvp_until {
             Err(("combat", "Đang giao tranh, chưa thể tắt PK".to_string()))

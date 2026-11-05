@@ -78,13 +78,13 @@ pub struct World {
     /// Connections with a login in flight (DB load / argon2 off-thread).
     login_conns: HashSet<u64>,
     /// Account keys with a login in flight.
-    login_keys: HashSet<String>,
+    pub(crate) login_keys: HashSet<String>,
     /// Failed logins per IP / per account.
     fail_ip: Limiter,
     fail_acc: Limiter,
     /// Caps concurrent argon2 hashing (memory-hard: ~19MB each).
     auth_sem: Arc<tokio::sync::Semaphore>,
-    ev_tx: tokio::sync::mpsc::UnboundedSender<Ev>,
+    pub(crate) ev_tx: tokio::sync::mpsc::UnboundedSender<Ev>,
     rt: tokio::runtime::Handle,
     pub conn_player: HashMap<u64, u32>,
     pub players: HashMap<u32, Player>,
@@ -106,6 +106,10 @@ pub struct World {
     pub rng: StdRng,
     pub perf: Perf,
     perf_t: Instant,
+    /// Runtime gameplay multipliers (admin web). Defaults = normal behaviour; only changed when admin is enabled.
+    pub cfg: crate::admin::AdminCfg,
+    /// Where "Lưu" writes the admin config (Some only when admin is enabled).
+    pub admin_cfg_path: Option<std::path::PathBuf>,
 }
 
 pub fn dist(ax: f32, ay: f32, bx: f32, by: f32) -> f32 {
@@ -183,6 +187,8 @@ impl World {
             rng: StdRng::from_entropy(),
             perf: Perf::default(),
             perf_t: Instant::now(),
+            cfg: Default::default(),
+            admin_cfg_path: None,
         };
         for mi in 0..data.maps.len() {
             w.add_channel(mi, 0);
@@ -423,6 +429,8 @@ impl World {
                 self.conn_ip.insert(id, ip);
             }
             Ev::Login(done) => self.login_done(*done),
+            Ev::Admin(req) => self.admin_request(req),
+            Ev::AdminOffline(req, res) => self.admin_offline(req, res),
             Ev::Disconnect(id) => {
                 self.conns.remove(&id);
                 self.conn_ip.remove(&id);
@@ -675,7 +683,7 @@ impl World {
         p.ch = ch;
         p.portal_cd = self.now + PORTAL_CD_MS;
         if p.s.pk_flag {
-            p.pk_ready_at = self.now + crate::pk::PK_ON_DELAY_MS;
+            p.pk_ready_at = self.now + self.cfg.pk_on_delay_ms;
         }
         World::restore_cds(&mut p, self.now);
         if p.s.hp <= 0.0 {
@@ -805,7 +813,7 @@ impl World {
             if p.dead || (dx == 0.0 && dy == 0.0) {
                 p.moving = false;
             } else {
-                let spd = 200.0 * (1.0 + (p.st.spd + p.mount_spd) / 100.0);
+                let spd = 200.0 * (1.0 + (p.st.spd + p.mount_spd) / 100.0) * p.spd_mul;
                 // authoritative collision against walls / deco footprints / NPCs / water, sliding along obstacles
                 let l = (dx * dx + dy * dy).sqrt().max(1e-6);
                 let (nx, ny, _) = crate::nav::slide(p.s.x, p.s.y, dx / l, dy / l, spd * dt * l.min(1.0), &|x, y| map.blocked(x, y, PLAYER_R), &|x, y| map.col.round_at(x, y, PLAYER_R));

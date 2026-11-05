@@ -19,7 +19,11 @@ enum Cmd {
     SaveMarket(Box<MarketState>),
     LoadPlayer(String, LoadCb),
     Flush(mpsc::Sender<()>),
+    /// Admin web: find saved players whose name contains the text.
+    Search(String, SearchCb),
 }
+
+pub type SearchCb = Box<dyn FnOnce(Result<Vec<serde_json::Value>, String>) + Send>;
 
 /// Handle to the writer thread (cheap to clone).
 #[derive(Clone)]
@@ -117,6 +121,12 @@ impl Db {
             cb(Err("db writer stopped".into()));
         }
     }
+    /// Admin web: search saved players by (part of) name; `cb` runs on the writer thread.
+    pub fn search_players(&self, q: String, cb: SearchCb) {
+        if let Err(mpsc::SendError(Cmd::Search(_, cb))) = self.tx.send(Cmd::Search(q, cb)) {
+            cb(Err("db writer stopped".into()));
+        }
+    }
     /// Block until everything queued so far is committed (used at shutdown).
     pub fn flush(&self) {
         let (tx, rx) = mpsc::channel();
@@ -161,6 +171,10 @@ fn writer(conn: Connection, rx: mpsc::Receiver<Cmd>) {
                 Cmd::LoadPlayer(key, cb) => {
                     commit(&conn, &mut in_tx);
                     cb(read_player(&conn, &key));
+                }
+                Cmd::Search(q, cb) => {
+                    commit(&conn, &mut in_tx);
+                    cb(search_players(&conn, &q));
                 }
                 Cmd::Flush(ack) => {
                     commit(&conn, &mut in_tx);
@@ -222,6 +236,26 @@ fn read_player(conn: &Connection, key: &str) -> Result<Option<PlayerSave>, Strin
             Ok(Some(s))
         }
     }
+}
+
+fn search_players(conn: &Connection, q: &str) -> Result<Vec<serde_json::Value>, String> {
+    let pat = format!("%{}%", q.to_lowercase().replace('\\', "\\\\").replace('%', "\\%").replace('_', "\\_"));
+    let mut st = conn
+        .prepare_cached(
+            "SELECT name, cls, lv, json_extract(data,'$.gender'), json_extract(data,'$.gold'), json_extract(data,'$.map'), updated_at
+             FROM players WHERE name_key LIKE ?1 ESCAPE '\\' ORDER BY updated_at DESC LIMIT 50",
+        )
+        .map_err(err)?;
+    let rows = st
+        .query_map([pat], |r| {
+            Ok(serde_json::json!({
+                "name": r.get::<_, String>(0)?, "cls": r.get::<_, String>(1)?, "lv": r.get::<_, i64>(2)?,
+                "gender": r.get::<_, Option<String>>(3)?, "gold": r.get::<_, Option<i64>>(4)?, "map": r.get::<_, Option<String>>(5)?,
+                "updated_at": r.get::<_, i64>(6)?,
+            }))
+        })
+        .map_err(err)?;
+    rows.collect::<Result<Vec<_>, _>>().map_err(err)
 }
 
 fn write_guilds(conn: &Connection, guilds: &[Guild]) -> Result<(), String> {
