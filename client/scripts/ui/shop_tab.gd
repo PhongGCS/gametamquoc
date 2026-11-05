@@ -41,7 +41,7 @@ func _ready() -> void:
 		info = UI.rich("Chọn vật phẩm để bán.")
 		right.add_child(info)
 		var qh := UI.hbox()
-		qh.add_child(UI.label("Số lượng:"))
+		qh.add_child(UI.field_label("Số lượng:"))
 		qty_edit = UI.num_edit(1)
 		qh.add_child(qty_edit)
 		right.add_child(qh)

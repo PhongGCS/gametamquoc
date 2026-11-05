@@ -82,7 +82,7 @@ func _my_guild(gi: Dictionary) -> void:
 	if str(gi.get("notice", "")) != "":
 		content.add_child(UI.paper("[b]Thông báo:[/b] " + str(gi.get("notice", ""))))
 	var dh := UI.hbox()
-	dh.add_child(UI.label("Góp vàng:"))
+	dh.add_child(UI.field_label("Góp vàng:"))
 	donate_edit = UI.num_edit(100)
 	dh.add_child(donate_edit)
 	dh.add_child(UI.btn("Góp", func(): Net.send("guild_donate", {"gold": max(1, UI.to_int(donate_edit, 0))}), 100))
