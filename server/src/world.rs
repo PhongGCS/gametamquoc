@@ -473,6 +473,7 @@ impl World {
                 }
             }
             "cast" => self.cast(eid, v),
+            "skill_bar_set" => self.skill_bar_set(eid, v),
             "use" => self.use_item(eid, v),
             "unequip" => self.unequip(eid, v),
             "drop" => self.drop_item(eid, v),
@@ -668,6 +669,7 @@ impl World {
         let mut p = Player::new(eid, conn, tx, s);
         p.ch = ch;
         p.portal_cd = self.now + PORTAL_CD_MS;
+        World::restore_cds(&mut p, self.now);
         if p.s.hp <= 0.0 {
             p.s.hp = 1.0;
         }
@@ -709,7 +711,8 @@ impl World {
     }
 
     fn logout(&mut self, eid: u32) {
-        if let Some(p) = self.players.remove(&eid) {
+        if let Some(mut p) = self.players.remove(&eid) {
+            World::stash_cds(&mut p, self.now);
             self.db.save_player(&p.s);
             self.names.remove(&p.s.name.to_lowercase());
             if self.players.len() < 20 {
@@ -1187,7 +1190,7 @@ impl World {
             "gold": p.s.gold, "hp": p.s.hp.round() as i64, "mhp": p.st.hp.round() as i64,
             "mp": p.s.mp.round() as i64, "mmp": p.st.mp.round() as i64,
             "stats": p.st.to_json(), "power": p.power(), "sp": p.s.sp,
-            "skills": p.s.skills, "cds": cds, "bag": bag, "equip": equip, "riding": p.riding,
+            "skills": p.s.skills, "cds": cds, "skill_bar": self.skill_bar_json(p), "bag": bag, "equip": equip, "riding": p.riding,
             "storage": storage,
             "quests": {"active": active, "done": p.s.quests_done},
             "guild": p.guild, "buffs": buffs, "dead": p.dead, "gathering": gathering,

@@ -3,6 +3,7 @@
 use crate::data::{MonDef, MAX_LV};
 use crate::items;
 use crate::player::Buff;
+use crate::skillbar;
 use crate::world::{dist, vf, vs, vu, World, MON_BASE, MON_STRIDE, PLAYER_R};
 use rand::Rng;
 use serde_json::{json, Value};
@@ -381,40 +382,65 @@ impl World {
 
     // ------------------------------------------------------------ casting
 
+    /// `cast` message: rate limit → validation (`cast_checked`) → reply. With `req` the client gets `cast_res`
+    /// (ok / reason code); without it (old clients) the previous toasts are kept. Rejections never cost MP or start a cooldown.
     pub fn cast(&mut self, eid: u32, v: &Value) {
+        let now = self.now;
+        let req = v.get("req").filter(|r| !r.is_null()).cloned();
+        let sid = vs(v, "skill").to_string();
+        let Some(p) = self.players.get_mut(&eid) else { return };
+        let res = if skillbar::rate_ok(&mut p.cast_win, &mut p.cast_n, now) {
+            self.cast_checked(eid, v)
+        } else {
+            Err(skillbar::rej("rate", "Thao tác quá nhanh"))
+        };
+        let Some(p) = self.players.get(&eid) else { return };
+        match (res, req) {
+            (Ok(()), Some(r)) => {
+                let cd = p.cds.get(&sid).map(|t| t.saturating_sub(now)).unwrap_or(0);
+                p.send(&json!({"t": "cast_res", "req": r, "skill": sid, "ok": true, "cd": cd, "mp": p.s.mp.round() as i64}));
+            }
+            (Ok(()), None) => {}
+            (Err(e), Some(r)) => {
+                p.send(&json!({"t": "cast_res", "req": r, "skill": sid, "ok": false, "reason": e.reason, "msg": e.msg, "ms": e.ms}));
+            }
+            (Err(e), None) => {
+                // legacy client: same toasts as before (silent for basic attack spam / unknown / dead / rate)
+                let basic = self.data.skills.get(&sid).map(|s| s.basic).unwrap_or(false);
+                let kind = match e.reason {
+                    "locked" | "mp" => "bad",
+                    "cooldown" | "no_target" | "range" if !basic => "info",
+                    _ => return,
+                };
+                p.toast(&e.msg, kind);
+            }
+        }
+    }
+
+    fn cast_checked(&mut self, eid: u32, v: &Value) -> Result<(), skillbar::Reject> {
+        use skillbar::rej;
         let data = self.data;
         let now = self.now;
         let sid = vs(v, "skill");
-        let Some(sk) = data.skills.get(sid) else { return };
-        let Some(p) = self.players.get(&eid) else { return };
-        if p.dead || sk.cls != p.s.cls {
-            return;
-        }
+        let Some(sk) = data.skills.get(sid) else { return Err(rej("unknown", "Kỹ năng không tồn tại")) };
+        let Some(p) = self.players.get(&eid) else { return Err(rej("unknown", "")) };
         let slv = p.s.skills.get(sid).copied().unwrap_or(0);
-        if slv == 0 {
-            return p.toast("Chưa học kỹ năng này", "bad");
-        }
-        if p.cds.get(sid).map(|t| *t > now).unwrap_or(false) {
-            if !sk.basic {
-                p.toast("Kỹ năng đang hồi", "info");
-            }
-            return;
-        }
-        if p.s.mp < sk.mp {
-            return p.toast("Không đủ nội lực", "bad");
-        }
+        let cd_until = p.cds.get(sid).copied().unwrap_or(0);
+        skillbar::precheck(sk, &p.s.cls, p.dead, p.s.lv, slv, cd_until, p.s.mp, now)?;
         let (px, py, ch) = (p.s.x, p.s.y, p.ch);
         let (atk, crit) = (p.st.atk, p.st.crit);
         let reach = sk.range + 40.0;
-        // resolve target
+        // resolve target: a given living monster of this instance must be within reach (no silent retarget)
         let tid = vu(v, "target").map(|t| t as u32);
-        let given = tid
-            .and_then(|t| self.mon_loc(t))
-            .filter(|&(c, i)| {
-                let m = &self.chans[c].monsters[i];
-                c == ch && !m.dead && dist(px, py, m.x, m.y) <= reach
-            })
-            .map(|(_, i)| i);
+        let given_alive = tid.and_then(|t| self.mon_loc(t)).filter(|&(c, i)| c == ch && !self.chans[c].monsters[i].dead);
+        let needs_target = matches!(sk.kind.as_str(), "melee" | "single" | "dash" | "aoe_target");
+        if let (true, Some((c, i))) = (needs_target, given_alive) {
+            let m = &self.chans[c].monsters[i];
+            if dist(px, py, m.x, m.y) > reach {
+                return Err(rej("range", "Mục tiêu ngoài tầm"));
+            }
+        }
+        let given = given_alive.map(|(_, i)| i);
         let mut center = (px, py);
         let mut target: Option<usize> = None;
         match sk.kind.as_str() {
@@ -422,12 +448,7 @@ impl World {
                 target = given.or_else(|| self.nearest_monster(ch, px, py, reach));
                 match target {
                     Some(i) => center = (self.chans[ch].monsters[i].x, self.chans[ch].monsters[i].y),
-                    None => {
-                        if !sk.basic {
-                            p.toast("Không có mục tiêu trong tầm", "info");
-                        }
-                        return;
-                    }
+                    None => return Err(rej("no_target", "Không có mục tiêu trong tầm")),
                 }
             }
             "aoe_target" => {
@@ -440,12 +461,12 @@ impl World {
                     } else if let Some(i) = self.nearest_monster(ch, px, py, reach) {
                         center = (self.chans[ch].monsters[i].x, self.chans[ch].monsters[i].y);
                     } else {
-                        return p.toast("Ngoài tầm thi triển", "info");
+                        return Err(rej("range", "Ngoài tầm thi triển"));
                     }
                 } else if let Some(i) = self.nearest_monster(ch, px, py, reach) {
                     center = (self.chans[ch].monsters[i].x, self.chans[ch].monsters[i].y);
                 } else {
-                    return p.toast("Không có mục tiêu trong tầm", "info");
+                    return Err(rej("no_target", "Không có mục tiêu trong tầm"));
                 }
             }
             _ => {}
@@ -510,7 +531,7 @@ impl World {
             json!({"t": "fx", "k": "skill", "src": eid, "skill": sid, "x": center.0.round(), "y": center.1.round(), "tid": tid_json}),
         );
         if !offensive {
-            return;
+            return Ok(());
         }
         // collect hits
         let hits: Vec<usize> = match sk.kind.as_str() {
@@ -530,6 +551,7 @@ impl World {
             }
             self.damage_monster(ch, i, eid, dmg, is_crit);
         }
+        Ok(())
     }
 
     pub fn damage_monster(&mut self, ch: usize, i: usize, attacker: u32, dmg: f32, crit: bool) {

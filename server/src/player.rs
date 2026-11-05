@@ -59,6 +59,10 @@ pub struct PlayerSave {
     pub map: String,
     /// Map layout version the saved x/y belong to (old saves → moved to the town plaza).
     pub map_ver: u32,
+    /// Skill bar config (slot order, per-slot auto, auto target mode) — docs/AUTO_BATTLE.md.
+    pub skill_bar: crate::skillbar::SkillBarCfg,
+    /// Cooldowns still running at logout: skill id -> unix ms when ready.
+    pub cd_ready: BTreeMap<String, u64>,
 }
 
 impl PlayerSave {
@@ -147,6 +151,9 @@ pub struct Player {
     pub dirty_lite: bool,
     pub last_chat: u64,
     pub snap_n: u32,
+    /// `cast` rate limit window start / count (skillbar::rate_ok).
+    pub cast_win: u64,
+    pub cast_n: u32,
 }
 
 impl Player {
@@ -179,6 +186,8 @@ impl Player {
             dirty_lite: false,
             last_chat: 0,
             snap_n: 0,
+            cast_win: 0,
+            cast_n: 0,
         }
     }
 

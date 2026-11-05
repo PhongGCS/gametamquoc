@@ -105,6 +105,18 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 - [x] Bảo mật đăng nhập: băm mật khẩu bằng argon2/bcrypt, giới hạn số lần nhập sai — 2026-11-05: argon2id (hash sha256 cũ tự đổi khi đăng nhập), sai 5 lần/5 phút mỗi tài khoản (20 lần mỗi IP) → khoá tạm; mật khẩu mới 6–64 ký tự
 - [ ] Hướng dẫn người mới: lần đầu vào game chỉ cách di chuyển, đánh, nhận nhiệm vụ
 
+## I. Auto Battle + phím tắt kỹ năng 1–4 (chi tiết: `AUTO_BATTLE.md`)
+- [x] Server kiểm cast có mã lý do (`cast_res`: locked/cooldown/mp/no_target/range/rate/dead), từ chối không trừ MP / không tính hồi chiêu, giới hạn 8 cast/giây — bot 61/61 PASS + 4 unit test (2026-11-05)
+- [x] Hồi chiêu do server xác nhận, gửi lại khi vào game (lưu qua relog trong `PlayerSave.cd_ready`) — bot "cooldown state sent on (re)join"
+- [x] Cấu hình ô (thứ tự, AUTO từng ô, chế độ chọn quái) lưu theo nhân vật trên server (JSON trong `players.data`, không cần migration) — thấy giữ nguyên sau relog trên web (`screens/autobattle_13_*`)
+- [x] Nút AUTO: tìm quái, đi tới, ra kỹ năng + đánh thường, đổi mục tiêu khi quái chết — web, Rừng Đông (`screens/autobattle_01..03_*`)
+- [x] Tắt AUTO giữa trận dừng ngay; joystick/phím di chuyển tạm dừng, tự chạy lại sau 1,5 s (`autobattle_05..07_*`)
+- [x] Phím 1–4 + nút trên HUD: số phím, quạt hồi chiêu + giây, mờ khi thiếu MP, viền sẵn sàng, khoá "Cấp N", tooltip khi rê chuột, toast lý do (`autobattle_08..12_*`)
+- [x] AUTO từng ô tắt → chỉ đánh thường (`autobattle_10_*`); đổi thứ tự ô (`autobattle_14..15_*`)
+- [~] Chế độ "Ít máu nhất" / "Giữ mục tiêu" / "Chỉ trong tầm", bỏ qua quái không tới được (timeout 3 s / 8 s) — đã code, chưa test riêng
+- [~] Giữ ô ≥ 0,5 s trên cảm ứng hiện tooltip — chưa test trên điện thoại thật
+- [ ] Đổi `world.auto_move_toward()` sang API tìm đường sau khi merge nhánh `hero-pathfinding`
+
 ## F. Hệ thống làm sau (quay lại sau khi màn hình hoàn chỉnh)
 - [ ] Rà soát và hoàn thiện từng hệ thống: bang phái, chợ, đúc đồ / cường hóa, kho, thú cưỡi
 - [ ] Cân bằng chỉ số và kinh nghiệm
