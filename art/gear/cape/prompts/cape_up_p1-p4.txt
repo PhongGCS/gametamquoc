@@ -1,0 +1,8 @@
+2D hand-drawn chibi game item sheet, Three Kingdoms ancient China Han dynasty, cel shaded 2-tone with small highlights, thick dark brown outline (#2A1A12), light from top-left, no text, on a solid flat pure magenta #FF00FF background, no shadow, no gradient.
+Use the FIRST reference only for the art style, outline thickness and the layout of four items in one row. Use the SECOND reference (a chibi warrior seen from behind) only for the size and shape of the shoulders the cloaks must fit.
+Draw FOUR Han-dynasty cloaks (capes) side by side in one row, evenly spaced with wide magenta gaps, all the same size and same shape, seen FROM BEHIND as if worn on invisible shoulders: NO character, NO body, NO head, NO hands. Each cloak: rounded shoulder line at the top with a small folded collar band, hanging straight down, slightly wider at the bottom than at the shoulders (trapezoid), a few soft vertical folds, height about 1.1 times its bottom width.
+From left to right, increasing quality:
+1) worn coarse brown cloth cloak, frayed ragged hem, a patch.
+2) reddish-brown leather cloak with bronze studs along the collar.
+3) dark crimson red cloth cloak (#8E3B32 lit #B8322A) with a darker red border.
+4) deep navy blue cloak (#1F4E5F / #4A5A78) with a bronze (#C9873A) trim border along the hem and collar.

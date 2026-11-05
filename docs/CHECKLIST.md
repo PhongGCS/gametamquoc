@@ -143,10 +143,11 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 
 ## M. Trang bị (chi tiết: `KE_HOACH_TRANG_BI.md`) — ảnh: agent Meshy
 - [x] M0 — Thử pipeline: P3 Thiết Giáp `chien_nam` 3 hướng + lớp mũ `helm_chien_p3` + lớp tóc `hair_chien_nam` + lớp `hero_chien_nam_p3_fg` + `weapon_dao_p3` + `hand_anchor.json` (chien) — 2026-11-05: đã chép client + sprites.json, đạt §10, tốn 33 credit (còn 225); thứ tự vẽ lớp xem `art/gear/notes.md`; AD duyệt; chỉnh màu (thép lạnh sáng, viền đỏ rõ) + thu mũ side 92% / up 85%, đã chép lại client (0 credit). Ảnh gốc rig 5 hero còn lại đã dựng lại từ kho Meshy (sẵn cho M2). M1 chờ nạp credit
-- [ ] M1 — Vũ khí P1–P4 (24 cái) + `hand_anchor.json` cả 3 hệ
-- [ ] M2 — Giáp P1, P2: 3 hệ × 2 giới
-- [ ] M3 — Giáp P3, P4: 3 hệ × 2 giới
-- [ ] M4 — Icon giày / nhẫn / dây chuyền P1–P4
+- [x] M1 — Vũ khí P1–P4 (24 cái) + `hand_anchor.json` cả 3 hệ — 2026-11-06: 24 vũ khí (thương vẽ lại mũi lá đối xứng + tua đỏ; quạt P2–P4 đổi màu cán), `hand_anchor.json` 6 hero (`classes.<hệ>` + `<hệ>_nu`); ảnh duyệt `art/gear/A/`
+- [x] M2 — Giáp P1, P2: 3 hệ × 2 giới — 2026-11-06: đủ 12 bộ × 3 hướng (sheet giáp + `helm_<hệ>_p<n>[_nu]` + fg; tóc `hair_<hero>`), đạt §10; ảnh duyệt `art/gear/B`, `D`, `P2/`
+- [~] M3 — Giáp P3, P4: 3 hệ × 2 giới — 2026-11-06: xong 5/12 (P3 chien nam, muu nam/nữ; P4 muu nam/nữ). Còn: P3 chien nữ + P4 chien nam/nữ (`art/gear/P34/chien/`, ảnh gốc đã có, dừng giữa chừng render) và P3/P4 cung nam/nữ (`art/gear/P34/cung/`, đã render + preview, chưa chép client — đang xuất lớp tóc riêng theo giáp, cần xem lại cho đúng quy ước `hair_<hero>` chung)
+- [x] M4 — Icon giày / nhẫn / dây chuyền P1–P4 — 2026-11-06: 56 icon (thêm bao tay `glove`, đai lưng `belt`, ngọc bội `jade`; đai lưng P2–P4 + dây chuyền P1 đã sửa) + `icon_cape_p1..p4`; ảnh duyệt `art/gear/C/`, `icon2/`
+- [x] Áo choàng P1–P4 × 3 hướng (dùng chung) + `cape_anchor.json` (6 hero) — 2026-11-06; ảnh duyệt `art/gear/cape/`
 - **Lập trình trang bị đợt 1 (cấp 10–100, P1–P4)** — `server/src/gear.rs`, `client/scripts/gear_draw.gd`
 - [x] Server: 10 ô (thêm neck, cape, gloves, belt, jade; giữ ID cũ, save cũ tải được — không migration); sinh 270 món cấp 10…100 (`eq_<slot>_<hệ>_<lv>`, vũ khí `eq_<loại>_<lv>`, `eq_neck|jade|cape_<lv>`), chỉ số theo công thức cấp × độ hiếm, `tier`/`wtype`/`icon` trong defs — cargo test
 - [x] Server: `ent.gear` {w,a,h,c,r} gửi khi đổi, người khác thấy; `me.equip` đủ 10 ô + thú cưỡi; `/gear <lv> [b]` (TEST_CHEATS) — bot

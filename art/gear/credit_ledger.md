@@ -62,3 +62,74 @@ Dòng agent "K2:<tên>" tính vào trần riêng 3.100. Tài khoản 1 đã về
 |---|---|---|---|---|---|
 | 2026-11-05 23:42:02 | K2:thuong | gear/A/raw/weapon_thuong_p1-p4_v2sk.png | nano-banana | 3 | ok |
 | 2026-11-05 23:42:33 | K2:thuong | gear/A/raw/weapon_thuong_p1-p4_v2.png | nano-banana-pro | 9 | ok |
+
+> 2026-11-06: đợt hoàn thiện trang bị đợt 1 — ngân sách 1.100 (key 2), giữ số dư ≥ 300. Nhánh: P2-chien/muu/cung 70 · P34-chien 100 · P34-muu/cung 135 · cape 150 · icon 20 (tổng 750, dư 350 sửa lỗi).
+| 2026-11-06 00:08:35 | K2:P2-chien | gear/P2/chien/nam/source/raw/_wasted/chien_nam_p2_down_sketch.png | nano-banana | 3 | ok — BỎ: lỗi prompt (mô tả trang phục rỗng), ảnh = bản gốc |
+| 2026-11-06 00:08:41 | K2:P34-muu | gear/P34/muu/source/raw/muu_nam_p3_down_sketch.png | nano-banana | 3 | ok |
+| 2026-11-06 00:08:41 | K2:P34-muu | gear/P34/muu/source/raw/muu_nam_p4_down_sketch.png | nano-banana | 3 | ok |
+| 2026-11-06 00:08:44 | K2:P2-muu | gear/P2/muu/source/raw/muu_nam_p2_down_sketch.png | nano-banana | 3 | ok |
+| 2026-11-06 00:08:53 | K2:P34-chien | gear/P34/chien/source/raw/chien_nam_p4_down_sketch.png | nano-banana | 3 | ok |
+| 2026-11-06 00:08:53 | K2:P34-chien | gear/P34/chien/source/raw/chien_nu_p3_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:08:53 | K2:P34-chien | gear/P34/chien/source/raw/chien_nu_p3_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:08:53 | K2:P34-chien | gear/P34/chien/source/raw/chien_nu_p3_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:09:02 | K2:P2-cung | gear/P2/cung/nam/source/raw/cung_nam_p2_down_sketch.png | nano-banana | 3 | ok |
+| 2026-11-06 00:09:10 | K2:P2-chien | gear/P2/chien/nam/source/raw/_wasted/chien_nam_p2_down_v1.png | nano-banana-pro | 9 | ok — BỎ: lỗi prompt (mô tả trang phục rỗng), ảnh = bản gốc |
+| 2026-11-06 00:09:12 | K2:P34-cung | gear/P34/cung/source/raw/cung_nam_p4_down_sketch.png | nano-banana | 3 | ok |
+| 2026-11-06 00:09:12 | K2:P34-cung | gear/P34/cung/source/raw/cung_nam_p3_down_sketch.png | nano-banana | 3 | ok |
+| 2026-11-06 00:09:14 | K2:P2-muu | gear/P2/muu/source/raw/muu_nam_p2_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:09:14 | K2:P2-muu | gear/P2/muu/source/raw/muu_nam_p2_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:09:14 | K2:P2-muu | gear/P2/muu/source/raw/muu_nam_p2_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:09:16 | K2:P34-muu | gear/P34/muu/source/raw/muu_nam_p4_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:09:16 | K2:P34-muu | gear/P34/muu/source/raw/muu_nam_p3_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:09:16 | K2:P34-muu | gear/P34/muu/source/raw/muu_nam_p4_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:09:16 | K2:P34-muu | gear/P34/muu/source/raw/muu_nam_p3_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:09:16 | K2:P34-muu | gear/P34/muu/source/raw/muu_nam_p4_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:09:16 | K2:P34-muu | gear/P34/muu/source/raw/muu_nam_p3_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:09:53 | K2:cape | gear/cape/raw/cape_up_sk.png | nano-banana | 3 | ok |
+| 2026-11-06 00:09:53 | K2:cape | gear/cape/raw/cape_side_sk.png | nano-banana | 3 | ok |
+| 2026-11-06 00:09:57 | K2:P34-muu | gear/P34/muu/source/raw/muu_nu_p3_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:09:57 | K2:P34-muu | gear/P34/muu/source/raw/muu_nu_p4_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:09:57 | K2:P34-muu | gear/P34/muu/source/raw/muu_nu_p3_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:09:57 | K2:P34-muu | gear/P34/muu/source/raw/muu_nu_p3_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:09:57 | K2:P34-muu | gear/P34/muu/source/raw/muu_nu_p4_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:09:57 | K2:P34-muu | gear/P34/muu/source/raw/muu_nu_p4_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:00 | K2:P34-chien | gear/P34/chien/source/raw/chien_nam_p4_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:00 | K2:P34-chien | gear/P34/chien/source/raw/chien_nam_p4_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:00 | K2:P34-chien | gear/P34/chien/source/raw/chien_nam_p4_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:10 | K2:P2-chien | gear/P2/chien/nam/source/raw/chien_nam_p2_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:22 | K2:P2-cung | gear/P2/cung/nam/source/raw/cung_nam_p2_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:22 | K2:P2-cung | gear/P2/cung/nam/source/raw/cung_nam_p2_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:22 | K2:P2-cung | gear/P2/cung/nam/source/raw/cung_nam_p2_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:34 | K2:P34-cung | gear/P34/cung/source/raw/cung_nam_p3_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:34 | K2:P34-cung | gear/P34/cung/source/raw/cung_nam_p3_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:34 | K2:P34-cung | gear/P34/cung/source/raw/cung_nam_p3_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:34 | K2:P34-cung | gear/P34/cung/source/raw/cung_nam_p4_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:34 | K2:P34-cung | gear/P34/cung/source/raw/cung_nam_p4_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:34 | K2:P34-cung | gear/P34/cung/source/raw/cung_nam_p4_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:35 | K2:P2-muu | gear/P2/muu/source/raw/muu_nu_p2_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:35 | K2:P2-muu | gear/P2/muu/source/raw/muu_nu_p2_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:35 | K2:P2-muu | gear/P2/muu/source/raw/muu_nu_p2_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:10:38 | K2:cape | gear/cape/raw/cape_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:11:05 | K2:P2-chien | gear/P2/chien/nam/source/raw/chien_nam_p2_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:11:05 | K2:P2-chien | gear/P2/chien/nu/source/raw/chien_nu_p2_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:11:05 | K2:P2-chien | gear/P2/chien/nam/source/raw/chien_nam_p2_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:11:05 | K2:P2-chien | gear/P2/chien/nu/source/raw/chien_nu_p2_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:11:05 | K2:P2-chien | gear/P2/chien/nu/source/raw/chien_nu_p2_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:11:25 | K2:P34-chien | gear/P34/chien/source/raw/chien_nu_p4_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:11:25 | K2:P34-chien | gear/P34/chien/source/raw/chien_nu_p4_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:11:25 | K2:P34-chien | gear/P34/chien/source/raw/chien_nu_p4_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:11:46 | K2:P34-cung | gear/P34/cung/source/raw/cung_nu_p4_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:11:46 | K2:P34-cung | gear/P34/cung/source/raw/cung_nu_p4_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:11:46 | K2:P34-cung | gear/P34/cung/source/raw/cung_nu_p3_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:11:46 | K2:P34-cung | gear/P34/cung/source/raw/cung_nu_p4_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:11:46 | K2:P34-cung | gear/P34/cung/source/raw/cung_nu_p3_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:11:46 | K2:P34-cung | gear/P34/cung/source/raw/cung_nu_p3_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:11:58 | K2:P2-cung | gear/P2/cung/nam/source/raw/cung_nam_p2_up_v2.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:13:00 | K2:P2-cung | gear/P2/cung/nu/source/raw/cung_nu_p2_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:13:00 | K2:P2-cung | gear/P2/cung/nu/source/raw/cung_nu_p2_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:13:00 | K2:P2-cung | gear/P2/cung/nu/source/raw/cung_nu_p2_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:13:45 | K2:P34-cung | gear/P34/cung/source/raw/cung_nu_p4_side_v2.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 00:15:39 | K2:icon | gear/icon2/raw/belts_v1.png | nano-banana | 3 | ok |
+| 2026-11-06 00:15:41 | K2:icon | gear/icon2/raw/neck_p1_v1.png | nano-banana | 3 | ok |
+> 2026-11-06: cấp thêm 9 (dự phòng) cho P2-chien để vẽ lại chien_nam P2 side (ảnh pro đầu sai góc).
+| 2026-11-06 00:46:28 | K2:P2-chien | gear/P2/chien/nam/source/raw/chien_nam_p2_side_v1.png | nano-banana-pro | 9 | ok |

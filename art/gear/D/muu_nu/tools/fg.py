@@ -30,6 +30,8 @@ def pool(m, k):
 
 def frame(code, d, an, f):
     p = B / f"godot/frames/{code}_{d}/{an}_{f}.png"
+    if not p.exists():   # biến thể mask: Godot treo -> dùng render Python (IoU Python/Godot ≥ 0,998)
+        p = B / f"godot/frames_py/{code}_{d}/{an}_{f}.png"
     return np.asarray(Image.open(p).convert("RGBA")).astype(int) if p.exists() else None
 
 

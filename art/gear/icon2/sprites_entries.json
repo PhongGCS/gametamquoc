@@ -1,0 +1,101 @@
+{
+ "icon_belt_chien_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "chien",
+  "tier": 2
+ },
+ "icon_belt_chien_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "chien",
+  "tier": 3
+ },
+ "icon_belt_chien_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "chien",
+  "tier": 4
+ },
+ "icon_belt_muu_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "muu",
+  "tier": 2
+ },
+ "icon_belt_muu_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "muu",
+  "tier": 3
+ },
+ "icon_belt_muu_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "muu",
+  "tier": 4
+ },
+ "icon_belt_cung_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "cung",
+  "tier": 2
+ },
+ "icon_belt_cung_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "cung",
+  "tier": 3
+ },
+ "icon_belt_cung_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "cung",
+  "tier": 4
+ },
+ "icon_neck_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "neck",
+  "tier": 1
+ }
+}

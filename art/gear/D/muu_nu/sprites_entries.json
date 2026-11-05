@@ -1,0 +1,179 @@
+{
+ "hero_muu_nu_p1_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 1,
+  "klass": "muu",
+  "gender": "nu",
+  "note": "đầu chỉ có mặt: luôn chồng helm_muu_p<n>_nu (khăn/mũ bản nữ, nếu không có thì helm_muu_p<n>) HOẶC hair_muu_nu (không mũ)"
+ },
+ "helm_muu_p1_nu_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 1,
+  "klass": "muu",
+  "gender": "nu",
+  "draw": "over armor (khăn lam P1 bản nữ, gồm tóc + búi lộ dưới khăn)"
+ },
+ "hair_muu_nu_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "hair",
+  "klass": "muu",
+  "gender": "nu",
+  "draw": "over armor khi không đội mũ (đầu gốc: búi cao + trâm ngọc)"
+ },
+ "hero_muu_nu_p1_fg_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 1,
+  "klass": "muu",
+  "gender": "nu",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; dùng cho quạt và trượng)"
+ },
+ "hero_muu_nu_p1_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 1,
+  "klass": "muu",
+  "gender": "nu",
+  "note": "đầu chỉ có mặt: luôn chồng helm_muu_p<n>_nu (khăn/mũ bản nữ, nếu không có thì helm_muu_p<n>) HOẶC hair_muu_nu (không mũ)"
+ },
+ "helm_muu_p1_nu_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 1,
+  "klass": "muu",
+  "gender": "nu",
+  "draw": "over armor (khăn lam P1 bản nữ, gồm tóc + búi lộ dưới khăn)"
+ },
+ "hair_muu_nu_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "hair",
+  "klass": "muu",
+  "gender": "nu",
+  "draw": "over armor khi không đội mũ (đầu gốc: búi cao + trâm ngọc)"
+ },
+ "hero_muu_nu_p1_fg_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 1,
+  "klass": "muu",
+  "gender": "nu",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; dùng cho quạt và trượng)"
+ },
+ "hero_muu_nu_p1_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 1,
+  "klass": "muu",
+  "gender": "nu",
+  "note": "đầu chỉ có mặt: luôn chồng helm_muu_p<n>_nu (khăn/mũ bản nữ, nếu không có thì helm_muu_p<n>) HOẶC hair_muu_nu (không mũ)"
+ },
+ "helm_muu_p1_nu_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 1,
+  "klass": "muu",
+  "gender": "nu",
+  "draw": "over armor (khăn lam P1 bản nữ, gồm tóc + búi lộ dưới khăn)"
+ },
+ "hair_muu_nu_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "hair",
+  "klass": "muu",
+  "gender": "nu",
+  "draw": "over armor khi không đội mũ (đầu gốc: búi cao + trâm ngọc)"
+ },
+ "hero_muu_nu_p1_fg_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 1,
+  "klass": "muu",
+  "gender": "nu",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; dùng cho quạt và trượng)"
+ }
+}

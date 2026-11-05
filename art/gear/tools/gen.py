@@ -48,8 +48,11 @@ def locked(fn):
         return fn()
 
 
-CAP2 = 3100          # MESHY_API_KEY2 (tài khoản thứ 2, AD cho dùng từ 2026-11-05); agent ghi dạng "K2:<agent>"
-BUDGET2 = {"K2:thuong": 21}
+CAP2 = 1112          # key 2: 12 (thương) + ngân sách đợt hoàn thiện 1.100 (AD 2026-11-06; số dư luôn ≥ 300)          # MESHY_API_KEY2 (tài khoản thứ 2, AD cho dùng từ 2026-11-05); agent ghi dạng "K2:<agent>"
+BUDGET2 = {"K2:thuong": 21,
+           "K2:P2-chien": 79, "K2:P2-muu": 70, "K2:P2-cung": 70,
+           "K2:P34-chien": 100, "K2:P34-muu": 135, "K2:P34-cung": 135,
+           "K2:cape": 150, "K2:icon": 20}
 
 
 def key_from_env(name):
