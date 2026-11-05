@@ -659,11 +659,14 @@ fn trac_quan() -> MapDef {
         ("cay", bbox(&sw_wood), 2, Some(sw_wood.clone())),
     ];
     s.scatter = vec![
-        ("tree", bbox(&ne_wood), 60, 50.0, Some(ne_wood.clone())),
-        ("tree", bbox(&sw_wood), 60, 50.0, Some(sw_wood.clone())),
+        // cụm rừng thưa, nửa đào nửa thông, cách nhau xa → không che kín quái
+        ("tree", bbox(&ne_wood), 16, 100.0, Some(ne_wood.clone())),
+        ("pine", bbox(&ne_wood), 12, 100.0, Some(ne_wood.clone())),
+        ("tree", bbox(&sw_wood), 16, 100.0, Some(sw_wood.clone())),
+        ("pine", bbox(&sw_wood), 12, 100.0, Some(sw_wood.clone())),
         ("rock", bbox(&nw_hill), 40, 40.0, Some(nw_hill)),
-        ("tree", all, 45, 70.0, None),
-        ("pine", all, 35, 70.0, None),
+        ("tree", all, 25, 100.0, None),
+        ("pine", all, 20, 100.0, None),
         ("rock", all, 25, 40.0, None),
         ("bush", bbox(&ne_wood), 18, 40.0, Some(ne_wood)),
         ("bush", bbox(&sw_wood), 18, 40.0, Some(sw_wood)),
