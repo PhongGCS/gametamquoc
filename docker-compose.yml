@@ -10,7 +10,9 @@ services:
       PORT: "7777"
       DATA_DIR: /data
       # Trang admin (CHỈ LOCAL): tắt khi ADMIN_TOKEN rỗng. Bật: ADMIN_TOKEN=<>=12 ký tự> docker compose up -d --build
-      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      # Key admin local (đã commit theo yêu cầu): chỉ có tác dụng với docker compose ở máy dev, trang chỉ nghe 127.0.0.1.
+      # VPS chạy bằng supervisor + run-server.sh (unset ADMIN_TOKEN) nên admin luôn tắt ở production.
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-tq-admin-CWMFa3q8i-U0bYLCjQPe8gOc}
       ADMIN_PORT: "7780"
       ADMIN_BIND: 0.0.0.0   # chỉ trong container; máy host chỉ mở 127.0.0.1:7780 (bên dưới)
     volumes:
