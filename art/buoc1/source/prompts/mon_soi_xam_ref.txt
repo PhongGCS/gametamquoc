@@ -1,0 +1,6 @@
+Use the reference image ONLY as the art style reference (same outline thickness and dark brown outline color #2A1A12, same flat 2-tone cel shading, same color warmth and saturation). Do NOT copy the character in the reference; draw the new subject described below.
+Chibi game creature concept, Three Kingdoms ancient China setting, cute chibi proportions, head moderately big (not oversized), short legs, big simple eyes, cel shaded 2-tone, thick dark brown outline (#2A1A12, never pure black), warm saturated colors, light from top-left, full body, no text, on a solid flat pure magenta #FF00FF background, no shadow, no gradient, no floor.
+Pure side profile facing right (head, muzzle and body pointing to the right edge), camera slightly above (about 35 degrees, top of the back visible). Standing idle on four legs, all four legs visible, tail visible behind. Body length about 1.5 times its height.
+Lean grey wolf, grey fur (#7F8287), light grey belly and muzzle (#C7C3BA), yellow eyes (#F2C230), snarling showing small fangs, body longer than tall. Flat colors, no fur texture, no soft gradients.
+
+Flat 2D illustration like the reference, not a 3D render, no ground shadow.

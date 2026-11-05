@@ -1,0 +1,532 @@
+extends Node2D
+## Thế giới: bản đồ, entity (y-sort cùng vật thể), camera, dự đoán chuyển động, chạm để chọn / đi tới / khai thác.
+
+const EntityView := preload("res://scripts/entity_view.gd")
+const DecoView := preload("res://scripts/deco_view.gd")
+const NodeView := preload("res://scripts/node_view.gd")
+const MapRenderer := preload("res://scripts/map_renderer.gd")
+const Fx := preload("res://scripts/fx.gd")
+
+const BASE_SPEED := 200.0
+const PLAYER_R := 14.0
+const NPC_RANGE := 140.0
+const GATHER_RANGE := 64.0
+
+var ground: Node2D
+var ysort: Node2D
+var fx: Node2D
+var cam: Camera2D
+
+var entities: Dictionary = {}  # id -> EntityView
+var npc_views: Dictionary = {}  # npc_id -> EntityView
+var node_views: Dictionary = {}  # node_id -> NodeView
+var walls: Array = []  # Rect2
+var map_size := Vector2(3200, 2400)
+
+var me_view = null
+var pred_pos := Vector2.ZERO
+var server_pos := Vector2.ZERO
+var has_pos := false
+var target_id := -1
+var joy := Vector2.ZERO  # từ HUD
+var _sent_dir := Vector2(99, 99)
+var _resend_t := 0.0
+
+# tự đi tới: {"kind":"npc"|"node"|"cast"|"point", ...}
+var goal: Dictionary = {}
+
+
+func setup() -> void:
+	var m := G.map
+	map_size = Vector2(float(m.get("w", 3200)), float(m.get("h", 2400)))
+	ground = MapRenderer.new()
+	add_child(ground)
+	ground.setup(m)
+	ysort = Node2D.new()
+	ysort.y_sort_enabled = true
+	add_child(ysort)
+	fx = Fx.new()
+	fx.world = self
+	fx.z_index = 5
+	add_child(fx)
+	cam = Camera2D.new()
+	cam.limit_left = 0
+	cam.limit_top = 0
+	cam.limit_right = int(map_size.x)
+	cam.limit_bottom = int(map_size.y)
+	cam.position_smoothing_enabled = true
+	cam.position_smoothing_speed = 10.0
+	add_child(cam)
+	cam.make_current()
+	var sp = m.get("spawn", [map_size.x / 2, map_size.y / 2])
+	if sp is Array and sp.size() >= 2:
+		pred_pos = Vector2(float(sp[0]), float(sp[1]))
+		cam.position = pred_pos
+	# tường / vật thể / node / npc
+	var safe := _rect(m.get("safe"))
+	var wl = m.get("walls", [])
+	if wl is Array:
+		for w in wl:
+			var rc := _rect(w)
+			if rc.size.x <= 0:
+				continue
+			walls.append(rc)
+			var dv := DecoView.new()
+			dv.setup_wall(rc, safe.has_point(rc.get_center()), zone_at(rc.get_center()))
+			ysort.add_child(dv)
+	var deco = m.get("deco", [])
+	if deco is Array:
+		for d in deco:
+			if d is Dictionary:
+				var dv2 := DecoView.new()
+				var p := Vector2(float(d.get("x", 0)), float(d.get("y", 0)))
+				dv2.setup(str(d.get("k", "rock")), p, zone_at(p))
+				ysort.add_child(dv2)
+	var nodes = m.get("nodes", [])
+	if nodes is Array:
+		for n in nodes:
+			if n is Dictionary:
+				var nv := NodeView.new()
+				nv.setup(n)
+				ysort.add_child(nv)
+				node_views[nv.node_id] = nv
+	for n in G.npcs():
+		var ev := EntityView.new()
+		var inf: Dictionary = n.duplicate()
+		inf["k"] = "n"
+		inf["n"] = str(n.get("name", ""))
+		inf["id_str"] = str(n.get("id", ""))
+		inf["id"] = 0
+		ev.setup_from(inf)
+		ysort.add_child(ev)
+		npc_views[str(n.get("id", ""))] = ev
+	Net.message.connect(_on_message)
+	G.me_changed.connect(_refresh_npc_markers)
+	_refresh_npc_markers()
+
+
+func _rect(a) -> Rect2:
+	if a is Array and a.size() >= 4:
+		return Rect2(float(a[0]), float(a[1]), float(a[2]), float(a[3]))
+	return Rect2()
+
+
+func zone_at(p: Vector2) -> String:
+	var zs = G.map.get("zones", [])
+	if zs is Array:
+		for z in zs:
+			if z is Dictionary and _rect(z.get("rect")).has_point(p):
+				return str(z.get("ground", "grass"))
+	return "grass"
+
+
+func my_pos() -> Vector2:
+	return pred_pos
+
+
+func entity_pos(id: int):
+	if id == G.my_id:
+		return pred_pos
+	var e = entities.get(id)
+	if e:
+		return e.position
+	return null
+
+
+# ------------------------------------------------------------------ mạng
+
+func _on_message(t: String, d: Dictionary) -> void:
+	match t:
+		"snap":
+			_on_snap(d)
+		"fx":
+			var k := str(d.get("k", ""))
+			match k:
+				"dmg":
+					var id := int(d.get("id", -1))
+					fx.damage(id, int(d.get("v", 0)), d.get("crit", false) == true, d.get("heal", false) == true, id == G.my_id)
+					var ev = entities.get(id)
+					if ev and not d.get("heal", false):
+						ev.flash()
+				"miss":
+					fx.miss(int(d.get("id", -1)))
+				"lvup":
+					fx.level_up(int(d.get("id", -1)))
+				"skill":
+					fx.skill(d)
+					var src = entities.get(int(d.get("src", -1)))
+					if src and int(d.get("src", -1)) != G.my_id:
+						var at := Vector2(float(d.get("x", src.position.x)), float(d.get("y", src.position.y)))
+						if abs(at.x - src.position.x) > 4:
+							src.facing = 1 if at.x > src.position.x else -1
+		"me":
+			if d.get("dead", false):
+				goal = {}
+
+
+func _on_snap(d: Dictionary) -> void:
+	var seen := {}
+	var list = d.get("e", [])
+	if list is Array:
+		for e in list:
+			if not (e is Dictionary):
+				continue
+			var id := int(e.get("id", -1))
+			seen[id] = true
+			var ev = entities.get(id)
+			if ev == null:
+				ev = EntityView.new()
+				ev.setup_from(e)
+				ev.is_me = (id == G.my_id)
+				ysort.add_child(ev)
+				entities[id] = ev
+				if ev.is_me:
+					me_view = ev
+			if id == G.my_id:
+				_on_my_snap(ev, e)
+			else:
+				ev.push(e)
+	for id in entities.keys():
+		if not seen.has(id):
+			var ev2 = entities[id]
+			entities.erase(id)
+			if ev2 == me_view:
+				me_view = null
+			ev2.queue_free()
+			if id == target_id:
+				target_id = -1
+	var ns = d.get("nodes", [])
+	if ns is Array:
+		for n in ns:
+			if n is Array and n.size() >= 2:
+				var nv = node_views.get(int(n[0]))
+				if nv:
+					nv.set_active(int(n[1]) == 1)
+
+
+func _on_my_snap(ev, e: Dictionary) -> void:
+	ev.info = e
+	server_pos = Vector2(float(e.get("x", 0)), float(e.get("y", 0)))
+	if not has_pos or server_pos.distance_to(pred_pos) > 160:
+		pred_pos = server_pos
+		has_pos = true
+		cam.position = pred_pos
+		cam.reset_smoothing()
+	var a := str(e.get("a", "idle"))
+	if a == "hurt":
+		ev.flash()
+	elif a in ["atk", "cast", "dead", "gather"]:
+		ev.set_local_anim(a)
+	elif ev.anim in ["dead", "gather"] and a in ["idle", "walk"]:
+		ev.set_local_anim(a)
+
+
+# ------------------------------------------------------------------ vòng lặp
+
+func _process(delta: float) -> void:
+	var dirv := _input_dir()
+	var dead: bool = G.me.get("dead", false) == true
+	if dead:
+		dirv = Vector2.ZERO
+	if dirv != Vector2.ZERO:
+		goal = {}  # điều khiển tay huỷ tự đi
+	elif not goal.is_empty():
+		dirv = _goal_dir()
+	_send_dir(dirv, delta)
+	# dự đoán
+	if has_pos and not dead:
+		var step := dirv * _speed() * delta
+		pred_pos = _move(pred_pos, step)
+		# hoà giải mềm với server
+		var err := server_pos - pred_pos
+		if dirv == Vector2.ZERO:
+			pred_pos += err * min(1.0, delta * 8.0)
+		elif err.length() > 48:
+			pred_pos += err * min(1.0, delta * 2.0)
+	elif has_pos:
+		pred_pos = pred_pos.lerp(server_pos, min(1.0, delta * 10))
+	if me_view:
+		me_view.position = pred_pos
+		if dirv != Vector2.ZERO:
+			if abs(dirv.x) > 0.2:
+				me_view.facing = 1 if dirv.x > 0 else -1
+			me_view.dir = ("down" if dirv.y > 0 else "up") if abs(dirv.y) > abs(dirv.x) else "side"
+			if me_view.anim in ["idle", "walk", "gather"] or (me_view.anim in ["atk", "cast"] and me_view.t > 0.45):
+				me_view.set_local_anim("walk")
+		elif me_view.anim == "walk":
+			me_view.set_local_anim("idle")
+		elif me_view.anim in ["atk", "cast"] and me_view.t > 0.6:
+			me_view.set_local_anim("idle")
+		me_view.gather_progress = _gather_progress()
+	cam.position = pred_pos
+	_update_target_mark()
+
+
+func _keyboard_dir() -> Vector2:
+	var v := Vector2.ZERO
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+		v.x -= 1
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+		v.x += 1
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+		v.y -= 1
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+		v.y += 1
+	var f := get_viewport().gui_get_focus_owner()
+	if f is LineEdit:
+		return Vector2.ZERO
+	return v.normalized()
+
+
+func _input_dir() -> Vector2:
+	var k := _keyboard_dir()
+	if k != Vector2.ZERO:
+		return k
+	return joy.limit_length(1.0)
+
+
+func _speed() -> float:
+	var spd := float(G.stats().get("spd", 0))
+	if G.me.get("riding", false):
+		var mnt = G.equip().get("mount", null)
+		if mnt is Dictionary:
+			spd += float(G.item_def(mnt.get("item", "")).get("stats", {}).get("spd", 0))
+	return BASE_SPEED * (1.0 + spd / 100.0)
+
+
+func _move(p: Vector2, step: Vector2) -> Vector2:
+	var np := p
+	np.x += step.x
+	if _blocked(np):
+		np.x = p.x
+	np.y += step.y
+	if _blocked(np):
+		np.y = p.y
+	np.x = clamp(np.x, PLAYER_R, map_size.x - PLAYER_R)
+	np.y = clamp(np.y, PLAYER_R, map_size.y - PLAYER_R)
+	return np
+
+
+func _blocked(p: Vector2) -> bool:
+	for w in walls:
+		if w.grow(PLAYER_R).has_point(p):
+			return true
+	return false
+
+
+func _send_dir(dirv: Vector2, delta: float) -> void:
+	var q := Vector2(snappedf(dirv.x, 0.05), snappedf(dirv.y, 0.05))
+	_resend_t += delta
+	if q != _sent_dir or (q != Vector2.ZERO and _resend_t > 1.0):
+		_sent_dir = q
+		_resend_t = 0.0
+		Net.send("input", {"dx": q.x, "dy": q.y})
+
+
+func _gather_progress() -> float:
+	var g = G.me.get("gathering", null)
+	if not (g is Dictionary):
+		return -1.0
+	var total := float(g.get("total", 1))
+	var remain := float(g.get("ms", 0)) - float(Time.get_ticks_msec() - G.me_time)
+	if total <= 0:
+		return -1.0
+	return clamp(1.0 - remain / total, 0.0, 1.0)
+
+
+# ------------------------------------------------------------------ tự đi tới
+
+func _goal_dir() -> Vector2:
+	var to := Vector2.ZERO
+	var reach := 20.0
+	match str(goal.get("kind", "")):
+		"npc":
+			var n := G.npc_def(goal.id)
+			to = Vector2(float(n.get("x", 0)), float(n.get("y", 0)))
+			reach = NPC_RANGE - 20
+		"node":
+			var nv = node_views.get(goal.id)
+			if nv == null:
+				goal = {}
+				return Vector2.ZERO
+			to = nv.position
+			reach = GATHER_RANGE - 14
+		"cast":
+			var tp = entity_pos(goal.target)
+			if tp == null:
+				goal = {}
+				return Vector2.ZERO
+			to = tp
+			reach = max(40.0, float(G.skill_def(goal.skill).get("range", 80)) - 10)
+		"point":
+			to = goal.pos
+	var dist := pred_pos.distance_to(to)
+	if dist <= reach:
+		_arrive()
+		return Vector2.ZERO
+	return (to - pred_pos).normalized()
+
+
+func _arrive() -> void:
+	var g := goal
+	goal = {}
+	match str(g.get("kind", "")):
+		"npc":
+			Net.send("npc", {"npc": g.id})
+		"node":
+			Net.send("gather", {"node": int(g.id)})
+		"cast":
+			cast(g.skill)
+
+
+func go_to_npc(npc_id: String) -> void:
+	var n := G.npc_def(npc_id)
+	if n.is_empty():
+		return
+	if pred_pos.distance_to(Vector2(float(n.get("x", 0)), float(n.get("y", 0)))) <= NPC_RANGE:
+		Net.send("npc", {"npc": npc_id})
+	else:
+		goal = {"kind": "npc", "id": npc_id}
+
+
+# ------------------------------------------------------------------ chạm
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_tap(get_global_mouse_position())
+
+
+func _tap(wp: Vector2) -> void:
+	# NPC
+	for nid in npc_views:
+		var ev = npc_views[nid]
+		if Rect2(ev.position - Vector2(30, 100), Vector2(60, 110)).has_point(wp):
+			go_to_npc(nid)
+			return
+	# Quái / người chơi
+	var best = null
+	var bd := 60.0
+	for id in entities:
+		var ev2 = entities[id]
+		if id == G.my_id or ev2.anim == "dead":
+			continue
+		var hit: float = ev2.position.distance_to(wp + Vector2(0, 40 * ev2._size_mul()))
+		if hit < bd * ev2._size_mul():
+			bd = hit
+			best = id
+	if best != null:
+		set_target(best)
+		return
+	# Node khai thác
+	for nid2 in node_views:
+		var nv = node_views[nid2]
+		if nv.active and Rect2(nv.position - Vector2(40, 70), Vector2(80, 80)).has_point(wp):
+			if pred_pos.distance_to(nv.position) <= GATHER_RANGE:
+				Net.send("gather", {"node": int(nid2)})
+			else:
+				goal = {"kind": "node", "id": int(nid2)}
+			return
+	# Đất trống: đi tới điểm đó
+	goal = {"kind": "point", "pos": wp}
+
+
+func set_target(id: int) -> void:
+	target_id = id
+	if G.hud:
+		G.hud.on_target_changed()
+
+
+func target_view():
+	if target_id == -1:
+		return null
+	var ev = entities.get(target_id)
+	if ev == null or ev.anim == "dead":
+		return null
+	return ev
+
+
+func _update_target_mark() -> void:
+	for id in entities:
+		entities[id].selected = (id == target_id)
+
+
+func _nearest_monster(max_d: float):
+	var best = null
+	var bd := max_d
+	for id in entities:
+		var ev = entities[id]
+		if ev.kind != "m" or ev.anim == "dead":
+			continue
+		var d: float = ev.position.distance_to(pred_pos)
+		if d < bd:
+			bd = d
+			best = id
+	return best
+
+
+# ------------------------------------------------------------------ kỹ năng
+
+## Trả về false nếu không ra chiêu được (khoá / hồi chiêu / thiếu nội lực).
+func cast(skill_id: String) -> bool:
+	var sd := G.skill_def(skill_id)
+	if sd.is_empty() or G.me.get("dead", false):
+		return false
+	if G.skill_lv(skill_id) <= 0 and not sd.get("basic", false):
+		return false
+	if G.cd_remaining(skill_id) > 0:
+		return false
+	if float(G.me.get("mp", 0)) < float(sd.get("mp", 0)):
+		if G.hud:
+			G.hud.show_toast("Không đủ nội lực", "bad")
+		return false
+	var kind := str(sd.get("kind", "melee"))
+	var rng := float(sd.get("range", 80))
+	if kind in ["buff", "heal", "aoe_self"]:
+		Net.send("cast", {"skill": skill_id})
+		_after_cast(skill_id, sd, null)
+		return true
+	var tv = target_view()
+	if tv == null:
+		var nid = _nearest_monster(max(rng + 260.0, 420.0))
+		if nid != null:
+			set_target(nid)
+			tv = target_view()
+	if tv != null:
+		var dist: float = tv.position.distance_to(pred_pos)
+		if dist > rng + 10:
+			goal = {"kind": "cast", "skill": skill_id, "target": target_id}
+			return true
+		Net.send("cast", {"skill": skill_id, "target": int(target_id), "x": int(tv.position.x), "y": int(tv.position.y)})
+		_after_cast(skill_id, sd, tv.position)
+		return true
+	var fwd := Vector2((me_view.facing if me_view else 1) * rng, 0)
+	Net.send("cast", {"skill": skill_id, "x": int(pred_pos.x + fwd.x), "y": int(pred_pos.y)})
+	_after_cast(skill_id, sd, null)
+	return true
+
+
+func _after_cast(skill_id: String, sd: Dictionary, at) -> void:
+	# hồi chiêu dự đoán; `me.cds` từ server sẽ ghi đè (game.gd dựng lại cd_end mỗi lần nhận `me`)
+	G.cd_end[skill_id] = Time.get_ticks_msec() + int(sd.get("cd", 0))
+	if me_view == null:
+		return
+	if at != null and abs(at.x - pred_pos.x) > 4:
+		me_view.facing = 1 if at.x > pred_pos.x else -1
+		me_view.dir = "side"
+	var basic: bool = sd.get("basic", false)
+	var anim := "atk" if basic or str(sd.get("kind", "")) in ["melee", "dash"] or str(sd.get("cls", "")) == "chien" else "cast"
+	me_view.set_local_anim(anim)
+
+
+# ------------------------------------------------------------------ npc
+
+func _refresh_npc_markers() -> void:
+	for nid in npc_views:
+		var mk := ""
+		if G.turnin_quests(nid).size() > 0:
+			mk = "?"
+		elif G.available_quests(nid).size() > 0:
+			mk = "!"
+		elif G.turnin_quests(nid, false).size() > 0:
+			mk = "…"
+		npc_views[nid].marker = mk

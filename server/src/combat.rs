@@ -1,0 +1,635 @@
+//! Monsters (spawn, AI), skills/casting, damage, kills, exp and death.
+
+use crate::data::{MonDef, MAX_LV};
+use crate::items;
+use crate::player::Buff;
+use crate::world::{dist, vf, vs, vu, World, MON_BASE, PLAYER_R};
+use rand::Rng;
+use serde_json::{json, Value};
+use std::collections::HashMap;
+
+const MON_R: f32 = 16.0;
+const LEASH: f32 = 650.0;
+const DMG_SHARE_RANGE: f32 = 1500.0;
+const BOSS_SLAM_CD: u64 = 8000;
+const BOSS_SLAM_R: f32 = 200.0;
+
+pub struct Monster {
+    pub eid: u32,
+    pub def: &'static MonDef,
+    pub x: f32,
+    pub y: f32,
+    pub hx: f32,
+    pub hy: f32,
+    pub spawn_r: f32,
+    pub hp: f32,
+    pub dead: bool,
+    pub died_at: u64,
+    pub respawn_at: u64,
+    pub target: Option<u32>,
+    pub atk_ready: u64,
+    pub wander: Option<(f32, f32)>,
+    pub next_wander: u64,
+    pub slow_until: u64,
+    pub facing: i32,
+    pub dir: &'static str,
+    pub anim: &'static str,
+    pub anim_until: u64,
+    pub moving: bool,
+    pub returning: bool,
+    pub dmg: HashMap<u32, f32>,
+    pub next_slam: u64,
+}
+
+impl Monster {
+    pub fn anim_now(&self, now: u64) -> &'static str {
+        if self.dead {
+            "dead"
+        } else if now < self.anim_until {
+            self.anim
+        } else if self.moving {
+            "walk"
+        } else {
+            "idle"
+        }
+    }
+
+    fn face(&mut self, tx: f32, ty: f32) {
+        let dx = tx - self.x;
+        let dy = ty - self.y;
+        if dx.abs() > 1.0 {
+            self.facing = if dx > 0.0 { 1 } else { -1 };
+        }
+        self.dir = if dy.abs() > dx.abs() {
+            if dy > 0.0 {
+                "down"
+            } else {
+                "up"
+            }
+        } else {
+            "side"
+        };
+    }
+}
+
+/// Raw damage from attacker atk vs defender def (PROTOCOL §5).
+fn calc_dmg(rng: &mut impl Rng, atk: f32, mult: f32, slv: u32, crit: f32, def: f32) -> (f32, bool) {
+    let base = atk * mult * (1.0 + 0.12 * (slv.max(1) - 1) as f32) * rng.gen_range(0.9..1.1);
+    let mut d = (base - def * 0.6).max(1.0);
+    let is_crit = rng.gen_range(0.0..100.0) < crit;
+    if is_crit {
+        d *= 1.8;
+    }
+    (d.round(), is_crit)
+}
+
+/// Monster → player damage uses percentage mitigation so armor never zeroes damage.
+fn mon_dmg(rng: &mut impl Rng, atk: f32, mult: f32, def: f32) -> f32 {
+    (atk * mult * rng.gen_range(0.85..1.15) * 100.0 / (100.0 + def)).max(1.0).round()
+}
+
+impl World {
+    pub fn spawn_monsters(&mut self) {
+        let data = self.data;
+        for sp in &data.spawns {
+            let def = &data.monsters[&sp.mon];
+            for _ in 0..sp.count {
+                let (x, y) = self.random_point(sp.x, sp.y, sp.r);
+                let eid = MON_BASE + self.monsters.len() as u32;
+                self.monsters.push(Monster {
+                    eid,
+                    def,
+                    x,
+                    y,
+                    hx: sp.x,
+                    hy: sp.y,
+                    spawn_r: sp.r,
+                    hp: def.hp,
+                    dead: false,
+                    died_at: 0,
+                    respawn_at: 0,
+                    target: None,
+                    atk_ready: 0,
+                    wander: None,
+                    next_wander: 0,
+                    slow_until: 0,
+                    facing: 1,
+                    dir: "down",
+                    anim: "idle",
+                    anim_until: 0,
+                    moving: false,
+                    returning: false,
+                    dmg: HashMap::new(),
+                    next_slam: 0,
+                });
+            }
+        }
+    }
+
+    fn random_point(&mut self, cx: f32, cy: f32, r: f32) -> (f32, f32) {
+        let map = &self.data.map;
+        for _ in 0..30 {
+            let a = self.rng.gen_range(0.0..std::f32::consts::TAU);
+            let d = if r > 0.0 { self.rng.gen_range(0.0..r) } else { 0.0 };
+            let (x, y) = (cx + a.cos() * d, cy + a.sin() * d);
+            if !map.blocked(x, y, MON_R) && !map.in_safe(x, y) {
+                return (x, y);
+            }
+        }
+        (cx, cy)
+    }
+
+    pub fn mon_idx(&self, eid: u32) -> Option<usize> {
+        if eid < MON_BASE {
+            return None;
+        }
+        let i = (eid - MON_BASE) as usize;
+        (i < self.monsters.len()).then_some(i)
+    }
+
+    fn nearest_monster(&self, x: f32, y: f32, maxd: f32) -> Option<usize> {
+        let mut best: Option<(usize, f32)> = None;
+        for (i, m) in self.monsters.iter().enumerate() {
+            if m.dead {
+                continue;
+            }
+            let d = dist(x, y, m.x, m.y);
+            if d <= maxd && best.map(|b| d < b.1).unwrap_or(true) {
+                best = Some((i, d));
+            }
+        }
+        best.map(|b| b.0)
+    }
+
+    // ------------------------------------------------------------ monster AI
+
+    pub fn update_monsters(&mut self, dt: f32) {
+        let now = self.now;
+        let data = self.data;
+        let map = &data.map;
+        // snapshot of players: (eid, x, y, alive & attackable)
+        let ps: Vec<(u32, f32, f32, bool)> = self
+            .players
+            .values()
+            .map(|p| (p.eid, p.s.x, p.s.y, !p.dead && !map.in_safe(p.s.x, p.s.y)))
+            .collect();
+        let mut hits: Vec<(u32, f32, usize)> = vec![]; // (player, dmg, monster idx)
+        let mut slams: Vec<usize> = vec![];
+        for i in 0..self.monsters.len() {
+            let mut m_rng: f32 = self.rng.gen();
+            let m = &mut self.monsters[i];
+            if m.dead {
+                if now >= m.respawn_at {
+                    m.dead = false;
+                    m.hp = m.def.hp;
+                    m.x = m.hx;
+                    m.y = m.hy;
+                    m.target = None;
+                    m.dmg.clear();
+                    m.returning = false;
+                    m.slow_until = 0;
+                    m.next_slam = 0;
+                }
+                continue;
+            }
+            m.moving = false;
+            let speed_mul = if now < m.slow_until { 0.5 } else { 1.0 };
+            // validate target
+            if let Some(t) = m.target {
+                let ok = ps.iter().find(|p| p.0 == t).map(|p| p.3).unwrap_or(false);
+                if !ok || dist(m.x, m.y, m.hx, m.hy) > LEASH {
+                    m.target = None;
+                    m.returning = true;
+                }
+            }
+            // acquire target
+            if m.target.is_none() && !m.returning && m.def.aggro > 0.0 {
+                let mut best: Option<(u32, f32)> = None;
+                for p in ps.iter().filter(|p| p.3) {
+                    let d = dist(m.x, m.y, p.1, p.2);
+                    if d <= m.def.aggro && best.map(|b| d < b.1).unwrap_or(true) {
+                        best = Some((p.0, d));
+                    }
+                }
+                m.target = best.map(|b| b.0);
+            }
+            if let Some(t) = m.target {
+                let p = ps.iter().find(|p| p.0 == t).copied().unwrap();
+                let d = dist(m.x, m.y, p.1, p.2);
+                m.face(p.1, p.2);
+                if d > m.def.range {
+                    step(m, map, p.1, p.2, m.def.speed * speed_mul * dt);
+                } else if now >= m.atk_ready {
+                    m.atk_ready = now + m.def.atk_cd;
+                    m.anim = "atk";
+                    m.anim_until = now + 400;
+                    let dmg = mon_dmg(&mut self.rng, m.def.atk, 1.0, 0.0); // def applied later
+                    hits.push((t, dmg, i));
+                }
+                if m.def.boss && now >= m.next_slam {
+                    if m.next_slam == 0 {
+                        m.next_slam = now + BOSS_SLAM_CD / 2;
+                    } else {
+                        m.next_slam = now + BOSS_SLAM_CD;
+                        m.anim = "atk";
+                        m.anim_until = now + 600;
+                        slams.push(i);
+                    }
+                }
+            } else if m.returning {
+                let (hx, hy) = (m.hx, m.hy);
+                m.face(hx, hy);
+                step(m, map, hx, hy, m.def.speed * 1.5 * dt);
+                m.hp = (m.hp + m.def.hp * 0.05 * dt * 4.0).min(m.def.hp);
+                if dist(m.x, m.y, hx, hy) < 20.0 || !m.moving {
+                    m.returning = false;
+                    m.hp = m.def.hp;
+                    m.dmg.clear();
+                }
+            } else {
+                // wander
+                if m.wander.is_none() && now >= m.next_wander && m.spawn_r > 0.0 {
+                    if m_rng < 0.5 {
+                        let a = m_rng * 4.0 * std::f32::consts::PI;
+                        let r = m.spawn_r.min(140.0) * (0.3 + m_rng);
+                        m.wander = Some((m.hx + a.cos() * r, m.hy + a.sin() * r));
+                    }
+                    m_rng = self_rand_reset(m_rng);
+                    m.next_wander = now + 2000 + (m_rng * 3000.0) as u64;
+                }
+                if let Some((wx, wy)) = m.wander {
+                    m.face(wx, wy);
+                    step(m, map, wx, wy, m.def.speed * 0.4 * dt);
+                    if dist(m.x, m.y, wx, wy) < 8.0 || !m.moving {
+                        m.wander = None;
+                    }
+                }
+            }
+        }
+        // apply monster hits to players
+        for (pid, raw, mi) in hits {
+            let (mx, my) = (self.monsters[mi].x, self.monsters[mi].y);
+            let eid = self.monsters[mi].eid;
+            let info = self.players.get(&pid).map(|p| (p.st.def, p.s.x, p.s.y));
+            if let Some((def, px, py)) = info {
+                let dmg = (raw * 100.0 / (100.0 + def)).max(1.0).round();
+                self.push_fx(mx, my, json!({"t": "fx", "k": "skill", "src": eid, "skill": "mon_atk", "x": px.round(), "y": py.round(), "tid": pid}));
+                self.damage_player(pid, dmg);
+            }
+        }
+        for mi in slams {
+            let (mx, my, atk, eid) = {
+                let m = &self.monsters[mi];
+                (m.x, m.y, m.def.atk, m.eid)
+            };
+            self.push_fx(mx, my, json!({"t": "fx", "k": "skill", "src": eid, "skill": "boss_slam", "x": mx, "y": my, "tid": null}));
+            let targets: Vec<(u32, f32)> = self
+                .players
+                .values()
+                .filter(|p| !p.dead && !map.in_safe(p.s.x, p.s.y) && dist(mx, my, p.s.x, p.s.y) <= BOSS_SLAM_R)
+                .map(|p| (p.eid, p.st.def))
+                .collect();
+            for (pid, def) in targets {
+                let dmg = mon_dmg(&mut self.rng, atk, 1.5, def);
+                self.damage_player(pid, dmg);
+            }
+        }
+    }
+
+    pub fn damage_player(&mut self, pid: u32, dmg: f32) {
+        let now = self.now;
+        let Some(p) = self.players.get_mut(&pid) else { return };
+        if p.dead {
+            return;
+        }
+        p.s.hp -= dmg;
+        p.combat_until = now + 4000;
+        p.gathering = None;
+        if now >= p.anim_until {
+            p.anim = "hurt";
+            p.anim_until = now + 200;
+        }
+        p.dirty = true;
+        let (x, y) = (p.s.x, p.s.y);
+        let mut died = false;
+        if p.s.hp <= 0.0 {
+            p.s.hp = 0.0;
+            p.dead = true;
+            p.input = (0.0, 0.0);
+            p.riding = false;
+            let lost = p.s.exp / 50;
+            p.s.exp -= lost;
+            p.toast(&format!("Bạn đã tử trận! Mất {lost} kinh nghiệm."), "bad");
+            died = true;
+        }
+        if died {
+            for m in self.monsters.iter_mut() {
+                if m.target == Some(pid) {
+                    m.target = None;
+                    m.returning = true;
+                }
+            }
+            let data = self.data;
+            self.players.get_mut(&pid).unwrap().recalc(data);
+        }
+        self.push_fx(x, y, json!({"t": "fx", "k": "dmg", "id": pid, "v": dmg as i64, "crit": false, "heal": false}));
+    }
+
+    // ------------------------------------------------------------ casting
+
+    pub fn cast(&mut self, eid: u32, v: &Value) {
+        let data = self.data;
+        let now = self.now;
+        let sid = vs(v, "skill");
+        let Some(sk) = data.skills.get(sid) else { return };
+        let Some(p) = self.players.get(&eid) else { return };
+        if p.dead || sk.cls != p.s.cls {
+            return;
+        }
+        let slv = p.s.skills.get(sid).copied().unwrap_or(0);
+        if slv == 0 {
+            return p.toast("Chưa học kỹ năng này", "bad");
+        }
+        if p.cds.get(sid).map(|t| *t > now).unwrap_or(false) {
+            if !sk.basic {
+                p.toast("Kỹ năng đang hồi", "info");
+            }
+            return;
+        }
+        if p.s.mp < sk.mp {
+            return p.toast("Không đủ nội lực", "bad");
+        }
+        let (px, py) = (p.s.x, p.s.y);
+        let (atk, crit) = (p.st.atk, p.st.crit);
+        let reach = sk.range + 40.0;
+        // resolve target
+        let tid = vu(v, "target").map(|t| t as u32);
+        let given = tid.and_then(|t| self.mon_idx(t)).filter(|&i| {
+            let m = &self.monsters[i];
+            !m.dead && dist(px, py, m.x, m.y) <= reach
+        });
+        let mut center = (px, py);
+        let mut target: Option<usize> = None;
+        match sk.kind.as_str() {
+            "melee" | "single" | "dash" => {
+                target = given.or_else(|| self.nearest_monster(px, py, reach));
+                match target {
+                    Some(i) => center = (self.monsters[i].x, self.monsters[i].y),
+                    None => {
+                        if !sk.basic {
+                            p.toast("Không có mục tiêu trong tầm", "info");
+                        }
+                        return;
+                    }
+                }
+            }
+            "aoe_target" => {
+                target = given;
+                if let Some(i) = target {
+                    center = (self.monsters[i].x, self.monsters[i].y);
+                } else if let (Some(x), Some(y)) = (vf(v, "x"), vf(v, "y")) {
+                    if dist(px, py, x, y) <= reach {
+                        center = (x, y);
+                    } else if let Some(i) = self.nearest_monster(px, py, reach) {
+                        center = (self.monsters[i].x, self.monsters[i].y);
+                    } else {
+                        return p.toast("Ngoài tầm thi triển", "info");
+                    }
+                } else if let Some(i) = self.nearest_monster(px, py, reach) {
+                    center = (self.monsters[i].x, self.monsters[i].y);
+                } else {
+                    return p.toast("Không có mục tiêu trong tầm", "info");
+                }
+            }
+            _ => {}
+        }
+        // pay & set state
+        let offensive = !matches!(sk.kind.as_str(), "buff" | "heal");
+        let mut dash_to: Option<(f32, f32)> = None;
+        if sk.kind == "dash" {
+            let (tx, ty) = center;
+            let d = dist(px, py, tx, ty).max(1.0);
+            let k = ((d - 40.0) / d).max(0.0);
+            let (nx, ny) = (px + (tx - px) * k, py + (ty - py) * k);
+            if !data.map.blocked(nx, ny, PLAYER_R) {
+                dash_to = Some((nx, ny));
+            }
+        }
+        {
+            let p = self.players.get_mut(&eid).unwrap();
+            p.s.mp -= sk.mp;
+            p.cds.insert(sid.to_string(), now + sk.cd);
+            p.anim = if sk.basic || sk.kind == "melee" || sk.kind == "dash" { "atk" } else { "cast" };
+            p.anim_until = now + 400;
+            p.gathering = None;
+            if center.0 != px {
+                p.facing = if center.0 > px { 1 } else { -1 };
+            }
+            if let Some((nx, ny)) = dash_to {
+                p.s.x = nx;
+                p.s.y = ny;
+            }
+            if offensive {
+                p.combat_until = now + 4000;
+            }
+            match sk.kind.as_str() {
+                "buff" => {
+                    let k = 1.0 + 0.1 * (slv - 1) as f32;
+                    p.buffs.retain(|b| b.skill != sk.id);
+                    p.buffs.push(Buff {
+                        skill: sk.id.clone(),
+                        until: now + sk.dur,
+                        def_pct: sk.buff_def * k,
+                        atk_pct: sk.buff_atk * k,
+                        crit: sk.buff_crit * k,
+                    });
+                    p.recalc(data);
+                }
+                "heal" => {
+                    let amt = (p.st.hp * sk.heal_pct / 100.0 * (1.0 + 0.12 * (slv - 1) as f32)).round();
+                    p.s.hp = (p.s.hp + amt).min(p.st.hp);
+                    let (x, y) = (p.s.x, p.s.y);
+                    self.fx.push((x, y, json!({"t": "fx", "k": "dmg", "id": eid, "v": amt as i64, "crit": false, "heal": true})));
+                }
+                _ => {}
+            }
+            p.dirty = true;
+        }
+        let tid_json = target.map(|i| json!(self.monsters[i].eid)).unwrap_or(Value::Null);
+        self.push_fx(
+            px,
+            py,
+            json!({"t": "fx", "k": "skill", "src": eid, "skill": sid, "x": center.0.round(), "y": center.1.round(), "tid": tid_json}),
+        );
+        if !offensive {
+            return;
+        }
+        // collect hits
+        let hits: Vec<usize> = match sk.kind.as_str() {
+            "aoe_self" | "aoe_target" => {
+                let (cx, cy) = if sk.kind == "aoe_self" { (px, py) } else { center };
+                self.monsters
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, m)| !m.dead && dist(cx, cy, m.x, m.y) <= sk.radius + MON_R)
+                    .map(|(i, _)| i)
+                    .take(12)
+                    .collect()
+            }
+            _ => target.into_iter().collect(),
+        };
+        for i in hits {
+            let def = self.monsters[i].def.def;
+            let (dmg, is_crit) = calc_dmg(&mut self.rng, atk, sk.mult, slv, crit, def);
+            if sk.slow {
+                self.monsters[i].slow_until = now + 3000;
+            }
+            self.damage_monster(i, eid, dmg, is_crit);
+        }
+    }
+
+    pub fn damage_monster(&mut self, i: usize, attacker: u32, dmg: f32, crit: bool) {
+        let now = self.now;
+        let m = &mut self.monsters[i];
+        if m.dead {
+            return;
+        }
+        m.hp -= dmg;
+        *m.dmg.entry(attacker).or_insert(0.0) += dmg;
+        if m.target.is_none() {
+            m.target = Some(attacker);
+            m.returning = false;
+        }
+        if now >= m.anim_until {
+            m.anim = "hurt";
+            m.anim_until = now + 200;
+        }
+        let (x, y, eid) = (m.x, m.y, m.eid);
+        let dead = m.hp <= 0.0;
+        self.push_fx(x, y, json!({"t": "fx", "k": "dmg", "id": eid, "v": dmg as i64, "crit": crit, "heal": false}));
+        if dead {
+            self.kill_monster(i);
+        }
+    }
+
+    fn kill_monster(&mut self, i: usize) {
+        let now = self.now;
+        let data = self.data;
+        let (def, mx, my, dmg_map) = {
+            let m = &mut self.monsters[i];
+            m.dead = true;
+            m.hp = 0.0;
+            m.died_at = now;
+            m.respawn_at = now + m.def.respawn;
+            m.target = None;
+            (m.def, m.x, m.y, std::mem::take(&mut m.dmg))
+        };
+        // contributors still online & nearby
+        let mut contrib: Vec<(u32, f32)> = dmg_map
+            .into_iter()
+            .filter(|(pid, _)| {
+                self.players.get(pid).map(|p| dist(p.s.x, p.s.y, mx, my) <= DMG_SHARE_RANGE).unwrap_or(false)
+            })
+            .collect();
+        contrib.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+        for (pid, _) in &contrib {
+            self.give_exp(*pid, def.exp);
+            self.quest_event(*pid, "kill", &def.id, 1);
+        }
+        // loot to top damage dealer
+        let Some(&(winner, _)) = contrib.first() else { return };
+        let gold = self.rng.gen_range(def.gold.0..=def.gold.1);
+        let mut got: Vec<(String, u32)> = vec![];
+        for d in &def.drops {
+            if self.rng.gen::<f32>() < d.chance {
+                let q = self.rng.gen_range(d.min..=d.max);
+                got.push((d.item.clone(), q));
+            }
+        }
+        let p = self.players.get_mut(&winner).unwrap();
+        p.s.gold += gold;
+        let mut added: Vec<Value> = vec![];
+        let mut lost = false;
+        for (it, q) in got {
+            let left = items::add(&mut p.s.bag, data, &it, q, 0);
+            if left < q {
+                added.push(json!([it, q - left]));
+            }
+            if left > 0 {
+                lost = true;
+            }
+        }
+        p.dirty = true;
+        p.send(&json!({"t": "loot", "items": added, "gold": gold}));
+        if lost {
+            p.toast("Túi đồ đã đầy, vật phẩm bị mất!", "bad");
+        }
+        if def.boss {
+            let msg = format!("{} đã trảm {}!", p.s.name, def.name);
+            let v = json!({"t": "chat", "ch": "world", "from": "Hệ thống", "text": msg});
+            for p in self.players.values() {
+                p.send(&v);
+            }
+        }
+    }
+
+    pub fn give_exp(&mut self, pid: u32, amount: u64) {
+        let data = self.data;
+        let Some(p) = self.players.get_mut(&pid) else { return };
+        if p.s.lv >= MAX_LV {
+            return;
+        }
+        p.s.exp += amount;
+        let mut leveled = false;
+        while p.s.lv < MAX_LV {
+            let need = data.exp_table[p.s.lv as usize];
+            if need == 0 || p.s.exp < need {
+                break;
+            }
+            p.s.exp -= need;
+            p.s.lv += 1;
+            p.s.sp += 1;
+            leveled = true;
+        }
+        if p.s.lv >= MAX_LV {
+            p.s.exp = 0;
+        }
+        p.dirty = true;
+        if leveled {
+            p.recalc(data);
+            p.s.hp = p.st.hp;
+            p.s.mp = p.st.mp;
+            let lv = p.s.lv;
+            p.toast(&format!("Lên cấp {lv}! Nhận 1 điểm kỹ năng."), "good");
+            let (x, y) = (p.s.x, p.s.y);
+            self.push_fx(x, y, json!({"t": "fx", "k": "lvup", "id": pid}));
+        }
+    }
+}
+
+fn self_rand_reset(r: f32) -> f32 {
+    (r * 7.31).fract()
+}
+
+/// Move monster toward (tx,ty) with wall collision; never enters the safe zone.
+fn step(m: &mut Monster, map: &crate::data::MapDef, tx: f32, ty: f32, amount: f32) {
+    let dx = tx - m.x;
+    let dy = ty - m.y;
+    let d = (dx * dx + dy * dy).sqrt();
+    if d < 1.0 {
+        return;
+    }
+    let s = amount.min(d);
+    let nx = m.x + dx / d * s;
+    let ny = m.y + dy / d * s;
+    let mut moved = false;
+    if !map.blocked(nx, m.y, MON_R) && !map.in_safe(nx, m.y) {
+        m.x = nx;
+        moved = true;
+    }
+    if !map.blocked(m.x, ny, MON_R) && !map.in_safe(m.x, ny) {
+        m.y = ny;
+        moved = true;
+    }
+    m.moving = moved;
+}

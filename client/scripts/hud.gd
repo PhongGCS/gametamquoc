@@ -1,0 +1,558 @@
+extends CanvasLayer
+## HUD điện thoại: khung nhân vật, mục tiêu, bản đồ nhỏ, menu, joystick, cụm kỹ năng, bình thuốc,
+## cưỡi ngựa, theo dõi nhiệm vụ, toast, chat, hồi sinh và quản lý cửa sổ.
+
+const Joystick := preload("res://scripts/joystick.gd")
+const TouchButton := preload("res://scripts/touch_button.gd")
+const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
+const NpcPanel := preload("res://scripts/ui/npc_panel.gd")
+const SkillPanel := preload("res://scripts/ui/skill_panel.gd")
+const QuestPanel := preload("res://scripts/ui/quest_panel.gd")
+const ChatPanel := preload("res://scripts/ui/chat_panel.gd")
+const TabPanel := preload("res://scripts/ui/tab_panel.gd")
+const MarketTab := preload("res://scripts/ui/market_tab.gd")
+const GuildTab := preload("res://scripts/ui/guild_tab.gd")
+
+var root: Control
+var player_frame: Control
+var target_frame: Control
+var minimap: Control
+var menu: GridContainer
+var tracker: VBoxContainer
+var toasts: VBoxContainer
+var ticker: RichTextLabel
+var joystick: Control
+var atk_btn: Control
+var skill_btns: Array = []  # [TouchButton, skill_id]
+var _skill_cls := ""
+var hp_btn: Control
+var mp_btn: Control
+var ride_btn: Control
+var respawn_box: PanelContainer
+var panel_layer: Control
+var current_panel: Control = null
+var ping_label: Label
+
+var _atk_held := false
+var _atk_t := 0.0
+var _skill_ids: Array = []
+
+
+func setup() -> void:
+	layer = 10
+	root = Control.new()
+	root.theme = G.theme
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+
+	player_frame = PlayerFrame.new()
+	player_frame.gui_input.connect(_tap_to.bind("inventory"))
+	root.add_child(player_frame)
+	target_frame = TargetFrame.new()
+	root.add_child(target_frame)
+	minimap = Minimap.new()
+	root.add_child(minimap)
+
+	tracker = UI.vbox(2)
+	tracker.mouse_filter = Control.MOUSE_FILTER_STOP
+	tracker.gui_input.connect(_tap_to.bind("quests"))
+	root.add_child(tracker)
+
+	menu = GridContainer.new()
+	menu.columns = 3
+	root.add_child(menu)
+	for m in [["Túi đồ", "inventory"], ["Kỹ năng", "skills"], ["N.vụ", "quests"], ["Bang", "guild"], ["Chợ", "market"], ["Chat", "chat"]]:
+		var b := UI.btn(m[0], open_panel.bind(m[1]), 70, 50)
+		b.add_theme_font_size_override("font_size", 16)
+		menu.add_child(b)
+
+	ping_label = UI.label("", 13, Pal.UI_TEXT_DIM)
+	ping_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	root.add_child(ping_label)
+
+	toasts = UI.vbox(4)
+	toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(toasts)
+
+	ticker = RichTextLabel.new()
+	ticker.bbcode_enabled = true
+	ticker.scroll_active = false
+	ticker.mouse_filter = Control.MOUSE_FILTER_STOP
+	ticker.add_theme_font_size_override("normal_font_size", 15)
+	ticker.gui_input.connect(_tap_to.bind("chat"))
+	var tsb := StyleBoxFlat.new()
+	tsb.bg_color = Color(Pal.UI_PANEL_SOLID, 0.45)
+	tsb.set_corner_radius_all(6)
+	tsb.content_margin_left = 8
+	tsb.content_margin_top = 4
+	ticker.add_theme_stylebox_override("normal", tsb)
+	root.add_child(ticker)
+
+	joystick = Joystick.new()
+	joystick.changed.connect(_on_joy)
+	root.add_child(joystick)
+
+	atk_btn = TouchButton.new()
+	atk_btn.text = "Đánh"
+	atk_btn.font_size = 24
+	atk_btn.accent = Pal.CHIEN[2]
+	atk_btn.pressed_down.connect(_atk_down)
+	atk_btn.released.connect(_atk_up)
+	root.add_child(atk_btn)
+	_build_skill_btns()
+	hp_btn = _small_btn("Máu", Pal.UI_HP, _use_potion.bind("hp"))
+	mp_btn = _small_btn("N.lực", Pal.UI_MP, _use_potion.bind("mp"))
+	ride_btn = _small_btn("Cưỡi", Pal.UI_GOLD, func(): Net.send("ride"))
+
+	respawn_box = PanelContainer.new()
+	var rv := UI.vbox(12)
+	respawn_box.add_child(rv)
+	rv.add_child(UI.title("Bạn đã trọng thương!", 28))
+	rv.add_child(UI.label("Mất 2% kinh nghiệm. Hồi sinh tại thành Trác Quận?", 18))
+	rv.add_child(UI.btn("Hồi sinh tại thành", func(): Net.send("respawn"), 0, 60))
+	respawn_box.visible = false
+	root.add_child(respawn_box)
+
+	panel_layer = Control.new()
+	panel_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(panel_layer)
+
+	G.toast.connect(show_toast)
+	G.npc_opened.connect(func(nid): open_panel("npc", nid))
+	G.chat_received.connect(func(_m): _refresh_ticker())
+	G.me_changed.connect(_on_me)
+	root.resized.connect(_layout)
+	_layout()
+	_on_me()
+	_refresh_ticker()
+
+
+func _on_joy(v: Vector2) -> void:
+	if G.world:
+		G.world.joy = v
+
+
+func _atk_down() -> void:
+	_atk_held = true
+	_atk_t = 0.0
+
+
+func _atk_up() -> void:
+	_atk_held = false
+
+
+func _small_btn(t: String, accent: Color, cb: Callable) -> Control:
+	var b := TouchButton.new()
+	b.text = t
+	b.font_size = 14
+	b.accent = accent
+	b.pressed_down.connect(cb)
+	root.add_child(b)
+	return b
+
+
+func _tap_to(event: InputEvent, what: String) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		open_panel(what)
+
+
+# Nút kỹ năng phụ thuộc hệ (me.cls) — `me` tới sau `welcome`, nên dựng lại khi biết hệ.
+func _build_skill_btns() -> void:
+	var cls := str(G.me.get("cls", ""))
+	if cls == "" or cls == _skill_cls:
+		return
+	_skill_cls = cls
+	for e in skill_btns:
+		e[0].queue_free()
+	skill_btns.clear()
+	_skill_ids = []
+	for id in G.class_skills(cls):
+		if not G.skill_def(id).get("basic", false):
+			_skill_ids.append(id)
+	for i in min(4, _skill_ids.size()):
+		var sb := TouchButton.new()
+		sb.font_size = 15
+		var sid: String = _skill_ids[i]
+		sb.pressed_down.connect(func(): _cast(sid))
+		root.add_child(sb)
+		skill_btns.append([sb, sid])
+	if is_inside_tree():
+		_layout()
+
+
+func _layout() -> void:
+	var vs := root.size
+	if vs.x <= 0:
+		vs = root.get_viewport_rect().size
+	player_frame.position = Vector2(10, 10)
+	player_frame.size = Vector2(380, 118)
+	tracker.position = Vector2(14, 136)
+	tracker.size = Vector2(330, 10)
+	target_frame.size = Vector2(320, 64)
+	target_frame.position = Vector2((vs.x - 320) / 2, 10)
+	minimap.size = Vector2(200, 150)
+	minimap.position = Vector2(vs.x - 210, 10)
+	menu.position = Vector2(vs.x - 238, 168)
+	ping_label.position = Vector2(vs.x - 210, 140)
+	ping_label.size = Vector2(200, 20)
+	toasts.position = Vector2(vs.x / 2 - 260, 84)
+	toasts.size = Vector2(520, 10)
+	ticker.size = Vector2(480, 76)
+	ticker.position = Vector2((vs.x - 480) / 2, vs.y - 86)
+	joystick.size = Vector2(min(440.0, vs.x * 0.36), 340)
+	joystick.position = Vector2(0, vs.y - 340)
+	var c := Vector2(vs.x - 110, vs.y - 110)
+	atk_btn.size = Vector2(144, 144)
+	atk_btn.position = c - atk_btn.size / 2
+	var offs := [Vector2(-170, 30), Vector2(-150, -100), Vector2(-50, -170), Vector2(80, -175)]
+	for i in skill_btns.size():
+		var b: Control = skill_btns[i][0]
+		b.size = Vector2(100, 100)
+		b.position = c + offs[i] - b.size / 2
+	hp_btn.size = Vector2(70, 70)
+	mp_btn.size = Vector2(70, 70)
+	ride_btn.size = Vector2(70, 70)
+	hp_btn.position = c + Vector2(-290, 40) - hp_btn.size / 2
+	mp_btn.position = c + Vector2(-290, -50) - mp_btn.size / 2
+	ride_btn.position = c + Vector2(-260, -140) - ride_btn.size / 2
+	respawn_box.position = (vs - Vector2(460, 200)) / 2
+	respawn_box.size = Vector2(460, 200)
+
+
+# ------------------------------------------------------------------ cập nhật
+
+func _process(delta: float) -> void:
+	_build_skill_btns()
+	if _atk_held:
+		_atk_t -= delta
+		if _atk_t <= 0:
+			_atk_t = 0.15
+			var basic := G.basic_skill()
+			if basic != "" and G.world:
+				G.world.cast(basic)
+	var mp := float(G.me.get("mp", 0))
+	var lv := int(G.me.get("lv", 1))
+	for e in skill_btns:
+		var b = e[0]
+		var sid: String = e[1]
+		var sd := G.skill_def(sid)
+		var slv := G.skill_lv(sid)
+		var words := str(sd.get("name", sid)).split(" ", false)
+		b.text = " ".join(words.slice(0, 2))
+		b.accent = _skill_accent(sd)
+		b.locked = slv <= 0 or lv < int(sd.get("unlock", 1))
+		b.sub = ("Cấp %d" % int(sd.get("unlock", 1))) if b.locked else ("Lv%d" % slv)
+		b.dim = mp < float(sd.get("mp", 0))
+		var rem := G.cd_remaining(sid)
+		var cd := float(sd.get("cd", 1))
+		b.cd_frac = clamp(rem / cd, 0.0, 1.0) if cd > 0 and rem > 0 else 0.0
+		b.cd_text = "%.0f" % ceil(rem / 1000.0) if rem > 0 else ""
+		b.queue_redraw()
+	var hp_slot := _potion_slot("hp")
+	var mp_slot := _potion_slot("mp")
+	hp_btn.sub = _potion_count(hp_slot)
+	mp_btn.sub = _potion_count(mp_slot)
+	hp_btn.dim = hp_slot < 0
+	mp_btn.dim = mp_slot < 0
+	hp_btn.queue_redraw()
+	mp_btn.queue_redraw()
+	atk_btn.queue_redraw()
+	ping_label.text = ("Ping %d ms" % Net.latency_ms) if Net.latency_ms >= 0 else ""
+	player_frame.queue_redraw()
+	target_frame.queue_redraw()
+	minimap.queue_redraw()
+
+
+func _skill_accent(sd: Dictionary) -> Color:
+	match str(sd.get("kind", "")):
+		"heal":
+			return Pal.FX_HEAL[1]
+		"buff":
+			return Pal.FX_BUFF[1]
+		"aoe_target":
+			return Pal.FX_ARRAY[1] if float(sd.get("radius", 0)) >= 180 else Pal.FX_FIRE[1]
+	match str(sd.get("cls", "")):
+		"muu":
+			return Pal.FX_LIGHTNING[1]
+		"cung":
+			return Pal.FX_WIND[1]
+	return Pal.FX_PHYS[1]
+
+
+func _on_me() -> void:
+	var has_mount: bool = G.equip().get("mount", null) is Dictionary
+	ride_btn.visible = has_mount
+	ride_btn.text = "Xuống" if G.me.get("riding", false) else "Cưỡi"
+	ride_btn.queue_redraw()
+	respawn_box.visible = G.me.get("dead", false) == true
+	_refresh_tracker()
+
+
+func _refresh_tracker() -> void:
+	UI.clear(tracker)
+	var n := 0
+	for a in G.active_quests():
+		if not (a is Dictionary) or n >= 3:
+			continue
+		n += 1
+		var q := G.quest_def(a.get("id", ""))
+		var l := UI.label("", 15)
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		l.add_theme_color_override("font_outline_color", Pal.OUTLINE)
+		l.add_theme_constant_override("outline_size", 4)
+		if a.get("done", false):
+			l.text = "✔ %s — trả nhiệm vụ" % str(q.get("name", ""))
+			l.add_theme_color_override("font_color", Pal.UI_GOOD)
+		else:
+			l.text = "• %s: %s" % [str(q.get("name", "")), G.quest_progress_text(a.get("id", ""))]
+			l.add_theme_color_override("font_color", Pal.UI_TEXT)
+		tracker.add_child(l)
+
+
+func _refresh_ticker() -> void:
+	var lines: Array = []
+	var from: int = max(0, G.chat_log.size() - 3)
+	for i in range(from, G.chat_log.size()):
+		lines.append(ChatPanel.fmt(G.chat_log[i]))
+	ticker.text = "\n".join(lines)
+	ticker.visible = lines.size() > 0
+
+
+# ------------------------------------------------------------------ hành động
+
+func _cast(sid: String) -> void:
+	if G.world:
+		G.world.cast(sid)
+
+
+func _potion_count(slot: int) -> String:
+	if slot < 0:
+		return "hết"
+	return "x%d" % G.count_item(G.bag()[slot].get("item", ""))
+
+
+func _potion_slot(kind: String) -> int:
+	var b := G.bag()
+	for i in b.size():
+		var st = b[i]
+		if not (st is Dictionary):
+			continue
+		var d := G.item_def(st.get("item", ""))
+		if str(d.get("kind", "")) != "consumable":
+			continue
+		if kind == "hp" and (int(d.get("heal_hp", 0)) > 0 or float(d.get("heal_pct", 0)) > 0):
+			return i
+		if kind == "mp" and int(d.get("heal_mp", 0)) > 0:
+			return i
+	return -1
+
+
+func _use_potion(kind: String) -> void:
+	var s := _potion_slot(kind)
+	if s >= 0:
+		Net.send("use", {"slot": s})
+	else:
+		show_toast("Hết bình %s — mua ở tạp hóa" % ("máu" if kind == "hp" else "nội lực"), "bad")
+
+
+func on_target_changed() -> void:
+	target_frame.queue_redraw()
+
+
+func show_toast(msg: String, kind := "info") -> void:
+	if msg == "":
+		return
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Pal.UI_PANEL
+	sb.border_color = {"good": Pal.UI_GOOD, "bad": Pal.UI_BAD}.get(kind, Pal.UI_GOLD)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(8)
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	p.add_theme_stylebox_override("panel", sb)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := UI.label(msg, 18, {"good": Pal.UI_GOOD, "bad": Pal.UI_BAD}.get(kind, Pal.UI_TEXT))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	p.add_child(l)
+	toasts.add_child(p)
+	while toasts.get_child_count() > 4:
+		var old := toasts.get_child(0)
+		toasts.remove_child(old)
+		old.queue_free()
+	var tw := p.create_tween()
+	tw.tween_interval(2.4)
+	tw.tween_property(p, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(p.queue_free)
+
+
+func open_panel(what: String, arg = null) -> void:
+	if current_panel and is_instance_valid(current_panel):
+		current_panel.queue_free()
+	current_panel = null
+	var p: Control = null
+	match what:
+		"inventory":
+			p = InventoryPanel.new()
+		"skills":
+			p = SkillPanel.new()
+		"quests":
+			p = QuestPanel.new()
+		"chat":
+			p = ChatPanel.new()
+		"npc":
+			p = NpcPanel.new()
+			p.npc_id = str(arg)
+		"market":
+			p = TabPanel.new()
+			p.title_text = "Chợ giao dịch"
+			p.note = "Xem giá ở mọi nơi. Mua bán cần đứng gần Thương nhân Chân."
+			p.inner = MarketTab.new()
+		"guild":
+			p = TabPanel.new()
+			p.title_text = "Bang hội"
+			p.note = "Lập bang cần gặp Quan bang hội trong thành."
+			p.inner = GuildTab.new()
+	if p == null:
+		return
+	if G.world:
+		G.world.joy = Vector2.ZERO
+	panel_layer.add_child(p)
+	current_panel = p
+
+
+func close_panel() -> void:
+	if current_panel and is_instance_valid(current_panel):
+		current_panel.close()
+	current_panel = null
+
+
+# ================================================================== widget vẽ tay
+
+class PlayerFrame extends Control:
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func _bar(r: Rect2, frac: float, col: Color, txt: String) -> void:
+		draw_rect(r.grow(2), Pal.OUTLINE)
+		draw_rect(r, Pal.UI_PANEL_SOLID)
+		draw_rect(Rect2(r.position, Vector2(r.size.x * clamp(frac, 0.0, 1.0), r.size.y)), col)
+		draw_rect(Rect2(r.position, Vector2(r.size.x * clamp(frac, 0.0, 1.0), r.size.y * 0.35)), Color(Pal.hi(col), 0.5))
+		if txt != "":
+			draw_string_outline(G.font, Vector2(r.position.x, r.end.y - 2), txt, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, 3, Pal.OUTLINE)
+			draw_string(G.font, Vector2(r.position.x, r.end.y - 2), txt, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, Pal.UI_TEXT)
+
+	func _draw() -> void:
+		var me := G.me
+		var bg := Rect2(Vector2.ZERO, size)
+		draw_rect(bg, Pal.UI_PANEL)
+		draw_rect(bg, Pal.UI_WOOD, false, 4)
+		draw_rect(bg.grow(-4), Pal.UI_GOLD, false, 1)
+		var cls := str(me.get("cls", "chien"))
+		var cc: Array = Pal.cls_colors(cls)
+		var ac := Vector2(56, 56)
+		draw_circle(ac, 46, Pal.OUTLINE)
+		draw_circle(ac, 43, Pal.shade(cc[0]))
+		draw_circle(ac - Vector2(5, 5), 37, cc[0])
+		draw_arc(ac, 44, 0, TAU, 40, Pal.UI_GOLD, 3)
+		var cname := str(G.defs.get("classes", {}).get(cls, {}).get("name", cls))
+		var initial := cname.substr(0, 1) if cname != "" else "?"
+		draw_string_outline(G.title_font, Vector2(ac.x - 40, ac.y + 14), initial, HORIZONTAL_ALIGNMENT_CENTER, 80, 38, 6, Pal.OUTLINE)
+		draw_string(G.title_font, Vector2(ac.x - 40, ac.y + 14), initial, HORIZONTAL_ALIGNMENT_CENTER, 80, 38, Pal.UI_TITLE)
+		# cấp
+		draw_circle(Vector2(92, 92), 16, Pal.OUTLINE)
+		draw_circle(Vector2(92, 92), 14, Pal.UI_WOOD)
+		draw_string(G.font, Vector2(76, 98), str(int(me.get("lv", 1))), HORIZONTAL_ALIGNMENT_CENTER, 32, 15, Pal.UI_TITLE)
+		var x := 116.0
+		draw_string_outline(G.font, Vector2(x, 26), str(me.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, 150, 18, 4, Pal.OUTLINE)
+		draw_string(G.font, Vector2(x, 26), str(me.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, 150, 18, Pal.UI_TITLE)
+		var pw := "Lực chiến %d" % int(me.get("power", 0))
+		draw_string(G.font, Vector2(x + 140, 26), pw, HORIZONTAL_ALIGNMENT_RIGHT, size.x - x - 150, 15, Pal.FX_FIRE[1])
+		var hp := float(me.get("hp", 0))
+		var mhp: float = max(1.0, float(me.get("mhp", 1)))
+		var mp := float(me.get("mp", 0))
+		var mmp: float = max(1.0, float(me.get("mmp", 1)))
+		var ex := float(me.get("exp", 0))
+		var exn: float = max(1.0, float(me.get("exp_next", 1)))
+		var bw := size.x - x - 12
+		_bar(Rect2(x, 36, bw, 16), hp / mhp, Pal.UI_HP, "%d / %d" % [int(hp), int(mhp)])
+		_bar(Rect2(x, 58, bw, 14), mp / mmp, Pal.UI_MP, "%d / %d" % [int(mp), int(mmp)])
+		_bar(Rect2(x, 78, bw, 8), ex / exn, Pal.UI_EXP, "")
+		draw_string(G.font, Vector2(x, 106), "Vàng %d" % int(me.get("gold", 0)), HORIZONTAL_ALIGNMENT_LEFT, 140, 15, Pal.UI_TITLE)
+		draw_string(G.font, Vector2(x + 120, 106), "EXP %.1f%%" % (ex / exn * 100.0), HORIZONTAL_ALIGNMENT_LEFT, 140, 14, Pal.UI_TEXT_DIM)
+		var sp := int(me.get("sp", 0))
+		if sp > 0:
+			draw_string(G.font, Vector2(x + 210, 106), "+%d điểm KN" % sp, HORIZONTAL_ALIGNMENT_LEFT, 120, 14, Pal.UI_GOOD)
+
+
+class TargetFrame extends Control:
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		if G.world == null:
+			return
+		var tv = G.world.target_view()
+		if tv == null:
+			return
+		var inf: Dictionary = tv.info
+		var r := Rect2(Vector2.ZERO, size)
+		draw_rect(r, Pal.UI_PANEL)
+		draw_rect(r, Pal.UI_WOOD, false, 3)
+		var boss: bool = tv.kind == "m" and G.monster_def(inf.get("mt", "")).get("boss", false)
+		var nm := "%s  Lv%d" % [str(inf.get("n", "")), int(inf.get("lv", 0))]
+		draw_string_outline(G.font, Vector2(0, 24), nm, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, 4, Pal.OUTLINE)
+		draw_string(G.font, Vector2(0, 24), nm, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, Pal.FX_FIRE[1] if boss else Pal.UI_TEXT)
+		var hp := float(inf.get("hp", 0))
+		var mhp: float = max(1.0, float(inf.get("mhp", 1)))
+		var br := Rect2(12, 36, size.x - 24, 16)
+		draw_rect(br.grow(2), Pal.OUTLINE)
+		draw_rect(br, Pal.UI_PANEL_SOLID)
+		draw_rect(Rect2(br.position, Vector2(br.size.x * clamp(hp / mhp, 0.0, 1.0), br.size.y)), Pal.UI_HP)
+		var t := "%d / %d" % [int(hp), int(mhp)]
+		draw_string(G.font, Vector2(br.position.x, br.end.y - 2), t, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, 13, Pal.UI_TEXT)
+
+
+class Minimap extends Control:
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var m := G.map
+		var w := float(m.get("w", 3200))
+		var h := float(m.get("h", 2400))
+		var sc: float = min(size.x / w, size.y / h)
+		var r := Rect2(Vector2.ZERO, Vector2(w, h) * sc)
+		draw_rect(r.grow(3), Pal.UI_WOOD)
+		draw_rect(r, Pal.GRASS[1])
+		var zs = m.get("zones", [])
+		if zs is Array:
+			for z in zs:
+				if z is Dictionary and z.get("rect") is Array and z.rect.size() >= 4:
+					var zr := Rect2(float(z.rect[0]), float(z.rect[1]), float(z.rect[2]), float(z.rect[3]))
+					draw_rect(Rect2(zr.position * sc, zr.size * sc), Pal.shade(preload("res://scripts/map_renderer.gd").ground_color(str(z.get("ground", "grass")))))
+		var safe = m.get("safe", null)
+		if safe is Array and safe.size() >= 4:
+			draw_rect(Rect2(Vector2(float(safe[0]), float(safe[1])) * sc, Vector2(float(safe[2]), float(safe[3])) * sc), Pal.PAVING)
+		var wl = m.get("walls", [])
+		if wl is Array:
+			for wr in wl:
+				if wr is Array and wr.size() >= 4:
+					draw_rect(Rect2(Vector2(float(wr[0]), float(wr[1])) * sc, Vector2(float(wr[2]), float(wr[3])) * sc), Pal.OUTLINE)
+		for n in G.npcs():
+			draw_circle(Vector2(float(n.get("x", 0)), float(n.get("y", 0))) * sc, 2.5, Pal.UI_TITLE)
+		if G.world:
+			for id in G.world.entities:
+				var ev = G.world.entities[id]
+				if id == G.my_id:
+					continue
+				draw_circle(ev.position * sc, 2.0, Pal.UI_HP if ev.kind == "m" else Pal.UI_INFO)
+			var me_p: Vector2 = G.world.my_pos() * sc
+			draw_circle(me_p, 4, Pal.OUTLINE)
+			draw_circle(me_p, 3, Pal.UI_PAPER)
+		draw_rect(r, Pal.UI_GOLD, false, 2)
+

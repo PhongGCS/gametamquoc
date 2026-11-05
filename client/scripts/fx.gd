@@ -1,0 +1,331 @@
+extends Node2D
+## Hiệu ứng kỹ năng + số sát thương. VFX dùng màu theo nguyên tố trong Pal (STYLE_GUIDE §6),
+## không viền, cộng sáng (additive). Số sát thương vẽ ở lớp `texts` (blend thường, có viền).
+
+var world = null
+var fx: Array = []
+var texts: Node2D
+
+
+func _ready() -> void:
+	var m := CanvasItemMaterial.new()
+	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	material = m
+	texts = Node2D.new()
+	texts.z_index = 1
+	texts.draw.connect(_draw_texts)
+	add_child(texts)
+	texts.use_parent_material = false
+
+
+func _process(delta: float) -> void:
+	var keep: Array = []
+	for e in fx:
+		e.t += delta
+		if e.t < e.life:
+			keep.append(e)
+		elif e.has("then"):
+			var nxt: Dictionary = e.then
+			if nxt.get("follow_tid", -1) != -1 and world:
+				var tp = world.entity_pos(nxt.follow_tid)
+				if tp != null:
+					nxt.pos = tp
+			keep.append(nxt)
+	fx = keep
+	queue_redraw()
+	texts.queue_redraw()
+
+
+func _pos(id) -> Variant:
+	if world == null or id == null:
+		return null
+	return world.entity_pos(int(id))
+
+
+# ------------------------------------------------------------------ API
+
+func damage(id: int, v: int, crit: bool, heal: bool, mine: bool) -> void:
+	var p = _pos(id)
+	if p == null:
+		return
+	var col := Pal.UI_TEXT
+	var sz := 22
+	var s := str(v)
+	if heal:
+		col = Pal.UI_GOOD
+		s = "+" + s
+	elif mine:
+		col = Pal.UI_HP
+		s = "-" + s
+	if crit and not heal:
+		col = Pal.UI_TITLE
+		sz = 32
+		s += "!"
+	fx.append({"type": "text", "pos": p + Vector2(randf_range(-14, 14), -100), "t": 0.0, "life": 0.9, "s": s, "c": col, "sz": sz})
+
+
+func miss(id: int) -> void:
+	var p = _pos(id)
+	if p != null:
+		fx.append({"type": "text", "pos": p + Vector2(0, -100), "t": 0.0, "life": 0.7, "s": "Né", "c": Pal.UI_TEXT_DIM, "sz": 20})
+
+
+func level_up(id: int) -> void:
+	var p = _pos(id)
+	if p != null:
+		fx.append({"type": "pillar", "pos": p, "t": 0.0, "life": 1.4, "el": Pal.FX_BUFF})
+		fx.append({"type": "text", "pos": p + Vector2(0, -130), "t": 0.0, "life": 1.6, "s": "LÊN CẤP!", "c": Pal.UI_TITLE, "sz": 30})
+
+
+## {t:"fx", k:"skill", src, skill, x, y, tid}
+func skill(d: Dictionary) -> void:
+	var src_id = d.get("src", null)
+	var sp = _pos(src_id)
+	var tid = d.get("tid", null)
+	var tp = _pos(tid)
+	var at := Vector2(float(d.get("x", 0)), float(d.get("y", 0)))
+	if tp != null:
+		at = tp
+	if sp == null:
+		sp = at
+	var sd := G.skill_def(d.get("skill", ""))
+	var kind := str(sd.get("kind", "melee"))
+	var cls := str(sd.get("cls", ""))
+	var radius := float(sd.get("radius", 100))
+	var basic: bool = sd.get("basic", false)
+	var is_boss := false
+	if world and src_id != null:
+		var ev = world.entities.get(int(src_id))
+		if ev and ev.kind == "m":
+			is_boss = G.monster_def(ev.info.get("mt", "")).get("boss", false)
+	if sd.is_empty():
+		# đòn của quái
+		if is_boss and str(d.get("skill", "")).contains("slam"):
+			_ring(sp, 220, Pal.FX_EARTH, 0.6, true)
+		else:
+			_slash(sp, at, Pal.FX_PHYS)
+		return
+	var tid_i := int(tid) if tid != null else -1
+	match kind:
+		"melee":
+			_slash(sp, at, Pal.FX_PHYS)
+		"single":
+			if cls == "muu" and not basic:
+				fx.append({"type": "bolt", "pos": at, "t": 0.0, "life": 0.4, "el": Pal.FX_LIGHTNING, "seed": randi()})
+				_hit(at, Pal.FX_LIGHTNING)
+			elif cls == "muu":
+				_proj(sp, at, Pal.FX_BUFF, "talisman", tid_i, 1)
+			elif cls == "cung":
+				var big := float(sd.get("mult", 1.0)) >= 3.0
+				_proj(sp, at, Pal.FX_WIND, "arrow_big" if big else "arrow", tid_i, 1 if basic or big else 3)
+			else:
+				_proj(sp, at, Pal.FX_PHYS, "arrow", tid_i, 1)
+		"aoe_self":
+			if radius >= 160:
+				_ring(sp, radius, Pal.FX_FIRE, 0.6, true)
+			else:
+				_ring(sp, radius, Pal.FX_PHYS, 0.45, false)
+				fx.append({"type": "whirl", "pos": sp, "t": 0.0, "life": 0.4, "r": radius, "el": Pal.FX_PHYS})
+		"aoe_target":
+			if cls == "cung":
+				fx.append({"type": "rain", "pos": at, "t": 0.0, "life": 0.8, "r": radius, "el": Pal.FX_WIND, "seed": randi()})
+			elif radius >= 180:
+				fx.append({"type": "bagua", "pos": at, "t": 0.0, "life": 1.2, "r": radius, "el": Pal.FX_ARRAY})
+			else:
+				fx.append({"type": "fire", "pos": at, "t": 0.0, "life": 1.0, "r": radius, "el": Pal.FX_FIRE, "seed": randi()})
+		"buff":
+			fx.append({"type": "aura", "id": int(src_id) if src_id != null else -1, "pos": sp, "t": 0.0, "life": 1.2,
+				"el": Pal.FX_BUFF if cls == "chien" else Pal.FX_WIND})
+		"heal":
+			fx.append({"type": "leaves", "id": int(src_id) if src_id != null else -1, "pos": sp, "t": 0.0, "life": 1.1, "el": Pal.FX_HEAL, "seed": randi()})
+		"dash":
+			fx.append({"type": "trail", "pos": sp, "to": at, "t": 0.0, "life": 0.35, "el": Pal.FX_PHYS})
+			_hit(at, Pal.FX_PHYS)
+		_:
+			_slash(sp, at, Pal.FX_PHYS)
+
+
+func _slash(from: Vector2, to: Vector2, el: Array) -> void:
+	var dirv := (to - from)
+	var ang := dirv.angle() if dirv.length() > 1 else 0.0
+	var p: Vector2 = from + Vector2.from_angle(ang) * min(dirv.length(), 46.0) + Vector2(0, -40)
+	fx.append({"type": "slash", "pos": p, "ang": ang, "t": 0.0, "life": 0.25, "el": el})
+
+
+func _hit(p: Vector2, el: Array) -> void:
+	fx.append({"type": "spark", "pos": p + Vector2(0, -40), "t": 0.0, "life": 0.25, "el": el})
+
+
+func _ring(p: Vector2, r: float, el: Array, life: float, cracks: bool) -> void:
+	fx.append({"type": "ring", "pos": p, "t": 0.0, "life": life, "r": r, "el": el, "cracks": cracks, "seed": randi()})
+
+
+func _proj(from: Vector2, to: Vector2, el: Array, style: String, tid: int, count: int) -> void:
+	var dist := from.distance_to(to)
+	var life: float = clamp(dist / 900.0, 0.08, 0.4)
+	for i in count:
+		var e := {"type": "proj", "from": from + Vector2(0, -50), "to": to + Vector2(0, -40), "t": -0.07 * i, "life": life,
+			"el": el, "style": style, "tid": tid}
+		e["then"] = {"type": "spark", "pos": to + Vector2(0, -40), "t": 0.0, "life": 0.22, "el": el}
+		fx.append(e)
+
+
+# ------------------------------------------------------------------ vẽ VFX (additive)
+
+func _draw() -> void:
+	for e in fx:
+		if e.t < 0:
+			continue
+		var k: float = clamp(e.t / e.life, 0.0, 1.0)
+		var el: Array = e.get("el", Pal.FX_PHYS)
+		var core: Color = el[0]
+		var main: Color = el[1]
+		var edge: Color = el[2]
+		var fade := 1.0 - k
+		match e.type:
+			"slash":
+				var r := 44.0 + 16 * k
+				var a0: float = e.ang - 1.3
+				var a1: float = e.ang + 1.3 * (2 * k - 1)
+				draw_arc(e.pos, r, a0, max(a0 + 0.1, a1), 18, Color(edge, fade), 12)
+				draw_arc(e.pos, r, a0, max(a0 + 0.1, a1), 18, Color(main, fade), 7)
+				draw_arc(e.pos, r, a0, max(a0 + 0.1, a1), 18, Color(core, fade), 3)
+			"spark":
+				for i in 6:
+					var d := Vector2.from_angle(i * TAU / 6 + 0.3) * (8 + 26 * k)
+					draw_line(e.pos + d * 0.4, e.pos + d, Color(main, fade), 3)
+				draw_circle(e.pos, 10 * fade, Color(core, fade))
+			"ring":
+				var rr: float = e.r * (0.2 + 0.8 * k)
+				draw_arc(e.pos, rr, 0, TAU, 48, Color(edge, fade * 0.8), 14)
+				draw_arc(e.pos, rr, 0, TAU, 48, Color(main, fade), 7)
+				draw_circle(e.pos, rr * 0.9, Color(main, 0.12 * fade))
+				if e.cracks:
+					var rng := RandomNumberGenerator.new()
+					rng.seed = e.seed
+					for i in 10:
+						var ang := rng.randf() * TAU
+						var p := e.pos as Vector2
+						for j in 3:
+							var q: Vector2 = p + Vector2.from_angle(ang + rng.randf_range(-0.5, 0.5)) * rr * 0.3
+							draw_line(p, q, Color(core, fade), 3)
+							p = q
+			"whirl":
+				for i in 3:
+					var a := k * TAU * 1.5 + i * TAU / 3
+					draw_arc(e.pos + Vector2(0, -30), e.r * 0.7, a, a + 1.2, 12, Color(main, fade), 8)
+			"proj":
+				var p2: Vector2 = e.from.lerp(e.to, k)
+				var dir: Vector2 = (e.to - e.from).normalized()
+				match e.style:
+					"talisman":
+						var n := dir.orthogonal()
+						var pts := PackedVector2Array([p2 + dir * 10 + n * 6, p2 + dir * 10 - n * 6, p2 - dir * 10 - n * 6, p2 - dir * 10 + n * 6])
+						draw_colored_polygon(pts, main)
+						draw_circle(p2, 4, core)
+						draw_line(p2 - dir * 10, p2 - dir * 30, Color(edge, 0.6), 4)
+					"arrow_big":
+						draw_line(p2 - dir * 60, p2, Color(edge, 0.7), 12)
+						draw_line(p2 - dir * 50, p2, main, 6)
+						draw_line(p2 - dir * 30, p2 + dir * 8, core, 3)
+					_:
+						draw_line(p2 - dir * 30, p2, Color(edge, 0.6), 5)
+						draw_line(p2 - dir * 22, p2 + dir * 6, core, 2.5)
+			"bolt":
+				var rng2 := RandomNumberGenerator.new()
+				rng2.seed = e.seed
+				var top: Vector2 = e.pos + Vector2(0, -300)
+				var pts2 := PackedVector2Array([top])
+				for i in 8:
+					pts2.append(top.lerp(e.pos, (i + 1) / 8.0) + Vector2(rng2.randf_range(-18, 18), 0))
+				var flick := fade * (0.6 + 0.4 * sin(e.t * 60))
+				draw_polyline(pts2, Color(edge, flick), 12)
+				draw_polyline(pts2, Color(main, flick), 6)
+				draw_polyline(pts2, Color(core, flick), 2.5)
+				draw_circle(e.pos, 34 * fade, Color(main, 0.35 * fade))
+			"fire":
+				var rng3 := RandomNumberGenerator.new()
+				rng3.seed = e.seed
+				var grow: float = min(1.0, k * 4)
+				draw_circle(e.pos, e.r * grow, Color(edge, 0.25 * fade))
+				for i in 16:
+					var off: Vector2 = Vector2(rng3.randf_range(-1, 1), rng3.randf_range(-0.6, 0.6)) * e.r * 0.8 * grow
+					var h := (30 + rng3.randf() * 40) * fade * (0.7 + 0.3 * sin(e.t * 20 + i))
+					var b: Vector2 = e.pos + off
+					if h < 2.0:
+						continue
+					draw_colored_polygon(PackedVector2Array([b + Vector2(-10, 0), b + Vector2(10, 0), b + Vector2(0, -h)]), Color(main, fade))
+					draw_colored_polygon(PackedVector2Array([b + Vector2(-4, 0), b + Vector2(4, 0), b + Vector2(0, -h * 0.5)]), Color(core, fade))
+			"bagua":
+				var rot: float = e.t * 1.5
+				var a2: float = fade if k > 0.7 else min(1.0, k * 5)
+				draw_arc(e.pos, e.r, 0, TAU, 64, Color(main, a2), 6)
+				draw_arc(e.pos, e.r * 0.62, 0, TAU, 48, Color(edge, a2), 4)
+				draw_circle(e.pos, e.r, Color(main, 0.1 * a2))
+				for i in 8:
+					var ang2: float = rot + i * TAU / 8
+					var c2: Vector2 = e.pos + Vector2.from_angle(ang2) * e.r * 0.81
+					var tn := Vector2.from_angle(ang2).orthogonal()
+					for j in 3:
+						var o := Vector2.from_angle(ang2) * (j - 1) * 9
+						draw_line(c2 + o - tn * 14, c2 + o + tn * 14, Color(core, a2), 4)
+				draw_circle(e.pos, 18, Color(core, a2 * 0.8))
+			"rain":
+				var rng4 := RandomNumberGenerator.new()
+				rng4.seed = e.seed
+				draw_circle(e.pos, e.r, Color(edge, 0.15 * fade))
+				for i in 22:
+					var off2: Vector2 = Vector2(rng4.randf_range(-1, 1), rng4.randf_range(-0.6, 0.6)) * e.r
+					var delay := rng4.randf() * 0.5
+					var kk: float = clamp((e.t - delay) / 0.25, 0.0, 1.0)
+					if kk <= 0:
+						continue
+					var land: Vector2 = e.pos + off2
+					var p3 := land + Vector2(-60, -220) * (1 - kk)
+					draw_line(p3, p3 + Vector2(-10, -36), Color(main, fade), 3)
+					draw_line(p3, p3 + Vector2(-4, -14), Color(core, fade), 2)
+			"aura":
+				var c3 = _pos(e.id)
+				var pc: Vector2 = c3 if c3 != null else e.pos
+				var a3 := fade
+				draw_arc(pc + Vector2(0, -48), 46 + sin(e.t * 12) * 3, 0, TAU, 32, Color(main, a3), 6)
+				draw_circle(pc + Vector2(0, -48), 46, Color(main, 0.12 * a3))
+				for i in 6:
+					var ang3: float = e.t * 3 + i * TAU / 6
+					draw_circle(pc + Vector2(cos(ang3) * 40, -48 + sin(ang3) * 16), 4, Color(core, a3))
+			"leaves":
+				var c4 = _pos(e.id)
+				var pc2: Vector2 = c4 if c4 != null else e.pos
+				var rng5 := RandomNumberGenerator.new()
+				rng5.seed = e.seed
+				draw_circle(pc2 + Vector2(0, -40), 50, Color(main, 0.15 * fade))
+				for i in 12:
+					var x := rng5.randf_range(-36, 36)
+					var spd := rng5.randf_range(60, 120)
+					var p4 := pc2 + Vector2(x + sin(e.t * 6 + i) * 6, -10 - e.t * spd)
+					draw_colored_polygon(PackedVector2Array([p4 + Vector2(-5, 0), p4 + Vector2(0, -8), p4 + Vector2(5, 0), p4 + Vector2(0, 5)]), Color(main, fade))
+					draw_circle(p4, 1.5, Color(core, fade))
+			"trail":
+				draw_line(e.pos + Vector2(0, -30), e.to + Vector2(0, -30), Color(edge, fade * 0.6), 22)
+				draw_line(e.pos + Vector2(0, -30), e.to + Vector2(0, -30), Color(main, fade), 10)
+			"pillar":
+				var a4 := fade if k > 0.5 else 1.0
+				var hgt: float = 260.0 * min(1.0, k * 3)
+				draw_rect(Rect2(e.pos.x - 34, e.pos.y - hgt, 68, hgt), Color(edge, 0.3 * a4))
+				draw_rect(Rect2(e.pos.x - 20, e.pos.y - hgt, 40, hgt), Color(main, 0.5 * a4))
+				draw_rect(Rect2(e.pos.x - 7, e.pos.y - hgt, 14, hgt), Color(core, 0.8 * a4))
+				draw_arc(e.pos, 40 + 60 * k, 0, TAU, 32, Color(main, a4), 4)
+
+
+func _draw_texts() -> void:
+	for e in fx:
+		if e.type != "text" or e.t < 0:
+			continue
+		var k: float = clamp(e.t / e.life, 0.0, 1.0)
+		var pop: float = 1.0 + 0.4 * max(0.0, 1.0 - k * 6)
+		var p: Vector2 = e.pos + Vector2(0, -50 * k)
+		var a := 1.0 if k < 0.6 else (1.0 - k) / 0.4
+		var sz := int(e.sz * pop)
+		var w := 200.0
+		texts.draw_string_outline(G.font, p - Vector2(w / 2, 0), e.s, HORIZONTAL_ALIGNMENT_CENTER, w, sz, 5, Color(Pal.OUTLINE, a))
+		texts.draw_string(G.font, p - Vector2(w / 2, 0), e.s, HORIZONTAL_ALIGNMENT_CENTER, w, sz, Color(e.c, a))

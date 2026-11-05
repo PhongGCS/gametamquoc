@@ -1,0 +1,7 @@
+**/.godot
+**/target
+server/data
+client/build
+art
+docs
+!docker/cache

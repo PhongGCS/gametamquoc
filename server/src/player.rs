@@ -1,0 +1,248 @@
+//! Player persistent save data, runtime state and stat computation.
+
+use std::sync::atomic::{AtomicU64, Ordering};
+use crate::data::{class_base, Data, St, ENH_PCT, EQUIP_SLOTS, GUILD_BUFF_PCT};
+use crate::Tx;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, HashMap};
+
+pub const BAG_SIZE: usize = 30;
+pub const STORAGE_SIZE: usize = 40;
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Stack {
+    pub item: String,
+    pub qty: u32,
+    #[serde(default)]
+    pub plus: u32,
+}
+
+impl Stack {
+    pub fn new(item: &str, qty: u32) -> Stack {
+        Stack { item: item.into(), qty, plus: 0 }
+    }
+    pub fn to_json(&self) -> Value {
+        json!({"item": self.item, "qty": self.qty, "plus": self.plus})
+    }
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+pub struct QuestProg {
+    pub id: String,
+    pub prog: u32,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct PlayerSave {
+    pub name: String,
+    pub pass: String,
+    pub cls: String,
+    /// "nam" | "nu" — cosmetic only.
+    pub gender: String,
+    pub lv: u32,
+    pub exp: u64,
+    pub gold: u64,
+    pub hp: f32,
+    pub mp: f32,
+    pub x: f32,
+    pub y: f32,
+    pub bag: Vec<Option<Stack>>,
+    pub equip: BTreeMap<String, Stack>,
+    pub storage: Vec<Option<Stack>>,
+    pub skills: BTreeMap<String, u32>,
+    pub sp: u32,
+    pub quests_active: Vec<QuestProg>,
+    pub quests_done: Vec<String>,
+}
+
+impl PlayerSave {
+    pub fn normalize(&mut self, data: &Data) {
+        self.bag.resize(BAG_SIZE, None);
+        self.storage.resize(STORAGE_SIZE, None);
+        if self.lv == 0 {
+            self.lv = 1;
+        }
+        if self.gender != "nu" {
+            self.gender = "nam".into();
+        }
+        // Make sure all class skills exist in the map.
+        for id in &data.skill_order {
+            let s = &data.skills[id];
+            if s.cls == self.cls {
+                let e = self.skills.entry(id.clone()).or_insert(0);
+                if s.basic && *e == 0 {
+                    *e = 1;
+                }
+            }
+        }
+        self.skills.retain(|k, _| data.skills.get(k).map(|s| s.cls == self.cls).unwrap_or(false));
+        // drop unknown items
+        for s in self.bag.iter_mut().chain(self.storage.iter_mut()) {
+            if let Some(st) = s {
+                if !data.items.contains_key(&st.item) || st.qty == 0 {
+                    *s = None;
+                }
+            }
+        }
+        self.equip.retain(|_, st| data.items.contains_key(&st.item));
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct Buff {
+    pub skill: String,
+    pub until: u64,
+    pub def_pct: f32,
+    pub atk_pct: f32,
+    pub crit: f32,
+}
+
+#[derive(Clone, Debug)]
+pub struct Gathering {
+    pub node: u32,
+    pub end: u64,
+    pub total: u64,
+}
+
+/// Total bytes queued to clients (perf stats).
+pub static BYTES_OUT: AtomicU64 = AtomicU64::new(0);
+
+pub struct Player {
+    pub eid: u32,
+    #[allow(dead_code)]
+    pub conn: u64,
+    pub tx: Tx,
+    pub s: PlayerSave,
+    pub st: St,
+    /// Extra % run speed from the mount while riding (NOT included in `st.spd`).
+    pub mount_spd: f32,
+    pub input: (f32, f32),
+    pub cds: HashMap<String, u64>,
+    pub buffs: Vec<Buff>,
+    pub combat_until: u64,
+    pub riding: bool,
+    pub dead: bool,
+    pub gathering: Option<Gathering>,
+    pub anim: &'static str,
+    pub anim_until: u64,
+    pub facing: i32,
+    pub dir: &'static str,
+    pub moving: bool,
+    pub dirty: bool,
+    pub guild: Option<String>,
+    pub guild_lv: u32,
+    /// Channel index (World.chans).
+    pub ch: usize,
+    /// Entities this client knows: eid -> (static hash, dynamic hash) last sent.
+    pub known: HashMap<u32, (u64, u64)>,
+    /// Only light `me` fields changed (hp/mp/exp/cds...) → partial `me`.
+    pub dirty_lite: bool,
+    pub last_chat: u64,
+    pub snap_n: u32,
+}
+
+impl Player {
+    pub fn new(eid: u32, conn: u64, tx: Tx, s: PlayerSave) -> Player {
+        Player {
+            eid,
+            conn,
+            tx,
+            s,
+            st: St::default(),
+            mount_spd: 0.0,
+            input: (0.0, 0.0),
+            cds: HashMap::new(),
+            buffs: vec![],
+            combat_until: 0,
+            riding: false,
+            dead: false,
+            gathering: None,
+            anim: "idle",
+            anim_until: 0,
+            facing: 1,
+            dir: "down",
+            moving: false,
+            dirty: true,
+            guild: None,
+            guild_lv: 0,
+            ch: 0,
+            known: HashMap::new(),
+            dirty_lite: false,
+            last_chat: 0,
+            snap_n: 0,
+        }
+    }
+
+    pub fn send(&self, v: &Value) {
+        self.send_str(v.to_string());
+    }
+
+    pub fn send_str(&self, s: String) {
+        BYTES_OUT.fetch_add(s.len() as u64, Ordering::Relaxed);
+        let _ = self.tx.send(s);
+    }
+
+    pub fn toast(&self, msg: &str, kind: &str) {
+        self.send(&json!({"t": "toast", "msg": msg, "kind": kind}));
+    }
+
+    pub fn recalc(&mut self, data: &Data) {
+        let mut st = class_base(&self.s.cls, self.s.lv);
+        let mut mount_spd = 0.0;
+        for slot in EQUIP_SLOTS {
+            if let Some(stack) = self.s.equip.get(slot) {
+                if let Some(def) = data.items.get(&stack.item) {
+                    let k = 1.0 + ENH_PCT / 100.0 * stack.plus as f32;
+                    let mut is = def.stats;
+                    if slot == "mount" {
+                        mount_spd = if self.riding { is.spd } else { 0.0 };
+                        is.spd = 0.0;
+                    }
+                    st.add(&is, k);
+                }
+            }
+        }
+        let g = GUILD_BUFF_PCT / 100.0 * self.guild_lv as f32;
+        let mut atk_pct = g;
+        let mut def_pct = g;
+        for b in &self.buffs {
+            atk_pct += b.atk_pct / 100.0;
+            def_pct += b.def_pct / 100.0;
+            st.crit += b.crit;
+        }
+        st.atk *= 1.0 + atk_pct;
+        st.def *= 1.0 + def_pct;
+        self.st = st;
+        self.mount_spd = mount_spd;
+        self.s.hp = self.s.hp.min(self.st.hp);
+        self.s.mp = self.s.mp.min(self.st.mp);
+        self.dirty = true;
+    }
+
+    pub fn power(&self) -> u64 {
+        let sk: u32 = self.s.skills.values().sum();
+        let st = &self.st;
+        (st.atk * 2.0 + st.def * 2.0 + st.hp / 5.0 + st.mp / 10.0 + st.crit * 20.0 + sk as f32 * 30.0).round() as u64
+    }
+
+    pub fn in_combat(&self, now: u64) -> bool {
+        now < self.combat_until
+    }
+
+    /// Current animation name for snapshots.
+    pub fn anim_now(&self, now: u64) -> &'static str {
+        if self.dead {
+            "dead"
+        } else if now < self.anim_until {
+            self.anim
+        } else if self.gathering.is_some() {
+            "gather"
+        } else if self.moving {
+            "walk"
+        } else {
+            "idle"
+        }
+    }
+}

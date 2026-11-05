@@ -1,0 +1,69 @@
+extends Control
+## Ô vật phẩm: viền theo độ hiếm, icon (nếu có `icon_<id>.png`) hoặc chữ viết tắt, số lượng, +cường hóa.
+
+signal pressed
+
+var stack = null  # {item, qty, plus} | null
+var selected := false
+var caption := ""  # chữ mờ khi ô trống (vd "Vũ khí")
+
+
+func _init(st = null, cap := "") -> void:
+	stack = st
+	caption = cap
+	custom_minimum_size = Vector2(72, 72)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+
+
+func set_stack(st) -> void:
+	stack = st
+	queue_redraw()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		pressed.emit()
+		accept_event()
+
+
+static func abbrev(n: String) -> String:
+	var parts := n.split(" ", false)
+	var s := ""
+	for p in parts:
+		s += p.substr(0, 1)
+		if s.length() >= 3:
+			break
+	return s.to_upper()
+
+
+func _draw() -> void:
+	var r := Rect2(Vector2.ZERO, size)
+	draw_rect(r, Pal.OUTLINE)
+	draw_rect(r.grow(-2), Color(Pal.UI_WOOD, 0.9))
+	if not (stack is Dictionary):
+		if caption != "":
+			draw_string(G.font, Vector2(0, size.y / 2 + 6), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 13, Pal.UI_LOCKED)
+		if selected:
+			draw_rect(r.grow(-1), Pal.UI_TITLE, false, 3)
+		return
+	var id := str(stack.get("item", ""))
+	var rc := G.item_color(id)
+	var tex := SpriteSheets.icon(id)
+	if tex != null:
+		draw_texture_rect(tex, r.grow(-6), false)
+	else:
+		draw_rect(r.grow(-7), Color(rc, 0.22))
+		var ab := abbrev(G.item_name(id))
+		draw_string_outline(G.font, Vector2(0, size.y / 2 + 8), ab, HORIZONTAL_ALIGNMENT_CENTER, size.x, 22, 4, Pal.OUTLINE)
+		draw_string(G.font, Vector2(0, size.y / 2 + 8), ab, HORIZONTAL_ALIGNMENT_CENTER, size.x, 22, rc)
+	draw_rect(r.grow(-3), rc, false, 2)
+	var plus := int(stack.get("plus", 0))
+	if plus > 0:
+		draw_string_outline(G.font, Vector2(5, 18), "+%d" % plus, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Pal.OUTLINE)
+		draw_string(G.font, Vector2(5, 18), "+%d" % plus, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Pal.UI_TITLE)
+	var q := int(stack.get("qty", 1))
+	if q > 1:
+		draw_string_outline(G.font, Vector2(0, size.y - 6), str(q), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 6, 15, 3, Pal.OUTLINE)
+		draw_string(G.font, Vector2(0, size.y - 6), str(q), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 6, 15, Pal.UI_TEXT)
+	if selected:
+		draw_rect(r.grow(-1), Pal.UI_TITLE, false, 3)

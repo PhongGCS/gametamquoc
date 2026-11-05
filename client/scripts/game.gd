@@ -1,0 +1,503 @@
+extends Node
+## Trạng thái game dùng chung (autoload "G").
+
+signal me_changed
+signal market_changed
+signal guild_changed
+signal chat_received(msg: Dictionary)
+signal toast(msg: String, kind: String)
+signal npc_opened(npc_id: String)
+
+const EQUIP_SLOTS := ["weapon", "armor", "helmet", "boots", "ring", "mount"]
+const EQUIP_NAMES := {"weapon": "Vũ khí", "armor": "Giáp", "helmet": "Mũ", "boots": "Giày", "ring": "Nhẫn", "mount": "Thú cưỡi"}
+const KIND_NAMES := {"weapon": "Vũ khí", "armor": "Giáp", "helmet": "Mũ", "boots": "Giày", "ring": "Nhẫn",
+	"mount": "Thú cưỡi", "material": "Nguyên liệu", "consumable": "Tiêu hao", "quest": "Nhiệm vụ"}
+const STAT_NAMES := {"atk": "Công", "def": "Thủ", "hp": "Máu", "mp": "Nội lực", "crit": "Chí mạng %", "spd": "Tốc chạy %"}
+const CLASS_COLORS := {"chien": Pal.CHIEN[0], "muu": Pal.MUU[0], "cung": Pal.CUNG[0]}
+
+# Bảng màu UI (alias tới Pal — STYLE_GUIDE §6)
+const C_BG := Pal.UI_PANEL
+const C_BG2 := Pal.UI_WOOD
+const C_BORDER := Pal.UI_GOLD
+const C_GOLD := Pal.UI_TITLE
+const C_TEXT := Pal.UI_TEXT
+const C_DIM := Pal.UI_TEXT_DIM
+const C_RED := Pal.UI_BAD
+const C_GREEN := Pal.UI_GOOD
+const C_BLUE := Pal.UI_INFO
+
+var defs: Dictionary = {}
+var map: Dictionary = {}
+var my_id: int = -1
+var me: Dictionary = {}
+var me_time: int = 0  # ticks_msec khi nhận `me` (để tính cooldown/gathering cục bộ)
+var cd_end: Dictionary = {}  # skill_id -> ticks_msec kết thúc hồi chiêu
+var chat_log: Array = []
+var market: Dictionary = {"listings": [], "mine": []}
+var guild_info = null
+var guild_list: Array = []
+
+var world = null  # world.gd
+var hud = null  # hud.gd
+
+var font: Font
+var title_font: Font
+var theme: Theme
+
+
+func _ready() -> void:
+	# STYLE_GUIDE §8: font nhúng sẵn (bản Web không có font hệ thống) — Be Vietnam Pro, giấy phép OFL.
+	font = load("res://assets/fonts/BeVietnamPro-Regular.ttf")
+	title_font = load("res://assets/fonts/BeVietnamPro-Bold.ttf")
+	theme = _make_theme()
+	Net.message.connect(_on_message)
+
+
+func reset() -> void:
+	defs = {}
+	map = {}
+	my_id = -1
+	me = {}
+	cd_end = {}
+	chat_log = []
+	market = {"listings": [], "mine": []}
+	guild_info = null
+	guild_list = []
+
+
+func _on_message(t: String, d: Dictionary) -> void:
+	match t:
+		"welcome":
+			defs = d.get("defs", {}) if d.get("defs") is Dictionary else {}
+			map = d.get("map", {}) if d.get("map") is Dictionary else {}
+			my_id = int(d.get("id", -1))
+		"me":
+			me = d
+			me_time = Time.get_ticks_msec()
+			var cds = d.get("cds", {})
+			cd_end.clear()
+			if cds is Dictionary:
+				for k in cds:
+					var ms := int(cds[k])
+					if ms > 0:
+						cd_end[k] = me_time + ms
+					else:
+						cd_end.erase(k)
+			me_changed.emit()
+		"toast":
+			toast.emit(str(d.get("msg", "")), str(d.get("kind", "info")))
+		"loot":
+			var parts: Array = []
+			var items = d.get("items", [])
+			if items is Array:
+				for it in items:
+					if it is Array and it.size() >= 2:
+						parts.append("%s x%d" % [item_name(str(it[0])), int(it[1])])
+			var g := int(d.get("gold", 0))
+			if g > 0:
+				parts.append("%d vàng" % g)
+			if parts.size() > 0:
+				toast.emit("Nhận: " + ", ".join(parts), "good")
+		"market":
+			market = {"listings": _arr(d.get("listings")), "mine": _arr(d.get("mine"))}
+			market_changed.emit()
+		"guild_info":
+			guild_info = d.get("info", d) if d.has("info") else d
+			# Server có thể gửi {t:"guild_info", info:null} hoặc {t:"guild_info", name:...}
+			if guild_info is Dictionary and not guild_info.has("name"):
+				guild_info = null
+			guild_changed.emit()
+		"guild_list":
+			var l = d.get("list", d.get("guilds", []))
+			guild_list = l if l is Array else []
+			guild_changed.emit()
+		"chat":
+			chat_log.append(d)
+			if chat_log.size() > 50:
+				chat_log.pop_front()
+			chat_received.emit(d)
+		"npc_open":
+			npc_opened.emit(str(d.get("npc", "")))
+
+
+func _arr(v) -> Array:
+	return v if v is Array else []
+
+
+# ---------------- Helpers dữ liệu ----------------
+
+func item_def(id) -> Dictionary:
+	var items = defs.get("items", {})
+	if items is Dictionary and items.has(str(id)):
+		return items[str(id)]
+	return {}
+
+
+func item_name(id) -> String:
+	var d := item_def(id)
+	return str(d.get("name", str(id)))
+
+
+func item_color(id) -> Color:
+	return Pal.rarity_of(item_def(id).get("color", null))
+
+
+func stack_label(st) -> String:
+	if not (st is Dictionary):
+		return ""
+	var s := item_name(st.get("item", ""))
+	var plus := int(st.get("plus", 0))
+	if plus > 0:
+		s += " +%d" % plus
+	var q := int(st.get("qty", 1))
+	if q > 1:
+		s += " x%d" % q
+	return s
+
+
+func is_equip_kind(kind: String) -> bool:
+	return kind in EQUIP_SLOTS
+
+
+func skill_def(id) -> Dictionary:
+	var sk = defs.get("skills", {})
+	if sk is Dictionary and sk.has(str(id)):
+		return sk[str(id)]
+	return {}
+
+
+## Kỹ năng của hệ, kỹ năng thường đứng đầu, còn lại theo cấp mở.
+func class_skills(cls: String) -> Array:
+	var out: Array = []
+	var sk = defs.get("skills", {})
+	if not (sk is Dictionary):
+		return out
+	for id in sk:
+		if str(sk[id].get("cls", "")) == cls:
+			out.append(id)
+	out.sort_custom(func(a, b):
+		var da: Dictionary = sk[a]
+		var db: Dictionary = sk[b]
+		var ba := 0 if da.get("basic", false) else 1
+		var bb := 0 if db.get("basic", false) else 1
+		if ba != bb:
+			return ba < bb
+		return int(da.get("unlock", 0)) < int(db.get("unlock", 0)))
+	return out
+
+
+func basic_skill() -> String:
+	for id in class_skills(str(me.get("cls", ""))):
+		if skill_def(id).get("basic", false):
+			return id
+	return ""
+
+
+func skill_lv(id) -> int:
+	var s = me.get("skills", {})
+	if s is Dictionary:
+		return int(s.get(str(id), 0))
+	return 0
+
+
+func cd_remaining(id) -> int:
+	if not cd_end.has(id):
+		return 0
+	return max(0, int(cd_end[id]) - Time.get_ticks_msec())
+
+
+func monster_def(id) -> Dictionary:
+	var m = defs.get("monsters", {})
+	if m is Dictionary and m.has(str(id)):
+		return m[str(id)]
+	return {}
+
+
+func npcs() -> Array:
+	var n = defs.get("npcs", [])
+	return n if n is Array else []
+
+
+func npc_def(id) -> Dictionary:
+	for n in npcs():
+		if str(n.get("id", "")) == str(id):
+			return n
+	return {}
+
+
+func quest_def(id) -> Dictionary:
+	var q = defs.get("quests", {})
+	if q is Dictionary and q.has(str(id)):
+		return q[str(id)]
+	return {}
+
+
+func active_quests() -> Array:
+	var q = me.get("quests", {})
+	if q is Dictionary and q.get("active") is Array:
+		return q["active"]
+	return []
+
+
+func done_quests() -> Array:
+	var q = me.get("quests", {})
+	if q is Dictionary and q.get("done") is Array:
+		return q["done"]
+	return []
+
+
+func active_entry(qid) -> Dictionary:
+	for a in active_quests():
+		if a is Dictionary and str(a.get("id", "")) == str(qid):
+			return a
+	return {}
+
+
+## Nhiệm vụ có thể nhận ở NPC này.
+func available_quests(npc_id: String) -> Array:
+	var out: Array = []
+	var qs = defs.get("quests", {})
+	if not (qs is Dictionary):
+		return out
+	var done := done_quests()
+	var lv := int(me.get("lv", 1))
+	for qid in qs:
+		var q: Dictionary = qs[qid]
+		if str(q.get("npc", "")) != npc_id:
+			continue
+		if not active_entry(qid).is_empty():
+			continue
+		if done.has(qid) and not q.get("repeat", false):
+			continue
+		if lv < int(q.get("lv", 1)):
+			continue
+		var prev = q.get("prev", null)
+		if prev is String and prev != "" and not done.has(prev):
+			continue
+		out.append(qid)
+	out.sort()
+	return out
+
+
+## Nhiệm vụ đang làm có thể trả ở NPC này (NPC giao, hoặc NPC đích của nhiệm vụ "talk").
+func turnin_quests(npc_id: String, only_done := true) -> Array:
+	var out: Array = []
+	for a in active_quests():
+		if not (a is Dictionary):
+			continue
+		var qid := str(a.get("id", ""))
+		var q := quest_def(qid)
+		var at_npc: bool = str(q.get("npc", "")) == npc_id or (str(q.get("kind", "")) == "talk" and str(q.get("target", "")) == npc_id)
+		if at_npc and (a.get("done", false) or not only_done):
+			out.append(qid)
+	return out
+
+
+func quest_progress_text(qid) -> String:
+	var q := quest_def(qid)
+	var a := active_entry(qid)
+	var cnt := int(q.get("count", 1))
+	var prog := int(a.get("prog", 0))
+	var target := str(q.get("target", ""))
+	var tname := target
+	match str(q.get("kind", "")):
+		"kill":
+			tname = str(monster_def(target).get("name", target))
+			return "Diệt %s: %d/%d" % [tname, prog, cnt]
+		"talk":
+			tname = str(npc_def(target).get("name", target))
+			return "Nói chuyện với %s" % tname + (" ✔" if a.get("done", false) else "")
+		"gather":
+			return "Khai thác %s: %d/%d" % [item_name(target), prog, cnt]
+		"craft":
+			return "Đúc %s: %d/%d" % [item_name(target), prog, cnt]
+		"collect":
+			return "Thu thập %s: %d/%d" % [item_name(target), count_item(target), cnt]
+	return "%d/%d" % [prog, cnt]
+
+
+func quest_goal_text(q: Dictionary) -> String:
+	var target := str(q.get("target", ""))
+	var cnt := int(q.get("count", 1))
+	match str(q.get("kind", "")):
+		"kill":
+			return "Diệt %d %s" % [cnt, str(monster_def(target).get("name", target))]
+		"talk":
+			return "Nói chuyện với %s" % str(npc_def(target).get("name", target))
+		"gather":
+			return "Khai thác %d %s" % [cnt, item_name(target)]
+		"craft":
+			return "Đúc %d %s" % [cnt, item_name(target)]
+		"collect":
+			return "Thu thập %d %s" % [cnt, item_name(target)]
+	return ""
+
+
+func reward_text(q: Dictionary) -> String:
+	var r = q.get("rewards", {})
+	if not (r is Dictionary):
+		return ""
+	var parts: Array = []
+	if int(r.get("exp", 0)) > 0:
+		parts.append("%d EXP" % int(r.get("exp", 0)))
+	if int(r.get("gold", 0)) > 0:
+		parts.append("%d vàng" % int(r.get("gold", 0)))
+	var items = r.get("items", [])
+	if items is Array:
+		for it in items:
+			if it is Array and it.size() >= 2:
+				parts.append("%s x%d" % [item_name(it[0]), int(it[1])])
+	return ", ".join(parts)
+
+
+func bag() -> Array:
+	var b = me.get("bag", [])
+	return b if b is Array else []
+
+
+func count_item(id) -> int:
+	var n := 0
+	for st in bag():
+		if st is Dictionary and str(st.get("item", "")) == str(id):
+			n += int(st.get("qty", 1))
+	return n
+
+
+func equip() -> Dictionary:
+	var e = me.get("equip", {})
+	return e if e is Dictionary else {}
+
+
+func stats() -> Dictionary:
+	var s = me.get("stats", {})
+	return s if s is Dictionary else {}
+
+
+func item_detail_text(st) -> String:
+	if not (st is Dictionary):
+		return ""
+	var id = st.get("item", "")
+	var d := item_def(id)
+	var plus := int(st.get("plus", 0))
+	var lines: Array = []
+	lines.append("[b][color=#%s]%s%s[/color][/b]" % [item_color(id).to_html(false), item_name(id), (" +%d" % plus) if plus > 0 else ""])
+	var kind := str(d.get("kind", ""))
+	var meta := str(KIND_NAMES.get(kind, kind))
+	if d.get("cls") is String and d.get("cls") != "":
+		var cdef = defs.get("classes", {}).get(d["cls"], {})
+		meta += " · " + str(cdef.get("name", d["cls"]))
+	if int(d.get("lv", 1)) > 1:
+		meta += " · Cấp %d" % int(d.get("lv", 1))
+	lines.append("[color=#B9A27E]%s[/color]" % meta)
+	var stt = d.get("stats", {})
+	var pct := float(defs.get("enhance", {}).get("pct_per_plus", 8))
+	if stt is Dictionary:
+		for k in STAT_NAMES:
+			var v := float(stt.get(k, 0))
+			if v != 0:
+				var bonus := int(round(v * pct * plus / 100.0))
+				var s := "%s +%d" % [STAT_NAMES[k], int(v)]
+				if bonus > 0:
+					s += " [color=#5FC95F](+%d)[/color]" % bonus
+				lines.append(s)
+	if int(d.get("heal_hp", 0)) > 0:
+		lines.append("Hồi %d máu" % int(d.get("heal_hp", 0)))
+	if float(d.get("heal_pct", 0)) > 0:
+		lines.append("Hồi %d%% máu và nội lực" % int(d.get("heal_pct", 0)))
+	if int(d.get("heal_mp", 0)) > 0:
+		lines.append("Hồi %d nội lực" % int(d.get("heal_mp", 0)))
+	if str(d.get("desc", "")) != "":
+		lines.append("[i]%s[/i]" % str(d.get("desc", "")))
+	if int(d.get("price", 0)) > 0:
+		lines.append("[color=#FFD34D]Giá: %d · Bán lại: %d[/color]" % [int(d.get("price", 0)), int(d.get("price", 0)) / 4])
+	return "\n".join(lines)
+
+
+func near_npc(npc_id: String, dist := 170.0) -> bool:
+	if world == null:
+		return false
+	var n := npc_def(npc_id)
+	if n.is_empty():
+		return false
+	return world.my_pos().distance_to(Vector2(float(n.get("x", 0)), float(n.get("y", 0)))) <= dist
+
+
+func i(v) -> int:
+	return int(v)
+
+
+# ---------------- Theme ----------------
+
+func _sb(bg: Color, border: Color, bw := 2, radius := 8, pad := 8) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = border
+	s.set_border_width_all(bw)
+	s.set_corner_radius_all(radius)
+	s.content_margin_left = pad + 2
+	s.content_margin_right = pad + 2
+	s.content_margin_top = pad
+	s.content_margin_bottom = pad
+	return s
+
+
+func _make_theme() -> Theme:
+	var t := Theme.new()
+	t.default_font = font
+	t.default_font_size = 20
+	var wood := Pal.UI_WOOD
+	var wood_l := Pal.UI_WOOD_LIGHT
+	t.set_stylebox("normal", "Button", _sb(wood, Pal.UI_GOLD, 2, 8, 6))
+	t.set_stylebox("hover", "Button", _sb(wood_l, Pal.UI_GOLD, 2, 8, 6))
+	t.set_stylebox("pressed", "Button", _sb(Pal.shade(wood), Pal.UI_TITLE, 3, 8, 6))
+	t.set_stylebox("disabled", "Button", _sb(Pal.shade(Pal.UI_LOCKED), Pal.UI_LOCKED, 2, 8, 6))
+	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	t.set_color("font_color", "Button", Pal.UI_TEXT)
+	t.set_color("font_hover_color", "Button", Pal.UI_TITLE)
+	t.set_color("font_pressed_color", "Button", Pal.UI_TITLE)
+	t.set_color("font_disabled_color", "Button", Pal.UI_LOCKED)
+	t.set_color("font_outline_color", "Button", Pal.OUTLINE)
+	t.set_constant("outline_size", "Button", 3)
+	t.set_stylebox("panel", "Panel", _sb(Pal.UI_PANEL, Pal.UI_GOLD, 3, 12))
+	t.set_stylebox("panel", "PanelContainer", _sb(Pal.UI_PANEL, Pal.UI_GOLD, 3, 12, 12))
+	t.set_stylebox("normal", "LineEdit", _sb(Pal.UI_PAPER, Pal.UI_WOOD, 2, 6, 6))
+	t.set_stylebox("focus", "LineEdit", _sb(Pal.UI_PAPER, Pal.UI_GOLD, 2, 6, 6))
+	t.set_color("font_color", "LineEdit", Pal.UI_INK)
+	t.set_color("caret_color", "LineEdit", Pal.UI_INK)
+	t.set_color("font_placeholder_color", "LineEdit", Pal.shade(Pal.UI_PAPER))
+	t.set_color("font_color", "Label", Pal.UI_TEXT)
+	t.set_color("default_color", "RichTextLabel", Pal.UI_TEXT)
+	t.set_font("normal_font", "RichTextLabel", font)
+	t.set_font("bold_font", "RichTextLabel", title_font)
+	t.set_font("italics_font", "RichTextLabel", font)
+	t.set_font_size("normal_font_size", "RichTextLabel", 18)
+	t.set_font_size("bold_font_size", "RichTextLabel", 19)
+	t.set_font_size("italics_font_size", "RichTextLabel", 17)
+	t.set_stylebox("panel", "TabContainer", _sb(Pal.UI_PANEL, wood, 2, 8))
+	t.set_stylebox("tab_selected", "TabContainer", _sb(wood_l, Pal.UI_GOLD, 2, 6, 6))
+	t.set_stylebox("tab_unselected", "TabContainer", _sb(wood, Pal.shade(wood), 2, 6, 6))
+	t.set_stylebox("tab_hovered", "TabContainer", _sb(wood_l, Pal.UI_GOLD, 2, 6, 6))
+	t.set_color("font_selected_color", "TabContainer", Pal.UI_TITLE)
+	t.set_color("font_unselected_color", "TabContainer", Pal.UI_TEXT)
+	t.set_color("font_hovered_color", "TabContainer", Pal.UI_TITLE)
+	t.set_font_size("font_size", "TabContainer", 20)
+	t.set_stylebox("normal", "OptionButton", _sb(wood, Pal.UI_GOLD, 2, 8, 6))
+	t.set_stylebox("hover", "OptionButton", _sb(wood_l, Pal.UI_GOLD, 2, 8, 6))
+	t.set_stylebox("pressed", "OptionButton", _sb(Pal.shade(wood), Pal.UI_TITLE, 2, 8, 6))
+	t.set_stylebox("focus", "OptionButton", StyleBoxEmpty.new())
+	t.set_color("font_color", "OptionButton", Pal.UI_TEXT)
+	t.set_stylebox("panel", "PopupMenu", _sb(Pal.UI_PANEL_SOLID, Pal.UI_GOLD, 2, 6))
+	t.set_color("font_color", "PopupMenu", Pal.UI_TEXT)
+	t.set_color("font_hover_color", "PopupMenu", Pal.UI_TITLE)
+	t.set_stylebox("background", "ProgressBar", _sb(Pal.UI_PANEL_SOLID, Pal.OUTLINE, 1, 4, 0))
+	t.set_stylebox("fill", "ProgressBar", _sb(Pal.UI_HP, Color(0, 0, 0, 0), 0, 4, 0))
+	t.set_constant("separation", "VBoxContainer", 8)
+	t.set_constant("separation", "HBoxContainer", 8)
+	t.set_constant("h_separation", "GridContainer", 6)
+	t.set_constant("v_separation", "GridContainer", 6)
+	return t
+
+
+## Hộp giấy cổ (chữ mực) — dùng cho lời thoại NPC, chi tiết vật phẩm.
+func paper_box() -> StyleBoxFlat:
+	return _sb(Pal.UI_PAPER, Pal.UI_WOOD, 3, 8, 10)

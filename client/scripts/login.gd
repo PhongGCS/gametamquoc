@@ -1,0 +1,195 @@
+extends Control
+## Màn hình đăng nhập / tạo nhân vật.
+
+const CFG_PATH := "user://login.cfg"
+const CLASSES := [
+	["chien", "Mãnh Tướng", "Cận chiến, máu thủ cao, đánh lan"],
+	["muu", "Quân Sư", "Phép thuật đánh xa, đánh vùng, hồi máu"],
+	["cung", "Thần Xạ", "Bắn xa, chí mạng cao, sát thương lớn"],
+]
+
+var url_edit: LineEdit
+var name_edit: LineEdit
+var pass_edit: LineEdit
+var status: Label
+var go_btn: Button
+var cls_btns: Dictionary = {}
+var gender_btns: Dictionary = {}
+var cls := "chien"
+var gender := "nam"
+var _t := 0.0
+
+
+func _ready() -> void:
+	theme = G.theme
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var cfg := ConfigFile.new()
+	cfg.load(CFG_PATH)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(620, 0)
+	center.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	panel.add_child(v)
+
+	var title := Label.new()
+	title.text = "ANH HÙNG TAM QUỐC"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 40)
+	title.add_theme_color_override("font_color", G.C_GOLD)
+	title.add_theme_font_override("font", G.title_font)
+	title.add_theme_color_override("font_outline_color", Pal.CHIEN[0])
+	title.add_theme_constant_override("outline_size", 8)
+	v.add_child(title)
+	var sub := Label.new()
+	sub.text = "Năm 184 — Loạn Khăn Vàng, Trác Quận"
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_color_override("font_color", G.C_DIM)
+	v.add_child(sub)
+
+	url_edit = _field(v, "Máy chủ", str(cfg.get_value("login", "url", Net.default_url())))
+	name_edit = _field(v, "Tên nhân vật", str(cfg.get_value("login", "name", "")))
+	pass_edit = _field(v, "Mật khẩu", "")
+	pass_edit.secret = true
+	cls = str(cfg.get_value("login", "cls", "chien"))
+
+	var cl := Label.new()
+	cl.text = "Chọn hệ (chỉ dùng khi tạo nhân vật mới):"
+	cl.add_theme_color_override("font_color", G.C_DIM)
+	v.add_child(cl)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	v.add_child(h)
+	for c in CLASSES:
+		var b := Button.new()
+		b.toggle_mode = true
+		b.text = "%s\n%s" % [c[1], c[2]]
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2(190, 96)
+		b.add_theme_font_size_override("font_size", 17)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(_pick.bind(c[0]))
+		h.add_child(b)
+		cls_btns[c[0]] = b
+	_pick(cls)
+	var gh := HBoxContainer.new()
+	gh.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(gh)
+	var gl := Label.new()
+	gl.text = "Giới tính:"
+	gh.add_child(gl)
+	for g in [["nam", "Nam"], ["nu", "Nữ"]]:
+		var gb := Button.new()
+		gb.toggle_mode = true
+		gb.text = g[1]
+		gb.custom_minimum_size = Vector2(130, 52)
+		gb.pressed.connect(_pick_gender.bind(g[0]))
+		gh.add_child(gb)
+		gender_btns[g[0]] = gb
+	gender = str(cfg.get_value("login", "gender", "nam"))
+	_pick_gender(gender)
+
+	go_btn = Button.new()
+	go_btn.text = "VÀO GAME"
+	go_btn.custom_minimum_size = Vector2(0, 64)
+	go_btn.add_theme_font_size_override("font_size", 26)
+	go_btn.pressed.connect(_go)
+	v.add_child(go_btn)
+	status = Label.new()
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.add_theme_color_override("font_color", G.C_RED)
+	v.add_child(status)
+	pass_edit.text_submitted.connect(func(_s): _go())
+
+
+func _field(parent: Control, label: String, value: String) -> LineEdit:
+	var h := HBoxContainer.new()
+	parent.add_child(h)
+	var l := Label.new()
+	l.text = label
+	l.custom_minimum_size = Vector2(150, 0)
+	h.add_child(l)
+	var e := LineEdit.new()
+	e.text = value
+	e.custom_minimum_size = Vector2(0, 48)
+	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(e)
+	return e
+
+
+func _pick(c: String) -> void:
+	cls = c
+	for k in cls_btns:
+		cls_btns[k].button_pressed = (k == c)
+
+
+func _pick_gender(g: String) -> void:
+	gender = g
+	for k in gender_btns:
+		gender_btns[k].button_pressed = (k == g)
+
+
+func set_status(msg: String) -> void:
+	if status:
+		status.text = msg
+
+
+func set_busy(b: bool) -> void:
+	if go_btn:
+		go_btn.disabled = b
+		go_btn.text = "Đang kết nối..." if b else "VÀO GAME"
+
+
+func _go() -> void:
+	var n := name_edit.text.strip_edges()
+	if n.length() < 2:
+		set_status("Tên phải có ít nhất 2 ký tự")
+		return
+	if pass_edit.text.length() < 3:
+		set_status("Mật khẩu phải có ít nhất 3 ký tự")
+		return
+	var cfg := ConfigFile.new()
+	cfg.set_value("login", "url", url_edit.text.strip_edges())
+	cfg.set_value("login", "name", n)
+	cfg.set_value("login", "cls", cls)
+	cfg.set_value("login", "gender", gender)
+	cfg.save(CFG_PATH)
+	set_status("")
+	set_busy(true)
+	Net.connect_to(url_edit.text)
+	Net.send("login", {"name": n, "pass": pass_edit.text, "cls": cls, "gender": gender})
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	queue_redraw()
+
+
+func _draw() -> void:
+	# Nền: trời hoàng hôn + núi + cờ vàng phấp phới
+	var s := size
+	var steps := 24
+	for i in steps:
+		var c := Pal.UI_PANEL_SOLID.lerp(Pal.FX_FIRE[1], float(i) / steps * 0.8)
+		draw_rect(Rect2(0, s.y * i / steps, s.x, s.y / steps + 1), c)
+	var pts := PackedVector2Array([Vector2(0, s.y)])
+	for i in 13:
+		var x := s.x * i / 12.0
+		pts.append(Vector2(x, s.y * (0.62 + 0.1 * sin(i * 1.7) + 0.05 * cos(i * 3.1))))
+	pts.append(Vector2(s.x, s.y))
+	draw_colored_polygon(pts, Pal.OUTLINE)
+	for k in 5:
+		var bx := 80.0 + k * s.x / 5.0
+		var by := s.y * 0.7
+		draw_line(Vector2(bx, by), Vector2(bx, by - 120), Pal.UI_WOOD, 4)
+		var flag := PackedVector2Array()
+		for j in 7:
+			flag.append(Vector2(bx + j * 10, by - 120 + sin(_t * 4 + j * 0.8 + k) * 4))
+		for j in range(6, -1, -1):
+			flag.append(Vector2(bx + j * 10, by - 80 + sin(_t * 4 + j * 0.8 + k) * 4))
+		draw_colored_polygon(flag, Pal.KHAN_VANG[0])

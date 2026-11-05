@@ -1,0 +1,272 @@
+[
+ {
+  "scene": "hero_chien_nu_down.tscn",
+  "name": "hero_chien_nu_down",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "cast",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "gather",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "ride_idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "ride_walk",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.3429636533084809,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    -15.35
+   ],
+   "head": [
+    -0.34,
+    -49.64
+   ],
+   "arm_l": [
+    -14.06,
+    -40.64
+   ],
+   "arm_r": [
+    16.12,
+    -40.47
+   ],
+   "weapon": [
+    -18.69,
+    -25.21
+   ],
+   "tool": [
+    -18.69,
+    -25.21
+   ],
+   "leg_l": [
+    -6.34,
+    -15.35
+   ],
+   "leg_r": [
+    7.37,
+    -14.49
+   ]
+  }
+ },
+ {
+  "scene": "hero_chien_nu_up.tscn",
+  "name": "hero_chien_nu_up",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "cast",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "gather",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "ride_idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "ride_walk",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.3524904214559387,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    -14.72
+   ],
+   "head": [
+    0.18,
+    -51.29
+   ],
+   "arm_l": [
+    -20.09,
+    -41.59
+   ],
+   "arm_r": [
+    20.44,
+    -41.59
+   ],
+   "weapon": [
+    23.97,
+    -23.53
+   ],
+   "tool": [
+    23.97,
+    -23.53
+   ],
+   "leg_l": [
+    -9.96,
+    -14.72
+   ],
+   "leg_r": [
+    9.87,
+    -14.72
+   ]
+  }
+ },
+ {
+  "scene": "hero_chien_nu_side.tscn",
+  "name": "hero_chien_nu_side",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "cast",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "gather",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "ride_idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "ride_walk",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.34424695977549113,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    -0.52,
+    -15.49
+   ],
+   "head": [
+    0.77,
+    -49.49
+   ],
+   "arm_f": [
+    -9.12,
+    -41.31
+   ],
+   "arm_n": [
+    -6.97,
+    -41.31
+   ],
+   "weapon": [
+    -6.11,
+    -21.52
+   ],
+   "tool": [
+    -6.11,
+    -21.52
+   ],
+   "leg_b": [
+    -9.12,
+    -15.49
+   ],
+   "leg_f": [
+    7.66,
+    -15.49
+   ]
+  }
+ }
+]
