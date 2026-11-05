@@ -1,13 +1,17 @@
 extends Node2D
-## Cổng sang bản đồ khác ở mép map (`map.portals[]`): vùng sáng nhấp nháy + cổng gỗ hai cột + biển tên map đích.
-## Đi vào `rect` là server chuyển map. Có `assets/sprites/prop_portal.png` → vẽ ảnh đó (nhìn chính diện, pivot giữa
-## cạnh dưới, đặt ở mép trong vùng kích hoạt); không có thì vẽ procedural. Vẽ dưới lớp y-sort (nhân vật luôn đè lên cổng).
+## Cổng sang bản đồ khác gần mép map (`map.portals[]`): vùng sáng nhấp nháy + cổng gỗ hai cột + biển tên map đích.
+## Đi vào `rect` là server chuyển map. `rect` = mặt đất dưới khoảng trống của cổng: có `prop_portal.png` thì ảnh được
+## phóng cho khoảng trống giữa 2 cột rộng đúng `rect.w`, chân cổng ở mép dưới `rect` (cổng mép nào cũng nhìn chính diện);
+## không có ảnh thì vẽ procedural. Vẽ dưới lớp y-sort (nhân vật luôn đè lên cổng).
 
 var rect := Rect2()
 var label := ""
 var edge := "n"  # n | s | e | w — mép bản đồ chứa cổng
 var tex: Texture2D = null
+var map_h := 3600.0
 var _t := 0.0
+## Khoảng trống giữa 2 cột cổng / bề rộng phần có hình của `prop_portal` (đo trên ảnh: 150 / 360).
+const OPEN_FRAC := 0.415
 
 
 func setup(p: Dictionary, map_size: Vector2) -> void:
@@ -15,14 +19,15 @@ func setup(p: Dictionary, map_size: Vector2) -> void:
 	if a is Array and a.size() >= 4:
 		rect = Rect2(float(a[0]), float(a[1]), float(a[2]), float(a[3]))
 	label = str(p.get("label", p.get("to", "")))
-	if rect.position.y <= 1.0:
-		edge = "n"
-	elif rect.end.y >= map_size.y - 1.0:
-		edge = "s"
-	elif rect.position.x <= 1.0:
-		edge = "w"
-	else:
-		edge = "e"
+	map_h = map_size.y
+	# mép gần nhất (cổng đặt lùi vào trong map một đoạn)
+	var c := rect.get_center()
+	var dmin := c.y
+	edge = "n"
+	for e in [["s", map_size.y - c.y], ["w", c.x], ["e", map_size.x - c.x]]:
+		if float(e[1]) < dmin:
+			dmin = float(e[1])
+			edge = e[0]
 	tex = SpriteSheets.tex("prop_portal")
 
 
@@ -45,34 +50,33 @@ func _inward() -> Vector2:
 
 func _draw() -> void:
 	var c := rect.get_center()
-	var inward := _inward()
-	var along := inward.orthogonal()  # dọc theo mép
-	var span: float = rect.size.x if edge in ["n", "s"] else rect.size.y
 	var pulse := 0.5 + 0.5 * sin(_t * 3.0)
 	# 1) vùng sáng trên mặt đất: lớp ngoài mờ, lớp trong sáng hơn
 	var glow := rect.grow(40)
 	draw_rect(glow, Color(Pal.FX_WIND[1], 0.10 + 0.06 * pulse))
 	draw_rect(rect.grow(14), Color(Pal.FX_WIND[1], 0.22 + 0.10 * pulse))
 	draw_rect(rect, Color(Pal.FX_WIND[0], 0.30 + 0.15 * pulse))
-	# vệt sáng bay ra mép
+	# đốm sáng bay lên trong lòng cổng
 	for i in 6:
 		var k := fmod(_t * 0.6 + i / 6.0, 1.0)
-		var off := along * (span * (i / 5.0 - 0.5) * 0.8)
-		var p := c + off + inward * (rect.size.dot(inward.abs()) * 0.5 + 60) * (1.0 - k) - inward * 20
+		var p := Vector2(rect.position.x + rect.size.x * (i + 0.5) / 6.0, rect.end.y - k * (rect.size.y + 140))
 		draw_circle(p, 6 + 4 * (1.0 - k), Color(Pal.FX_WIND[0], 0.6 * (1.0 - k)))
-	# 2) cổng: chân cổng ở mép trong của vùng kích hoạt
-	var base := c + inward * (rect.size.dot(inward.abs()) * 0.5 + 30)
+	# 2) cổng: vùng kích hoạt = mặt đất dưới khoảng trống giữa 2 cột (server mapgen gate_rect) —
+	#    ảnh được phóng sao cho khoảng trống rộng đúng bề ngang `rect`, chân cổng trùng mép dưới `rect`
+	var base := Vector2(c.x, rect.end.y)
+	var top := base.y - 160.0
 	if tex != null:
-		# ảnh cổng nhìn chính diện, chân cổng đặt ở mép trong; cổng ở mép trái/phải vẽ hẹp hơn
-		var tw: float = span + 40 if edge in ["n", "s"] else 220.0
-		var sz := Vector2(tw, tw * tex.get_height() / max(1.0, float(tex.get_width())))
-		draw_texture_rect(tex, Rect2(base.x - sz.x / 2, base.y - sz.y, sz.x, sz.y), false)
+		var used := _used()
+		var sc := rect.size.x / maxf(1.0, used.size.x * OPEN_FRAC)
+		var dst := Rect2(base.x - used.size.x * sc / 2.0, base.y - used.size.y * sc, used.size.x * sc, used.size.y * sc)
+		draw_texture_rect_region(tex, dst, used)
+		top = dst.position.y
 	else:
-		_gate(base, along, span)
-	# 3) biển tên map đích
-	var lp := base + inward * 70
-	if edge == "s":
-		lp = base - Vector2(0, 190)
+		_gate(Vector2(c.x, rect.end.y), Vector2.RIGHT, rect.size.x)
+	# 3) biển tên map đích: dưới chân cổng, cổng sát mép dưới thì đặt trên nóc
+	var lp := base + Vector2(0, 46)
+	if lp.y + 30 > map_h:
+		lp = Vector2(base.x, top - 30)
 	var txt := "⇄ " + label
 	var fs := 26
 	var w := G.title_font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 28
@@ -84,12 +88,18 @@ func _draw() -> void:
 	draw_string(G.title_font, Vector2(box.position.x, box.position.y + 29), txt, HORIZONTAL_ALIGNMENT_CENTER, w, fs, Pal.UI_TITLE)
 
 
+## Vùng có hình của ảnh cổng (đo 1 lần).
+func _used() -> Rect2:
+	var m := SpriteSheets.prop_metrics("prop_portal")
+	return m.used if m.has("used") else Rect2(Vector2.ZERO, tex.get_size())
+
+
 ## Cổng gỗ procedural: 2 cột ở hai đầu cổng + xà ngang (cổng ngang) / mái nhỏ trên mỗi cột (cổng dọc).
 func _gate(base: Vector2, along: Vector2, span: float) -> void:
 	var half := span / 2 + 14
 	var posts := [base + along * half, base - along * half]
 	var h := 150.0
-	var vertical := edge in ["n", "s"]
+	var vertical := true  # cổng nào cũng nhìn chính diện
 	for pp in posts:
 		var p: Vector2 = pp
 		Cel.ellipse(self, p, 22, 8, Pal.FOOT_SHADOW)

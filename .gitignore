@@ -2,3 +2,12 @@ docker/cache/
 Claude-Code-Game-Studios/
 .env
 deploy/out/
+
+# Art: file trung gian / cache / render lại được — giữ trên máy, không đưa vào git
+art/*/work/
+art/*/source/raw/
+art/**/*@2x.png
+art/**/godot/.godot/
+art/**/godot/frames/
+art/**/godot/frames_py/
+**/.godot/

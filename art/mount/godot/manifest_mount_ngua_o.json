@@ -1,0 +1,237 @@
+[
+ {
+  "scene": "mount_ngua_o_down.tscn",
+  "name": "mount_ngua_o_down",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.5340751043115438,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    -60.0
+   ],
+   "head": [
+    0.0,
+    -55.14
+   ],
+   "front_l": [
+    -10.15,
+    -24.43
+   ],
+   "front_r": [
+    10.15,
+    -24.43
+   ]
+  },
+  "saddle_1x": [
+   80.0,
+   58.0
+  ]
+ },
+ {
+  "scene": "mount_ngua_o_up.tscn",
+  "name": "mount_ngua_o_up",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.5370629370629371,
+  "bones_1x": {
+   "root": [
+    0.0,
+    -0.27
+   ],
+   "body": [
+    0.0,
+    -60.0
+   ],
+   "head": [
+    0.0,
+    -61.09
+   ],
+   "tail": [
+    -0.13,
+    -43.9
+   ],
+   "hind_l": [
+    -9.4,
+    -13.02
+   ],
+   "hind_r": [
+    9.4,
+    -13.02
+   ]
+  },
+  "saddle_1x": [
+   80.0,
+   58.0
+  ]
+ },
+ {
+  "scene": "mount_ngua_o_side.tscn",
+  "name": "mount_ngua_o_side",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.5655375552282769,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    -60.0
+   ],
+   "head": [
+    28.28,
+    -48.07
+   ],
+   "tail": [
+    -27.57,
+    -52.31
+   ],
+   "hind_n": [
+    -25.73,
+    -19.79
+   ],
+   "hind_f": [
+    -6.79,
+    -22.34
+   ],
+   "front_n": [
+    17.67,
+    -21.49
+   ],
+   "front_f": [
+    31.1,
+    -23.33
+   ]
+  },
+  "saddle_1x": [
+   80.0,
+   58.0
+  ]
+ },
+ {
+  "scene": "mount_ngua_o_downfg.tscn",
+  "name": "mount_ngua_o_downfg",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.5340751043115438,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    -60.0
+   ],
+   "head": [
+    0.0,
+    -55.14
+   ],
+   "front_l": [
+    -10.15,
+    -24.43
+   ],
+   "front_r": [
+    10.15,
+    -24.43
+   ]
+  },
+  "saddle_1x": [
+   80.0,
+   58.0
+  ]
+ },
+ {
+  "scene": "mount_ngua_o_upfg.tscn",
+  "name": "mount_ngua_o_upfg",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.5370629370629371,
+  "bones_1x": {
+   "root": [
+    0.0,
+    -0.27
+   ],
+   "body": [
+    0.0,
+    -60.0
+   ],
+   "head": [
+    0.0,
+    -61.09
+   ],
+   "tail": [
+    -0.13,
+    -43.9
+   ],
+   "hind_l": [
+    -9.4,
+    -13.02
+   ],
+   "hind_r": [
+    9.4,
+    -13.02
+   ]
+  },
+  "saddle_1x": [
+   80.0,
+   58.0
+  ]
+ }
+]

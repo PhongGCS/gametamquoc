@@ -3226,7 +3226,7 @@ position = Vector2(-112.22, -167.08)
 z_index = 7
 texture = ExtResource("t1")
 centered = false
-position = Vector2(-56.999, -140.36)
+position = Vector2(-56.999, -145.35)
 
 [node name="spr_arm_n" type="Sprite2D" parent="Skeleton/root/body/arm_n"]
 z_index = 6
@@ -3250,7 +3250,7 @@ position = Vector2(-34.155, -3.9187)
 z_index = 3
 texture = ExtResource("t5")
 centered = false
-position = Vector2(-69.111, -145.35)
+position = Vector2(-69.111, -139.29)
 
 [node name="spr_arm_f" type="Sprite2D" parent="Skeleton/root/body/arm_f"]
 z_index = 0

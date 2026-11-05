@@ -94,7 +94,10 @@ def die(f, n, role):
         o = role["out"]
         arm = [0, 20, 35, 45, 50, 50][f]
         b.update(_arms(role, arm, [0, 10, -5, -20, -30, -30][f]))   # tay kia gập vào sát thân khi nằm
-        b["weapon"] = {"r": drop * (-arm * o)}
+        # tay cầm buông dần xuôi dọc thân, vũ khí song song thân -> khi ngã nằm dọc theo người
+        # (trước đây tay giơ ra 50° nên đao / giáo chĩa lên trời như vẫn còn cầm — sửa 2026-11-05)
+        b[role["hold"]] = {"r": ((1 - drop) * arm + drop * 6) * o}
+        b["weapon"] = {"r": -drop * 6 * o}
     return {"bones": b}
 
 

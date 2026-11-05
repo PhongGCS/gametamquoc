@@ -47,6 +47,10 @@ func _inside(screen_pos: Vector2) -> bool:
 func _draw() -> void:
 	var c := size / 2
 	var r: float = min(size.x, size.y) / 2 - 3
+	var btn_tex := UI.ui_tex("ui_skill_btn")
+	if btn_tex != null:
+		_draw_tex(btn_tex, c)
+		return
 	draw_circle(c, r + 3, Pal.OUTLINE)
 	var bg := Pal.UI_WOOD if not held else Pal.UI_WOOD_LIGHT
 	if locked:
@@ -76,6 +80,50 @@ func _draw() -> void:
 			var a := -PI / 2 + TAU * cd_frac * float(i) / steps
 			pts.append(c + Vector2.from_angle(a) * r)
 		if pts.size() >= 3:
+			draw_colored_polygon(pts, Color(Pal.UI_PANEL_SOLID, 0.7))
+		draw_string_outline(G.font, Vector2(0, c.y + 9), cd_text, HORIZONTAL_ALIGNMENT_CENTER, w, 24, 5, Pal.OUTLINE)
+		draw_string(G.font, Vector2(0, c.y + 9), cd_text, HORIZONTAL_ALIGNMENT_CENTER, w, 24, Pal.UI_TITLE)
+
+
+## Nút bằng ảnh `ui_skill_btn` (120 px, lỗ icon bán kính 44 tại tâm) phóng theo cỡ nút; hồi chiêu = quạt từ `ui_skill_cd`.
+func _draw_tex(btn_tex: Texture2D, c: Vector2) -> void:
+	var d: float = min(size.x, size.y)
+	var k := d / 120.0
+	var mod := Color.WHITE
+	if locked:
+		mod = Color(0.45, 0.45, 0.45)
+	elif held:
+		mod = Color(1.2, 1.15, 1.05)
+	draw_texture_rect(btn_tex, Rect2(c - Vector2(d, d) / 2, Vector2(d, d)), false, mod)
+	var hole := 44.0 * k
+	draw_arc(c, hole - 1, 0, TAU, 40, Color(accent, 0.55 if not locked else 0.2), 2)
+	var tc := Pal.UI_TEXT if not (locked or dim) else Pal.UI_LOCKED
+	var w := size.x
+	var fs := int(font_size * clampf(k, 0.7, 1.2))
+	var ty := c.y + fs * 0.35 - (6 if sub != "" else 0)
+	if icon != null:
+		var im := Color.WHITE if not (locked or dim) else Color(0.45, 0.45, 0.45)
+		draw_texture_rect(icon, Rect2(c - Vector2(hole, hole), Vector2(hole, hole) * 2), false, im)
+		ty = c.y + hole * 0.8
+	else:
+		draw_string_outline(G.font, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, 4, Pal.OUTLINE)
+		draw_string(G.font, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, tc)
+	if sub != "":
+		draw_string_outline(G.font, Vector2(0, ty + 17), sub, HORIZONTAL_ALIGNMENT_CENTER, w, 13, 3, Pal.OUTLINE)
+		draw_string(G.font, Vector2(0, ty + 17), sub, HORIZONTAL_ALIGNMENT_CENTER, w, 13, Pal.UI_TEXT_DIM if not locked else Pal.UI_LOCKED)
+	if cd_frac > 0.0:
+		var cd_tex := UI.ui_tex("ui_skill_cd")
+		var pts := PackedVector2Array([c])
+		var steps := 32
+		for i in steps + 1:
+			var a := -PI / 2 + TAU * cd_frac * float(i) / steps
+			pts.append(c + Vector2.from_angle(a) * hole)
+		if cd_tex != null:
+			var uvs := PackedVector2Array()
+			for p in pts:
+				uvs.append((p - c) / d + Vector2(0.5, 0.5))
+			draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs, cd_tex)
+		else:
 			draw_colored_polygon(pts, Color(Pal.UI_PANEL_SOLID, 0.7))
 		draw_string_outline(G.font, Vector2(0, c.y + 9), cd_text, HORIZONTAL_ALIGNMENT_CENTER, w, 24, 5, Pal.OUTLINE)
 		draw_string(G.font, Vector2(0, c.y + 9), cd_text, HORIZONTAL_ALIGNMENT_CENTER, w, 24, Pal.UI_TITLE)

@@ -60,3 +60,8 @@ Ngày: 2026-11-05 · Cùng quy trình đợt 1 (Meshy pro → cắt bộ phận 
 - Hướng ngang: 2 chân kéo lại gần nhau 45% quanh điểm giữa hông (`leg_squeeze` trong `rig_build.py`), điểm xoay giữ nguyên.
 - Walk hướng ngang: góc sải ±28° → ±20°.
 Đã render lại bằng Godot và copy lại 18 sheet vào client (792 frame, IoU ≥ 0.9993, 0 chạm mép / mảnh rời).
+
+## Sửa die hướng down/up cho cả 6 hero (2026-11-05, theo duyệt Đợt 1)
+- Trước: tay cầm giơ ra 50° khi ngã, nên đao/giáo/quạt/cung giơ ngang phía trên người, như vẫn còn cầm.
+- Sau: tay cầm buông dần xuôi dọc thân, vũ khí song song thân, nằm dọc theo người (`rig/anims_common.py`, hàm `die`).
+- Đã render lại 18 sheet bằng Godot: 0 màu ngoài bảng, assemble OK, IoU Godot/Python ≥ 0.9998, copy đè vào client.

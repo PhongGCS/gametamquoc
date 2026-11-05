@@ -83,7 +83,7 @@
 <rect x="380" y="45" width="12" height="9" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
 <rect x="30" y="230" width="10" height="10" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
 <rect x="440" y="300" width="12" height="8" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
-<rect x="224" y="351" width="32" height="9" fill="#8FD3FF" fill-opacity="0.55" stroke="#3A6EA5" stroke-width="1.5"/>
+<rect x="230" y="351" width="20" height="9" fill="#8FD3FF" fill-opacity="0.55" stroke="#3A6EA5" stroke-width="1.5"/>
 <text x="240" y="346" font-size="9" text-anchor="middle" font-weight="bold" fill="#1F3A5F">⇄ Thành Trác Quận</text>
 <circle cx="130" cy="295" r="28" fill="#B8322A" fill-opacity="0.12" stroke="#B8322A" stroke-width="0.8" stroke-dasharray="3 2"/>
 <text x="130" y="297.5" font-size="6" text-anchor="middle" fill="#2A1A12" font-weight="bold">Sơn Tặc lv5 ×6</text>

@@ -81,6 +81,8 @@ func set_local_anim(a: String) -> void:
 func _process(delta: float) -> void:
 	t += delta
 	life += delta
+	if kind == "p" and (not _embers.is_empty() or info.get("m", null) == "xich_tho"):
+		_ember_tick(delta)
 	if hurt_t > 0:
 		hurt_t -= delta
 		modulate = Color(1.7, 0.8, 0.75) if hurt_t > 0 else Color.WHITE
@@ -123,6 +125,8 @@ func _draw() -> void:
 			height = _draw_monster()
 		"n":
 			height = _draw_npc()
+	if not _embers.is_empty():
+		_draw_embers()
 	_draw_overhead(height, dead)
 
 
@@ -173,6 +177,8 @@ func _draw_player(dead: bool) -> float:
 			off = saddle - hip
 		SpriteSheets.draw_frame(self, code, dir, sanim, t, facing < 0 and dir == "side",
 			anim != "dead", 12.0 if anim in ["atk", "cast"] else 10.0, Color(1, 1, 1, _a), off)
+		if riding:
+			_draw_mount_fg(str(mount), moving)
 		return H_HUMAN - off.y
 	_humanoid(_class_style(cls, gender), Vector2(0, lift), 1.0, riding)
 	return H_HUMAN - lift
@@ -236,7 +242,7 @@ func _draw_monster() -> float:
 	var sm := _size_mul()
 	var code := "boss_trinh_vien_chi" if boss else "mon_" + mt
 	if _has_sprite(code):
-		SpriteSheets.draw_frame(self, code, dir, anim, t, facing < 0 and dir == "side", anim != "dead", 10.0, Color(1, 1, 1, _a))
+		SpriteSheets.draw_frame(self, code, dir, anim, t, facing < 0 and dir == "side", not (anim in ["dead", "skill"]), 10.0, Color(1, 1, 1, _a))
 		return (200.0 if boss else 96.0)
 	if mt.contains("tho"):
 		_draw_rabbit(sm)
@@ -489,6 +495,52 @@ func _horse_colors(mount: String) -> Array:
 		"xich_tho":
 			return [Pal.XICH_THO, Pal.FLAME_A]
 	return [Pal.HORSE_NAU, Pal.HAIR_BLACK]
+
+
+## Lớp phủ vẽ SAU người cưỡi: `mount_<id>_down_fg` (đầu + cổ ngựa, bắt buộc khi quay xuống) và
+## `mount_<id>_up_fg` (mông + đuôi). Cùng ô / frame / vị trí với sheet ngựa (art/mount/notes.md).
+func _draw_mount_fg(mount: String, moving: bool) -> void:
+	if not (dir in ["down", "up"]):
+		return
+	var code := "mount_" + mount
+	if SpriteSheets.tex("%s_%s_fg" % [code, dir]) == null:
+		return
+	SpriteSheets.draw_frame(self, code, dir + "_fg", "walk" if moving else "idle", t, false, true, 10.0, Color(1, 1, 1, _a))
+
+
+## Tàn lửa Xích Thố: đốm lửa rơi lại phía sau khi đang phi (toạ độ thế giới, vẽ quy về gốc entity).
+var _embers: Array = []
+var _ember_t := 0.0
+
+
+func _ember_tick(delta: float) -> void:
+	var mount = info.get("m", null)
+	var riding_xt: bool = kind == "p" and mount is String and mount == "xich_tho" and anim == "walk"
+	if riding_xt:
+		_ember_t -= delta
+		while _ember_t <= 0.0:
+			_ember_t += 0.05
+			var back := Vector2(-facing * 46.0, 0.0) if dir == "side" else Vector2(randf_range(-24, 24), -14.0 if dir == "down" else 10.0)
+			_embers.append({"p": position + back + Vector2(randf_range(-10, 10), randf_range(-70, -30)),
+				"v": Vector2(-facing * randf_range(10, 40) if dir == "side" else randf_range(-15, 15), randf_range(-60, -25)),
+				"t": 0.0, "life": randf_range(0.45, 0.8), "r": randf_range(2.5, 5.0), "c": randi() % 3})
+	var keep: Array = []
+	for e in _embers:
+		e.t += delta
+		e.p += e.v * delta
+		if e.t < e.life:
+			keep.append(e)
+	_embers = keep
+
+
+func _draw_embers() -> void:
+	var cols: Array = Pal.FX_FIRE
+	for e in _embers:
+		var k: float = e.t / e.life
+		var c: Color = cols[e.c]
+		var lp: Vector2 = e.p - position
+		draw_circle(lp, e.r * (1.0 - k * 0.6) * 2.2, Color(cols[1], 0.18 * (1.0 - k) * _a))
+		draw_circle(lp, e.r * (1.0 - k * 0.6), Color(c, (1.0 - k) * _a))
 
 
 ## Vẽ ngựa, trả về điểm yên (so với gốc chân) để đặt hông người cưỡi.

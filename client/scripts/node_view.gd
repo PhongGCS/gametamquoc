@@ -52,6 +52,12 @@ func display_name() -> String:
 func _draw() -> void:
 	var tex := SpriteSheets.tex("node_" + kind)
 	if tex != null:
+		if active and kind in RARE:
+			# hào quang trong ảnh là tĩnh → vẽ thêm vầng sáng nhấp nháy phía sau cho "thở"
+			var aura := {"cay_co_thu": [Vector2(0, -70), 70.0, Pal.FX_HEAL[1]], "mach_ngoc": [Vector2(0, -36), 52.0, Pal.FX_HEAL[1]],
+				"huyen_thiet": [Vector2(0, -24), 46.0, Pal.FX_ARRAY[1]], "linh_chi": [Vector2(0, -20), 40.0, Pal.FX_FIRE[1]]}
+			var au: Array = aura.get(kind, [Vector2(0, -30), 44.0, Pal.FX_BUFF[1]])
+			_aura(au[0], au[1], au[2])
 		var fw := tex.get_width() / 2.0
 		draw_texture_rect_region(tex, Rect2(-fw / 2, -tex.get_height() + 8, fw, tex.get_height()),
 			Rect2(0 if active else fw, 0, fw, tex.get_height()))
@@ -140,7 +146,7 @@ func _draw() -> void:
 						ps[i] *= 0.55
 				Cel.poly(self, ps, Pal.MINE.lerp(tint, 0.6))
 	if active:
-		var ty := -56.0
+		var ty := -66.0 if tex != null else -56.0  # ảnh quặng / thảo dược cao ~55 px → nhãn trên đỉnh
 		if kind in ["cay", "go"]:
 			ty = -98
 		elif kind == "cay_co_thu":

@@ -30,10 +30,17 @@ pub const W_MAIN: f32 = 256.0;
 pub const W_BRANCH: f32 = 160.0;
 pub const W_TRAIL: f32 = 96.0;
 
-/// Portal gate: depth from the edge × span along the edge, and how far inside the destination edge you arrive.
+/// Portal gate (`prop_portal`, drawn front-on by the client): the trigger `rect` is the ground under the gate's
+/// opening — the client scales the art so its opening is exactly `rect.w` wide and stands its base on `rect`'s bottom
+/// edge. N/S gates are 200 wide; E/W gates (seen front-on at a side edge) are smaller, 120. All gates sit fully on
+/// the map: the north one is inset so its ~440 px tall art is not cut by the top of the screen.
+const P_SPAN: f32 = 200.0;
+const P_SPAN_EW: f32 = 120.0;
 const P_DEPTH: f32 = 90.0;
-const P_SPAN: f32 = 320.0;
-const ARRIVE: f32 = 230.0;
+/// N gate base (bottom of the trigger) — the art is ≈ 2.2 × P_SPAN tall.
+const P_N_BASE: f32 = 440.0;
+/// E/W gate centre: this far in from the side edge.
+const P_EW_IN: f32 = 165.0;
 
 #[derive(Clone, Copy)]
 enum Edge {
@@ -43,16 +50,45 @@ enum Edge {
     West,
 }
 
-/// Portal at the middle of an edge (all maps have the same size, so the arrival point mirrors it).
-fn portal(edge: Edge, to: &str, label: &str) -> Portal {
+/// Trigger rect of the gate on `edge`.
+fn gate_rect(edge: Edge) -> Rect {
     let (cx, cy) = (W / 2.0, H / 2.0);
-    let (rect, to_pos) = match edge {
-        Edge::North => ([cx - P_SPAN / 2.0, 0.0, P_SPAN, P_DEPTH], (cx, H - ARRIVE)),
-        Edge::South => ([cx - P_SPAN / 2.0, H - P_DEPTH, P_SPAN, P_DEPTH], (cx, ARRIVE)),
-        Edge::East => ([W - P_DEPTH, cy - P_SPAN / 2.0, P_DEPTH, P_SPAN], (ARRIVE, cy)),
-        Edge::West => ([0.0, cy - P_SPAN / 2.0, P_DEPTH, P_SPAN], (W - ARRIVE, cy)),
+    match edge {
+        Edge::North => [cx - P_SPAN / 2.0, P_N_BASE - P_DEPTH, P_SPAN, P_DEPTH],
+        Edge::South => [cx - P_SPAN / 2.0, H - P_DEPTH, P_SPAN, P_DEPTH],
+        Edge::East => [W - P_EW_IN - P_SPAN_EW / 2.0, cy - P_DEPTH / 2.0, P_SPAN_EW, P_DEPTH],
+        Edge::West => [P_EW_IN - P_SPAN_EW / 2.0, cy - P_DEPTH / 2.0, P_SPAN_EW, P_DEPTH],
+    }
+}
+
+/// Where you appear when arriving through the gate on `edge`: in front of the gate (N), just north of the gate art (S)
+/// or on the road beside the gate (E/W) — never inside the trigger.
+fn arrival(edge: Edge) -> (f32, f32) {
+    let (cx, cy) = (W / 2.0, H / 2.0);
+    match edge {
+        Edge::North => (cx, P_N_BASE + 140.0),
+        Edge::South => (cx, H - 2.3 * P_SPAN - 70.0),
+        Edge::East => (W - P_EW_IN - 260.0, cy),
+        Edge::West => (P_EW_IN + 260.0, cy),
+    }
+}
+
+/// Portal on `edge` of this map; you arrive at the gate on the opposite edge of `to` (all maps have the same size).
+fn portal(edge: Edge, to: &str, label: &str) -> Portal {
+    let opposite = match edge {
+        Edge::North => Edge::South,
+        Edge::South => Edge::North,
+        Edge::East => Edge::West,
+        Edge::West => Edge::East,
     };
-    Portal { id: format!("to_{to}"), rect, to: to.into(), to_pos, label: label.into() }
+    Portal { id: format!("to_{to}"), rect: gate_rect(edge), to: to.into(), to_pos: arrival(opposite), label: label.into() }
+}
+
+/// Ground covered by the gate art above a portal trigger (kept clear of scattered props / nodes).
+fn gate_art(r: &Rect) -> Rect {
+    let w = r[2] * 2.6;
+    let h = r[2] * 2.3;
+    [r[0] + r[2] / 2.0 - w / 2.0, r[1] + r[3] - h, w, h + 40.0]
 }
 
 fn road(kind: &str, w: f32, pts: &[(f32, f32)]) -> Road {
@@ -141,9 +177,10 @@ fn zone_blob(name: &str, ground: &str, pts: Vec<(f32, f32)>) -> Zone {
     Zone { name: name.into(), rect: bbox(&pts), ground: ground.into(), poly: pts }
 }
 
-/// A wavy line of cliff segments from x0 to x1 around `y`, leaving `gaps` (centre x, width) open.
-/// Neighbouring segments overlap so there are no accidental holes.
-fn cliff_band(x0: f32, x1: f32, y: f32, amp: f32, phase: f32, gaps: &[(f32, f32)]) -> Vec<(Rect, &'static str)> {
+/// A wavy line of cliff segments (wall kind `kind`: `cliff` on the hills, `mine_wall` in the mine) from x0 to x1
+/// around `y`, leaving `gaps` (centre x, width) open. Neighbouring segments overlap so there are no accidental holes.
+#[allow(clippy::too_many_arguments)]
+fn cliff_band(kind: &'static str, x0: f32, x1: f32, y: f32, amp: f32, phase: f32, gaps: &[(f32, f32)]) -> Vec<(Rect, &'static str)> {
     let seg: f32 = 260.0;
     let mut v = vec![];
     let mut x = x0;
@@ -153,7 +190,7 @@ fn cliff_band(x0: f32, x1: f32, y: f32, amp: f32, phase: f32, gaps: &[(f32, f32)
         if !blocked_gap {
             let cx = x + w / 2.0;
             let yy = (y + amp * (cx * 0.004 + phase).sin()).round();
-            v.push(([x, yy, w + 20.0, 60.0], "cliff"));
+            v.push(([x, yy, w + 20.0, 60.0], kind));
         }
         x += seg;
     }
@@ -258,7 +295,7 @@ impl Spec {
             if roads.iter().any(|r| poly_dist(x, y, &r.pts) < r.w / 2.0 + pad) {
                 return false;
             }
-            if portals.iter().any(|p| in_r(&p.rect, x, y, pad + 160.0)) {
+            if portals.iter().any(|p| in_r(&p.rect, x, y, pad + 160.0) || in_r(&gate_art(&p.rect), x, y, pad)) {
                 return false;
             }
             safe[2] <= 0.0 || !in_r(&safe, x, y, pad)
@@ -305,6 +342,14 @@ impl Spec {
                 placed += 1;
             }
         }
+        // hand-placed props outside town must not sit on a road / wall / river / portal
+        if safe[2] <= 0.0 {
+            for (k, x, y) in &furniture {
+                if !free(*x, *y, 0.0) {
+                    eprintln!("[mapgen] {id}: {k} ({x}, {y}) nằm trên đường / tường / sông / cổng");
+                }
+            }
+        }
         deco.extend(furniture);
         // camps: tents + fire + flag at each khan_vang / son_tac camp centre, boss command tents
         for s in &spawns {
@@ -318,15 +363,16 @@ impl Spec {
                     push("flag", 30.0, -150.0);
                 }
                 "son_tac" => {
-                    push("tent", -100.0, -50.0);
+                    push("bandit_tent", -100.0, -50.0);
                     push("fire", 40.0, 30.0);
                 }
                 "trinh_vien_chi" => {
-                    push("tent", -80.0, -220.0);
-                    push("tent", 120.0, -200.0);
-                    push("tent", -60.0, 260.0);
-                    push("fire", 150.0, 60.0);
-                    push("flag", -200.0, -120.0);
+                    // the boss stands in front of his command tent
+                    push("command_tent", 0.0, -230.0);
+                    push("tent", -260.0, 260.0);
+                    push("tent", 240.0, 280.0);
+                    push("fire", 190.0, 70.0);
+                    push("flag", -300.0, -40.0);
                 }
                 _ => {}
             }
@@ -340,7 +386,8 @@ impl Spec {
             safe,
             zones,
             walls: walls.iter().map(|(r, _)| *r).collect(),
-            wall_kinds: walls.iter().map(|(_, k)| k.to_string()).collect(),
+            // fences running north–south use the vertical fence art (`prop_fence_v`)
+            wall_kinds: walls.iter().map(|(r, k)| if *k == "fence" && r[3] > r[2] { "fence_v".to_string() } else { k.to_string() }).collect(),
             deco,
             nodes,
             roads,
@@ -514,11 +561,13 @@ fn trac_quan() -> MapDef {
         ("cay", bbox(&sw_wood), 2, Some(sw_wood.clone())),
     ];
     s.scatter = vec![
-        ("tree", bbox(&ne_wood), 60, 50.0, Some(ne_wood)),
-        ("tree", bbox(&sw_wood), 60, 50.0, Some(sw_wood)),
+        ("tree", bbox(&ne_wood), 60, 50.0, Some(ne_wood.clone())),
+        ("tree", bbox(&sw_wood), 60, 50.0, Some(sw_wood.clone())),
         ("rock", bbox(&nw_hill), 40, 40.0, Some(nw_hill)),
         ("tree", all, 90, 60.0, None),
         ("rock", all, 25, 40.0, None),
+        ("bush", bbox(&ne_wood), 18, 40.0, Some(ne_wood)),
+        ("bush", bbox(&sw_wood), 18, 40.0, Some(sw_wood)),
     ];
     // town furniture: well + notice board on the plaza, lanterns along the streets, the 4 gate props
     s.furniture.push(("well".into(), 2620.0, 1620.0));
@@ -542,7 +591,7 @@ fn trac_quan() -> MapDef {
 
 fn rung_dong() -> MapDef {
     let mut s = Spec::new("rung_dong", "Rừng Đông", 184_0002, (2, 1));
-    s.spawn = (ARRIVE, H / 2.0);
+    s.spawn = arrival(Edge::West);
     let edge = blob(380.0, 1800.0, 760.0, 1350.0, 21, 0.18);
     let glade = blob(3250.0, 3250.0, 520.0, 330.0, 22, 0.25);
     let peach = blob(3000.0, 450.0, 600.0, 360.0, 23, 0.25);
@@ -599,8 +648,11 @@ fn rung_dong() -> MapDef {
     ];
     s.scatter = vec![
         ("tree", [0.0, 0.0, W, H], 420, 50.0, None),
-        ("tree", bbox(&edge), 25, 60.0, Some(edge)),
+        ("tree", bbox(&edge), 25, 60.0, Some(edge.clone())),
         ("rock", [0.0, 0.0, W, H], 30, 40.0, None),
+        ("bush", [0.0, 0.0, W, H], 170, 40.0, None),
+        ("bush", bbox(&edge), 20, 40.0, Some(edge)),
+        ("log", [0.0, 0.0, W, H], 45, 50.0, None),
     ];
     s.finish()
 }
@@ -609,7 +661,7 @@ fn rung_dong() -> MapDef {
 
 fn doi_bac() -> MapDef {
     let mut s = Spec::new("doi_bac", "Đồi Bắc", 184_0003, (1, 0));
-    s.spawn = (W / 2.0, H - ARRIVE);
+    s.spawn = arrival(Edge::South);
     let foot = blob(2400.0, 3330.0, 1400.0, 480.0, 31, 0.18);
     let fort = blob(2400.0, 430.0, 720.0, 430.0, 32, 0.15);
     s.zones = vec![
@@ -628,8 +680,8 @@ fn doi_bac() -> MapDef {
         trail(&[(2380.0, 3000.0), (2950.0, 2950.0), (3500.0, 2950.0)]),
     ];
     // two wavy cliff lines across the hills; the main road climbs through a pass in each
-    let mut walls = cliff_band(150.0, 4650.0, 2600.0, 30.0, 0.3, &[(line_x_at(&main, 2600.0), 340.0)]);
-    walls.extend(cliff_band(150.0, 4650.0, 1350.0, 30.0, 1.7, &[(line_x_at(&main, 1350.0), 340.0)]));
+    let mut walls = cliff_band("cliff", 150.0, 4650.0, 2600.0, 30.0, 0.3, &[(line_x_at(&main, 2600.0), 340.0)]);
+    walls.extend(cliff_band("cliff", 150.0, 4650.0, 1350.0, 30.0, 1.7, &[(line_x_at(&main, 1350.0), 340.0)]));
     // bandit fort (gap in the south fence for the road)
     walls.extend([
         ([2000.0, 150.0, 800.0, 30.0], "fence"),
@@ -664,8 +716,10 @@ fn doi_bac() -> MapDef {
     ];
     s.scatter = vec![
         ("rock", [0.0, 0.0, W, H], 170, 40.0, None),
-        ("tree", [0.0, 0.0, W, H], 60, 60.0, None),
-        ("tree", bbox(&foot), 30, 60.0, Some(foot)),
+        ("pine", [0.0, 0.0, W, H], 60, 60.0, None),
+        // peach trees only on the grassy foothills, pines up the hills
+        ("tree", bbox(&foot), 18, 60.0, Some(foot.clone())),
+        ("pine", bbox(&foot), 12, 60.0, Some(foot)),
     ];
     s.finish()
 }
@@ -674,7 +728,7 @@ fn doi_bac() -> MapDef {
 
 fn mo_da_nam() -> MapDef {
     let mut s = Spec::new("mo_da_nam", "Mỏ Đá Nam", 184_0004, (1, 2));
-    s.spawn = (W / 2.0, ARRIVE);
+    s.spawn = arrival(Edge::North);
     let mouth = blob(2400.0, 260.0, 1400.0, 460.0, 41, 0.18);
     let west_rock = blob(700.0, 2900.0, 650.0, 520.0, 42, 0.25);
     let east_rock = blob(4150.0, 2950.0, 620.0, 500.0, 43, 0.25);
@@ -694,8 +748,8 @@ fn mo_da_nam() -> MapDef {
         trail(&[(2450.0, 2500.0), (2000.0, 2700.0), (1600.0, 2850.0)]),
         trail(&[(2450.0, 2500.0), (2850.0, 2700.0), (3200.0, 2850.0)]),
     ];
-    let mut walls = cliff_band(150.0, 4650.0, 1300.0, 30.0, 0.9, &[(line_x_at(&main, 1300.0), 340.0)]);
-    walls.extend(cliff_band(150.0, 4650.0, 2350.0, 30.0, 2.4, &[(line_x_at(&main, 2350.0), 340.0)]));
+    let mut walls = cliff_band("mine_wall", 150.0, 4650.0, 1300.0, 30.0, 0.9, &[(line_x_at(&main, 1300.0), 340.0)]);
+    walls.extend(cliff_band("mine_wall", 150.0, 4650.0, 2350.0, 30.0, 2.4, &[(line_x_at(&main, 2350.0), 340.0)]));
     walls.extend([
         ([700.0, 400.0, 120.0, 90.0], "rock"),
         ([4000.0, 350.0, 120.0, 90.0], "rock"),
@@ -727,8 +781,17 @@ fn mo_da_nam() -> MapDef {
     ];
     s.scatter = vec![
         ("rock", [0.0, 0.0, W, H], 220, 40.0, None),
-        ("tree", bbox(&mouth), 35, 60.0, Some(mouth)),
+        ("pine", bbox(&mouth), 25, 60.0, Some(mouth.clone())),
+        ("tree", bbox(&mouth), 10, 60.0, Some(mouth)),
+        ("minecart", deep, 6, 70.0, None),
+        ("minecart", entry, 3, 70.0, None),
     ];
+    // cave mouths set into the south face of the two cliff lines (deco only — the cliff above still blocks),
+    // each with a mine cart parked beside it
+    for (x, y) in [(1500.0, 1530.0), (3450.0, 2580.0)] {
+        s.furniture.push(("cave".into(), x, y));
+        s.furniture.push(("minecart".into(), x + 230.0, y + 20.0));
+    }
     s.finish()
 }
 
@@ -739,7 +802,7 @@ pub const HQ: Rect = [150.0, 2450.0, 1000.0, 1000.0];
 
 fn trai_khan_vang() -> MapDef {
     let mut s = Spec::new("trai_khan_vang", "Doanh trại Khăn Vàng", 184_0005, (0, 1));
-    s.spawn = (W - ARRIVE, H / 2.0);
+    s.spawn = arrival(Edge::East);
     let outside = blob(4380.0, 1800.0, 700.0, 1350.0, 51, 0.18);
     let burnt = blob(1700.0, 350.0, 650.0, 330.0, 52, 0.25);
     s.zones = vec![
@@ -795,13 +858,21 @@ fn trai_khan_vang() -> MapDef {
     ];
     s.nodes = vec![("huyen_thiet", [150.0, 150.0, 1700.0, 2150.0], 4, None)];
     s.scatter = vec![
-        ("tree", bbox(&burnt), 40, 60.0, Some(burnt)),
+        // "Rừng Cháy": burnt trees (`prop_tree_burnt`)
+        ("tree_burnt", bbox(&burnt), 40, 60.0, Some(burnt.clone())),
         ("tree", bbox(&outside), 30, 60.0, Some(outside)),
         ("tree", [0.0, 0.0, W, H], 40, 60.0, None),
         ("rock", [0.0, 0.0, W, H], 60, 40.0, None),
     ];
-    s.furniture = vec![("flag".into(), hx + hw, 2770.0), ("flag".into(), hx + hw, 3090.0), ("fire".into(), 380.0, 2700.0)];
-    s.finish()
+    s.furniture = vec![("flag".into(), hx + hw, 2770.0), ("flag".into(), hx + hw, 3090.0), ("fire".into(), 280.0, 2640.0)];
+    let mut m = s.finish();
+    // the map-wide tree rule may land inside "Rừng Cháy" → burn those too
+    for d in m.deco.iter_mut() {
+        if d.0 == "tree" && in_poly(&burnt, d.1, d.2) {
+            d.0 = "tree_burnt".into();
+        }
+    }
+    m
 }
 
 /// All maps; index 0 is the town (login / respawn map).

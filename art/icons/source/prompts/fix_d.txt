@@ -1,0 +1,7 @@
+2D hand-drawn game icons for a chibi Three Kingdoms mobile RPG (ancient China), exactly the same art style as the reference icon sheet: thick dark brown outline (#2A1A12), flat cel shading with 2 tones and small highlights, light from top-left, saturated colors, chunky simple readable shapes.
+LAYOUT: a strict grid of 2 columns x 2 rows (4 cells). Each cell contains exactly ONE separate object, centered, filling about 70% of the cell, with wide empty magenta gaps; objects never touch and never cross cell borders. No grid lines, no frames, no circles, no badges, no backgrounds, NO text, NO letters, NO Chinese characters, no numbers. Solid flat pure magenta #FF00FF background, no shadow, no glow halo, no lens flare.
+Cells in reading order:
+(1 top-left) a polished oval cabochon gemstone of blood-red jade (#B8321A body, #E5352B lighter, small white highlight), with a bright star-shaped light ray inside it, set in nothing, just the gem.
+(2 top-right) a purple enhancement stone (#B36BFF with dark #5A2E8F facets), faceted crystal shape, engraved with simple golden swirl rune lines (#E8C547), no writing.
+(3 bottom-left) a clenched red-armored fist (#B8322A glove, bronze #C9873A cuff) punching straight down into the ground, with jagged cracks and short red shockwave arcs under it.
+(4 bottom-right) a round golden shield (#FFD34D face, bronze #C9873A rim with rivets) with a tiger face emblem, surrounded by a few small yellow sparkles, nothing red.

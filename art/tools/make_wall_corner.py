@@ -22,6 +22,7 @@ from process_sprite import add_outer_outline, finish_cell, remove_background, re
 
 X0, PERIOD, N = 215, 111, 4          # như tile_wall.py
 CELL1, PIVOT = 384, 8
+PAV_SCALE = 1.3
 
 
 def straight_wall(path):
@@ -45,6 +46,13 @@ def main():
     w2 = round(wall.shape[1] * s)
     h2 = round(wall.shape[0] * s * 1.4)
     body = resize_premult(wall, (w2, h2))
+    # chân tháp tối dần như chân tường (tile_wall.polish): 24% dưới cùng ×1.0 -> ×0.64, giữ nét viền
+    body = body.astype(float)
+    band = round(0.24 * h2)
+    for y in range(h2 - band, h2):
+        row = (body[y, :, 3] > 0) & (body[y, :, :3].mean(-1) > 70)
+        body[y, row, :3] *= 1 - 0.36 * (y - (h2 - band)) / band
+    body = body.clip(0, 255).astype(np.uint8)
     # đo trên ảnh gốc: đỉnh răng cưa ở ~20% chiều cao thân, chân chòi đặt ngay sau răng cưa (~21.5%) để cột lộ ra
     cren_y, floor_y = round(0.195 * h2), round(0.215 * h2)
 
@@ -53,7 +61,7 @@ def main():
     pav = gate[100:350, 400:935]                      # lầu trên cổng (mái 2 tầng + cột)
     ys, xs = np.nonzero(pav[..., 3] > 127)
     pav = pav[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    pw = round(w2 * 0.92)
+    pw = round(w2 * 0.92 * PAV_SCALE)   # Đợt 3: chòi to 1,3× cho dễ đọc ở 50% (mái chìa ra hai bên thân)
     ph = round(pav.shape[0] * pw / pav.shape[1])
     pav = resize_premult(pav, (pw, ph))
 

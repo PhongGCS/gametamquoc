@@ -13,6 +13,9 @@ const LEASH: f32 = 650.0;
 const DMG_SHARE_RANGE: f32 = 1500.0;
 const BOSS_SLAM_CD: u64 = 8000;
 const BOSS_SLAM_R: f32 = 200.0;
+/// Boss slam wind-up: the "skill" row (8 frames @10 fps) hits the ground on frame 5 → damage + fx 500 ms after it starts.
+const BOSS_SLAM_WINDUP: u64 = 500;
+const BOSS_SLAM_ANIM: u64 = 800;
 
 pub struct Monster {
     pub eid: u32,
@@ -39,6 +42,8 @@ pub struct Monster {
     pub returning: bool,
     pub dmg: HashMap<u32, f32>,
     pub next_slam: u64,
+    /// Pending slam impact time (0 = none) — the boss is in its "skill" animation until then.
+    pub slam_at: u64,
 }
 
 impl Monster {
@@ -124,6 +129,7 @@ impl World {
                     returning: false,
                     dmg: HashMap::new(),
                     next_slam: 0,
+                    slam_at: 0,
                 });
             }
         }
@@ -195,6 +201,7 @@ impl World {
             for i in 0..ch.monsters.len() {
                 let m = &mut ch.monsters[i];
                 if m.dead {
+                    m.slam_at = 0;
                     if now >= m.respawn_at {
                         m.dead = false;
                         m.hp = m.def.hp;
@@ -207,6 +214,10 @@ impl World {
                         m.next_slam = 0;
                     }
                     continue;
+                }
+                if m.slam_at != 0 && now >= m.slam_at {
+                    m.slam_at = 0;
+                    slams.push((c, i));
                 }
                 // sleep: nobody nearby → no AI at all
                 if empty || (m.target.is_none() && !m.returning && !ch.active[ch.mgrid.idx(m.x, m.y)]) {
@@ -243,7 +254,9 @@ impl World {
                     let p = pinfo[&t];
                     let d = dist(m.x, m.y, p.0, p.1);
                     m.face(p.0, p.1);
-                    if d > m.def.range {
+                    if m.slam_at != 0 {
+                        // winding up the ground slam: stand still, no basic attack
+                    } else if d > m.def.range {
                         step(m, map, p.0, p.1, m.def.speed * speed_mul * dt);
                     } else if now >= m.atk_ready {
                         m.atk_ready = now + m.def.atk_cd;
@@ -252,14 +265,15 @@ impl World {
                         let dmg = mon_dmg(rng, m.def.atk, 1.0, 0.0); // def applied later
                         hits.push((t, dmg, c, i));
                     }
-                    if m.def.boss && now >= m.next_slam {
+                    if m.def.boss && m.slam_at == 0 && now >= m.next_slam {
                         if m.next_slam == 0 {
                             m.next_slam = now + BOSS_SLAM_CD / 2;
                         } else {
+                            // "skill" row starts now; impact (fx + damage) lands on frame 5
                             m.next_slam = now + BOSS_SLAM_CD;
-                            m.anim = "atk";
-                            m.anim_until = now + 600;
-                            slams.push((c, i));
+                            m.anim = "skill";
+                            m.anim_until = now + BOSS_SLAM_ANIM;
+                            m.slam_at = now + BOSS_SLAM_WINDUP;
                         }
                     }
                 } else if m.returning {

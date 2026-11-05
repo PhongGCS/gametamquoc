@@ -1,0 +1,41 @@
+[
+ {
+  "scene": "npc_tho_ren_down.tscn",
+  "name": "npc_tho_ren_down",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "talk",
+    "frames": 4,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.3586744639376218,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    0.0
+   ],
+   "head": [
+    -4.04,
+    -47.61
+   ],
+   "arm": [
+    11.21,
+    -44.03
+   ],
+   "forearm": [
+    15.87,
+    -32.19
+   ]
+  }
+ }
+]

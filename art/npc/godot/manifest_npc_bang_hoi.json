@@ -1,0 +1,41 @@
+[
+ {
+  "scene": "npc_bang_hoi_down.tscn",
+  "name": "npc_bang_hoi_down",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "talk",
+    "frames": 4,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.3452157598499062,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    0.0
+   ],
+   "head": [
+    -1.73,
+    -46.17
+   ],
+   "arm": [
+    12.95,
+    -42.72
+   ],
+   "forearm": [
+    15.97,
+    -33.05
+   ]
+  }
+ }
+]

@@ -94,3 +94,43 @@ Trường `credits_spent` trong các file .json bị đội lên, vì nó tính 
 - Tay sát thân trong ảnh gốc. Khi vung tay, chỗ trống được tô bằng mảng áo choàng hoặc giáp phẳng. Ở 1x thì ổn, phóng to vẫn thấy mảng phẳng.
 - Hướng ngang khi giơ chùy lên cao: gốc tay (phần inpaint) hiện thành khối vai vuông phía sau.
 - Hướng up: đòn bổ ra trước (xa camera) nên chùy phần lớn bị thân che (giống hero).
+
+## Đợt 3 — chỉnh sửa (2026-11-05)
+
+Yêu cầu: vẽ lại ảnh gốc down/side với tay tách khỏi thân, để vung tay không lộ mảng phẳng và vai hướng side không vuông.
+
+### Ảnh mới đã thử (không dùng ảnh nào)
+
+| Ảnh | Model | Task id | Kết quả |
+|---|---|---|---|
+| boss_down_v3 | nano-banana | 01a1ab06-38c0-7495-beb4-6e9e7080602e | T-pose, bàn tay xoè, vai nhỏ đi — bỏ |
+| boss_down_v4 | nano-banana | 01a1ab06-c3e4-702a-9322-370f9bc3c5ac | gần như y hệt v2: tay vẫn áp vào áo choàng, không hở — không đổi |
+| boss_side_v4 | nano-banana | 01a1ab06-38b4-75c4-b99d-f45f395d8994 | giống hệt v3 — bỏ |
+| boss_side_v5 | nano-banana | 01a1ab06-c483-73ab-9195-b5129c0716e6 | mọc thêm tay thứ 3 chĩa ra trước — bỏ |
+| boss_side_v6 | nano-banana-pro | 01a1ab07-3807-7343-a724-bf1e0d59c981 | vẫn 3 tay — bỏ |
+
+Credit đợt này: 4 × nano + 1 × pro ≈ **21** (trần 24). Số dư 282 → 258; số đó gồm cả agent khác chạy song song.
+
+Hết ngân sách nên không thử thêm. Ảnh gốc giữ nguyên down_v2 / up_v1 / side_v3.
+
+### Sửa bằng rig
+- **Down:** mảng áo choàng sau 2 tay không còn tô phẳng. Nay dùng inpaint chỉ lấy màu từ phần áo choàng lộ ra dưới nắm tay. Đây là tuỳ chọn mới `src_poly` trong bản sao `tools/rig_build.py`. Khi vung tay, áo choàng hiện liền với nếp gấp và bóng của chính nó, không còn tấm ván cam viền thẳng.
+- **Side:**
+  - giáp vai gắn cứng vào tay gần, xoay quanh tâm giáp (điểm xoay (355, 485));
+  - vai dưới giáp được tô bù màu giáp;
+  - tay xa (bản sao tối) giơ thấp hơn trong skill.
+  - Khi giơ chùy, vai tròn xoay theo, hết khối vuông sau vai.
+- Góc chùy hướng side ở attack #1–2 và skill #2–3 được chỉnh lại để không chạm mép trái.
+
+### Kiểm tra lại (`tools/check.py`)
+
+| Mục | Kết quả |
+|---|---|
+| Màu ngoài bảng | 0 |
+| Chiều cao idle | 200–203 px |
+| Đáy frame đứng | y = 247 |
+| Chạm mép | 0 |
+| Mảnh rời | 0 |
+| IoU Godot / Python | min down 0.9998, up 0.9999, side 0.9998 |
+
+Đã chép lại 3 sheet 1x vào client; preview và GIF đã cập nhật.

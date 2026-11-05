@@ -61,9 +61,10 @@ DOWN = {
          "fills": [{"poly": [(330, 400), (560, 400), (560, 520), (330, 520)], "inpaint": True},
                    # áo choàng sau 2 tay: lộ ra khi tay vung đi
                    {"poly": [(130, 500), (215, 500), (205, 600), (196, 745), (172, 845), (95, 845), (98, 700)],
-                    "sample": (120, 900)},
+                    "inpaint": True, "src_poly": [(85, 846), (180, 846), (180, 1005), (85, 1005)]},
                    {"poly": [(650, 500), (760, 500), (845, 640), (845, 893), (690, 893), (660, 700)],
-                    "sample": (820, 900)}]},
+                    "inpaint": True, "src_poly": [(812, 600), (860, 600), (860, 1035), (690, 1035), (690, 896),
+                                                  (812, 896)]}]},
         {"name": "weapon", "bone": "weapon", "z": 4, "image": MACE, "height_frac": MACE_H, "grip_frac": MACE_GRIP,
          "bake_rot": -TILT},
     ],
@@ -124,9 +125,8 @@ SIDE = {
         "root": (None, (460, 1110)),
         "body": ("root", (455, 950)),
         "head": ("body", (480, 400)),
-        "pad": ("body", (350, 470)),
-        "arm_f": ("body", (380, 500)),     # tay xa (sau thân)
-        "arm_n": ("body", (350, 520)),     # tay gần, cầm chùy
+        "arm_f": ("body", (380, 490)),     # tay xa (sau thân)
+        "arm_n": ("body", (355, 485)),     # tay gần, cầm chùy — xoay quanh tâm giáp vai
         "weapon": ("arm_n", (410, 862)),
         "leg_b": ("root", (345, 960)),     # chân sau
         "leg_f": ("root", (560, 975)),     # chân trước
@@ -135,14 +135,13 @@ SIDE = {
         {"name": "head", "bone": "head", "z": 8,
          "poly": [(150, 60), (640, 60), (640, 450), (560, 450), (505, 425), (465, 400), (450, 360), (330, 345),
                   (240, 350), (150, 360)]},
-        {"name": "pad", "bone": "pad", "z": 7,
+        {"name": "pad", "bone": "arm_n", "z": 7,
          "poly": [(205, 520), (225, 420), (280, 365), (360, 345), (440, 360), (500, 420), (510, 500), (470, 560),
                   (430, 610), (300, 625), (210, 610)]},
         {"name": "arm_n", "bone": "arm_n", "z": 6,
          "poly": [(225, 612), (300, 625), (430, 610), (445, 700), (440, 790), (495, 830), (495, 930), (320, 930),
                   (300, 860), (262, 800), (240, 700)],
-         "fills": [{"poly": [(310, 425), (395, 425), (445, 470), (448, 625), (252, 625), (255, 470)],
-                    "inpaint": True}]},
+         },
         {"name": "leg_b", "bone": "leg_b", "z": 1,
          "poly": [(250, 985), (440, 985), (440, 1110), (250, 1110)],
          "fills": [{"poly": [(300, 920), (420, 920), (420, 990), (300, 990)], "inpaint": True}]},
@@ -151,13 +150,15 @@ SIDE = {
          "fills": [{"poly": [(495, 920), (610, 920), (610, 995), (495, 995)], "inpaint": True}]},
         {"name": "torso", "bone": "body", "z": 3, "poly": None,
          "fills": [{"poly": [(215, 600), (505, 600), (505, 940), (215, 940)], "sample": (540, 820)},
-                   {"poly": [(330, 330), (520, 330), (520, 470), (330, 470)], "inpaint": True}]},
+                   {"poly": [(330, 330), (520, 330), (520, 470), (330, 470)], "inpaint": True},
+                   # vai dưới giáp: lộ ra khi giáp + tay xoay
+                   {"poly": [(215, 400), (512, 400), (512, 615), (215, 615)], "sample": (540, 820)}]},
         {"name": "arm_f", "bone": "arm_f", "z": 0, "copy_of": "arm_n", "darken": 0.72},
         {"name": "weapon", "bone": "weapon", "z": 4, "image": MACE, "height_frac": MACE_H, "grip_frac": MACE_GRIP,
          "bake_rot": SIDE_TILT},
     ],
     "role": {"dir": "side", "hold": "arm_n", "other": "arm_f", "out": 1, "legs": ("leg_f", "leg_b"),
-             "pads": {"arm_n": "pad"}, "tilt": SIDE_TILT},
+             "pads": {}, "tilt": SIDE_TILT},
 }
 
 DIRS = {"down": DOWN, "up": UP, "side": SIDE}
@@ -228,7 +229,7 @@ def attack(f, n, role):
     # 0 thủ thế · 1-2 vung chùy lên cao sau đầu (anticipation) · 3 bổ xuống · 4 TRÚNG ĐÒN (vươn xa nhất) · 5 thu về
     if role["dir"] == "side":
         A = [0, 60, 130, -10, -45, -20][f]                 # dương = tay ra sau / lên
-        W = [SIDE_TILT, 10, 0, 80, 125, 75][f]           # 90 = đầu chùy chĩa ra trước
+        W = [SIDE_TILT, 15, 14, 80, 125, 75][f]           # 90 = đầu chùy chĩa ra trước
         b = {"body": {"r": [0, -5, -8, 3, 5, 2][f], "x": [0, -2, -4, 1, 2, 0][f],
                       "sy": [1, 0.97, 0.95, 1.02, 1.03, 1][f]},
              "head": {"r": [0, -3, -5, 2, 5, 1][f]},
@@ -301,11 +302,11 @@ def skill(f, n, role):
     by = [0, 3, -1, -2, 0, 6, 4, 1][f]
     if role["dir"] == "side":
         A = [0, 30, 125, 130, 20, -55, -50, -15][f]
-        W = [SIDE_TILT, 25, 5, 0, 90, 135, 132, 65][f]
+        W = [SIDE_TILT, 25, 15, 14, 90, 135, 132, 65][f]
         b = {"root": {"y": ry * 0.7}, "body": {"sx": sx, "sy": sy, "r": [0, -4, -8, -10, 6, 12, 9, 3][f], "y": by},
              "head": {"r": [0, -3, -8, -10, 4, 8, 6, 2][f]},
              "arm_n": {"r": A}, "weapon": {"r": _wpn(role, W, A)},
-             "arm_f": {"r": [0, 20, 130, 140, 20, -40, -35, -10][f]},
+             "arm_f": {"r": [0, 20, 50, 55, 20, -40, -35, -10][f]},
              "leg_f": {"r": [0, -8, 0, -15, -10, -18, -12, -4][f]},
              "leg_b": {"r": [0, 8, 0, 15, 8, 12, 8, 2][f]}}
         z = {"weapon": [4, 4, 4, 4, 9, 9, 9, 4][f]}

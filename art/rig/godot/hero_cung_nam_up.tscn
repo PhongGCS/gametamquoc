@@ -1692,7 +1692,7 @@ tracks/0/enabled = true
 tracks/0/path = NodePath("Skeleton/root/body/arm_l:rotation")
 tracks/0/interp = 0
 tracks/0/loop_wrap = true
-tracks/0/keys = {"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1), "update": 1, "values": [0, 0.34907, 0.61087, 0.7854, 0.87266, 0.87266]}
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1), "update": 1, "values": [0, 0.27576, 0.30718, 0.17279, 0.10472, 0.10472]}
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
@@ -1755,7 +1755,7 @@ tracks/9/enabled = true
 tracks/9/path = NodePath("Skeleton/root/body/arm_l/weapon:rotation")
 tracks/9/interp = 0
 tracks/9/loop_wrap = true
-tracks/9/keys = {"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1), "update": 1, "values": [0, -0.10472, -0.36652, -0.70686, -0.87266, -0.87266]}
+tracks/9/keys = {"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1), "update": 1, "values": [0, -0.031416, -0.062832, -0.094248, -0.10472, -0.10472]}
 tracks/10/type = "value"
 tracks/10/imported = false
 tracks/10/enabled = true
@@ -3093,7 +3093,7 @@ length = 1.0
 z_index = 7
 texture = ExtResource("t0")
 centered = false
-position = Vector2(-78.397, -166.46)
+position = Vector2(-79.113, -166.46)
 
 [node name="spr_arm_l" type="Sprite2D" parent="Skeleton/root/body/arm_l"]
 z_index = 3
@@ -3123,7 +3123,7 @@ position = Vector2(-26.848, -3.2218)
 z_index = 5
 texture = ExtResource("t5")
 centered = false
-position = Vector2(-114.55, -178.27)
+position = Vector2(-114.55, -168.61)
 
 [node name="spr_weapon" type="Sprite2D" parent="Skeleton/root/body/arm_l/weapon"]
 z_index = 4

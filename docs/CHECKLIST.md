@@ -36,26 +36,29 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 - [x] Quái: `mon_khan_vang` — 2026-11-05: rig cắt bộ phận Godot từ ảnh nano-banana, 3 hướng, đòn đâm giáo tre; 0 px ngoài bảng màu, IoU ≥ 0.9997 (art/mon_human/notes.md)
 - [x] Boss: `boss_trinh_vien_chi` (ô 256, có hàng skill) — 2026-11-05: rig Skeleton2D, 3 hướng × 6 hàng (skill đập đất 8 frame), cao 200 px, 0 màu ngoài bảng; xem art/boss/notes.md
 - [x] Prop Rừng Đông (cây đào, bụi, khúc gỗ, đá) — 2026-11-05: `prop_tree` (= cây đào anchor), `prop_bush`, `prop_log`, `prop_rock`; server chưa đặt bush/log (xem `art/props_zones/notes.md`)
-- [x] Prop Đồi Bắc (vách đá, hàng rào nhọn, lều sơn trại) — 2026-11-05: `prop_cliff`, `prop_fence` (+ `prop_fence_v` rào dọc), `prop_bandit_tent`; client đang kéo giãn cả ảnh tường cliff/fence → nên vẽ theo vùng used
+- [x] Prop Đồi Bắc (vách đá, hàng rào nhọn, lều sơn trại) — 2026-11-05: `prop_cliff`, `prop_fence` (+ `prop_fence_v` rào dọc), `prop_bandit_tent`; client đang kéo giãn cả ảnh tường cliff/fence → nên vẽ theo vùng used. Bổ sung: `prop_pine` (kind mới, cây thông Đồi Bắc + Mỏ), `prop_fence_v` vẽ lại nhìn từ trên, lặp dọc liền mép
 - [x] Prop Mỏ Đá Nam (vách núi, cửa hang, xe goòng) — 2026-11-05: `prop_mine_wall`, `prop_cave`, `prop_minecart`; server chưa có 3 kind này (mỏ đang dùng tường `cliff`)
-- [x] Prop Trại Khăn Vàng (lều vàng, cờ 4 frame, đống lửa 6 frame, hàng rào, lều chỉ huy) — 2026-11-05: `prop_tent`, `prop_flag` + `prop_flag_anim` (4 frame ngang), `prop_fire` + `prop_fire_anim` (6 frame ngang), `prop_fence`, `prop_command_tent` (ô 512); client cần đọc `_anim`
+- [x] Prop Trại Khăn Vàng (lều vàng, cờ 4 frame, đống lửa 6 frame, hàng rào, lều chỉ huy) — 2026-11-05: `prop_tent`, `prop_flag` + `prop_flag_anim` (4 frame ngang), `prop_fire` + `prop_fire_anim` (6 frame ngang), `prop_fence`, `prop_command_tent` (ô 512); client cần đọc `_anim`. Bổ sung: chữ đổi sang phồn thể 黃天, biển lều chỉ huy ghi 帥 (Trình Viễn Chí)
 - [x] Prop cổng dịch chuyển (`prop_portal.png`) — 2026-11-05: ô 384, cổng gỗ mái ngói + xoáy xanh gió, nhìn chính diện
 - [x] Tường thành dọc (mặt Đông/Tây): `prop_wall_town_v` — 2026-11-05: ô 128×384, dải tường 112 px, lặp dọc theo bước 384 px; vẽ là tường Tây, tường Đông lật ngang (`art/tools/make_wall_v.py`)
 - [x] Tháp góc thành: `prop_wall_corner` — 2026-11-05: ô 384, thân rộng 194 px, cao hơn tường; ghép từ tường ngang + chòi cổng thành vì AI cứ vẽ tháp xoay góc (`art/tools/make_wall_corner.py`, preview `art/map/preview_wall_corner.png`)
 
 **Giai đoạn 2 — làm sau**
-- [ ] VFX kỹ năng (18 hiệu ứng, `fx_*`)
-- [ ] Icon vật phẩm (`icon_*`) và icon kỹ năng (`skill_*`)
-- [ ] 3 thú cưỡi (`mount_*`, ghi toạ độ điểm yên)
-- [ ] 8 điểm khai thác (`node_*`, trạng thái đầy và cạn)
-- [ ] UI: khung, nút, joystick, thanh máu, logo
+- [x] VFX kỹ năng (18 hiệu ứng, `fx_*`) — 2026-11-05: vẽ procedural (0 credit), 1 hàng 12 fps, màu nguyên tố §6 (0 px lệch bảng), đã chép 1x vào client; xem `art/vfx/notes.md`; sửa theo AD: dot_kich có hướng (lướt +x), bat_tran bỏ thái cực đồ
+- [x] Icon vật phẩm (`icon_*`) và icon kỹ năng (`skill_*`) — 2026-11-05: 40 icon vật phẩm 64×64 + 15 icon kỹ năng 96×96 (đĩa màu nguyên tố) trong `client/assets/sprites/`; không khung độ hiếm (item_slot tự vẽ); 15 credit; `skill_m_4` bỏ thái cực (chỉ 8 quẻ); xem `art/icons/notes.md`
+- [x] 3 thú cưỡi (`mount_*`, ghi toạ độ điểm yên) — 2026-11-05: ngựa nâu / ô / Xích Thố, ô 160×128, idle 4 + walk 6, điểm yên (80, 58) cố định mọi hướng / frame; hướng down cần vẽ lớp `_down_fg` sau người (xem art/mount/notes.md)
+- [x] 8 điểm khai thác (`node_*`, trạng thái đầy và cạn) — 2026-11-05: 8 file 2 frame [đầy|cạn] (ô 96, cổ thụ 128×160), 4 node quý có hào quang; xem `art/nodes/notes.md`
+- [x] UI: khung, nút, joystick, thanh máu, logo — 2026-11-05: vẽ bằng script (0 credit) — panel 9-slice (giấy + tối), nút 3 trạng thái, joystick 200/90, nút kỹ năng 120 + lớp hồi chiêu, thanh HP/MP/EXP (khung 3-slice + fill), avatar 3 hệ 128, logo; xem `art/ui/notes.md`, `preview_ui.png` — chỉ ở art/ui, chưa copy client; logo: font OFL (LXGW WenKai TC cho 英雄三國 + Be Vietnam Pro)
 
 **Đánh bóng (làm sau, không chặn tiến độ)**
-- [ ] NPC: tách cẳng tay cho hàng talk để tay gập khuỷu, đỡ cứng
-- [ ] Tường thành: nếu trong game trông như đường ván nằm thì làm tối chân tường và thêm trụ ngắt nhịp
-- [ ] Tháp góc: phóng to chòi canh ~1,3 lần cho dễ đọc ở 50%
-- [ ] Boss: vẽ lại ảnh gốc down/side với tay tách khỏi thân (hiện chỗ hở khi vung tay lấp bằng mảng phẳng, vai hướng side hơi vuông) — ~18 credit pro
-- [ ] Cổng thành nhìn nghiêng `prop_gate_side` cho cổng Đông/Tây (hiện dùng cổng mặt tiền nên đi xuyên qua nhà cổng)
+- [x] NPC: tách cẳng tay cho hàng talk để tay gập khuỷu, đỡ cứng — 2026-11-05: 9 NPC bắp tay + cẳng tay (gập lên ngực 2 nhịp, Quan Vũ vuốt râu), khuỷu không vệt; §10 đạt, IoU ≥ 0,9998; xem art/npc/notes.md
+- [x] Tường thành: nếu trong game trông như đường ván nằm thì làm tối chân tường và thêm trụ ngắt nhịp — 2026-11-05: chân tường tối dần 24% dưới cùng + 1 trụ có nắp ngói giữa mỗi ô 384 (cứ 384 px một trụ); chân tháp góc tối theo; 0 màu ngoài bảng (`tools/tile_wall.py polish`, `--plain` ra bản cũ)
+- [x] Tháp góc: phóng to chòi canh ~1,3 lần cho dễ đọc ở 50% — 2026-11-05: chòi rộng 1,2× thân tháp (mái chìa hai bên), nội dung 232×298, 0 màu ngoài bảng (`tools/make_wall_corner.py` PAV_SCALE)
+- [x] Boss: vẽ lại ảnh gốc down/side với tay tách khỏi thân (hiện chỗ hở khi vung tay lấp bằng mảng phẳng, vai hướng side hơi vuông) — ~18 credit pro — 2026-11-05: 5 ảnh thử (~21 credit) không ra tay tách thân nên giữ ảnh gốc; sửa bằng rig: áo choàng down inpaint theo nếp, giáp vai side xoay cùng tay (hết vai vuông); xem art/boss/notes.md
+- [x] Cổng thành nhìn nghiêng `prop_gate_side` cho cổng Đông/Tây (hiện dùng cổng mặt tiền nên đi xuyên qua nhà cổng) — 2026-11-05: ô 256×384, pivot giữa đáy cách đáy 8 = (tâm tường dọc, mép Nam khoảng hở); ghép từ prop_gate; client cần đổi `DECO_PROP["gate_side"]` → `prop_gate_side` (xem `art/props_zones/notes.md`)
+- [x] Cây cháy `prop_tree_burnt` cho khu "Rừng Cháy" (Trại Khăn Vàng) — hiện dùng cây đào tô tối — 2026-11-05: ô 256, cao 200 px, thân than + vết lửa; kind mới `tree_burnt`, server/client cần chọn theo zone
+
+- [ ] Cổng nghiêng `prop_gate_side`: vẽ lại đúng phối cảnh (mái chạy dọc, lối đi mở sang Đông–Tây) — bản hiện tại tạm dùng được (~3–9 credit)
 
 ## C. Lập trình — nền tảng
 - [x] Server Rust realtime (WebSocket, 20 tick/s, lưu JSON)

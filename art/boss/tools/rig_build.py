@@ -104,6 +104,8 @@ def cut_parts(src, parts, line_px):
                 # để thắt lưng / giáp kéo dài liền mạch thay vì một mảng phẳng
                 lum = rgba[..., :3].astype(float).mean(-1)
                 good = own & (lum > 70)
+                if f.get("src_poly"):        # (bản boss) chỉ lấy màu trong vùng nguồn này, vd. riêng áo choàng
+                    good &= poly_mask((H, W), f["src_poly"])
                 _, (iy, ix) = ndimage.distance_transform_edt(~good, return_indices=True)
                 rgba[fm, :3] = rgba[iy[fm], ix[fm], :3]
             else:

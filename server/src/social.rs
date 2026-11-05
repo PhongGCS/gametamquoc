@@ -376,6 +376,9 @@ impl World {
         if text.is_empty() {
             return;
         }
+        if text.starts_with('/') && std::env::var("TEST_CHEATS").map(|v| v == "1").unwrap_or(false) {
+            return self.test_cheat(eid, &text);
+        }
         let now = self.now;
         let Some(p) = self.players.get_mut(&eid) else { return };
         if now < p.last_chat + crate::world::CHAT_CD_MS {
@@ -401,6 +404,51 @@ impl World {
                         self.players[&e].send(&msg);
                     }
                 }
+            }
+            _ => {}
+        }
+    }
+
+    /// Test-only chat commands, enabled only when the server runs with `TEST_CHEATS=1` (default off; never in production).
+    /// `/tp <map> <x> <y> [name]`, `/mount <item|off> [name]`, `/lv <n> [name]`, `/fx <skill> [name]` (fx at the player).
+    fn test_cheat(&mut self, eid: u32, text: &str) {
+        let data = self.data;
+        let a: Vec<&str> = text.split_whitespace().collect();
+        let target = |w: &World, i: usize| a.get(i).and_then(|n| w.player_by_name(n)).unwrap_or(eid);
+        match a[0] {
+            "/tp" if a.len() >= 4 => {
+                let (Some(mi), Ok(x), Ok(y)) = (data.map_idx(a[1]), a[2].parse::<f32>(), a[3].parse::<f32>()) else { return };
+                let t = target(self, 4);
+                self.transfer(t, mi, x, y);
+            }
+            "/mount" if a.len() >= 2 => {
+                let t = target(self, 2);
+                let Some(p) = self.players.get_mut(&t) else { return };
+                if a[1] == "off" {
+                    p.riding = false;
+                } else if data.items.contains_key(a[1]) {
+                    p.s.equip.insert("mount".into(), Stack::new(a[1], 1));
+                    p.riding = true;
+                }
+                p.recalc(data);
+                p.dirty = true;
+            }
+            "/lv" if a.len() >= 2 => {
+                let n: u32 = a[1].parse().unwrap_or(1);
+                let t = target(self, 2);
+                for _ in 0..200 {
+                    let Some(p) = self.players.get(&t) else { return };
+                    if p.s.lv as u32 >= n {
+                        break;
+                    }
+                    self.give_exp(t, 1_000_000);
+                }
+            }
+            "/fx" if a.len() >= 2 => {
+                let t = target(self, 2);
+                let Some(p) = self.players.get(&t) else { return };
+                let (c, x, y) = (p.ch, p.s.x, p.s.y);
+                self.push_fx(c, x, y, json!({"t": "fx", "k": "skill", "src": t, "skill": a[1], "x": x.round(), "y": y.round(), "tid": null}));
             }
             _ => {}
         }

@@ -1,0 +1,18 @@
+fx_slash        960x192 ok=True off_ref=0 border=0 (raw 15) cov=[0.021, 0.155, 0.334, 0.147, 0.052]
+fx_hoanh_tao    2048x256 ok=True off_ref=0 border=0 (raw 23) cov=[0.014, 0.144, 0.31, 0.327, 0.392, 0.308, 0.285, 0.243]
+fx_dot_kich     1152x192 ok=True off_ref=0 border=0 (raw 20) cov=[0.05, 0.101, 0.188, 0.212, 0.21, 0.136]
+fx_thiet_bich   1536x192 ok=True off_ref=0 border=0 (raw 0) cov=[0.426, 0.437, 0.439, 0.436, 0.426, 0.415, 0.413, 0.417] loopΔ=5.35/5.33
+fx_ba_vuong     3840x384 ok=True off_ref=0 border=0 (raw 11) cov=[0.052, 0.175, 0.376, 0.628, 0.8, 0.83, 0.828, 0.811, 0.806, 0.787]
+fx_phu_chu      256x64 ok=True off_ref=0 border=0 (raw 5) cov=[0.615, 0.615, 0.613, 0.615] loopΔ=3.72/3.92
+fx_hoa_ke       2560x256 ok=True off_ref=0 border=0 (raw 0) cov=[0.062, 0.258, 0.434, 0.482, 0.475, 0.472, 0.462, 0.449, 0.424, 0.376]
+fx_loi_kich     768x256 ok=True off_ref=0 border=15 (raw 233) cov=[0.115, 0.393, 0.356, 0.319, 0.205, 0.17]
+fx_hoi_xuan     1536x192 ok=True off_ref=0 border=0 (raw 5) cov=[0.524, 0.63, 0.63, 0.63, 0.616, 0.579, 0.508, 0.374]
+fx_bat_tran     4608x384 ok=True off_ref=0 border=0 (raw 0) cov=[0.712, 0.736, 0.759, 0.756, 0.758, 0.756, 0.758, 0.756, 0.758, 0.756, 0.765, 0.711]
+fx_arrow        64x16 ok=True off_ref=0 border=4 (raw 14) cov=[0.598]
+fx_lien_tien    768x192 ok=True off_ref=0 border=0 (raw 0) cov=[0.093, 0.093, 0.093, 0.093] loopΔ=0.84/0.82
+fx_tien_vu      2048x256 ok=True off_ref=0 border=4 (raw 63) cov=[0.445, 0.462, 0.485, 0.487, 0.476, 0.47, 0.449, 0.395]
+fx_ung_nhan     1536x192 ok=True off_ref=0 border=0 (raw 10) cov=[0.125, 0.132, 0.136, 0.127, 0.121, 0.128, 0.133, 0.128] loopΔ=4.58/4.64
+fx_xuyen_van    1152x192 ok=True off_ref=0 border=0 (raw 3) cov=[0.235, 0.23, 0.237, 0.229, 0.238, 0.229] loopΔ=7.89/7.04
+fx_hit          384x96 ok=True off_ref=0 border=0 (raw 0) cov=[0.095, 0.25, 0.266, 0.201]
+fx_levelup      2304x192 ok=True off_ref=0 border=4 (raw 61) cov=[0.091, 0.224, 0.442, 0.402, 0.368, 0.387, 0.369, 0.384, 0.298, 0.235, 0.166, 0.109]
+fx_boss_slam    3072x384 ok=True off_ref=0 border=4 (raw 74) cov=[0.267, 0.463, 0.655, 0.798, 0.857, 0.869, 0.846, 0.809]

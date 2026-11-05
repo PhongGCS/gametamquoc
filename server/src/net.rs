@@ -35,6 +35,9 @@ pub async fn accept_loop(listener: TcpListener, ev: mpsc::UnboundedSender<Ev>) {
     }
 }
 
+/// Seconds without any message from the client before the connection is closed.
+const IDLE_SECS: u64 = 90;
+
 async fn handle(stream: TcpStream, addr: SocketAddr, id: u64, ev: mpsc::UnboundedSender<Ev>) {
     let _ = stream.set_nodelay(true);
     // client IP (for login rate limiting): CF-Connecting-IP / X-Real-IP from nginx, else the peer address
@@ -71,7 +74,13 @@ async fn handle(stream: TcpStream, addr: SocketAddr, id: u64, ev: mpsc::Unbounde
         }
         let _ = write.close().await;
     });
-    while let Some(msg) = read.next().await {
+    // the client pings every 5 s: a connection silent for IDLE_SECS (90 s) is dead (phone lost network, frozen tab) —
+    // drop it so the character does not stay "online" and lock its owner out
+    loop {
+        let msg = match tokio::time::timeout(std::time::Duration::from_secs(IDLE_SECS), read.next()).await {
+            Ok(Some(m)) => m,
+            Ok(None) | Err(_) => break,
+        };
         match msg {
             Ok(Message::Text(t)) => {
                 if t.len() > 8192 {

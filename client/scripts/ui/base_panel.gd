@@ -38,7 +38,8 @@ func _ready() -> void:
 	sb.expand_margin_left = 2
 	sb.shadow_color = Color(Pal.OUTLINE, 0.6)
 	sb.shadow_size = 8
-	window.add_theme_stylebox_override("panel", sb)
+	var tex_sb := UI.ui_box("ui_panel_dark", 24)  # khung gỗ 9-slice (art/ui), không có thì khung vẽ tay
+	window.add_theme_stylebox_override("panel", tex_sb if tex_sb != null else sb)
 	center.add_child(window)
 	var v := UI.vbox(10)
 	window.add_child(v)
@@ -47,7 +48,7 @@ func _ready() -> void:
 	title_label = UI.title("")
 	head.add_child(title_label)
 	head.add_child(UI.spacer())
-	var x := UI.btn("✕", close, 56, 48)
+	var x := UI.btn("×", close, 56, 48)
 	head.add_child(x)
 	var line := ColorRect.new()
 	line.color = Pal.UI_GOLD

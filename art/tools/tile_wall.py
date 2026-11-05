@@ -26,6 +26,58 @@ from process_sprite import add_outer_outline, finish_cell, remove_background, re
 CELL1, CHUNK1, PIVOT = 384, 128, 8
 
 
+def _shade(c, k=0.78):
+    return (np.asarray(c, float) * k).clip(0, 255)
+
+
+def polish(cell, top, h2):
+    """Đánh bóng (Đợt 3): chân tường tối dần + 1 trụ ngắt nhịp ở giữa mỗi ô 384 (1x).
+    Toạ độ @2x. Ô cuối cắt ra là cột [256, 1024) của dải -> tâm trụ x = 640 (giữa ô)."""
+    out = cell.astype(float)
+    a = out[..., 3] > 0
+    # 1. chân tường: 24% chiều cao dưới cùng tối dần (×1.0 -> ×0.64), nét viền giữ nguyên
+    band = round(0.24 * h2)
+    y0 = top + h2 - band
+    for y in range(y0, top + h2):
+        k = 1 - 0.36 * (y - y0) / band
+        row = a[y] & (out[y, :, :3].mean(-1) > 70)
+        out[y, row, :3] *= k
+    # 2. trụ: khối đất nện nhô ra, rộng 44 px (1x), từ trên răng cưa tới chân tường
+    face = np.array([0xDC, 0xB1, 0x7F], float)
+    lite = np.array([0xEA, 0xC9, 0x9A], float)
+    dark = _shade(face, 0.74)
+    line = np.array([0x2A, 0x1A, 0x12], float)
+    cop, cop_hi = np.array([0x6E, 0x80, 0x87], float), np.array([0x95, 0xB5, 0xBF], float)
+    cx, w = 640, 88
+    x0, x1 = cx - w // 2, cx + w // 2
+    py0 = top + round(0.18 * h2)            # đỉnh trụ cao hơn răng cưa một chút
+    py1 = top + h2
+    out[py0:py1, x0:x1, :3] = face
+    out[py0:py1, x0:x0 + 6, :3] = lite        # mép sáng bên trái (ánh sáng trên-trái)
+    out[py0:py1, x1 - 18:x1, :3] = dark       # mặt bên phải tối
+    for yy in range(py0 + 40, py1 - 20, 34):  # vân nện ngang
+        out[yy:yy + 3, x0 + 8:x1 - 20, :3] = _shade(face, 0.82)
+    # nắp ngói trên đỉnh trụ
+    out[py0 - 14:py0 + 10, x0 - 8:x1 + 8, :3] = cop
+    out[py0 - 14:py0 - 8, x0 - 4:x1 + 4, :3] = cop_hi
+    out[py0 - 14:py0 + 10, x0 - 8:x1 + 8, 3] = 255
+    # nét viền trụ
+    for xs in (slice(x0 - 4, x0), slice(x1, x1 + 4)):
+        out[py0 + 10:py1, xs, :3] = line
+    out[py0 - 18:py0 - 14, x0 - 8:x1 + 8, :3] = line
+    out[py0 + 10:py0 + 14, x0 - 8:x1 + 8, :3] = line
+    out[py0 - 18:py0 + 14, x0 - 12:x0 - 8, :3] = line
+    out[py0 - 18:py0 + 14, x1 + 8:x1 + 12, :3] = line
+    out[py0 - 18:py1, x0 - 12:x1 + 12, 3] = np.maximum(out[py0 - 18:py1, x0 - 12:x1 + 12, 3],
+                                                       255 * (out[py0 - 18:py1, x0 - 12:x1 + 12, :3].sum(-1) > 0))
+    # chân trụ tối như chân tường
+    band = round(0.24 * h2)
+    for y in range(py1 - band, py1):
+        k = 1 - 0.36 * (y - (py1 - band)) / band
+        out[y, x0:x1, :3] *= k
+    return out.clip(0, 255).astype(np.uint8)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("raw")
@@ -35,6 +87,7 @@ def main():
     ap.add_argument("--n", type=int, default=4)
     ap.add_argument("--overlap", type=int, default=48)
     ap.add_argument("--name", default="prop_wall_town")
+    ap.add_argument("--plain", action="store_true", help="bản cũ: không tối chân tường, không trụ")
     a = ap.parse_args()
 
     rgb, fg, _ = remove_background(Image.open(a.raw).convert("RGB"))
@@ -70,6 +123,8 @@ def main():
     cell = np.zeros((2 * CELL1, 5 * 2 * CHUNK1, 4), np.uint8)
     top = 2 * CELL1 - 2 * PIVOT - h2
     cell[top:top + h2] = small
+    if not a.plain:
+        cell = polish(cell, top, h2)
     cell = add_outer_outline(cell, 2)
     c2, c1 = finish_cell(cell, (5 * CHUNK1, CELL1))
     c2 = c2[:, 2 * CHUNK1:2 * CHUNK1 + 2 * CELL1]

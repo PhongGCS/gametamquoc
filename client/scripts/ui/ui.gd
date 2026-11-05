@@ -115,3 +115,66 @@ static func to_int(e: LineEdit, def := 0) -> int:
 	if s.is_valid_int():
 		return int(s)
 	return def
+
+
+# ------------------------------------------------------------------ bộ ảnh UI (assets/ui, art/ui/notes.md)
+# Không có ảnh → trả null / false, nơi gọi tự vẽ procedural như cũ.
+
+const UI_DIR := "res://assets/ui/"
+## Lề 9-slice / 3-slice theo art/ui/notes.md: [trái, trên, phải, dưới].
+const SLICE := {
+	"ui_panel": [32, 32, 32, 32], "ui_panel_dark": [32, 32, 32, 32],
+	"ui_button_normal": [24, 24, 24, 24], "ui_button_pressed": [24, 24, 24, 24], "ui_button_disabled": [24, 24, 24, 24],
+	"ui_bar_hp_frame": [12, 0, 12, 0], "ui_bar_mp_frame": [12, 0, 12, 0], "ui_bar_exp_frame": [8, 0, 8, 0],
+}
+## Thanh: vùng trong của khung (máng) = [lề trái, lề trên, lề phải, cao].
+const BAR_INNER := {"hp": [12, 4, 12, 16], "mp": [12, 4, 12, 14], "exp": [4, 4, 4, 8]}
+
+static var _ui_tex: Dictionary = {}
+static var _ui_box: Dictionary = {}
+
+
+static func ui_tex(name: String) -> Texture2D:
+	if _ui_tex.has(name):
+		return _ui_tex[name]
+	var p := UI_DIR + name + ".png"
+	var t: Texture2D = load(p) as Texture2D if ResourceLoader.exists(p) else null
+	_ui_tex[name] = t
+	return t
+
+
+## StyleBoxTexture 9-slice (cache theo tên + lề nội dung + màu nhân). null nếu thiếu ảnh.
+static func ui_box(name: String, content := -1.0, mod := Color.WHITE) -> StyleBoxTexture:
+	var key := "%s|%s|%s" % [name, content, mod.to_html()]
+	if _ui_box.has(key):
+		return _ui_box[key]
+	var t := ui_tex(name)
+	var sb: StyleBoxTexture = null
+	if t != null:
+		sb = StyleBoxTexture.new()
+		sb.texture = t
+		var m: Array = SLICE.get(name, [0, 0, 0, 0])
+		sb.texture_margin_left = m[0]
+		sb.texture_margin_top = m[1]
+		sb.texture_margin_right = m[2]
+		sb.texture_margin_bottom = m[3]
+		if content >= 0:
+			sb.set_content_margin_all(content)
+		sb.modulate_color = mod
+	_ui_box[key] = sb
+	return sb
+
+
+## Vẽ thanh hp | mp | exp có khung ảnh: khung 3-slice cao đúng ảnh, phần đổ giãn ngang trong máng.
+## Trả false nếu thiếu ảnh. `r` = toàn bộ khung (cao lấy theo ảnh).
+static func draw_bar(ci: CanvasItem, kind: String, r: Rect2, frac: float) -> bool:
+	var fr := ui_box("ui_bar_%s_frame" % kind)
+	var fill := ui_tex("ui_bar_%s_fill" % kind)
+	if fr == null or fill == null:
+		return false
+	var inner: Array = BAR_INNER[kind]
+	ci.draw_style_box(fr, r)
+	var w: float = (r.size.x - float(inner[0]) - float(inner[2])) * clampf(frac, 0.0, 1.0)
+	if w > 0.5:
+		ci.draw_texture_rect(fill, Rect2(r.position + Vector2(float(inner[0]), float(inner[1])), Vector2(w, float(inner[3]))), false)
+	return true

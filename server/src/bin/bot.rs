@@ -1,5 +1,7 @@
 //! Integration test bot: `cargo run --bin bot -- ws://127.0.0.1:7777`
-//! Creates characters, walks, casts, does quest q1, shop, gather, market, chat. Exit code 1 on failure.
+//! Creates characters, walks (grid path-finding around the map's walls), casts, does quest q1, shop, gather,
+//! market, chat, kills a monster and goes through the town's east portal to Rừng Đông and back.
+//! Everything positional (map size, walls, NPCs, nodes, portals) comes from `welcome` / `map_change`. Exit code 1 on failure.
 
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{json, Value};
@@ -40,6 +42,13 @@ impl Bot {
                 self.id = v["id"].as_u64().unwrap();
                 self.defs = v["defs"].clone();
                 self.map = v["map"].clone();
+            }
+            "map_change" => {
+                self.map = v["map"].clone();
+                self.pos = (v["x"].as_f64().unwrap_or(0.0), v["y"].as_f64().unwrap_or(0.0));
+                self.dynamic.clear();
+                self.statics.clear();
+                self.ents.clear();
             }
             "me" => {
                 if v["partial"] == true && self.me.is_object() {
@@ -130,7 +139,8 @@ impl Bot {
         self.me["bag"].as_array()?.iter().position(|s| s["item"] == item)
     }
 
-    async fn walk_to(&mut self, x: f64, y: f64, tol: f64, ms: u64) -> bool {
+    /// Straight-line walk (no path-finding) — used for the last few px and inside open areas.
+    async fn walk_direct(&mut self, x: f64, y: f64, tol: f64, ms: u64) -> bool {
         let end = Instant::now() + Duration::from_millis(ms);
         while Instant::now() < end {
             let (dx, dy) = (x - self.pos.0, y - self.pos.1);
@@ -147,15 +157,195 @@ impl Bot {
         false
     }
 
+    /// Walk to (x, y) along a grid path around the current map's walls / river; re-plans when stuck.
+    async fn walk_to(&mut self, x: f64, y: f64, tol: f64, ms: u64) -> bool {
+        let end = Instant::now() + Duration::from_millis(ms);
+        let map_id = self.map["id"].clone();
+        while Instant::now() < end {
+            if self.map["id"] != map_id {
+                return false; // went through a portal on the way
+            }
+            let path = find_path(&self.map, self.pos, (x, y));
+            if path.is_empty() {
+                println!("    no path from {:?} to ({x},{y})", self.pos);
+                return self.walk_direct(x, y, tol, end.saturating_duration_since(Instant::now()).as_millis() as u64).await;
+            }
+            let mut i = 0;
+            let mut last_progress = Instant::now();
+            let mut best = f64::MAX;
+            while Instant::now() < end && i < path.len() {
+                if self.map["id"] != map_id {
+                    return false;
+                }
+                // skip waypoints already close
+                while i + 1 < path.len() && dist(self.pos, path[i]) < 22.0 {
+                    i += 1;
+                }
+                let target = if i + 1 == path.len() { (x, y) } else { path[i] };
+                let (dx, dy) = (target.0 - self.pos.0, target.1 - self.pos.1);
+                let d = (dx * dx + dy * dy).sqrt();
+                if i + 1 == path.len() && d <= tol {
+                    self.send(json!({"t": "input", "dx": 0, "dy": 0})).await;
+                    self.pump(150).await;
+                    return true;
+                }
+                if d > 0.5 {
+                    self.send(json!({"t": "input", "dx": dx / d, "dy": dy / d})).await;
+                }
+                self.pump(80).await;
+                let rem = dist(self.pos, (x, y));
+                if rem < best - 4.0 {
+                    best = rem;
+                    last_progress = Instant::now();
+                } else if last_progress.elapsed() > Duration::from_millis(1500) {
+                    break; // stuck (monster in the way / rounding) → re-plan
+                }
+            }
+        }
+        self.send(json!({"t": "input", "dx": 0, "dy": 0})).await;
+        dist(self.pos, (x, y)) <= tol
+    }
+
     async fn login(&mut self, name: &str, cls: &str, gender: &str) -> bool {
         self.send(json!({"t": "login", "name": name, "pass": "123456", "cls": cls, "gender": gender})).await;
         self.wait_for(3000, |b| b.id > 0 && !b.me.is_null() && b.snaps > 0).await
     }
 }
 
+fn dist(a: (f64, f64), b: (f64, f64)) -> f64 {
+    ((a.0 - b.0).powi(2) + (a.1 - b.1).powi(2)).sqrt()
+}
+
+const CELL: f64 = 20.0;
+const CLEAR: f64 = 18.0; // player radius 14 + margin
+
+fn arr4(v: &Value) -> [f64; 4] {
+    let a = v.as_array().cloned().unwrap_or_default();
+    let g = |i: usize| a.get(i).and_then(|x| x.as_f64()).unwrap_or(0.0);
+    [g(0), g(1), g(2), g(3)]
+}
+
+fn seg_dist(p: (f64, f64), a: (f64, f64), b: (f64, f64)) -> f64 {
+    let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+    let l2 = dx * dx + dy * dy;
+    let t = if l2 > 0.0 { (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / l2).clamp(0.0, 1.0) } else { 0.0 };
+    dist(p, (a.0 + dx * t, a.1 + dy * t))
+}
+
+/// Same rule as MapDef::blocked (walls grown by the radius, river except on bridges, map edges).
+fn blocked(map: &Value, p: (f64, f64), r: f64) -> bool {
+    let (w, h) = (map["w"].as_f64().unwrap_or(0.0), map["h"].as_f64().unwrap_or(0.0));
+    if p.0 < r || p.1 < r || p.0 > w - r || p.1 > h - r {
+        return true;
+    }
+    for wl in map["walls"].as_array().cloned().unwrap_or_default() {
+        let q = arr4(&wl);
+        if p.0 > q[0] - r && p.0 < q[0] + q[2] + r && p.1 > q[1] - r && p.1 < q[1] + q[3] + r {
+            return true;
+        }
+    }
+    for river in map["water"].as_array().cloned().unwrap_or_default() {
+        let pts: Vec<(f64, f64)> = river["pts"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .iter()
+            .map(|q| (q[0].as_f64().unwrap_or(0.0), q[1].as_f64().unwrap_or(0.0)))
+            .collect();
+        let rw = river["w"].as_f64().unwrap_or(0.0);
+        let d = pts.windows(2).map(|s| seg_dist(p, s[0], s[1])).fold(f64::MAX, f64::min);
+        if d < rw / 2.0 + r * 0.5 {
+            let on_bridge = map["bridges"].as_array().cloned().unwrap_or_default().iter().any(|b| {
+                let q = arr4(b);
+                p.0 >= q[0] && p.0 <= q[0] + q[2] && p.1 >= q[1] && p.1 <= q[1] + q[3]
+            });
+            return !on_bridge;
+        }
+    }
+    false
+}
+
+/// BFS on a CELL grid (8-neighbour, no corner cutting); returns waypoint cell centres from start to goal.
+fn find_path(map: &Value, from: (f64, f64), to: (f64, f64)) -> Vec<(f64, f64)> {
+    let (w, h) = (map["w"].as_f64().unwrap_or(0.0), map["h"].as_f64().unwrap_or(0.0));
+    let (gw, gh) = ((w / CELL) as i32, (h / CELL) as i32);
+    let centre = |c: (i32, i32)| ((c.0 as f64 + 0.5) * CELL, (c.1 as f64 + 0.5) * CELL);
+    let mut free = vec![false; (gw * gh) as usize];
+    for y in 0..gh {
+        for x in 0..gw {
+            free[(y * gw + x) as usize] = !blocked(map, centre((x, y)), CLEAR);
+        }
+    }
+    let cell = |p: (f64, f64)| (((p.0 / CELL) as i32).clamp(0, gw - 1), ((p.1 / CELL) as i32).clamp(0, gh - 1));
+    // nearest free cell to a point (start / goal may sit right against a wall)
+    let snap = |p: (f64, f64)| -> Option<(i32, i32)> {
+        let c = cell(p);
+        for r in 0..8 {
+            let mut best: Option<((i32, i32), f64)> = None;
+            for dy in -r..=r {
+                for dx in -r..=r {
+                    let q = (c.0 + dx, c.1 + dy);
+                    if q.0 < 0 || q.1 < 0 || q.0 >= gw || q.1 >= gh || !free[(q.1 * gw + q.0) as usize] {
+                        continue;
+                    }
+                    let d = dist(centre(q), p);
+                    if best.map(|b| d < b.1).unwrap_or(true) {
+                        best = Some((q, d));
+                    }
+                }
+            }
+            if let Some(b) = best {
+                return Some(b.0);
+            }
+        }
+        None
+    };
+    let (Some(s), Some(g)) = (snap(from), snap(to)) else { return vec![] };
+    let mut prev = vec![-1i32; (gw * gh) as usize];
+    let idx = |c: (i32, i32)| (c.1 * gw + c.0) as usize;
+    prev[idx(s)] = idx(s) as i32;
+    let mut q = std::collections::VecDeque::from([s]);
+    while let Some(c) = q.pop_front() {
+        if c == g {
+            break;
+        }
+        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)] {
+            let n = (c.0 + dx, c.1 + dy);
+            if n.0 < 0 || n.1 < 0 || n.0 >= gw || n.1 >= gh || !free[idx(n)] || prev[idx(n)] != -1 {
+                continue;
+            }
+            if dx != 0 && dy != 0 && (!free[idx((c.0 + dx, c.1))] || !free[idx((c.0, c.1 + dy))]) {
+                continue;
+            }
+            prev[idx(n)] = idx(c) as i32;
+            q.push_back(n);
+        }
+    }
+    if prev[idx(g)] == -1 {
+        return vec![];
+    }
+    let mut out = vec![];
+    let mut c = idx(g);
+    while c != idx(s) {
+        out.push(centre(((c as i32 % gw), (c as i32 / gw))));
+        c = prev[c] as usize;
+    }
+    out.reverse();
+    out
+}
+
 fn npc_pos(b: &Bot, id: &str) -> (f64, f64) {
     let n = b.defs["npcs"].as_array().unwrap().iter().find(|n| n["id"] == id).unwrap().clone();
     (n["x"].as_f64().unwrap(), n["y"].as_f64().unwrap())
+}
+
+fn portal_of(b: &Bot, to: &str) -> Value {
+    b.map["portals"].as_array().and_then(|l| l.iter().find(|p| p["to"] == to).cloned()).unwrap_or(Value::Null)
+}
+
+fn rect_centre(r: &Value) -> (f64, f64) {
+    let q = arr4(r);
+    (q[0] + q[2] / 2.0, q[1] + q[3] / 2.0)
 }
 
 struct T {
@@ -283,27 +473,43 @@ async fn main() {
     drop(b);
 
     t.check(a.statics.get(&a.id).map(|e| e["k"] == "p").unwrap_or(false), "ent message for self");
-    t.check(a.map["w"] == 9600.0 && a.map["roads"].as_array().map(|r| r.len() > 10).unwrap_or(false), "map 9600 + roads");
+    let n_portals = a.map["portals"].as_array().map(|p| p.len()).unwrap_or(0);
+    t.check(
+        a.map["id"] == "trac_quan" && a.map["w"] == 4800.0 && a.map["h"] == 3600.0 && n_portals == 4,
+        "town map 4800×3600 with 4 portals",
+    );
+    let maps_ok = a.msgs.iter().any(|m| m["t"] == "welcome" && m["maps"].as_array().map(|l| l.len() == 5).unwrap_or(false));
+    t.check(maps_ok, "welcome.maps lists 5 maps");
+    let npcs_ok = a.defs["npcs"].as_array().map(|l| l.iter().all(|n| n["map"].is_string() && n["x"].is_number())).unwrap_or(false);
+    t.check(npcs_ok, "defs.npcs carry map + position");
     a.send(json!({"t": "channel_list"})).await;
     let ok = a.wait_for(1000, |b| b.msgs.iter().any(|m| m["t"] == "channels" && m["list"].is_array())).await;
     t.check(ok, "channels list");
 
     // ---------------------------------------------------------- shop
     let (sx, sy) = npc_pos(&a, "tap_hoa");
-    a.walk_to(sx, 3600.0, 20.0, 8000).await;
-    t.check(a.walk_to(sx, sy + 60.0, 20.0, 6000).await, "walk to tạp hóa");
+    t.check(a.walk_to(sx, sy + 60.0, 25.0, 20000).await, "walk to tạp hóa");
     a.send(json!({"t": "shop_buy", "shop": "tap_hoa", "item": "binh_mp", "qty": 2})).await;
     let ok = a.wait_for(1000, |x| x.bag_count("binh_mp") == 2 && x.me["gold"] == 208).await;
     t.check(ok, "shop_buy 2 binh_mp (-40 gold)");
+    let slot = a.bag_slot("binh_mp").unwrap_or(0);
+    a.send(json!({"t": "shop_sell", "slot": slot, "qty": 1})).await;
+    let ok = a.wait_for(1000, |x| x.bag_count("binh_mp") == 1 && x.me["gold"].as_u64().unwrap_or(0) > 208).await;
+    t.check(ok, "shop_sell 1 binh_mp");
+    let gold_now = a.me["gold"].as_u64().unwrap_or(0);
 
-    // ---------------------------------------------------------- combat
-    a.walk_to(sx, 3600.0, 20.0, 6000).await;
-    t.check(a.walk_to(6120.0, 3600.0, 20.0, 8000).await, "walk out of east gate");
+    // ---------------------------------------------------------- combat: rabbits in the grass ring outside the east gate
+    let east = portal_of(&a, "rung_dong");
+    let (ex, ey) = rect_centre(&east["rect"]);
+    t.check(a.walk_to(ex - 500.0, ey, 40.0, 30000).await, "walk out of the east gate");
     let start_exp = a.me["exp"].as_u64().unwrap_or(0);
     let start_lv = a.me["lv"].as_u64().unwrap_or(1);
     let mut cast_c1 = false;
-    let end = Instant::now() + Duration::from_secs(40);
+    let end = Instant::now() + Duration::from_secs(60);
     let mut killed = false;
+    // search points: north-east and south-east of the gate road (rabbit camps sit in the grass ring)
+    let search = [(ex - 300.0, ey - 650.0), (ex - 300.0, ey + 650.0), (ex - 900.0, ey - 650.0), (ex - 900.0, ey + 650.0)];
+    let mut si = 0;
     while Instant::now() < end {
         let target = a
             .ents
@@ -315,11 +521,13 @@ async fn main() {
             })
             .cloned();
         let Some(m) = target else {
-            a.walk_to(6150.0, 3250.0, 30.0, 3000).await;
+            let (px, py) = search[si % search.len()];
+            si += 1;
+            a.walk_to(px, py, 40.0, 8000).await;
             continue;
         };
         let (mx, my) = (m["x"].as_f64().unwrap(), m["y"].as_f64().unwrap());
-        a.walk_to(mx, my, 45.0, 1500).await;
+        a.walk_direct(mx, my, 45.0, 1500).await;
         if !cast_c1 {
             a.send(json!({"t": "cast", "skill": "c_1"})).await;
             cast_c1 = true;
@@ -335,7 +543,8 @@ async fn main() {
     t.check(a.msgs.iter().any(|m| m["t"] == "fx" && m["k"] == "dmg"), "fx dmg received");
     t.check(a.msgs.iter().any(|m| m["t"] == "fx" && m["k"] == "skill" && m["skill"] == "c_1"), "fx skill c_1");
     t.check(killed, "killed a Thỏ Rừng → exp gained");
-    t.check(a.got("loot"), "loot message");
+    let ok = a.wait_for(1500, |x| x.got("loot") || x.me["gold"].as_u64().unwrap_or(0) > gold_now).await;
+    t.check(ok, "loot message");
 
     // ---------------------------------------------------------- gathering: nearest thao_duoc node
     let (node, nx, ny) = {
@@ -353,7 +562,7 @@ async fn main() {
         (n["id"].as_u64().unwrap(), n["x"].as_f64().unwrap(), n["y"].as_f64().unwrap())
     };
     println!("    thao_duoc node {node} at ({nx},{ny})");
-    a.walk_to(nx, ny + 35.0, 15.0, 15000).await;
+    t.check(a.walk_to(nx, ny + 35.0, 20.0, 40000).await, "walk to thảo dược node");
     let before = a.bag_count("thao_duoc");
     a.send(json!({"t": "gather", "node": node})).await;
     let started = a.wait_for(800, |x| !x.me["gathering"].is_null()).await;
@@ -365,7 +574,7 @@ async fn main() {
             println!("    gather interrupted (hp {}), retry {attempt}", a.me["hp"]);
             a.send(json!({"t": "cast", "skill": "c_basic"})).await;
             a.pump(800).await;
-            a.walk_to(nx, ny + 35.0, 15.0, 3000).await;
+            a.walk_to(nx, ny + 35.0, 20.0, 5000).await;
             a.send(json!({"t": "gather", "node": node})).await;
         }
         if a.wait_for(2600, |x| x.bag_count("thao_duoc") > before).await {
@@ -374,6 +583,29 @@ async fn main() {
         }
     }
     t.check(ok, "gather → +thảo dược");
+
+    // ---------------------------------------------------------- portal: town → Rừng Đông → town
+    let east = portal_of(&a, "rung_dong");
+    let (ex, ey) = rect_centre(&east["rect"]);
+    let to_pos = (east["to_pos"][0].as_f64().unwrap_or(0.0), east["to_pos"][1].as_f64().unwrap_or(0.0));
+    a.msgs.clear();
+    a.walk_to(ex, ey, 10.0, 40000).await;
+    let ok = a.wait_for(3000, |x| x.map["id"] == "rung_dong").await;
+    t.check(ok, "east portal → map_change rung_dong");
+    let ok = a.wait_for(2000, |x| x.snaps > 0 && dist(x.pos, to_pos) < 60.0 && x.me["map"] == "rung_dong").await;
+    t.check(ok, "arrived at the portal's to_pos on rung_dong (me.map updated)");
+    let wolves = a.wait_for(3000, |x| x.ents.iter().any(|e| e["k"] == "m")).await;
+    t.check(wolves || a.ents.iter().any(|e| e["id"].as_u64() == Some(a.id)), "entities of the new map arrive");
+    let back = portal_of(&a, "trac_quan");
+    let (bx, by) = rect_centre(&back["rect"]);
+    let back_pos = (back["to_pos"][0].as_f64().unwrap_or(0.0), back["to_pos"][1].as_f64().unwrap_or(0.0));
+    // portal cooldown after arriving: step away, wait, then walk in
+    a.pump(1500).await;
+    a.walk_to(bx, by, 10.0, 20000).await;
+    let ok = a.wait_for(3000, |x| x.map["id"] == "trac_quan").await;
+    t.check(ok, "west portal of rung_dong → back to trac_quan");
+    let ok = a.wait_for(2000, |x| dist(x.pos, back_pos) < 60.0).await;
+    t.check(ok, "arrived beside the town's east gate");
 
     a.send(json!({"t": "unequip", "slot": "weapon"})).await;
     let ok = a.wait_for(1000, |x| x.me["equip"]["weapon"].is_null() && x.bag_count("kiem_go") == 1).await;

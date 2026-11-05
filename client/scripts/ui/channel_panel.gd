@@ -1,5 +1,5 @@
 extends "res://scripts/ui/base_panel.gd"
-## Kênh (nhiều bản sao của bản đồ hiện tại) + cài đặt hiển thị.
+## Kênh (nhiều bản sao của bản đồ hiện tại) + cài đặt hiển thị và âm thanh.
 
 var list: VBoxContainer
 var hide_cb: CheckBox
@@ -20,6 +20,9 @@ func build() -> void:
 	hide_cb.button_pressed = G.hide_others
 	hide_cb.toggled.connect(func(v): G.set_hide_others(v))
 	h.add_child(hide_cb)
+	# âm thanh: bật/tắt + âm lượng (Snd lưu vào user://settings.cfg)
+	body.add_child(_audio_row("Nhạc nền", Snd.music_on, Snd.music_vol, func(on, v): Snd.set_music(on, v)))
+	body.add_child(_audio_row("Hiệu ứng âm thanh", Snd.sfx_on, Snd.sfx_vol, func(on, v): Snd.set_sfx(on, v)))
 	G.channels_changed.connect(refresh)
 	Net.send("channel_list")
 	refresh()
@@ -50,3 +53,33 @@ func refresh() -> void:
 		b.disabled = id == cur or n >= cap
 		h.add_child(b)
 		list.add_child(p)
+
+
+## 1 dòng: ô bật/tắt + thanh âm lượng 0–100%.
+func _audio_row(text: String, on: bool, vol: float, apply: Callable) -> Control:
+	var h := UI.hbox(12)
+	var cb := CheckBox.new()
+	cb.text = text
+	cb.custom_minimum_size = Vector2(260, 44)
+	cb.add_theme_font_size_override("font_size", 20)
+	cb.button_pressed = on
+	h.add_child(cb)
+	var sl := HSlider.new()
+	sl.min_value = 0
+	sl.max_value = 100
+	sl.step = 5
+	sl.value = round(vol * 100.0)
+	sl.custom_minimum_size = Vector2(320, 44)
+	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sl.editable = on
+	h.add_child(sl)
+	var pct := UI.label("%d%%" % int(sl.value), 18, Pal.UI_TEXT_DIM)
+	pct.custom_minimum_size = Vector2(64, 0)
+	h.add_child(pct)
+	cb.toggled.connect(func(v):
+		sl.editable = v
+		apply.call(v, sl.value / 100.0))
+	sl.value_changed.connect(func(v):
+		pct.text = "%d%%" % int(v)
+		apply.call(cb.button_pressed, v / 100.0))
+	return h

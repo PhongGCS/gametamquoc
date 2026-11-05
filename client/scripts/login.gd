@@ -18,6 +18,7 @@ var gender_btns: Dictionary = {}
 var cls := "chien"
 var gender := "nam"
 var _t := 0.0
+var compact := false  # có logo → khung đăng nhập gọn
 
 
 func _ready() -> void:
@@ -29,11 +30,28 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
+	# logo (art/ui/ui_logo.png, cắt theo vùng có hình) ở trên khung đăng nhập; có logo thì khung gọn lại cho vừa 720 px
+	var logo_tex := UI.ui_tex("ui_logo")
+	compact = logo_tex != null
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", -6)
+	center.add_child(col)
+	if compact:
+		var at := AtlasTexture.new()
+		at.atlas = logo_tex
+		at.region = Rect2(28, 6, 718, 294)
+		var logo := TextureRect.new()
+		logo.texture = at
+		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		logo.custom_minimum_size = Vector2(520, 196)
+		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(logo)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(620, 0)
-	center.add_child(panel)
+	col.add_child(panel)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
+	v.add_theme_constant_override("separation", 6 if compact else 12)
 	panel.add_child(v)
 
 	var title := Label.new()
@@ -44,12 +62,14 @@ func _ready() -> void:
 	title.add_theme_font_override("font", G.title_font)
 	title.add_theme_color_override("font_outline_color", Pal.CHIEN[0])
 	title.add_theme_constant_override("outline_size", 8)
-	v.add_child(title)
+	if not compact:
+		v.add_child(title)
 	var sub := Label.new()
 	sub.text = "Năm 184 — Loạn Khăn Vàng, Trác Quận"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_color_override("font_color", G.C_DIM)
-	v.add_child(sub)
+	if not compact:
+		v.add_child(sub)
 
 	url_edit = _field(v, "Máy chủ", str(cfg.get_value("login", "url", Net.default_url())))
 	name_edit = _field(v, "Tên nhân vật", str(cfg.get_value("login", "name", "")))
@@ -69,8 +89,8 @@ func _ready() -> void:
 		b.toggle_mode = true
 		b.text = "%s\n%s" % [c[1], c[2]]
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size = Vector2(190, 96)
-		b.add_theme_font_size_override("font_size", 17)
+		b.custom_minimum_size = Vector2(190, 70 if compact else 96)
+		b.add_theme_font_size_override("font_size", 15 if compact else 17)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(_pick.bind(c[0]))
 		h.add_child(b)
@@ -86,7 +106,7 @@ func _ready() -> void:
 		var gb := Button.new()
 		gb.toggle_mode = true
 		gb.text = g[1]
-		gb.custom_minimum_size = Vector2(130, 52)
+		gb.custom_minimum_size = Vector2(130, 44 if compact else 52)
 		gb.pressed.connect(_pick_gender.bind(g[0]))
 		gh.add_child(gb)
 		gender_btns[g[0]] = gb
@@ -95,7 +115,7 @@ func _ready() -> void:
 
 	go_btn = Button.new()
 	go_btn.text = "VÀO GAME"
-	go_btn.custom_minimum_size = Vector2(0, 64)
+	go_btn.custom_minimum_size = Vector2(0, 52 if compact else 64)
 	go_btn.add_theme_font_size_override("font_size", 26)
 	go_btn.pressed.connect(_go)
 	v.add_child(go_btn)
@@ -116,7 +136,7 @@ func _field(parent: Control, label: String, value: String) -> LineEdit:
 	h.add_child(l)
 	var e := LineEdit.new()
 	e.text = value
-	e.custom_minimum_size = Vector2(0, 48)
+	e.custom_minimum_size = Vector2(0, 42 if compact else 48)
 	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(e)
 	return e
@@ -145,13 +165,42 @@ func set_busy(b: bool) -> void:
 		go_btn.text = "Đang kết nối..." if b else "VÀO GAME"
 
 
+## Cùng luật với server (world.rs login): tên 2–16 ký tự chữ / số / "_", mật khẩu 6–64 ký tự.
+const NAME_MIN := 2
+const NAME_MAX := 16
+const PASS_MIN := 6
+const PASS_MAX := 64
+const NAME_MSG := "Tên phải dài 2–16 ký tự, chỉ gồm chữ, số và dấu _"
+const PASS_MSG := "Mật khẩu phải dài 6–64 ký tự"
+
+
+## "" nếu hợp lệ, không thì câu báo lỗi (giống hệt câu server trả về).
+static func check_name(n: String) -> String:
+	if n.length() < NAME_MIN or n.length() > NAME_MAX:
+		return NAME_MSG
+	for i in n.length():
+		var c := n[i]
+		var letter := c.to_lower() != c.to_upper()  # chữ cái có hoa/thường (kể cả tiếng Việt có dấu)
+		var digit := c >= "0" and c <= "9"
+		if not (letter or digit or c == "_"):
+			return NAME_MSG
+	return ""
+
+
+static func check_pass(p: String) -> String:
+	if p.length() < PASS_MIN or p.length() > PASS_MAX:
+		return PASS_MSG
+	return ""
+
+
 func _go() -> void:
 	var n := name_edit.text.strip_edges()
-	if n.length() < 2:
-		set_status("Tên phải có ít nhất 2 ký tự")
-		return
-	if pass_edit.text.length() < 3:
-		set_status("Mật khẩu phải có ít nhất 3 ký tự")
+	var err := check_name(n)
+	if err == "":
+		err = check_pass(pass_edit.text)
+	if err != "":
+		set_status(err)
+		Snd.ui("error")
 		return
 	var cfg := ConfigFile.new()
 	cfg.set_value("login", "url", url_edit.text.strip_edges())
@@ -161,6 +210,7 @@ func _go() -> void:
 	cfg.save(CFG_PATH)
 	set_status("")
 	set_busy(true)
+	Snd.unlock()
 	Net.connect_to(url_edit.text)
 	Net.send("login", {"name": n, "pass": pass_edit.text, "cls": cls, "gender": gender})
 

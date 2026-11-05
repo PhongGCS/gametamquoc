@@ -82,6 +82,9 @@ func setup() -> void:
 
 	ping_label = UI.label("", 13, Pal.UI_TEXT_DIM)
 	ping_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	ping_label.add_theme_color_override("font_color", Pal.UI_TEXT)
+	ping_label.add_theme_color_override("font_outline_color", Pal.OUTLINE)
+	ping_label.add_theme_constant_override("outline_size", 4)
 	root.add_child(ping_label)
 
 	toasts = UI.vbox(4)
@@ -191,6 +194,11 @@ func _build_skill_btns() -> void:
 		sb.pressed_down.connect(func(): _cast(sid))
 		root.add_child(sb)
 		skill_btns.append([sb, sid])
+	# nút tạo sau cùng sẽ vẽ đè lên cửa sổ → đưa hộp hồi sinh + lớp cửa sổ lên trên cùng
+	if respawn_box:
+		root.move_child(respawn_box, -1)
+	if panel_layer:
+		root.move_child(panel_layer, -1)
 	if is_inside_tree():
 		_layout()
 
@@ -200,10 +208,10 @@ func _layout() -> void:
 	if vs.x <= 0:
 		vs = root.get_viewport_rect().size
 	player_frame.position = Vector2(10, 10)
-	player_frame.size = Vector2(380, 118)
-	tracker.position = Vector2(14, 136)
+	player_frame.size = Vector2(390, 136)
+	tracker.position = Vector2(14, 154)
 	tracker.size = Vector2(330, 10)
-	target_frame.size = Vector2(320, 64)
+	target_frame.size = Vector2(320, 84 if UI.ui_tex("ui_panel_dark") != null else 64)
 	target_frame.position = Vector2((vs.x - 320) / 2, 10)
 	minimap.size = Vector2(200, 150)
 	minimap.position = Vector2(vs.x - 210, 10)
@@ -211,9 +219,10 @@ func _layout() -> void:
 	map_btn.position = Vector2(vs.x - 302, 10)
 	ch_btn.position = Vector2(vs.x - 210, 166)
 	ch_btn.size = Vector2(110, 36)
-	menu.position = Vector2(vs.x - 238, 208)
-	ping_label.position = Vector2(vs.x - 94, 174)
-	ping_label.size = Vector2(200, 20)
+	var mw := menu.get_combined_minimum_size().x
+	menu.position = Vector2(vs.x - maxf(238.0, mw + 8.0), 208)
+	ping_label.position = Vector2(vs.x - 94, 166)
+	ping_label.size = Vector2(92, 36)
 	toasts.position = Vector2(vs.x / 2 - 260, 84)
 	toasts.size = Vector2(520, 10)
 	ticker.size = Vector2(480, 76)
@@ -223,11 +232,16 @@ func _layout() -> void:
 	var c := Vector2(vs.x - 110, vs.y - 110)
 	atk_btn.size = Vector2(144, 144)
 	atk_btn.position = c - atk_btn.size / 2
-	var offs := [Vector2(-170, 30), Vector2(-150, -100), Vector2(-50, -170), Vector2(80, -175)]
+	# 4 nút kỹ năng trên cung tròn bán kính 180 quanh nút Đánh, cách nhau 40° (dây cung 123 > 100) —
+	# nút cuối ở 285° vẫn cách mép phải ≥ 20 px; viewport luôn ≥ 1280×720 (stretch expand) nên không tràn
 	for i in skill_btns.size():
 		var b: Control = skill_btns[i][0]
 		b.size = Vector2(100, 100)
-		b.position = c + offs[i] - b.size / 2
+		var ang := deg_to_rad(165.0 + 40.0 * i)
+		var bp := c + Vector2.from_angle(ang) * 180.0 - b.size / 2
+		bp.x = clampf(bp.x, 4.0, vs.x - b.size.x - 4.0)
+		bp.y = clampf(bp.y, 4.0, vs.y - b.size.y - 4.0)
+		b.position = bp
 	hp_btn.size = Vector2(70, 70)
 	mp_btn.size = Vector2(70, 70)
 	ride_btn.size = Vector2(70, 70)
@@ -277,7 +291,8 @@ func _process(delta: float) -> void:
 	hp_btn.queue_redraw()
 	mp_btn.queue_redraw()
 	atk_btn.queue_redraw()
-	ping_label.text = ("Ping %d ms" % Net.latency_ms) if Net.latency_ms >= 0 else ""
+	var fps := "FPS %d" % int(Engine.get_frames_per_second())
+	ping_label.text = ("Ping %d ms\n%s" % [Net.latency_ms, fps]) if Net.latency_ms >= 0 else fps
 	player_frame.queue_redraw()
 	target_frame.queue_redraw()
 	minimap.queue_redraw()
@@ -459,6 +474,7 @@ func open_panel(what: String, arg = null) -> void:
 		return
 	if G.world:
 		G.world.joy = Vector2.ZERO
+	Snd.ui("panel_open")
 	panel_layer.add_child(p)
 	current_panel = p
 
@@ -486,11 +502,54 @@ class PlayerFrame extends Control:
 
 	func _draw() -> void:
 		var me := G.me
+		var panel := UI.ui_box("ui_panel_dark")
+		var cls := str(me.get("cls", "chien"))
+		var avatar := UI.ui_tex("ui_avatar_" + cls)
+		if panel == null or avatar == null:
+			_draw_plain(me, cls)
+			return
+		# bộ ảnh UI: khung gỗ 9-slice 390×136, chân dung hệ 104 px, thanh máu / nội lực / kinh nghiệm có khung
+		draw_style_box(panel, Rect2(Vector2.ZERO, size))
+		var ac := Vector2(68, 68)
+		draw_texture_rect(avatar, Rect2(ac - Vector2(52, 52), Vector2(104, 104)), false)
+		draw_circle(Vector2(108, 108), 17, Pal.OUTLINE)
+		draw_circle(Vector2(108, 108), 15, Pal.UI_WOOD)
+		draw_arc(Vector2(108, 108), 15, 0, TAU, 24, Pal.UI_GOLD, 2)
+		draw_string(G.font, Vector2(92, 114), str(int(me.get("lv", 1))), HORIZONTAL_ALIGNMENT_CENTER, 32, 15, Pal.UI_TITLE)
+		var x := 132.0
+		var bw := size.x - x - 20
+		draw_string_outline(G.font, Vector2(x, 36), str(me.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, 140, 18, 4, Pal.OUTLINE)
+		draw_string(G.font, Vector2(x, 36), str(me.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, 140, 18, Pal.UI_TITLE)
+		draw_string(G.font, Vector2(x, 36), "Lực chiến %d" % int(me.get("power", 0)), HORIZONTAL_ALIGNMENT_RIGHT, bw, 14, Pal.FX_FIRE[1])
+		var hp := float(me.get("hp", 0))
+		var mhp: float = max(1.0, float(me.get("mhp", 1)))
+		var mp := float(me.get("mp", 0))
+		var mmp: float = max(1.0, float(me.get("mmp", 1)))
+		var ex := float(me.get("exp", 0))
+		var exn: float = max(1.0, float(me.get("exp_next", 1)))
+		var hr := Rect2(x, 42, bw, 24)
+		var mr := Rect2(x, 66, bw, 22)
+		UI.draw_bar(self, "hp", hr, hp / mhp)
+		UI.draw_bar(self, "mp", mr, mp / mmp)
+		UI.draw_bar(self, "exp", Rect2(x, 89, bw, 16), ex / exn)
+		_txt(Rect2(hr.position + Vector2(12, 4), Vector2(bw - 24, 16)), "%d / %d" % [int(hp), int(mhp)])
+		_txt(Rect2(mr.position + Vector2(12, 4), Vector2(bw - 24, 14)), "%d / %d" % [int(mp), int(mmp)])
+		draw_string(G.font, Vector2(x, 118), "Vàng %d" % int(me.get("gold", 0)), HORIZONTAL_ALIGNMENT_LEFT, 110, 14, Pal.UI_TITLE)
+		draw_string(G.font, Vector2(x + 100, 118), "EXP %.1f%%" % (ex / exn * 100.0), HORIZONTAL_ALIGNMENT_LEFT, 90, 13, Pal.UI_TEXT_DIM)
+		var sp := int(me.get("sp", 0))
+		if sp > 0:
+			draw_string(G.font, Vector2(x + 172, 118), "+%d điểm KN" % sp, HORIZONTAL_ALIGNMENT_LEFT, 90, 13, Pal.UI_GOOD)
+
+	func _txt(r: Rect2, t: String) -> void:
+		draw_string_outline(G.font, Vector2(r.position.x, r.end.y - 2), t, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, 3, Pal.OUTLINE)
+		draw_string(G.font, Vector2(r.position.x, r.end.y - 2), t, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, Pal.UI_TEXT)
+
+	## Không có bộ ảnh UI: khung vẽ tay như cũ (giãn theo chiều cao mới).
+	func _draw_plain(me: Dictionary, cls: String) -> void:
 		var bg := Rect2(Vector2.ZERO, size)
 		draw_rect(bg, Pal.UI_PANEL)
 		draw_rect(bg, Pal.UI_WOOD, false, 4)
 		draw_rect(bg.grow(-4), Pal.UI_GOLD, false, 1)
-		var cls := str(me.get("cls", "chien"))
 		var cc: Array = Pal.cls_colors(cls)
 		var ac := Vector2(56, 56)
 		draw_circle(ac, 46, Pal.OUTLINE)
@@ -539,18 +598,26 @@ class TargetFrame extends Control:
 			return
 		var inf: Dictionary = tv.info
 		var r := Rect2(Vector2.ZERO, size)
-		draw_rect(r, Pal.UI_PANEL)
-		draw_rect(r, Pal.UI_WOOD, false, 3)
+		var panel := UI.ui_box("ui_panel_dark")
+		if panel != null:
+			draw_style_box(panel, r)
+		else:
+			draw_rect(r, Pal.UI_PANEL)
+			draw_rect(r, Pal.UI_WOOD, false, 3)
 		var boss: bool = tv.kind == "m" and G.monster_def(inf.get("mt", "")).get("boss", false)
 		var nm := "%s  Lv%d" % [str(inf.get("n", "")), int(inf.get("lv", 0))]
-		draw_string_outline(G.font, Vector2(0, 24), nm, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, 4, Pal.OUTLINE)
-		draw_string(G.font, Vector2(0, 24), nm, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, Pal.FX_FIRE[1] if boss else Pal.UI_TEXT)
+		var ny := 24.0 if panel == null else 38.0
+		draw_string_outline(G.font, Vector2(0, ny), nm, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, 4, Pal.OUTLINE)
+		draw_string(G.font, Vector2(0, ny), nm, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, Pal.FX_FIRE[1] if boss else Pal.UI_TEXT)
 		var hp := float(inf.get("hp", 0))
 		var mhp: float = max(1.0, float(inf.get("mhp", 1)))
 		var br := Rect2(12, 36, size.x - 24, 16)
-		draw_rect(br.grow(2), Pal.OUTLINE)
-		draw_rect(br, Pal.UI_PANEL_SOLID)
-		draw_rect(Rect2(br.position, Vector2(br.size.x * clamp(hp / mhp, 0.0, 1.0), br.size.y)), Pal.UI_HP)
+		if UI.draw_bar(self, "hp", Rect2(18, 44, size.x - 36, 24), hp / mhp):
+			br = Rect2(30, 48, size.x - 60, 16)
+		else:
+			draw_rect(br.grow(2), Pal.OUTLINE)
+			draw_rect(br, Pal.UI_PANEL_SOLID)
+			draw_rect(Rect2(br.position, Vector2(br.size.x * clamp(hp / mhp, 0.0, 1.0), br.size.y)), Pal.UI_HP)
 		var t := "%d / %d" % [int(hp), int(mhp)]
 		draw_string(G.font, Vector2(br.position.x, br.end.y - 2), t, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, 13, Pal.UI_TEXT)
 

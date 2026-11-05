@@ -14,16 +14,25 @@ const FX_PROJ := ["fx_phu_chu", "fx_arrow", "fx_lien_tien", "fx_xuyen_van"]
 ## Đặt ở thân người (không phải mặt đất); hiệu ứng lặp theo nhân vật.
 const FX_BODY := ["fx_thiet_bich", "fx_ung_nhan", "fx_hoi_xuan", "fx_levelup", "fx_hit", "fx_slash", "fx_dot_kich"]
 const FX_LOOP := ["fx_thiet_bich", "fx_ung_nhan"]
+## Hiệu ứng mặt đất / vùng: trộn alpha thường (cộng sáng trên cỏ làm đỏ / tím ngả vàng trắng — art/vfx/notes.md).
+## Còn lại (sét, lên cấp, trúng đòn, hào quang, đạn) giữ cộng sáng.
+const FX_NORMAL := ["fx_ba_vuong", "fx_hoa_ke", "fx_bat_tran", "fx_tien_vu", "fx_boss_slam", "fx_hoanh_tao"]
 
 var world = null
 var fx: Array = []
 var texts: Node2D
+var ground: Node2D  # lớp blend thường cho FX_NORMAL
 
 
 func _ready() -> void:
 	var m := CanvasItemMaterial.new()
 	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	material = m
+	ground = Node2D.new()
+	ground.draw.connect(_draw_ground)
+	add_child(ground)
+	ground.use_parent_material = false
+	ground.show_behind_parent = true  # mặt đất nằm dưới các vệt sáng cộng
 	texts = Node2D.new()
 	texts.z_index = 1
 	texts.draw.connect(_draw_texts)
@@ -50,6 +59,7 @@ func _process(delta: float) -> void:
 			keep.append(nxt)
 	fx = keep
 	queue_redraw()
+	ground.queue_redraw()
 	texts.queue_redraw()
 
 
@@ -202,7 +212,7 @@ func _sheet(name: String, p: Vector2, ang := 0.0, follow = null, life := -1.0) -
 		return false
 	var off := Vector2(0, -48) if name in FX_BODY else Vector2.ZERO
 	var loop: bool = name in FX_LOOP
-	var e := {"type": "sheet", "info": info, "pos": p + off, "off": off, "ang": ang, "t": 0.0, "loop": loop,
+	var e := {"type": "sheet", "name": name, "info": info, "pos": p + off, "off": off, "ang": ang, "t": 0.0, "loop": loop,
 		"life": life if life > 0 else (1.2 if loop else float(info.frames) / float(info.fps))}
 	if follow != null and int(follow) >= 0:
 		e["follow"] = int(follow)
@@ -222,8 +232,8 @@ func _skill_sheet(sid: String, sp: Vector2, at: Vector2, tid, src_id) -> bool:
 	if name in FX_PROJ:
 		var dist := sp.distance_to(at)
 		var life: float = clamp(dist / 900.0, 0.08, 0.4)
-		var count := 3 if sid == "k_1" else 1
-		for i in count:
+		# fx_lien_tien đã vẽ sẵn 3 mũi tên → 1 viên
+		for i in 1:
 			var e := {"type": "sheetproj", "info": info, "from": sp + Vector2(0, -50), "to": at + Vector2(0, -40),
 				"t": -0.07 * i, "life": life, "tid": int(tid) if tid != null else -1}
 			var hit := SpriteSheets.fx_info("fx_hit")
@@ -236,7 +246,11 @@ func _skill_sheet(sid: String, sp: Vector2, at: Vector2, tid, src_id) -> bool:
 		return true
 	var kind := str(sd.get("kind", "melee"))
 	match kind:
-		"aoe_target", "single", "dash":
+		"dash":
+			# Đột Kích: ảnh hướng sang phải (+x), xoay theo hướng lướt người dùng → mục tiêu
+			var dd := at - sp
+			_sheet(name, at, dd.angle() if dd.length() > 1 else 0.0)
+		"aoe_target", "single":
 			_sheet(name, at, 0.0)
 		"buff", "heal":
 			_sheet(name, sp, 0.0, src_id)
@@ -266,6 +280,8 @@ func _draw() -> void:
 		var fade := 1.0 - k
 		match e.type:
 			"sheet":
+				if e.get("name", "") in FX_NORMAL:
+					continue
 				SpriteSheets.draw_fx(self, e.info, e.pos, k, e.get("ang", 0.0), Color(1, 1, 1, 1.0 if not e.loop else min(1.0, fade * 3.0)), e.loop, e.t)
 			"sheetproj":
 				var pp: Vector2 = e.from.lerp(e.to, k)
@@ -402,6 +418,15 @@ func _draw() -> void:
 				draw_rect(Rect2(e.pos.x - 20, e.pos.y - hgt, 40, hgt), Color(main, 0.5 * a4))
 				draw_rect(Rect2(e.pos.x - 7, e.pos.y - hgt, 14, hgt), Color(core, 0.8 * a4))
 				draw_arc(e.pos, 40 + 60 * k, 0, TAU, 32, Color(main, a4), 4)
+
+
+## Hiệu ứng ảnh mặt đất, blend thường.
+func _draw_ground() -> void:
+	for e in fx:
+		if e.t < 0 or e.type != "sheet" or not (e.get("name", "") in FX_NORMAL):
+			continue
+		var k: float = clamp(e.t / e.life, 0.0, 1.0)
+		SpriteSheets.draw_fx(ground, e.info, e.pos, k, e.get("ang", 0.0), Color(1, 1, 1, 1.0 if not e.loop else min(1.0, (1.0 - k) * 3.0)), e.loop, e.t)
 
 
 func _draw_texts() -> void:

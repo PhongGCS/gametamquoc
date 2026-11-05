@@ -5,12 +5,14 @@ config_version=5
 
 config/name="Anh Hùng Tam Quốc"
 run/main_scene="res://scenes/main.tscn"
+run/max_fps=60
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [autoload]
 
 Net="*res://scripts/net.gd"
 G="*res://scripts/game.gd"
+Snd="*res://scripts/snd.gd"
 
 [display]
 

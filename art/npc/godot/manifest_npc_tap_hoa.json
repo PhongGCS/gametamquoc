@@ -1,0 +1,41 @@
+[
+ {
+  "scene": "npc_tap_hoa_down.tscn",
+  "name": "npc_tap_hoa_down",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "talk",
+    "frames": 4,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.3751274209989806,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    0.0
+   ],
+   "head": [
+    -1.41,
+    -50.27
+   ],
+   "arm": [
+    11.72,
+    -45.58
+   ],
+   "forearm": [
+    16.6,
+    -36.67
+   ]
+  }
+ }
+]

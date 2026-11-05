@@ -50,8 +50,8 @@
 <rect x="440" y="60" width="10" height="10" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
 <rect x="260" y="330" width="12" height="9" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
 <rect x="450" y="260" width="11" height="9" fill="#6E6A62" stroke="#2A1A12" stroke-width="0.5"/>
-<rect x="0" y="164" width="9" height="32" fill="#8FD3FF" fill-opacity="0.55" stroke="#3A6EA5" stroke-width="1.5"/>
-<text x="13" y="183" font-size="9" text-anchor="start" font-weight="bold" fill="#1F3A5F">⇄ Thành Trác Quận</text>
+<rect x="10.5" y="175.5" width="12" height="9" fill="#8FD3FF" fill-opacity="0.55" stroke="#3A6EA5" stroke-width="1.5"/>
+<text x="6.5" y="183" font-size="9" text-anchor="end" font-weight="bold" fill="#1F3A5F">⇄ Thành Trác Quận</text>
 <circle cx="42" cy="120" r="20" fill="#B8322A" fill-opacity="0.12" stroke="#B8322A" stroke-width="0.8" stroke-dasharray="3 2"/>
 <text x="42" y="122.5" font-size="6" text-anchor="middle" fill="#2A1A12" font-weight="bold">Thỏ Rừng lv1 ×4</text>
 <circle cx="45" cy="240" r="20" fill="#B8322A" fill-opacity="0.12" stroke="#B8322A" stroke-width="0.8" stroke-dasharray="3 2"/>
@@ -78,9 +78,8 @@
 <rect x="104.8" y="314.9" width="4" height="4" fill="#2E6B2E" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="170.7" y="35.5" width="4" height="4" fill="#2E6B2E" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="86.200005" y="71.3" width="4" height="4" fill="#2E6B2E" stroke="#2A1A12" stroke-width="0.4"/>
-<rect x="30" y="152.6" width="4" height="4" fill="#2E6B2E" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="144.40001" y="147.5" width="4" height="4" fill="#2E6B2E" stroke="#2A1A12" stroke-width="0.4"/>
-<rect x="359.30002" y="122.8" width="4" height="4" fill="#2E6B2E" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="106.9" y="122.8" width="4" height="4" fill="#2E6B2E" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="421.80002" y="106.200005" width="4" height="4" fill="#2E6B2E" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="303.30002" y="27.7" width="4" height="4" fill="#2E6B2E" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="419.6" y="345.4" width="4" height="4" fill="#2E6B2E" stroke="#2A1A12" stroke-width="0.4"/>
@@ -104,6 +103,7 @@
 <rect x="347.9" y="53.4" width="4" height="4" fill="#2E6B2E" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="280.30002" y="324.4" width="4" height="4" fill="#2E6B2E" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="267.30002" y="29.2" width="4" height="4" fill="#2E6B2E" stroke="#2A1A12" stroke-width="0.4"/>
+<rect x="452.1" y="188.2" width="4" height="4" fill="#2E6B2E" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="68.8" y="245.5" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="39.5" y="32.100002" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="26.5" y="76.4" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
@@ -118,7 +118,6 @@
 <rect x="279.80002" y="257.6" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="442.6" y="254.5" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="383.80002" y="260.80002" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
-<rect x="461.5" y="195.6" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="330.2" y="278" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="308.9" y="10.400001" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="331.2" y="40" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
@@ -126,14 +125,15 @@
 <rect x="405.6" y="66" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="427.4" y="192.5" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
 <rect x="372.4" y="162.6" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
-<circle cx="411.1" cy="28.6" r="3.6" fill="#0F4D1F" stroke="#FFD34D" stroke-width="1.4"/>
+<rect x="284.1" y="22" width="4" height="4" fill="#B36BFF" stroke="#2A1A12" stroke-width="0.4"/>
 <circle cx="440.6" cy="158.2" r="3.6" fill="#0F4D1F" stroke="#FFD34D" stroke-width="1.4"/>
 <circle cx="463.5" cy="28.800001" r="3.6" fill="#0F4D1F" stroke="#FFD34D" stroke-width="1.4"/>
 <circle cx="415.5" cy="143.5" r="3.6" fill="#0F4D1F" stroke="#FFD34D" stroke-width="1.4"/>
-<circle cx="401" cy="344.4" r="3.6" fill="#C2321F" stroke="#FFD34D" stroke-width="1.4"/>
-<circle cx="420.6" cy="246.90001" r="3.6" fill="#C2321F" stroke="#FFD34D" stroke-width="1.4"/>
+<circle cx="430.5" cy="246.90001" r="3.6" fill="#0F4D1F" stroke="#FFD34D" stroke-width="1.4"/>
 <circle cx="430.9" cy="139.40001" r="3.6" fill="#C2321F" stroke="#FFD34D" stroke-width="1.4"/>
 <circle cx="403.9" cy="295.7" r="3.6" fill="#C2321F" stroke="#FFD34D" stroke-width="1.4"/>
+<circle cx="464.6" cy="99.6" r="3.6" fill="#C2321F" stroke="#FFD34D" stroke-width="1.4"/>
+<circle cx="403.7" cy="35.5" r="3.6" fill="#C2321F" stroke="#FFD34D" stroke-width="1.4"/>
 <text x="57.8" y="113.380005" font-size="12" text-anchor="middle" font-weight="bold" fill="#2A1A12" fill-opacity="0.75">Bìa Rừng</text>
 <text x="327.65" y="311.93002" font-size="12" text-anchor="middle" font-weight="bold" fill="#2A1A12" fill-opacity="0.75">Bãi Đá Suối</text>
 <text x="304.4" y="31.990004" font-size="12" text-anchor="middle" font-weight="bold" fill="#2A1A12" fill-opacity="0.75">Rừng Đào</text>

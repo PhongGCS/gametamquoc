@@ -43,6 +43,10 @@ Góc nhìn: **mặt tiền song song mép dưới** (top-down RPG 3/4, camera ch
 - Cách ghép (xem `preview_wall_corner.png`): đặt tâm đáy tháp đúng điểm góc. Tường ngang bắt đầu dưới thân tháp.
   Tường dọc đặt tâm dải (x = 64 trong ô) thẳng với tâm tháp, bắt đầu ngay dưới đáy tháp.
 
+### 5. Đánh bóng tường (Đợt 3, 2026-11-05)
+- `prop_wall_town`: chân tường tối dần, và mỗi ô 384 có 1 trụ đất nện có nắp ngói ở chính giữa (x=192), nên ghép liền vẫn cứ 384 px một trụ. Bản cũ: `tools/tile_wall.py --plain`.
+- `prop_wall_corner`: chòi canh to 1,3× (`PAV_SCALE`), chân tháp tối theo tường. Nội dung 232×298.
+
 ## Cho lập trình
 - Client đã đọc `terrain_*` / `decal_*` (theo lập trình, 2026-11-05).
 - `deco_view.gd` dùng `prop_house` cho **tường trong thành** (kéo giãn) — nên đổi sang `prop_wall_town`.

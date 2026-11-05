@@ -38,7 +38,8 @@ fn wall_color(k: &str) -> &'static str {
         "town_wall" | "wall_corner" => "#5A3A22",
         "house" | "house_1" | "house_2" | "house_3" | "forge" | "shop" | "warehouse" | "stable" | "guild_hall" | "market_stall" => "#4F6B7A",
         "cliff" => "#6E6A62",
-        "fence" => "#8A5A34",
+        "mine_wall" => "#5E5A52",
+        "fence" | "fence_v" => "#8A5A34",
         _ => "#6E6A62",
     }
 }

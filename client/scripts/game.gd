@@ -524,6 +524,16 @@ func _make_theme() -> Theme:
 	t.set_stylebox("pressed", "Button", _sb(Pal.shade(wood), Pal.UI_TITLE, 3, 8, 6))
 	t.set_stylebox("disabled", "Button", _sb(Pal.shade(Pal.UI_LOCKED), Pal.UI_LOCKED, 2, 8, 6))
 	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	# bộ ảnh UI (assets/ui): nút gỗ 9-slice 3 trạng thái, hover = normal sáng hơn
+	var bn := _tex_box("ui_button_normal", Color.WHITE)
+	if bn != null:
+		t.set_stylebox("normal", "Button", bn)
+		t.set_stylebox("hover", "Button", _tex_box("ui_button_normal", Color(1.12, 1.12, 1.12)))
+		t.set_stylebox("pressed", "Button", _tex_box("ui_button_pressed", Color.WHITE, 2))
+		t.set_stylebox("disabled", "Button", _tex_box("ui_button_disabled", Color.WHITE))
+		t.set_stylebox("normal", "OptionButton", bn)
+		t.set_stylebox("hover", "OptionButton", _tex_box("ui_button_normal", Color(1.12, 1.12, 1.12)))
+		t.set_stylebox("pressed", "OptionButton", _tex_box("ui_button_pressed", Color.WHITE, 2))
 	t.set_color("font_color", "Button", Pal.UI_TEXT)
 	t.set_color("font_hover_color", "Button", Pal.UI_TITLE)
 	t.set_color("font_pressed_color", "Button", Pal.UI_TITLE)
@@ -563,13 +573,39 @@ func _make_theme() -> Theme:
 	t.set_color("font_hover_color", "PopupMenu", Pal.UI_TITLE)
 	t.set_stylebox("background", "ProgressBar", _sb(Pal.UI_PANEL_SOLID, Pal.OUTLINE, 1, 4, 0))
 	t.set_stylebox("fill", "ProgressBar", _sb(Pal.UI_HP, Color(0, 0, 0, 0), 0, 4, 0))
+	var pd := UI.ui_box("ui_panel_dark", 22)
+	if pd != null:
+		t.set_stylebox("panel", "Panel", pd)
+		t.set_stylebox("panel", "PanelContainer", pd)
 	t.set_constant("separation", "VBoxContainer", 8)
 	t.set_constant("separation", "HBoxContainer", 8)
 	t.set_constant("h_separation", "GridContainer", 6)
 	t.set_constant("v_separation", "GridContainer", 6)
+	if UI.ui_tex("ui_button_disabled") != null:
+		t.set_color("font_disabled_color", "Button", Color("#D8D2C4"))  # chữ sáng trên nút xám khoá
 	return t
 
 
-## Hộp giấy cổ (chữ mực) — dùng cho lời thoại NPC, chi tiết vật phẩm.
-func paper_box() -> StyleBoxFlat:
-	return _sb(Pal.UI_PAPER, Pal.UI_WOOD, 3, 8, 10)
+## Hộp giấy cổ (chữ mực) — dùng cho lời thoại NPC, chi tiết vật phẩm. Có ảnh `ui_panel` thì dùng khung gỗ + giấy.
+func paper_box() -> StyleBox:
+	var p := UI.ui_box("ui_panel", 24)
+	return p if p != null else _sb(Pal.UI_PAPER, Pal.UI_WOOD, 3, 8, 10)
+
+
+## Nút 9-slice từ ảnh (lề nội dung 14 ngang / 8 dọc; `down` = dịch chữ xuống khi nhấn).
+func _tex_box(name: String, mod: Color, down := 0) -> StyleBox:
+	var t := UI.ui_tex(name)
+	if t == null:
+		return null
+	var sb := StyleBoxTexture.new()
+	sb.texture = t
+	sb.texture_margin_left = 24
+	sb.texture_margin_top = 24
+	sb.texture_margin_right = 24
+	sb.texture_margin_bottom = 24
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 4 + down
+	sb.content_margin_bottom = 4 - down
+	sb.modulate_color = mod
+	return sb

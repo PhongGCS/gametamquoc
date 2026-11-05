@@ -23,11 +23,26 @@ var wall_off := 0.0  # khoảng cách từ đầu tường tới khúc này (đ�
 var fade_rect := Rect2()
 ## Tường ngang: các khoảng x (cục bộ) không vẽ vì cổng thành đã che (world.gd).
 var skip_x: Array = []
+## Prop động `prop_<kind>_anim.png`: dải ngang, ô vuông = chiều cao ảnh, số frame = rộng / cao (art/props_zones/notes.md).
+var anim_tex: Texture2D = null
+var anim_frames := 1
+var anim_cell := 0.0
+var anim_fps := 7.0
+var _anim_phase := 0.0
+var _frame := -1
+## Ảnh khúc tường dọc (prop_wall_town_v | prop_fence_v).
+var piece_code := "prop_wall_town_v"
+## Cổng Đông: ảnh cổng nhìn nghiêng vẽ cho tường Tây → lật ngang (giống prop_wall_town_v).
+var flip_x := false
 
 ## Deco điểm (server `deco`) → [ảnh, tỉ lệ]. Cổng N/S phóng 1,25 để cửa rộng 140 px (mapgen GATE_DOOR).
-const DECO_PROP := {"gate": ["prop_gate", 1.25], "gate_side": ["prop_gate", 1.0], "wall_corner": ["prop_wall_corner", 1.0]}
+const DECO_PROP := {"gate": ["prop_gate", 1.25], "gate_side": ["prop_gate_side", 1.0], "wall_corner": ["prop_wall_corner", 1.0]}
 ## Nhà trong thành (wall kind = tên prop). "house" cũ → prop_house_1.
 const BUILDINGS := ["wall_corner", "forge", "shop", "warehouse", "stable", "guild_hall", "house_1", "house_2", "house_3", "market_stall", "notice_board"]
+## Tường dạng dải (vách đá / vách mỏ / hàng rào ngang): lặp ảnh theo chiều dài, không kéo giãn.
+const STRIP_WALLS := ["cliff", "mine_wall", "fence"]
+## FPS của prop động (gợi ý 6–8).
+const ANIM_FPS := {"flag": 7.0, "fire": 8.0}
 ## Tường thành: mặt trên (gờ ngói + mặt + răng cưa) cao TOP_BAND px ảnh tính từ mép trên vùng có hình, phần dưới là mặt tiền.
 const TOP_BAND := 56.0
 const WALL_W := 56.0  # bề rộng hiển thị tường dọc (khối va chạm 40)
@@ -42,10 +57,22 @@ func setup(k: String, pos: Vector2, z: String) -> void:
 	if DECO_PROP.has(k):
 		code = DECO_PROP[k][0]
 		prop_scale = DECO_PROP[k][1]
+	flip_x = k == "gate_side" and pos.x > float(G.map.get("w", 4800)) / 2.0
 	tex = SpriteSheets.tex(code)
+	if tex == null and k == "tree_burnt":
+		# chưa có ảnh cây cháy: dùng cây đào tô tối (cháy sém)
+		code = "prop_tree"
+		tex = SpriteSheets.tex(code)
+		modulate = Color(0.42, 0.36, 0.32)
 	if tex != null:
 		_use_metrics(code)
-	set_process(tex == null and kind in ["fire", "flag", "lantern"])
+		anim_tex = SpriteSheets.tex(code + "_anim")
+		if anim_tex != null and anim_tex.get_height() > 0:
+			anim_cell = float(anim_tex.get_height())
+			anim_frames = maxi(1, int(anim_tex.get_width() / anim_tex.get_height()))
+			anim_fps = float(ANIM_FPS.get(k, 7.0))
+			_anim_phase = randf() * anim_frames  # lệch pha ngẫu nhiên mỗi vật
+	set_process((tex == null and kind in ["fire", "flag", "lantern"]) or (anim_tex != null and anim_frames > 1))
 
 
 func _use_metrics(code: String) -> void:
@@ -57,6 +84,8 @@ func _use_metrics(code: String) -> void:
 		_used = m.used
 		_pivot = Vector2((float(m.base0) + float(m.base1)) / 2.0, _used.end.y)
 	fade_rect = Rect2((_used.position - _pivot) * prop_scale, _used.size * prop_scale)
+	if flip_x:
+		fade_rect.position.x = -fade_rect.end.x
 
 
 ## Tường chặn từ server: rect thế giới. Gốc đặt ở giữa cạnh dưới.
@@ -84,25 +113,44 @@ func setup_wall(rc: Rect2, town: bool, z: String, wk := "") -> void:
 		prop_scale = rc.size.x / maxf(1.0, bw)  # chân nhà rộng đúng bằng khối va chạm, không kéo méo
 		_use_metrics("prop_" + wall_kind)
 		return
-	if tex == null and wall_kind == "rock":
+	if tex == null and wall_kind == "mine_wall":
 		tex = SpriteSheets.tex("prop_cliff")
+	if tex != null:
+		_use_metrics("prop_" + wall_kind if SpriteSheets.tex("prop_" + wall_kind) != null else "prop_cliff")
+		if wall_kind in STRIP_WALLS:
+			fade_rect = Rect2(-wall_size.x / 2, -_used.size.y, wall_size.x, _used.size.y)
+		elif wall_kind == "rock":
+			prop_scale = _rock_scale()
+			fade_rect = Rect2(-wall_size.x / 2, -_used.size.y * prop_scale, wall_size.x, _used.size.y * prop_scale)
 
 
-## 1 khúc tường thành dọc (world.gd cắt tường dọc thành khúc ~48 px để y-sort đúng với nhân vật).
-func setup_wall_piece(rc: Rect2, off: float, last: bool, east: bool) -> void:
+## Đá chặn: phóng đều 2 chiều cho vừa khối (không kéo méo); khối dài thì đặt nhiều hòn (xem _draw_rocks).
+func _rock_scale() -> float:
+	var target := minf(wall_size.x, wall_size.y * 1.6)
+	return clampf(target / maxf(1.0, _used.size.x), 0.6, 2.0)
+
+
+## 1 khúc tường dọc (world.gd cắt tường dọc thành khúc ~48 px để y-sort đúng với nhân vật).
+## code = prop_wall_town_v (tường thành) | prop_fence_v (hàng rào chạy Bắc–Nam).
+func setup_wall_piece(rc: Rect2, off: float, last: bool, east: bool, code := "prop_wall_town_v") -> void:
 	kind = "wall_v"
-	wall_kind = "town_wall"
+	wall_kind = "town_wall" if code == "prop_wall_town_v" else "fence_v"
+	piece_code = code
 	wall_size = rc.size
 	wall_off = off
 	wall_end = last
 	wall_east = east
 	position = Vector2(rc.get_center().x, rc.end.y)
 	set_process(false)
-	tex = SpriteSheets.tex("prop_wall_town_v")
+	tex = SpriteSheets.tex(code)
 	if tex != null:
-		# ảnh tường dọc: dải nằm đúng trên khối va chạm (không nâng), lặp mỗi 384 px; tường Đông lật ngang
-		_use_metrics("prop_wall_town_v")
+		# ảnh dải dọc: nằm đúng trên khối va chạm (không nâng), lặp theo chiều cao ảnh; tường Đông lật ngang
+		_use_metrics(code)
 		fade_rect = Rect2(-_used.size.x / 2, -rc.size.y, _used.size.x, rc.size.y)
+		return
+	if code != "prop_wall_town_v":
+		kind = "wall"  # không có ảnh rào dọc → rào procedural
+		wall_kind = "fence"
 		return
 	tex = SpriteSheets.tex("prop_wall_town")
 	if tex != null:
@@ -113,6 +161,12 @@ func setup_wall_piece(rc: Rect2, off: float, last: bool, east: bool) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if anim_tex != null:
+		var f := int(_t * anim_fps + _anim_phase) % anim_frames
+		if f != _frame:
+			_frame = f
+			queue_redraw()
+		return
 	queue_redraw()
 
 
@@ -122,17 +176,29 @@ func _draw() -> void:
 			_draw_wall_piece()
 		elif kind == "wall" and wall_kind == "town_wall":
 			_draw_wall_h()
+		elif kind == "wall" and wall_kind in STRIP_WALLS:
+			_draw_strip()
+		elif kind == "wall" and wall_kind == "rock":
+			_draw_rocks()
 		elif kind == "wall" and not (wall_kind in BUILDINGS):
 			draw_texture_rect(tex, Rect2(-wall_size.x / 2, -wall_size.y - 48, wall_size.x, wall_size.y + 48), false)
+		elif anim_tex != null:
+			# frame hiện tại của dải animation: cùng khung cắt và pivot với ảnh tĩnh (frame 0)
+			var f := maxi(0, _frame)
+			var cell := Vector2(anim_cell, anim_cell)
+			draw_texture_rect_region(anim_tex, Rect2(-_pivot * prop_scale, cell * prop_scale), Rect2(f * anim_cell, 0, anim_cell, anim_cell))
 		else:
 			# prop đúng tỉ lệ: giữa chân ảnh (pivot) trùng gốc, phóng đều 2 chiều
+			if flip_x:
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
 			draw_texture_rect_region(tex, Rect2((_used.position - _pivot) * prop_scale, _used.size * prop_scale), _used)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	Cel.ellipse(self, Vector2.ZERO, 30, 10, Pal.FOOT_SHADOW)
 	match kind:
 		"wall":
 			_wall()
-		"tree":
+		"tree", "pine", "tree_burnt":
 			_tree()
 		"rock":
 			Cel.poly(self, PackedVector2Array([Vector2(-30, 0), Vector2(-22, -30), Vector2(4, -40), Vector2(28, -22), Vector2(30, 0)]), Pal.MINE)
@@ -280,6 +346,33 @@ func _fence(w: float, h: float) -> void:
 		draw_line(Vector2(-w / 2, -30), Vector2(w / 2, -30), Pal.shade(Pal.WOOD_WALL), 5)
 
 
+## Vách đá / vách mỏ / hàng rào ngang: lặp ảnh theo bước = bề rộng phần có hình, chân ảnh = mép dưới khối.
+## Dải lặp căn giữa khối, phần thừa hai đầu cắt bỏ (không kéo giãn).
+func _draw_strip() -> void:
+	var tw := _used.size.x
+	var w := wall_size.x
+	var n := maxi(1, int(ceil(w / tw - 0.02)))
+	var x := -n * tw / 2.0
+	for i in n:
+		var x0 := maxf(x, -w / 2)
+		var x1 := minf(x + tw, w / 2)
+		if x1 - x0 > 0.5:
+			draw_texture_rect_region(tex, Rect2(x0, -_used.size.y, x1 - x0, _used.size.y),
+				Rect2(_used.position + Vector2(x0 - x, 0), Vector2(x1 - x0, _used.size.y)))
+		x += tw
+
+
+## Đá chặn: 1 hòn phóng đều, khối dài thì xếp nhiều hòn cạnh nhau.
+func _draw_rocks() -> void:
+	var rw := _used.size.x * prop_scale
+	var n := maxi(1, int(round(wall_size.x / rw)))
+	var step := (wall_size.x - rw) / maxf(1.0, n - 1.0) if n > 1 else 0.0
+	for i in n:
+		var cx := -wall_size.x / 2 + rw / 2 + i * step if n > 1 else 0.0
+		var dy := -6.0 * float(i % 2)  # so le nhẹ cho đỡ đều
+		draw_texture_rect_region(tex, Rect2(Vector2(cx, dy) + (_used.position - _pivot) * prop_scale, _used.size * prop_scale), _used)
+
+
 ## Tường thành ngang: lặp ảnh liền mép `prop_wall_town` theo chiều dài (không kéo giãn), chân ảnh = mép dưới khối.
 func _draw_wall_h() -> void:
 	var tw := _used.size.x
@@ -318,7 +411,7 @@ func _wall_span(x: float, w: float) -> void:
 func _draw_wall_piece() -> void:
 	var face := _used.size.y - TOP_BAND
 	var l := wall_size.y
-	if tex == SpriteSheets.tex("prop_wall_town_v"):
+	if tex == SpriteSheets.tex(piece_code):
 		var y := -l
 		var sy := _used.position.y + fposmod(wall_off, _used.size.y)
 		if wall_east:

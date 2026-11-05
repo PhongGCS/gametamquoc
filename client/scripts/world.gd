@@ -115,14 +115,22 @@ func _build_map(m: Dictionary) -> void:
 			walls.append(rc)
 			var town := safe.size.x > 0 and safe.grow(10).has_point(rc.get_center())
 			var k := str(wk[i]) if wk is Array and i < wk.size() else ("house" if town else "cliff")
+			var fence_v: bool = k == "fence_v" or (k == "fence" and rc.size.y > rc.size.x * 2.0)
+			if fence_v:
+				k = "fence_v"
+			var vert_code := ""
 			if k == "town_wall" and rc.size.y > rc.size.x * 2.0 and SpriteSheets.tex("prop_wall_town") != null:
-				# tường dọc: cắt khúc 48 px, mỗi khúc y-sort riêng (nhân vật đi dọc tường bị che đúng chỗ)
-				var east := rc.get_center().x > safe.get_center().x
+				vert_code = "prop_wall_town_v"
+			elif fence_v:
+				vert_code = "prop_fence_v"
+			if vert_code != "":
+				# tường / rào dọc: cắt khúc 48 px, mỗi khúc y-sort riêng (nhân vật đi dọc tường bị che đúng chỗ)
+				var east := k == "town_wall" and rc.get_center().x > safe.get_center().x
 				var off := 0.0
 				while off < rc.size.y - 0.5:
 					var l := minf(WALL_PIECE, rc.size.y - off)
 					var pv := DecoView.new()
-					pv.setup_wall_piece(Rect2(rc.position.x, rc.position.y + off, rc.size.x, l), off, off + l >= rc.size.y - 0.5, east)
+					pv.setup_wall_piece(Rect2(rc.position.x, rc.position.y + off, rc.size.x, l), off, off + l >= rc.size.y - 0.5, east, vert_code)
 					ysort.add_child(pv)
 					_fade_add(pv)
 					off += l
@@ -331,6 +339,10 @@ func _on_message(t: String, d: Dictionary) -> void:
 				"skill":
 					fx.skill(d)
 					var src = entities.get(int(d.get("src", -1)))
+					if src and str(d.get("skill", "")) == "boss_slam" and src.anim != "skill":
+						# server phát cú đập lúc chùy chạm đất = frame 5 hàng "skill" (10 fps) — snap "skill" bị lỡ thì nhảy thẳng tới frame đó
+						src.set_local_anim("skill")
+						src.t = 0.5
 					if src and int(d.get("src", -1)) != G.my_id:
 						var at := Vector2(float(d.get("x", src.position.x)), float(d.get("y", src.position.y)))
 						if abs(at.x - src.position.x) > 4:
@@ -483,6 +495,51 @@ func _process(delta: float) -> void:
 	cam.position = pred_pos
 	_update_target_mark()
 	_update_fade(delta)
+	_audio_tick(delta, dirv, dead)
+
+
+# ------------------------------------------------------------------ âm thanh (Snd)
+
+var _step_t := 0.0
+var _gather_t := 0.0
+var _boss_t := 0.0
+const STEP_EVERY := 0.36
+const BOSS_MUSIC_R := 900.0  # nhạc đánh boss khi boss sống trong bán kính này
+
+
+## Bước chân / vó ngựa / tiếng khai thác của mình + bật nhạc boss khi boss sống ở gần.
+func _audio_tick(delta: float, dirv: Vector2, dead: bool) -> void:
+	var moving := dirv != Vector2.ZERO and not dead
+	var riding: bool = G.me.get("riding", false) == true
+	Snd.set_gallop(moving and riding)
+	if moving and not riding:
+		_step_t -= delta
+		if _step_t <= 0.0:
+			_step_t = STEP_EVERY
+			Snd.footstep(zone_at(pred_pos))
+	else:
+		_step_t = 0.05
+	var g = G.me.get("gathering", null)
+	if g is Dictionary and _gather_progress() < 1.0:
+		_gather_t -= delta
+		if _gather_t <= 0.0:
+			_gather_t = 0.9
+			var nv = node_views.get(int(g.get("node", -1)))
+			if nv:
+				Snd.gather(nv.kind)
+	else:
+		_gather_t = 0.0
+	_boss_t -= delta
+	if _boss_t <= 0.0:
+		_boss_t = 0.5
+		var near := false
+		for id in entities:
+			var ev = entities[id]
+			if ev.kind == "m" and ev.anim != "dead" and G.monster_def(ev.info.get("mt", "")).get("boss", false) \
+					and ev.position.distance_to(pred_pos) <= BOSS_MUSIC_R:
+				near = true
+				break
+		Snd.set_boss_near(near)
 
 
 ## Cổng thành vẽ đè lên tường: bỏ phần tường nằm sau ảnh cổng (khi cổng mờ đi không lộ tường bên dưới,

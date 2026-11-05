@@ -12,6 +12,7 @@ var hud = null
 
 
 func _ready() -> void:
+	Engine.max_fps = 60  # cũng đặt trong project.godot (application/run/max_fps)
 	Net.message.connect(_on_message)
 	Net.disconnected.connect(_on_disconnected)
 	if "--smoke" in OS.get_cmdline_user_args():
@@ -52,6 +53,7 @@ func show_login(msg: String) -> void:
 	login_layer.visible = true
 	login.set_status(msg)
 	login.set_busy(false)
+	Snd.on_login_screen()
 
 
 func start_world() -> void:
@@ -66,6 +68,7 @@ func start_world() -> void:
 	G.hud = hud
 	world.setup()
 	hud.setup()
+	Snd.on_map(G.map_id())
 
 
 func _clear_world() -> void:

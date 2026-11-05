@@ -1,0 +1,41 @@
+[
+ {
+  "scene": "npc_luu_bi_down.tscn",
+  "name": "npc_luu_bi_down",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "talk",
+    "frames": 4,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.3465160075329567,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    0.0
+   ],
+   "head": [
+    0.0,
+    -49.12
+   ],
+   "arm": [
+    11.26,
+    -44.79
+   ],
+   "forearm": [
+    15.16,
+    -35.69
+   ]
+  }
+ }
+]

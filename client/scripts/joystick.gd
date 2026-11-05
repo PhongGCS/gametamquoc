@@ -69,6 +69,14 @@ func _notification(what: int) -> void:
 
 func _draw() -> void:
 	var a := 0.85 if _touch != -1 else 0.55
+	var base := UI.ui_tex("ui_joy_base")
+	var knob := UI.ui_tex("ui_joy_knob")
+	if base != null and knob != null:
+		# ảnh đã mờ sẵn lòng đế → chỉ nhân alpha 0.75 / 1.0
+		var am := 1.0 if _touch != -1 else 0.75
+		draw_texture_rect(base, Rect2(_center - Vector2(BASE_R, BASE_R), Vector2(BASE_R, BASE_R) * 2), false, Color(1, 1, 1, am))
+		draw_texture_rect(knob, Rect2(_center + _knob - Vector2(KNOB_R, KNOB_R), Vector2(KNOB_R, KNOB_R) * 2), false, Color(1, 1, 1, am))
+		return
 	draw_circle(_center, BASE_R + 3, Color(Pal.OUTLINE, a * 0.8))
 	draw_circle(_center, BASE_R, Color(Pal.UI_PANEL_SOLID, a * 0.6))
 	draw_arc(_center, BASE_R, 0, TAU, 48, Color(Pal.UI_GOLD, a), 3)
