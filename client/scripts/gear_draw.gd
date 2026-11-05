@@ -52,14 +52,22 @@ static func _plan(cls: String, gender: String, gear: Dictionary, dir: String) ->
 	if _plans.has(key):
 		return _plans[key]
 	var plan := {}
-	var code := "hero_%s_%s_p%d" % [cls, gender, a]
-	var armor := SpriteSheets.tex("%s_%s" % [code, dir]) if a > 0 else null
+	# phẩm chưa có ảnh → lùi về phẩm thấp hơn gần nhất đã có (P2 → P1, P4 → P3); hết → sheet gốc
+	var code := ""
+	var armor: Texture2D = null
+	for pa in range(a, 0, -1):
+		code = "hero_%s_%s_p%d" % [cls, gender, pa]
+		armor = SpriteSheets.tex("%s_%s" % [code, dir])
+		if armor != null:
+			break
 	var head: Texture2D = null
-	if h > 0:
+	for ph in range(h, 0, -1):
 		# khăn/mũ riêng theo giới nếu có (helm_cung_p1_nu), không thì bản chung
-		head = SpriteSheets.tex("helm_%s_p%d_%s_%s" % [cls, h, gender, dir])
+		head = SpriteSheets.tex("helm_%s_p%d_%s_%s" % [cls, ph, gender, dir])
 		if head == null:
-			head = SpriteSheets.tex("helm_%s_p%d_%s" % [cls, h, dir])
+			head = SpriteSheets.tex("helm_%s_p%d_%s" % [cls, ph, dir])
+		if head != null:
+			break
 	if head == null:
 		head = SpriteSheets.tex("hair_%s_%s_%s" % [cls, gender, dir])
 	if armor != null and head != null:

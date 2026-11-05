@@ -124,7 +124,10 @@ func _refresh_detail() -> void:
 		actions.add_child(drop)
 	else:
 		var s := str(sel_key)
-		actions.add_child(UI.btn("Tháo", func(): Net.send("unequip", {"slot": s}), 140))
+		if s == "weapon":
+			actions.add_child(UI.label("Vũ khí chỉ đổi được bằng cách trang bị vũ khí khác", 13, Color("B9A27E")))
+		else:
+			actions.add_child(UI.btn("Tháo", func(): Net.send("unequip", {"slot": s}), 140))
 		if s == "mount":
 			actions.add_child(UI.btn("Xuống ngựa" if G.me.get("riding", false) else "Cưỡi ngựa", func(): Net.send("ride"), 160))
 

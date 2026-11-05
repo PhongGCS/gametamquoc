@@ -74,6 +74,10 @@ impl World {
         let data = self.data;
         let slot = vs(v, "slot").to_string();
         let Some(p) = self.players.get_mut(&eid) else { return };
+        if slot == "weapon" {
+            // vũ khí không bao giờ để trống: chỉ đổi bằng cách trang bị vũ khí khác
+            return p.toast("Không thể tháo vũ khí — hãy trang bị vũ khí khác để đổi", "bad");
+        }
         let Some(st) = p.s.equip.get(&slot).cloned() else { return };
         if items::add(&mut p.s.bag, data, &st.item, 1, st.plus) > 0 {
             return p.toast("Túi đồ đã đầy", "bad");

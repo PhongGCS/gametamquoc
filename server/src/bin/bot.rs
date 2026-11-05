@@ -877,13 +877,11 @@ async fn main() {
     println!("    monster samples {} inside {}", a.mon_samples, a.mon_inside);
     t.check(a.mon_samples > 20 && a.mon_inside == 0, "monsters never inside obstacle footprints");
 
+    // vũ khí không bao giờ trống: server từ chối tháo (kiểm thêm trong gear_tests)
+    a.toasts.clear();
     a.send(json!({"t": "unequip", "slot": "weapon"})).await;
-    let ok = a.wait_for(1000, |x| x.me["equip"]["weapon"].is_null() && x.bag_count("kiem_go") == 1).await;
-    t.check(ok, "unequip weapon");
-    let slot = a.bag_slot("kiem_go").unwrap();
-    a.send(json!({"t": "use", "slot": slot})).await;
-    let ok = a.wait_for(1000, |x| x.me["equip"]["weapon"]["item"] == "kiem_go").await;
-    t.check(ok, "re-equip via use");
+    let ok = a.wait_for(1000, |x| x.toasts.iter().any(|s| s.contains("Không thể tháo vũ khí"))).await;
+    t.check(ok && a.me["equip"]["weapon"]["item"] == "kiem_go" && a.bag_count("kiem_go") == 0, "unequip weapon rejected");
 
     // ---------------------------------------------------------- skill bar / cast validation (bot C, chiến, in town)
     let cname = format!("botC{suffix}");
@@ -966,6 +964,11 @@ async fn gear_tests(url: &str, suffix: u128, t: &mut T) {
     t.check(g.login(&gn, "muu", "nam").await && h.login(&hn, "chien", "nam").await, "gear: bots login");
     let eq = g.me["equip"].as_object().map(|o| o.len()).unwrap_or(0);
     t.check(eq == 11 && g.defs["items"]["eq_truong_60"]["tier"] == 3, "gear: me.equip has 10 slots + mount, defs carry phẩm");
+    // vũ khí không tháo được (chỉ đổi bằng vũ khí khác)
+    g.toasts.clear();
+    g.send(json!({"t": "unequip", "slot": "weapon"})).await;
+    let ok = g.wait_for(1500, |b| b.toasts.iter().any(|s| s.contains("Không thể tháo vũ khí"))).await;
+    t.check(ok && g.me["equip"]["weapon"]["item"] == "kiem_go", "gear: unequip weapon rejected (weapon stays)");
     g.cheat("/gear 60 b").await;
     if g.me["equip"]["armor"]["item"] != "eq_armor_muu_60" {
         println!("SKIP  gear scenarios (server without TEST_CHEATS=1)");

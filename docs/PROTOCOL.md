@@ -118,7 +118,7 @@ Bố cục trực quan: `docs/map_layout_<map_id>.svg` / `.png` cho từng map (
 | `cast` | `skill, target?` (entity id), `x?, y?`, `req?` | Dùng kỹ năng. Không có target → server tự chọn quái gần nhất trong tầm (**không bao giờ** chọn người chơi). `target` là người chơi → chỉ hợp lệ khi cả hai bật PK đã hiệu lực và không ở vùng an toàn (không thì `pvp_off` / `safe_zone`, không tự đổi mục tiêu). `target` là quái còn sống cùng bản sao nhưng ngoài tầm (`range+40`) → từ chối `range`. Có `req` (số bất kỳ) → server trả `cast_res` thay cho `toast`. Tối đa 8 lệnh `cast`/giây/người (thừa → `rate`). Bị từ chối thì **không** trừ nội lực, **không** tính hồi chiêu. |
 | `skill_bar_set` | `order?, auto?, mode?` | Cấu hình thanh kỹ năng: `order` = hoán vị đủ 4 kỹ năng (không phải đòn thường) của hệ, `auto` = `{skill_id: bool}`, `mode` ∈ `nearest|lowest_hp|keep|in_range`. Sai → bỏ qua + `toast`. Lưu theo nhân vật, trả lại trong `me.skill_bar`. |
 | `use` | `slot` | Dùng item ở túi (consumable) hoặc mặc trang bị / chọn thú cưỡi. |
-| `unequip` | `slot` | slot ∈ weapon/armor/helmet/boots/ring/mount/neck/cape/gloves/belt/jade |
+| `unequip` | `slot` | slot ∈ armor/helmet/boots/ring/mount/neck/cape/gloves/belt/jade. `weapon` bị từ chối (toast) — vũ khí không bao giờ trống, chỉ đổi bằng `use` một vũ khí khác (đổi chỗ với ô túi); save thiếu vũ khí → server trao `kiem_go` khi vào game |
 | `drop` | `slot, qty` | Huỷ item |
 | `pk_toggle` | `on` (bool; thiếu → đảo trạng thái) | Bật/tắt cờ PK. Bật: cần cấp ≥ 10, hiệu lực sau 5 s. Tắt: chỉ khi đã 30 s không gây/nhận sát thương PvP. Trả `pk_res` + `toast`. |
 | `ride` | — | Bật/tắt cưỡi thú (cần đã trang bị mount, không trong combat 3s) |

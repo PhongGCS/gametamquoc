@@ -151,7 +151,8 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 - [x] Server: 10 ô (thêm neck, cape, gloves, belt, jade; giữ ID cũ, save cũ tải được — không migration); sinh 270 món cấp 10…100 (`eq_<slot>_<hệ>_<lv>`, vũ khí `eq_<loại>_<lv>`, `eq_neck|jade|cape_<lv>`), chỉ số theo công thức cấp × độ hiếm, `tier`/`wtype`/`icon` trong defs — cargo test
 - [x] Server: `ent.gear` {w,a,h,c,r} gửi khi đổi, người khác thấy; `me.equip` đủ 10 ô + thú cưỡi; `/gear <lv> [b]` (TEST_CHEATS) — bot
 - [~] Quái rơi đồ theo dải cấp (3%, boss 1 món), Thợ rèn Mã bán bậc cấp 10 (lọc theo hệ) — cargo test, chưa thử tay trong game
-- [x] Client: ghép lớp giáp → mũ/tóc → vũ khí (hand_anchor, dir_rot, `classes.<hệ>_nu`) → fg → mũ/tóc theo `helm_over_weapon`; mọi hướng + lật side, cưỡi ngựa; thiếu ảnh phẩm/giới → sheet hero gốc — web (`screens/gear_01.png`)
+- [x] Client: ghép lớp giáp → mũ/tóc → vũ khí (hand_anchor, dir_rot, `classes.<hệ>_nu`) → fg → mũ/tóc theo `helm_over_weapon`; mọi hướng + lật side, cưỡi ngựa; phẩm giáp/mũ chưa có ảnh → lùi về phẩm thấp hơn đã có (P2→P1, P4→P3); thiếu sheet giới (chiến/mưu nữ) → sheet hero gốc sạch — web (`screens/gear_01.png`, 9 hàng)
+- [x] Vũ khí không tháo được (server từ chối `unequip weapon`, client ẩn nút Tháo), chỉ đổi bằng vũ khí khác; save thiếu vũ khí → trao Kiếm Gỗ khi vào game — bot
 - [x] Client: độ hiếm → vòng sáng chân + viền vũ khí (Hiếm xanh, Sử thi tím + hạt, Huyền thoại cam) — web (`screens/gear_01.png`)
 - [~] Client: túi đồ 10 ô + thú cưỡi, icon theo phẩm (vũ khí dùng sprite, giáp/mũ dùng icon cũ), tooltip yêu cầu cấp / hệ (đỏ khi chưa đạt) — smoke OK, chưa xem trên web
 - [ ] Áo choàng: chờ ảnh `cape_p<n>_<dir>` (code đã vẽ nếu có, cùng lưới sheet hero — cần kiểm lại khi có `cape_anchor.json`); chỉ số "kháng" của dây chuyền / ngọc bội tạm cộng vào Thủ

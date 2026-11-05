@@ -652,6 +652,10 @@ impl World {
         let name = s.name.clone();
         let cls = s.cls.clone();
         s.normalize(data);
+        // ô vũ khí không bao giờ trống (save cũ / lỗi) → trao vũ khí khởi đầu
+        if !s.equip.get("weapon").is_some_and(|w| data.items.contains_key(&w.item)) {
+            s.equip.insert("weapon".into(), Stack::new("kiem_go", 1));
+        }
         // old layout / unknown map / stuck in a wall → town plaza
         let mi = match data.map_idx(&s.map) {
             Some(i) if s.map_ver == crate::mapgen::MAP_VER && !data.maps[i].blocked(s.x, s.y, PLAYER_R) => i,
