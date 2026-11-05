@@ -662,7 +662,8 @@ fn trac_quan() -> MapDef {
         ("tree", bbox(&ne_wood), 60, 50.0, Some(ne_wood.clone())),
         ("tree", bbox(&sw_wood), 60, 50.0, Some(sw_wood.clone())),
         ("rock", bbox(&nw_hill), 40, 40.0, Some(nw_hill)),
-        ("tree", all, 90, 60.0, None),
+        ("tree", all, 45, 70.0, None),
+        ("pine", all, 35, 70.0, None),
         ("rock", all, 25, 40.0, None),
         ("bush", bbox(&ne_wood), 18, 40.0, Some(ne_wood)),
         ("bush", bbox(&sw_wood), 18, 40.0, Some(sw_wood)),
@@ -745,7 +746,9 @@ fn rung_dong() -> MapDef {
         ("linh_chi", [3700.0, 150.0, 1000.0, 3300.0], 4, None),
     ];
     s.scatter = vec![
-        ("tree", [0.0, 0.0, W, H], 260, 70.0, None),  // thưa hơn: quái không bị tán cây che kín
+        // thưa hơn + nửa là thông xanh (đỡ rối mắt, quái không bị tán đào hồng che kín)
+        ("tree", [0.0, 0.0, W, H], 110, 80.0, None),
+        ("pine", [0.0, 0.0, W, H], 80, 80.0, None),
         ("tree", bbox(&edge), 25, 60.0, Some(edge.clone())),
         ("rock", [0.0, 0.0, W, H], 30, 40.0, None),
         ("bush", [0.0, 0.0, W, H], 170, 40.0, None),
