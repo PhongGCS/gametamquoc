@@ -18,3 +18,13 @@ data/
 deploy/tamquoc.env
 client/scripts/build_info.gd
 client/scripts/build_info.gd.uid
+
+# Trang bị (art/gear): chỉ giữ notes, specs, tools, prompt, ảnh gốc rig, ảnh duyệt; bỏ file trung gian nặng
+art/gear/**/godot/
+art/gear/**/work/
+art/gear/**/raw/
+art/gear/**/out/
+art/gear/**/sprites/
+art/gear/**/preview/
+**/__pycache__/
+art/gear/.credit_ledger.lock

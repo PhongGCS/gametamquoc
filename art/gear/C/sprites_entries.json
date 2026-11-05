@@ -1,0 +1,562 @@
+{
+ "icon_belt_chien_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "chien",
+  "tier": 1
+ },
+ "icon_belt_chien_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "chien",
+  "tier": 2
+ },
+ "icon_belt_chien_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "chien",
+  "tier": 3
+ },
+ "icon_belt_chien_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "chien",
+  "tier": 4
+ },
+ "icon_belt_cung_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "cung",
+  "tier": 1
+ },
+ "icon_belt_cung_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "cung",
+  "tier": 2
+ },
+ "icon_belt_cung_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "cung",
+  "tier": 3
+ },
+ "icon_belt_cung_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "cung",
+  "tier": 4
+ },
+ "icon_belt_muu_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "muu",
+  "tier": 1
+ },
+ "icon_belt_muu_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "muu",
+  "tier": 2
+ },
+ "icon_belt_muu_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "muu",
+  "tier": 3
+ },
+ "icon_belt_muu_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "belt",
+  "klass": "muu",
+  "tier": 4
+ },
+ "icon_boots_chien_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "boots",
+  "klass": "chien",
+  "tier": 1
+ },
+ "icon_boots_chien_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "boots",
+  "klass": "chien",
+  "tier": 2
+ },
+ "icon_boots_chien_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "boots",
+  "klass": "chien",
+  "tier": 3
+ },
+ "icon_boots_chien_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "boots",
+  "klass": "chien",
+  "tier": 4
+ },
+ "icon_boots_cung_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "boots",
+  "klass": "cung",
+  "tier": 1
+ },
+ "icon_boots_cung_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "boots",
+  "klass": "cung",
+  "tier": 2
+ },
+ "icon_boots_cung_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "boots",
+  "klass": "cung",
+  "tier": 3
+ },
+ "icon_boots_cung_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "boots",
+  "klass": "cung",
+  "tier": 4
+ },
+ "icon_boots_muu_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "boots",
+  "klass": "muu",
+  "tier": 1
+ },
+ "icon_boots_muu_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "boots",
+  "klass": "muu",
+  "tier": 2
+ },
+ "icon_boots_muu_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "boots",
+  "klass": "muu",
+  "tier": 3
+ },
+ "icon_boots_muu_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "boots",
+  "klass": "muu",
+  "tier": 4
+ },
+ "icon_glove_chien_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "glove",
+  "klass": "chien",
+  "tier": 1
+ },
+ "icon_glove_chien_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "glove",
+  "klass": "chien",
+  "tier": 2
+ },
+ "icon_glove_chien_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "glove",
+  "klass": "chien",
+  "tier": 3
+ },
+ "icon_glove_chien_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "glove",
+  "klass": "chien",
+  "tier": 4
+ },
+ "icon_glove_cung_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "glove",
+  "klass": "cung",
+  "tier": 1
+ },
+ "icon_glove_cung_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "glove",
+  "klass": "cung",
+  "tier": 2
+ },
+ "icon_glove_cung_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "glove",
+  "klass": "cung",
+  "tier": 3
+ },
+ "icon_glove_cung_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "glove",
+  "klass": "cung",
+  "tier": 4
+ },
+ "icon_glove_muu_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "glove",
+  "klass": "muu",
+  "tier": 1
+ },
+ "icon_glove_muu_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "glove",
+  "klass": "muu",
+  "tier": 2
+ },
+ "icon_glove_muu_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "glove",
+  "klass": "muu",
+  "tier": 3
+ },
+ "icon_glove_muu_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "glove",
+  "klass": "muu",
+  "tier": 4
+ },
+ "icon_jade_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "jade",
+  "klass": null,
+  "tier": 1
+ },
+ "icon_jade_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "jade",
+  "klass": null,
+  "tier": 2
+ },
+ "icon_jade_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "jade",
+  "klass": null,
+  "tier": 3
+ },
+ "icon_jade_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "jade",
+  "klass": null,
+  "tier": 4
+ },
+ "icon_neck_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "neck",
+  "klass": null,
+  "tier": 1
+ },
+ "icon_neck_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "neck",
+  "klass": null,
+  "tier": 2
+ },
+ "icon_neck_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "neck",
+  "klass": null,
+  "tier": 3
+ },
+ "icon_neck_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "neck",
+  "klass": null,
+  "tier": 4
+ },
+ "icon_ring_chien_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "ring",
+  "klass": "chien",
+  "tier": 1
+ },
+ "icon_ring_chien_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "ring",
+  "klass": "chien",
+  "tier": 2
+ },
+ "icon_ring_chien_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "ring",
+  "klass": "chien",
+  "tier": 3
+ },
+ "icon_ring_chien_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "ring",
+  "klass": "chien",
+  "tier": 4
+ },
+ "icon_ring_cung_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "ring",
+  "klass": "cung",
+  "tier": 1
+ },
+ "icon_ring_cung_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "ring",
+  "klass": "cung",
+  "tier": 2
+ },
+ "icon_ring_cung_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "ring",
+  "klass": "cung",
+  "tier": 3
+ },
+ "icon_ring_cung_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "ring",
+  "klass": "cung",
+  "tier": 4
+ },
+ "icon_ring_muu_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "ring",
+  "klass": "muu",
+  "tier": 1
+ },
+ "icon_ring_muu_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "ring",
+  "klass": "muu",
+  "tier": 2
+ },
+ "icon_ring_muu_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "ring",
+  "klass": "muu",
+  "tier": 3
+ },
+ "icon_ring_muu_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "layer": "icon",
+  "slot": "ring",
+  "klass": "muu",
+  "tier": 4
+ }
+}

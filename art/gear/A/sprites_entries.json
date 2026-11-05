@@ -1,0 +1,359 @@
+{
+ "weapon_cung_p1": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.13,
+   55.8
+  ],
+  "layer": "weapon",
+  "type": "cung",
+  "tier": 1,
+  "klass": "cung",
+  "anchor": "hand_anchor.json (classes.cung)"
+ },
+ "weapon_cung_p2": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.2,
+   55.8
+  ],
+  "layer": "weapon",
+  "type": "cung",
+  "tier": 2,
+  "klass": "cung",
+  "anchor": "hand_anchor.json (classes.cung)"
+ },
+ "weapon_cung_p3": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.19,
+   55.8
+  ],
+  "layer": "weapon",
+  "type": "cung",
+  "tier": 3,
+  "klass": "cung",
+  "anchor": "hand_anchor.json (classes.cung)"
+ },
+ "weapon_cung_p4": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.2,
+   55.8
+  ],
+  "layer": "weapon",
+  "type": "cung",
+  "tier": 4,
+  "klass": "cung",
+  "anchor": "hand_anchor.json (classes.cung)"
+ },
+ "weapon_dao_p1": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.21,
+   76.68
+  ],
+  "layer": "weapon",
+  "type": "dao",
+  "tier": 1,
+  "klass": "chien",
+  "anchor": "hand_anchor.json (classes.chien)"
+ },
+ "weapon_dao_p2": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.0,
+   76.68
+  ],
+  "layer": "weapon",
+  "type": "dao",
+  "tier": 2,
+  "klass": "chien",
+  "anchor": "hand_anchor.json (classes.chien)"
+ },
+ "weapon_dao_p4": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.23,
+   76.68
+  ],
+  "layer": "weapon",
+  "type": "dao",
+  "tier": 4,
+  "klass": "chien",
+  "anchor": "hand_anchor.json (classes.chien)"
+ },
+ "weapon_no_p1": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.23,
+   59.68
+  ],
+  "layer": "weapon",
+  "type": "no",
+  "tier": 1,
+  "klass": "cung",
+  "anchor": "hand_anchor.json (classes.cung)",
+  "dir_rot": {
+   "side": 90
+  }
+ },
+ "weapon_no_p2": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   15.76,
+   59.68
+  ],
+  "layer": "weapon",
+  "type": "no",
+  "tier": 2,
+  "klass": "cung",
+  "anchor": "hand_anchor.json (classes.cung)",
+  "dir_rot": {
+   "side": 90
+  }
+ },
+ "weapon_no_p3": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.24,
+   59.68
+  ],
+  "layer": "weapon",
+  "type": "no",
+  "tier": 3,
+  "klass": "cung",
+  "anchor": "hand_anchor.json (classes.cung)",
+  "dir_rot": {
+   "side": 90
+  }
+ },
+ "weapon_no_p4": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   15.76,
+   59.68
+  ],
+  "layer": "weapon",
+  "type": "no",
+  "tier": 4,
+  "klass": "cung",
+  "anchor": "hand_anchor.json (classes.cung)",
+  "dir_rot": {
+   "side": 90
+  }
+ },
+ "weapon_quat_p1": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   15.89,
+   66.29
+  ],
+  "layer": "weapon",
+  "type": "quat",
+  "tier": 1,
+  "klass": "muu",
+  "anchor": "hand_anchor.json (classes.muu)"
+ },
+ "weapon_quat_p2": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.09,
+   66.29
+  ],
+  "layer": "weapon",
+  "type": "quat",
+  "tier": 2,
+  "klass": "muu",
+  "anchor": "hand_anchor.json (classes.muu)"
+ },
+ "weapon_quat_p3": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.17,
+   66.29
+  ],
+  "layer": "weapon",
+  "type": "quat",
+  "tier": 3,
+  "klass": "muu",
+  "anchor": "hand_anchor.json (classes.muu)"
+ },
+ "weapon_quat_p4": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   15.9,
+   66.29
+  ],
+  "layer": "weapon",
+  "type": "quat",
+  "tier": 4,
+  "klass": "muu",
+  "anchor": "hand_anchor.json (classes.muu)"
+ },
+ "weapon_thuong_p1": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.01,
+   75.92
+  ],
+  "layer": "weapon",
+  "type": "thuong",
+  "tier": 1,
+  "klass": "chien",
+  "anchor": "hand_anchor.json (classes.chien)"
+ },
+ "weapon_thuong_p2": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   15.94,
+   75.92
+  ],
+  "layer": "weapon",
+  "type": "thuong",
+  "tier": 2,
+  "klass": "chien",
+  "anchor": "hand_anchor.json (classes.chien)"
+ },
+ "weapon_thuong_p3": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.02,
+   75.92
+  ],
+  "layer": "weapon",
+  "type": "thuong",
+  "tier": 3,
+  "klass": "chien",
+  "anchor": "hand_anchor.json (classes.chien)"
+ },
+ "weapon_thuong_p4": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.14,
+   75.92
+  ],
+  "layer": "weapon",
+  "type": "thuong",
+  "tier": 4,
+  "klass": "chien",
+  "anchor": "hand_anchor.json (classes.chien)"
+ },
+ "weapon_truong_p1": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   15.75,
+   65.84
+  ],
+  "layer": "weapon",
+  "type": "truong",
+  "tier": 1,
+  "klass": "muu",
+  "anchor": "hand_anchor.json (classes.muu)"
+ },
+ "weapon_truong_p2": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.01,
+   65.84
+  ],
+  "layer": "weapon",
+  "type": "truong",
+  "tier": 2,
+  "klass": "muu",
+  "anchor": "hand_anchor.json (classes.muu)"
+ },
+ "weapon_truong_p3": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   15.77,
+   65.84
+  ],
+  "layer": "weapon",
+  "type": "truong",
+  "tier": 3,
+  "klass": "muu",
+  "anchor": "hand_anchor.json (classes.muu)"
+ },
+ "weapon_truong_p4": {
+  "cell": [
+   32,
+   112
+  ],
+  "grip": [
+   16.04,
+   65.84
+  ],
+  "layer": "weapon",
+  "type": "truong",
+  "tier": 4,
+  "klass": "muu",
+  "anchor": "hand_anchor.json (classes.muu)"
+ }
+}

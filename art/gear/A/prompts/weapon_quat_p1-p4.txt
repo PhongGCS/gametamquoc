@@ -1,0 +1,6 @@
+2D hand-drawn chibi game item sheet, Three Kingdoms ancient China Han dynasty, cel shaded 2-tone with small highlights, thick dark brown outline (#2A1A12), light from top-left, no text, on a solid flat pure magenta #FF00FF background, no shadow, no gradient.
+Use the FIRST reference image only for the art style and layout, and the SECOND reference for the fan type (a strategist's hand fan). Draw FOUR hand fans side by side in one row, evenly spaced with wide magenta gaps, all the same size, each upright and centered, short handle pointing straight down, wide rounded fan blade on top, big simple shapes, no fine detail, no hands, no labels. From left to right, increasing quality:
+1) simple woven palm-leaf fan, beige (#D8C3A0) with a plain wooden handle and a strip of cloth.
+2) white feather fan with a brown leather-wrapped handle and copper rivets, a small blue (#3A6EA5) binding.
+3) white feather fan (#EFE8D8) with grey-steel tips, a dark iron handle and a dark red (#8E3B32) tassel hanging from the handle, blue binding.
+4) fine large white crane-feather fan, bright white feathers, polished bronze (#C9873A) handle with blue (#3A6EA5) jade inlay and bronze cap.

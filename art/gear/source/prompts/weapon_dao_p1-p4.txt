@@ -1,0 +1,6 @@
+2D hand-drawn chibi game item sheet, Three Kingdoms ancient China Han dynasty, cel shaded 2-tone with small highlights, thick dark brown outline (#2A1A12), light from top-left, no text, on a solid flat pure magenta #FF00FF background, no shadow, no gradient.
+Use the reference image only for the art style, the outline thickness and the weapon type: a Chinese guandao (long-handled crescent glaive). Draw FOUR guandao glaives side by side in one row, evenly spaced with wide magenta gaps, all the same height and the same proportions as the reference, each perfectly vertical, blade on top pointing up, handle down, whole weapon visible, no hands, no character, no labels. From left to right, increasing quality:
+1) crude peasant glaive: dull dark iron blade, plain wooden shaft, a strip of beige cloth tied below the blade.
+2) leather-wrapped glaive: iron blade, brown leather wrap and copper rivets on the collar, reddish-brown shaft.
+3) iron army glaive: broad steel-grey blade (#9AA3AD, darker #5E6670, highlight #DCE3EA) with a back spike, dark iron collar, a dark red (#8E3B32) tassel under the blade, dark red lacquered shaft, iron butt spike.
+4) fine polished steel glaive: bright steel blade with a sharp shine, bronze (#C9873A) collar and bronze inlay, dark brown shaft with bronze rings, bronze butt cap.

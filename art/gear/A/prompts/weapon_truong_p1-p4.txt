@@ -1,0 +1,6 @@
+2D hand-drawn chibi game item sheet, Three Kingdoms ancient China Han dynasty, cel shaded 2-tone with small highlights, thick dark brown outline (#2A1A12), light from top-left, no text, on a solid flat pure magenta #FF00FF background, no shadow, no gradient.
+Use the FIRST reference image only for the art style, outline thickness and layout (four long weapons in one row). Draw FOUR strategist's staffs side by side in one row, evenly spaced with wide magenta gaps, all the same height and proportions, each perfectly vertical, ornamented head on top, foot of the staff down, whole staff visible, no hands, no character, no labels. From left to right, increasing quality:
+1) plain gnarled wooden walking staff with a beige cloth strip tied near the top.
+2) straight staff with a brown leather grip and copper rivets, a small copper cap on top.
+3) dark red (#8E3B32) lacquered staff with a dark iron head shaped like a ring with two small iron rings hanging, a dark red tassel, iron foot cap.
+4) fine polished staff, dark brown wood with bronze (#C9873A) rings, a bronze cloud-shaped head holding a round blue-white jade disc (#3A6EA5, #EFE8D8), bronze foot cap.
