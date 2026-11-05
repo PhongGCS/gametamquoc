@@ -1,0 +1,208 @@
+[
+ {
+  "scene": "mon_tho_rung_down.tscn",
+  "name": "mon_tho_rung_down",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.17094017094017094,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    0.0
+   ],
+   "head": [
+    0.0,
+    -12.18
+   ],
+   "ear_l": [
+    -7.99,
+    -27.14
+   ],
+   "ear_r": [
+    7.99,
+    -27.14
+   ],
+   "paw_l": [
+    -3.93,
+    -5.98
+   ],
+   "paw_r": [
+    3.93,
+    -5.98
+   ],
+   "foot_l": [
+    -9.91,
+    -6.41
+   ],
+   "foot_r": [
+    9.91,
+    -6.41
+   ]
+  }
+ },
+ {
+  "scene": "mon_tho_rung_up.tscn",
+  "name": "mon_tho_rung_up",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.1702127659574468,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    0.0
+   ],
+   "head": [
+    0.0,
+    -22.89
+   ],
+   "ear_l": [
+    -4.77,
+    -29.28
+   ],
+   "ear_r": [
+    4.77,
+    -29.28
+   ],
+   "tail": [
+    0.0,
+    -6.3
+   ],
+   "foot_l": [
+    -9.02,
+    -4.6
+   ],
+   "foot_r": [
+    9.02,
+    -4.6
+   ]
+  }
+ },
+ {
+  "scene": "mon_tho_rung_side.tscn",
+  "name": "mon_tho_rung_side",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.18018018018018017,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    0.0
+   ],
+   "head": [
+    5.41,
+    -15.27
+   ],
+   "ear_n": [
+    3.6,
+    -26.53
+   ],
+   "ear_f": [
+    9.46,
+    -28.78
+   ],
+   "tail": [
+    -16.67,
+    -17.07
+   ],
+   "hind": [
+    -4.5,
+    -4.91
+   ],
+   "front_n": [
+    2.03,
+    -8.74
+   ],
+   "front_f": [
+    9.01,
+    -6.49
+   ]
+  }
+ }
+]

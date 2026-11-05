@@ -1,0 +1,18 @@
+# /etc/systemd/system/tamquoc.service
+[Unit]
+Description=Anh Hung Tam Quoc game server
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/tamquoc
+ExecStart=/opt/tamquoc/tamquoc-server
+EnvironmentFile=/etc/tamquoc/tamquoc.env
+# Server lưu dữ liệu khi nhận SIGINT (Ctrl-C) → dùng SIGINT khi dừng
+KillSignal=SIGINT
+TimeoutStopSec=20
+LimitNOFILE=65536
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

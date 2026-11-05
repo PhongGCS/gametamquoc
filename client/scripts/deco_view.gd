@@ -21,11 +21,13 @@ var wall_east := false
 var wall_off := 0.0  # khoảng cách từ đầu tường tới khúc này (để vân gỗ nối liền)
 ## Vùng vẽ (toạ độ cục bộ) — world.gd làm mờ vật khi nhân vật mình đứng khuất sau nó.
 var fade_rect := Rect2()
+## Tường ngang: các khoảng x (cục bộ) không vẽ vì cổng thành đã che (world.gd).
+var skip_x: Array = []
 
 ## Deco điểm (server `deco`) → [ảnh, tỉ lệ]. Cổng N/S phóng 1,25 để cửa rộng 140 px (mapgen GATE_DOOR).
 const DECO_PROP := {"gate": ["prop_gate", 1.25], "gate_side": ["prop_gate", 1.0], "wall_corner": ["prop_wall_corner", 1.0]}
 ## Nhà trong thành (wall kind = tên prop). "house" cũ → prop_house_1.
-const BUILDINGS := ["forge", "shop", "warehouse", "stable", "guild_hall", "house_1", "house_2", "house_3", "market_stall", "notice_board"]
+const BUILDINGS := ["wall_corner", "forge", "shop", "warehouse", "stable", "guild_hall", "house_1", "house_2", "house_3", "market_stall", "notice_board"]
 ## Tường thành: mặt trên (gờ ngói + mặt + răng cưa) cao TOP_BAND px ảnh tính từ mép trên vùng có hình, phần dưới là mặt tiền.
 const TOP_BAND := 56.0
 const WALL_W := 56.0  # bề rộng hiển thị tường dọc (khối va chạm 40)
@@ -95,12 +97,18 @@ func setup_wall_piece(rc: Rect2, off: float, last: bool, east: bool) -> void:
 	wall_end = last
 	wall_east = east
 	position = Vector2(rc.get_center().x, rc.end.y)
+	set_process(false)
+	tex = SpriteSheets.tex("prop_wall_town_v")
+	if tex != null:
+		# ảnh tường dọc: dải nằm đúng trên khối va chạm (không nâng), lặp mỗi 384 px; tường Đông lật ngang
+		_use_metrics("prop_wall_town_v")
+		fade_rect = Rect2(-_used.size.x / 2, -rc.size.y, _used.size.x, rc.size.y)
+		return
 	tex = SpriteSheets.tex("prop_wall_town")
 	if tex != null:
 		_use_metrics("prop_wall_town")
 		var face := _used.size.y - TOP_BAND
 		fade_rect = Rect2(-WALL_W / 2, -rc.size.y - face, WALL_W, rc.size.y + face)
-	set_process(false)
 
 
 func _process(delta: float) -> void:
@@ -279,8 +287,30 @@ func _draw_wall_h() -> void:
 	var x_end := wall_size.x / 2
 	while x < x_end - 0.5:
 		var w := minf(tw, x_end - x)
-		draw_texture_rect_region(tex, Rect2(x, -_used.size.y, w, _used.size.y), Rect2(_used.position, Vector2(w, _used.size.y)))
+		_wall_span(x, w)
 		x += w
+
+
+## 1 ô tường [x, x+w) trừ các khoảng skip_x (ô ảnh luôn bắt đầu ở mép trái ô để vân liền).
+func _wall_span(x: float, w: float) -> void:
+	var parts: Array = [Vector2(x, x + w)]
+	for sk in skip_x:
+		var nxt: Array = []
+		for pr in parts:
+			if sk.y <= pr.x or sk.x >= pr.y:
+				nxt.append(pr)
+				continue
+			if sk.x > pr.x:
+				nxt.append(Vector2(pr.x, sk.x))
+			if sk.y < pr.y:
+				nxt.append(Vector2(sk.y, pr.y))
+		parts = nxt
+	for pr in parts:
+		var pw: float = pr.y - pr.x
+		if pw < 0.5:
+			continue
+		draw_texture_rect_region(tex, Rect2(pr.x, -_used.size.y, pw, _used.size.y),
+			Rect2(_used.position + Vector2(pr.x - x, 0), Vector2(pw, _used.size.y)))
 
 
 ## Tường thành dọc nhìn 3/4: thấy mặt trên chạy dọc (dải mặt trên của ảnh xoay 90°, nâng cao bằng mặt tiền)
@@ -288,28 +318,17 @@ func _draw_wall_h() -> void:
 func _draw_wall_piece() -> void:
 	var face := _used.size.y - TOP_BAND
 	var l := wall_size.y
-	var vt := SpriteSheets.tex("prop_wall_town_v")
-	if vt != null:
-		# ảnh tường dọc (khi người vẽ giao): dải liền mép theo chiều dọc, giữ nguyên bề rộng ảnh, lặp mỗi chiều cao ảnh;
-		# mép trên khúc nâng lên bằng mặt tiền tường ngang để khớp góc. Hướng đông lật ngang.
-		var vm := SpriteSheets.prop_metrics("prop_wall_town_v")
-		var vu: Rect2 = vm.get("used", Rect2(Vector2.ZERO, vt.get_size()))
-		var sy := vu.position.y + fposmod(wall_off, vu.size.y)
-		var y := -l - face
-		var left := l
-		while left > 0.5:
-			var h := minf(left, vu.end.y - sy)
-			var dst := Rect2(-vu.size.x / 2, y, vu.size.x, h)
-			if wall_east:
-				draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
-			draw_texture_rect_region(vt, dst, Rect2(vu.position.x, sy, vu.size.x, h))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if tex == SpriteSheets.tex("prop_wall_town_v"):
+		var y := -l
+		var sy := _used.position.y + fposmod(wall_off, _used.size.y)
+		if wall_east:
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
+		while y < -0.5:
+			var h := minf(-y, _used.end.y - sy)
+			draw_texture_rect_region(tex, Rect2(-_used.size.x / 2, y, _used.size.x, h), Rect2(_used.position.x, sy, _used.size.x, h))
 			y += h
-			left -= h
-			sy = vu.position.y
-		if wall_end:
-			var fs0 := Rect2(_used.position.x + 40, _used.position.y + TOP_BAND, WALL_W, face)
-			draw_texture_rect_region(tex, Rect2(-WALL_W / 2, -face, WALL_W, face), fs0)
+			sy = _used.position.y
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	var src_x := _used.position.x + fposmod(wall_off, _used.size.x - l) if l < _used.size.x else _used.position.x
 	var src := Rect2(src_x, _used.position.y, minf(l, _used.size.x), TOP_BAND)

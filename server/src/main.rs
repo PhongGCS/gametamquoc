@@ -1,7 +1,9 @@
 //! Anh Hùng Tam Quốc — realtime game server (server-authoritative, 20Hz).
 
+mod auth;
 mod combat;
 mod data;
+mod db;
 mod grid;
 mod items;
 mod layout;
@@ -20,9 +22,35 @@ use tokio::sync::mpsc;
 pub type Tx = mpsc::UnboundedSender<String>;
 
 pub enum Ev {
-    Connect(u64, Tx),
+    /// New connection: id, outgoing channel, client IP.
+    Connect(u64, Tx, String),
     Msg(u64, String),
     Disconnect(u64),
+    /// Off-thread login step finished (DB load + argon2).
+    Login(Box<auth::LoginDone>),
+}
+
+/// Resolves on Ctrl-C (SIGINT) or SIGTERM.
+async fn shutdown_signal() {
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{signal, SignalKind};
+        match signal(SignalKind::terminate()) {
+            Ok(mut term) => {
+                tokio::select! {
+                    _ = tokio::signal::ctrl_c() => {}
+                    _ = term.recv() => {}
+                }
+            }
+            Err(_) => {
+                let _ = tokio::signal::ctrl_c().await;
+            }
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = tokio::signal::ctrl_c().await;
+    }
 }
 
 #[tokio::main]
@@ -45,17 +73,29 @@ async fn main() {
     let port: u16 = std::env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(7777);
     let data_dir = std::env::var("DATA_DIR").unwrap_or_else(|_| "data".into());
 
-    let listener = TcpListener::bind(("0.0.0.0", port)).await.expect("không bind được cổng");
-    println!("[server] Anh Hùng Tam Quốc lắng nghe ws://0.0.0.0:{port}  (data: {data_dir})");
+    let (db, guilds, market) = match db::open(&data_dir) {
+        Ok(x) => x,
+        Err(e) => {
+            eprintln!("[server] lỗi cơ sở dữ liệu: {e}");
+            std::process::exit(1);
+        }
+    };
+
+    // BIND=127.0.0.1 trên VPS (chỉ nginx gọi vào); Docker/local giữ 0.0.0.0
+    let bind = std::env::var("BIND").unwrap_or_else(|_| "0.0.0.0".into());
+    let listener = TcpListener::bind((bind.as_str(), port)).await.expect("không bind được cổng");
+    println!("[server] Anh Hùng Tam Quốc lắng nghe ws://{bind}:{port}  (data: {data_dir})");
 
     let (ev_tx, mut ev_rx) = mpsc::unbounded_channel::<Ev>();
-    tokio::spawn(net::accept_loop(listener, ev_tx));
+    tokio::spawn(net::accept_loop(listener, ev_tx.clone()));
 
     let data: &'static data::Data = Box::leak(Box::new(data::Data::new()));
-    let mut world = world::World::new(data, data_dir);
+    let mut world = world::World::new(data, db, guilds, market, ev_tx);
 
     let mut iv = tokio::time::interval(Duration::from_millis(world::TICK_MS));
     iv.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+    let shutdown = shutdown_signal();
+    tokio::pin!(shutdown);
     loop {
         tokio::select! {
             _ = iv.tick() => {
@@ -66,8 +106,9 @@ async fn main() {
                 world.tick();
                 world.perf_record(t0.elapsed().as_micros() as u64);
             }
-            _ = tokio::signal::ctrl_c() => {
+            _ = &mut shutdown => {
                 world.save_all();
+                world.db.flush();
                 println!("[server] đã lưu dữ liệu, thoát.");
                 break;
             }

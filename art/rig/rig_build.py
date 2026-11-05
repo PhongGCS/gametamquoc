@@ -18,6 +18,7 @@ Quy trình mỗi bộ phận (ảnh gốc độ phân giải cao, nền đã tá
 
 import importlib.util
 import json
+import os
 import math
 import sys
 from pathlib import Path
@@ -35,7 +36,7 @@ CELL4 = 512                      # ô render (4x của 128)
 STROKE2 = 4                      # viền ngoài nới thêm ở @2x (giống process_sprite)
 FEET4 = (256, CELL4 - 8 * 4 - STROKE2 * 2)   # gốc chân trong ô 4x
 HEIGHT4 = (96 * 2 - 2 * STROKE2) * 2         # chiều cao người ở 4x (khớp ảnh chuẩn)
-GODOT = HERE / "godot"
+GODOT = Path(os.environ["RIG_GODOT"]).resolve() if os.environ.get("RIG_GODOT") else HERE / "godot"   # mỗi nhánh 1 project riêng
 
 
 def poly_mask(shape, poly):
@@ -309,7 +310,9 @@ def build_direction(code, dname, D, common):
     opaque = src[..., 3] > 127
     ys, xs = np.nonzero(opaque)
     fig_h = ys.max() - ys.min() + 1
-    s = HEIGHT4 / fig_h
+    # chiều cao trong ô 1x (STYLE_GUIDE §3): người 96 px mặc định; quái nhỏ đặt "height_px" (thỏ ~44)
+    h4 = (D["height_px"] * 2 - 2 * STROKE2) * 2 if D.get("height_px") else HEIGHT4
+    s = h4 / fig_h
     origin = (D["feet_x"], ys.max())            # gốc chân trong ảnh gốc
     to4 = lambda p: ((p[0] - origin[0]) * s, (p[1] - origin[1]) * s)
 
@@ -368,7 +371,7 @@ def build_direction(code, dname, D, common):
 
     # Hướng ngang: ảnh gốc vẽ sẵn 1 bước sải -> kéo 2 chân lại gần nhau quanh điểm giữa hông
     # (đứng yên 2 bàn chân nằm dưới thân, không dạng xa). Điểm xoay (hông) giữ nguyên.
-    if D["role"]["dir"] == "side":
+    if D["role"]["dir"] == "side" and len(D["role"].get("legs", ())) == 2:
         k = D.get("leg_squeeze", 0.45)
         l1, l2 = D["role"]["legs"]
         mid = (abs4[l1][0] + abs4[l2][0]) / 2

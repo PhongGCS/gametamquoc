@@ -4,12 +4,22 @@ use crate::Ev;
 use futures_util::{SinkExt, StreamExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::mpsc;
+use std::net::{IpAddr, SocketAddr};
+use tokio_tungstenite::tungstenite::handshake::server::{Request, Response};
 use tokio_tungstenite::tungstenite::Message;
+
+/// Only a proxy on this host / private network (nginx, docker) may tell us the client IP.
+fn trusted_proxy(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(v) => v.is_loopback() || v.is_private(),
+        IpAddr::V6(v) => v.is_loopback() || (v.segments()[0] & 0xfe00) == 0xfc00 || v.to_ipv4_mapped().is_some_and(|m| m.is_loopback() || m.is_private()),
+    }
+}
 
 pub async fn accept_loop(listener: TcpListener, ev: mpsc::UnboundedSender<Ev>) {
     let mut next_id: u64 = 1;
     loop {
-        let (stream, _addr) = match listener.accept().await {
+        let (stream, addr) = match listener.accept().await {
             Ok(x) => x,
             Err(e) => {
                 eprintln!("[net] accept lỗi: {e}");
@@ -20,20 +30,37 @@ pub async fn accept_loop(listener: TcpListener, ev: mpsc::UnboundedSender<Ev>) {
         next_id += 1;
         let ev = ev.clone();
         tokio::spawn(async move {
-            handle(stream, id, ev).await;
+            handle(stream, addr, id, ev).await;
         });
     }
 }
 
-async fn handle(stream: TcpStream, id: u64, ev: mpsc::UnboundedSender<Ev>) {
+async fn handle(stream: TcpStream, addr: SocketAddr, id: u64, ev: mpsc::UnboundedSender<Ev>) {
     let _ = stream.set_nodelay(true);
-    let ws = match tokio_tungstenite::accept_async(stream).await {
+    // client IP (for login rate limiting): CF-Connecting-IP / X-Real-IP from nginx, else the peer address
+    let mut ip = addr.ip().to_string();
+    let trusted = trusted_proxy(addr.ip());
+    let cb = |req: &Request, resp: Response| {
+        if trusted {
+            let h = req.headers();
+            if let Some(v) = ["cf-connecting-ip", "x-real-ip"]
+                .iter()
+                .filter_map(|k| h.get(*k).and_then(|v| v.to_str().ok()))
+                .map(|v| v.trim())
+                .find(|v| v.parse::<IpAddr>().is_ok())
+            {
+                ip = v.to_string();
+            }
+        }
+        Ok(resp)
+    };
+    let ws = match tokio_tungstenite::accept_hdr_async(stream, cb).await {
         Ok(ws) => ws,
         Err(_) => return,
     };
     let (mut write, mut read) = ws.split();
     let (tx, mut rx) = mpsc::unbounded_channel::<String>();
-    if ev.send(Ev::Connect(id, tx)).is_err() {
+    if ev.send(Ev::Connect(id, tx, ip)).is_err() {
         return;
     }
     let writer = tokio::spawn(async move {

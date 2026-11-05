@@ -1,0 +1,144 @@
+{
+  "name": "Login Theme",
+  "bpm": 88,
+  "key": "A minor",
+  "file": "login_theme.mp3",
+  "bytes": 2449493,
+  "model_id": "music_v1",
+  "output_format": "mp3_44100_192",
+  "plan_total_ms": 102000,
+  "request_seconds": 12.959,
+  "song_id": "sGx76QkM8TOyI5tgjDlF",
+  "response_headers": {
+    "access-control-allow-headers": "*",
+    "access-control-allow-methods": "POST, PATCH, OPTIONS, DELETE, GET, PUT",
+    "access-control-allow-origin": "*",
+    "access-control-max-age": "600",
+    "alt-svc": "h3=\":443\"; ma=2592000",
+    "content-length": "2449493",
+    "content-type": "audio/mpeg",
+    "date": "Thu, 05 Nov 2026 07:55:36 GMT",
+    "server": "uvicorn",
+    "song-id": "sGx76QkM8TOyI5tgjDlF",
+    "strict-transport-security": "max-age=1800;",
+    "vary": "Accept-Language",
+    "via": "1.1 google",
+    "x-region": "us-central1",
+    "x-trace-id": "58e47d42bcb422d8578612e2cf663a57"
+  },
+  "credits": {
+    "before": {
+      "error": 401
+    },
+    "after": {
+      "error": 401
+    },
+    "used": null
+  },
+  "created_at": "2026-11-05T07:55:49.694Z",
+  "plan_file": "tools/music-plans/login_theme.json",
+  "composition_plan": {
+    "positive_global_styles": [
+      "instrumental",
+      "traditional Chinese instruments",
+      "ancient China Three Kingdoms era",
+      "video game background music",
+      "88 BPM",
+      "A minor",
+      "steady tempo",
+      "epic heroic main theme",
+      "grand cinematic",
+      "Three Kingdoms heroes oath",
+      "big taiko drums",
+      "erhu and dizi heroic melody",
+      "guzheng",
+      "pipa",
+      "suona",
+      "majestic and emotional"
+    ],
+    "negative_global_styles": [
+      "vocals",
+      "singing",
+      "lyrics",
+      "choir",
+      "spoken words",
+      "rap",
+      "modern pop",
+      "electronic synth",
+      "EDM",
+      "rock drums",
+      "electric guitar",
+      "western orchestra pop",
+      "fade out",
+      "tempo changes"
+    ],
+    "sections": [
+      {
+        "section_name": "Peach Garden",
+        "positive_local_styles": [
+          "intro",
+          "solo guzheng and dizi",
+          "gentle and nostalgic",
+          "sense of destiny",
+          "88 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "heavy drums"
+        ],
+        "duration_ms": 20000,
+        "lines": []
+      },
+      {
+        "section_name": "Rising Heroes",
+        "positive_local_styles": [
+          "erhu heroic main melody",
+          "taiko drums enter",
+          "building",
+          "88 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "soft"
+        ],
+        "duration_ms": 28000,
+        "lines": []
+      },
+      {
+        "section_name": "Oath of Brotherhood",
+        "positive_local_styles": [
+          "full epic heroic theme",
+          "big taiko",
+          "suona and erhu soaring melody",
+          "majestic climax",
+          "88 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals"
+        ],
+        "duration_ms": 32000,
+        "lines": []
+      },
+      {
+        "section_name": "Calm Again",
+        "positive_local_styles": [
+          "gentle guzheng and dizi like the opening",
+          "soft drums",
+          "seamless loop ending",
+          "returns to the opening texture and groove",
+          "no final cadence",
+          "no ending",
+          "no fade out",
+          "continues as if repeating",
+          "88 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "big climax"
+        ],
+        "duration_ms": 22000,
+        "lines": []
+      }
+    ]
+  }
+}

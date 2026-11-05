@@ -1,0 +1,114 @@
+{
+  "name": "Town Trac Quan",
+  "bpm": 92,
+  "key": "D major pentatonic",
+  "out": "art/audio/source/music/town_trac_quan.mp3",
+  "model_id": "music_v1",
+  "output_format": "mp3_44100_192",
+  "respect_sections_durations": true,
+  "_note": "Nhạc nền game Anh Hùng Tam Quốc — instrumental, loopable (đoạn cuối quay về kết cấu đoạn mở). Sau khi tạo: crossfade đuôi→đầu bằng ffmpeg để lặp liền.",
+  "composition_plan": {
+    "positive_global_styles": [
+      "instrumental",
+      "traditional Chinese instruments",
+      "ancient China Three Kingdoms era",
+      "video game background music",
+      "92 BPM",
+      "D major pentatonic",
+      "steady tempo",
+      "calm warm bustling ancient market town",
+      "guzheng",
+      "dizi bamboo flute",
+      "pipa",
+      "light hand percussion",
+      "gentle and cheerful",
+      "peaceful daytime"
+    ],
+    "negative_global_styles": [
+      "vocals",
+      "singing",
+      "lyrics",
+      "choir",
+      "spoken words",
+      "rap",
+      "modern pop",
+      "electronic synth",
+      "EDM",
+      "rock drums",
+      "electric guitar",
+      "western orchestra pop",
+      "fade out",
+      "tempo changes"
+    ],
+    "sections": [
+      {
+        "section_name": "Morning Market",
+        "positive_local_styles": [
+          "intro",
+          "gentle guzheng arpeggios",
+          "soft wooden percussion",
+          "warm and welcoming",
+          "92 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "loud drums"
+        ],
+        "duration_ms": 22000,
+        "lines": []
+      },
+      {
+        "section_name": "Street Melody",
+        "positive_local_styles": [
+          "dizi flute main melody over guzheng",
+          "pipa plucks",
+          "light frame drum and wood block groove",
+          "bustling lively town",
+          "92 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "war drums"
+        ],
+        "duration_ms": 30000,
+        "lines": []
+      },
+      {
+        "section_name": "Teahouse",
+        "positive_local_styles": [
+          "erhu takes the melody gently",
+          "guzheng accompaniment",
+          "relaxed warm mood",
+          "92 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "heavy drums"
+        ],
+        "duration_ms": 26000,
+        "lines": []
+      },
+      {
+        "section_name": "Return",
+        "positive_local_styles": [
+          "dizi and guzheng together",
+          "light percussion groove like the opening",
+          "seamless loop ending",
+          "returns to the opening texture and groove",
+          "no final cadence",
+          "no ending",
+          "no fade out",
+          "continues as if repeating",
+          "92 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "climax",
+          "big drums"
+        ],
+        "duration_ms": 22000,
+        "lines": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,265 @@
+{
+  "_note": "Danh sách SFX cho tools/elevenlabs-sfx.mjs. prompt_influence mặc định 0.6. Không chứa API key.",
+  "default_prompt_influence": 0.6,
+  "out_dir": "art/audio/source/sfx",
+  "sfx": [
+    {
+      "name": "ui_click",
+      "duration": 0.8,
+      "text": "loud crisp wooden button click, single sharp wood block knock, clear and prominent, game UI sound",
+      "desc": "Bấm nút"
+    },
+    {
+      "name": "ui_open",
+      "duration": 0.8,
+      "text": "quick paper scroll unrolling swoosh, ancient parchment opening, game menu panel open sound, short and clean",
+      "desc": "Mở bảng / cuộn giấy"
+    },
+    {
+      "name": "ui_error",
+      "duration": 0.5,
+      "text": "short low dull wooden double knock error buzz, game UI denied sound, dry",
+      "desc": "Lỗi / không được phép"
+    },
+    {
+      "name": "coin",
+      "duration": 0.7,
+      "text": "a few bright metal coins clinking together, gold pickup in a fantasy game, short sparkle, clean",
+      "desc": "Nhận vàng"
+    },
+    {
+      "name": "loot",
+      "duration": 0.7,
+      "text": "quick item pickup sound, cloth bag rustle with a soft bright chime, mobile RPG loot collect, short",
+      "desc": "Nhặt đồ"
+    },
+    {
+      "name": "levelup",
+      "duration": 1.6,
+      "text": "triumphant level up sound, bright Chinese gong hit with rising guzheng glissando and sparkling chimes, mobile RPG, short",
+      "desc": "Lên cấp"
+    },
+    {
+      "name": "quest_accept",
+      "duration": 1.0,
+      "text": "short positive quest accepted sound, brush stroke on paper and a soft wooden temple block plus a light chime, game UI",
+      "desc": "Nhận nhiệm vụ"
+    },
+    {
+      "name": "quest_complete",
+      "duration": 1.5,
+      "text": "quest complete jingle, short ascending guzheng pluck phrase ending with a small bright gong, rewarding, mobile RPG",
+      "desc": "Hoàn thành nhiệm vụ"
+    },
+    {
+      "name": "sword_slash",
+      "duration": 0.5,
+      "text": "single fast heavy blade swing whoosh, Chinese guandao glaive slash through air, sharp and punchy, no impact",
+      "desc": "Mãnh Tướng đánh thường (c_basic)"
+    },
+    {
+      "name": "whirlwind",
+      "duration": 1.0,
+      "text": "spinning heavy polearm whirlwind attack, two fast circular whooshes swirling around, powerful wind sweep, game skill",
+      "desc": "Hoành Tảo Thiên Quân (c_1)"
+    },
+    {
+      "name": "dash",
+      "duration": 0.6,
+      "text": "fast warrior dash forward, quick air rush whoosh with armor rattle and a stomp, game skill, short",
+      "desc": "Đột Kích (c_2)"
+    },
+    {
+      "name": "shield_up",
+      "duration": 1.0,
+      "text": "defensive buff activation, deep metallic shield clang with a resonant protective shimmer hum, iron wall, game skill",
+      "desc": "Thiết Bích (c_3)"
+    },
+    {
+      "name": "ground_quake",
+      "duration": 1.6,
+      "text": "massive ground slam earthquake, heavy weapon smashes the earth, deep boom, rocks cracking and debris, powerful rumble, game ultimate skill",
+      "desc": "Bá Vương Nộ (c_4)"
+    },
+    {
+      "name": "talisman_throw",
+      "duration": 0.6,
+      "text": "paper talisman thrown and flicking through air with a small magical whoosh and soft spark, Taoist spell cast, short",
+      "desc": "Quân Sư đánh thường (m_basic)"
+    },
+    {
+      "name": "fire_burst",
+      "duration": 1.3,
+      "text": "magic fire burst, flames whoosh and ignite into a roaring fireball explosion with crackling embers, game spell",
+      "desc": "Hỏa Kế (m_1)"
+    },
+    {
+      "name": "lightning",
+      "duration": 1.0,
+      "text": "sharp magical lightning bolt strike, loud electric crack and zap with a short thunder snap, game spell",
+      "desc": "Lôi Kích (m_2)"
+    },
+    {
+      "name": "heal",
+      "duration": 1.3,
+      "text": "gentle healing spell, soft rising shimmering chimes and warm magical sparkle, restoration, game sound",
+      "desc": "Hồi Xuân (m_3)"
+    },
+    {
+      "name": "formation",
+      "duration": 1.8,
+      "text": "mystical magic circle formation activates, deep resonant hum with swirling ethereal wind and a low Chinese bell tone, arcane, game ultimate",
+      "desc": "Bát Trận Đồ (m_4)"
+    },
+    {
+      "name": "bow_shot",
+      "duration": 1.0,
+      "text": "loud bow string release twang and arrow whooshing away, clear archery shot, close perspective",
+      "desc": "Thần Xạ đánh thường (k_basic)"
+    },
+    {
+      "name": "triple_shot",
+      "duration": 0.9,
+      "text": "three quick consecutive bow shots, three rapid bowstring twangs with arrow whooshes, archery skill",
+      "desc": "Liên Tiễn (k_1)"
+    },
+    {
+      "name": "arrow_volley",
+      "duration": 1.6,
+      "text": "volley of many arrows flying overhead and raining down, dense whistling arrows then rapid thuds into ground, archery skill",
+      "desc": "Tiễn Vũ (k_2)"
+    },
+    {
+      "name": "eagle_buff",
+      "duration": 1.2,
+      "text": "hawk screech with a focusing magical power-up shimmer, sharp eagle cry and rising energy, game buff skill",
+      "desc": "Ưng Nhãn (k_3)"
+    },
+    {
+      "name": "power_shot",
+      "duration": 1.2,
+      "text": "powerful charged arrow shot, heavy bowstring release with a sonic boom whoosh piercing through air, energy trail, game ultimate",
+      "desc": "Xuyên Vân Tiễn (k_4)"
+    },
+    {
+      "name": "hit_flesh",
+      "duration": 0.5,
+      "text": "short punchy melee hit impact on body, blunt thud with a slight slash, game combat hit, dry",
+      "desc": "Trúng đòn"
+    },
+    {
+      "name": "hit_crit",
+      "duration": 0.6,
+      "text": "critical hit impact, heavy sharp slash hit with a metallic ring and punchy bass thump, game combat",
+      "desc": "Chí mạng"
+    },
+    {
+      "name": "player_hurt",
+      "duration": 0.6,
+      "text": "young male warrior short pained grunt when hit, single 'ugh', game character hurt",
+      "desc": "Người chơi bị đánh"
+    },
+    {
+      "name": "death",
+      "duration": 1.5,
+      "text": "game character death, a falling body thud on ground with a short descending somber tone, defeat",
+      "desc": "Chết"
+    },
+    {
+      "name": "monster_rabbit",
+      "duration": 0.5,
+      "text": "small cute wild rabbit squeak, short high pitched creature squeal, game critter",
+      "desc": "Thỏ Rừng"
+    },
+    {
+      "name": "monster_wolf",
+      "duration": 1.0,
+      "text": "grey wolf aggressive snarl and growl followed by a quick bite snap, game monster",
+      "desc": "Sói Xám"
+    },
+    {
+      "name": "monster_bandit",
+      "duration": 0.7,
+      "text": "rough male bandit short aggressive grunt shout, single battle grunt, no words",
+      "desc": "Sơn Tặc"
+    },
+    {
+      "name": "monster_yellow_turban",
+      "duration": 1.0,
+      "text": "angry male rebel soldier short war cry yell, ancient Chinese foot soldier battle shout, no clear words",
+      "desc": "Lính Khăn Vàng"
+    },
+    {
+      "name": "boss_slam",
+      "duration": 1.5,
+      "text": "giant boss heavy ground smash, huge weapon hits the ground with a massive deep boom and shockwave, rocks crumble",
+      "desc": "Boss đập đất"
+    },
+    {
+      "name": "boss_roar",
+      "duration": 2.0,
+      "text": "powerful angry warlord battle roar, deep male bellowing war cry with reverb, intimidating boss, no words",
+      "desc": "Boss gầm"
+    },
+    {
+      "name": "footstep_grass",
+      "duration": 0.5,
+      "text": "single footstep on grass, soft crunchy leaf step, close, dry",
+      "desc": "Bước chân trên cỏ"
+    },
+    {
+      "name": "footstep_stone",
+      "duration": 0.5,
+      "text": "single footstep on stone pavement, cloth shoe on hard stone, close, dry",
+      "desc": "Bước chân trên đá"
+    },
+    {
+      "name": "horse_gallop",
+      "duration": 1.0,
+      "text": "horse galloping on dirt road, steady rhythmic hoof beats, continuous loop, no neigh",
+      "desc": "Ngựa phi (lặp)"
+    },
+    {
+      "name": "mine_hit",
+      "duration": 1.0,
+      "text": "loud iron pickaxe hitting hard rock, sharp metallic clang with stone chips falling, mining sound, close and clear",
+      "desc": "Đào quặng"
+    },
+    {
+      "name": "chop_wood",
+      "duration": 0.6,
+      "text": "single axe chop into a tree trunk, solid woody thunk with small wood splinters",
+      "desc": "Chặt gỗ"
+    },
+    {
+      "name": "gather_herb",
+      "duration": 1.0,
+      "text": "close loud rustling of leaves and grass while pulling a plant out of soil, quick foliage rustle and small snap",
+      "desc": "Hái thảo dược"
+    },
+    {
+      "name": "portal",
+      "duration": 1.5,
+      "text": "magical teleport portal whoosh, swirling airy energy rising then a soft shimmering pop, game travel",
+      "desc": "Qua cổng / dịch chuyển"
+    },
+    {
+      "name": "forge_hammer",
+      "duration": 0.8,
+      "text": "blacksmith hammer striking hot metal on an anvil, two ringing clangs with a faint sizzle",
+      "desc": "Lò rèn"
+    },
+    {
+      "name": "enhance_success",
+      "duration": 1.3,
+      "text": "item enhancement success, bright magical metallic shing with rising sparkling chimes and a small gong, rewarding, game",
+      "desc": "Cường hóa thành công"
+    },
+    {
+      "name": "enhance_fail",
+      "duration": 1.0,
+      "text": "item enhancement failure, dull metallic crack and a descending deflating magical tone, disappointing, game",
+      "desc": "Cường hóa thất bại"
+    }
+  ]
+}

@@ -10,13 +10,19 @@ const DEFAULT_URL := "ws://127.0.0.1:7777"
 var url: String = DEFAULT_URL
 
 
-## Bản Web: server đi chung địa chỉ trang qua nginx (/ws) — ws:// hoặc wss:// theo trang.
+## Bản Web: server đi chung địa chỉ trang qua nginx, ở "<thư mục trang>/ws" —
+## chạy ở gốc (Docker local) → /ws; chạy ở pagodaonline.site/tamquoc/ → /tamquoc/ws.
 func default_url() -> String:
 	if OS.has_feature("web"):
 		var proto = JavaScriptBridge.eval("location.protocol")
 		var host = JavaScriptBridge.eval("location.host")
+		var path = JavaScriptBridge.eval("location.pathname")
 		if typeof(host) == TYPE_STRING and host != "":
-			return ("wss://" if str(proto) == "https:" else "ws://") + host + "/ws"
+			var dir := str(path) if typeof(path) == TYPE_STRING else "/"
+			dir = dir.substr(0, dir.rfind("/") + 1)  # bỏ "index.html" nếu có
+			if dir == "":
+				dir = "/"
+			return ("wss://" if str(proto) == "https:" else "ws://") + host + dir + "ws"
 	return DEFAULT_URL
 var latency_ms: int = -1
 

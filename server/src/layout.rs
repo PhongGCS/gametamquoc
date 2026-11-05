@@ -35,7 +35,7 @@ fn node_color(k: &str) -> &'static str {
 
 fn wall_color(k: &str) -> &'static str {
     match k {
-        "town_wall" => "#5A3A22",
+        "town_wall" | "wall_corner" => "#5A3A22",
         "house" | "house_1" | "house_2" | "house_3" | "forge" | "shop" | "warehouse" | "stable" | "guild_hall" | "market_stall" => "#4F6B7A",
         "cliff" => "#6E6A62",
         "fence" => "#8A5A34",

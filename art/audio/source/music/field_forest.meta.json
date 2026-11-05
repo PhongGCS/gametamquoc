@@ -1,0 +1,144 @@
+{
+  "name": "Field Forest",
+  "bpm": 100,
+  "key": "G major pentatonic",
+  "file": "field_forest.mp3",
+  "bytes": 2401846,
+  "model_id": "music_v1",
+  "output_format": "mp3_44100_192",
+  "plan_total_ms": 100000,
+  "request_seconds": 13.316,
+  "song_id": "8yecOFqlKqe8570rCsmz",
+  "response_headers": {
+    "access-control-allow-headers": "*",
+    "access-control-allow-methods": "POST, PATCH, OPTIONS, DELETE, GET, PUT",
+    "access-control-allow-origin": "*",
+    "access-control-max-age": "600",
+    "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+    "content-length": "2401846",
+    "content-type": "audio/mpeg",
+    "date": "Thu, 05 Nov 2026 07:54:40 GMT",
+    "server": "uvicorn",
+    "song-id": "8yecOFqlKqe8570rCsmz",
+    "strict-transport-security": "max-age=1800;",
+    "vary": "Accept-Language",
+    "via": "1.1 google",
+    "x-region": "us-central1",
+    "x-trace-id": "5f631cf9b67598feba76e0937fda227a"
+  },
+  "credits": {
+    "before": {
+      "error": 401
+    },
+    "after": {
+      "error": 401
+    },
+    "used": null
+  },
+  "created_at": "2026-11-05T07:54:54.024Z",
+  "plan_file": "tools/music-plans/field_forest.json",
+  "composition_plan": {
+    "positive_global_styles": [
+      "instrumental",
+      "traditional Chinese instruments",
+      "ancient China Three Kingdoms era",
+      "video game background music",
+      "100 BPM",
+      "G major pentatonic",
+      "steady tempo",
+      "peaceful adventurous journey",
+      "light and airy",
+      "peach blossom forest",
+      "dizi bamboo flute",
+      "guzheng",
+      "hulusi",
+      "light hand drums",
+      "flowing stream feeling"
+    ],
+    "negative_global_styles": [
+      "vocals",
+      "singing",
+      "lyrics",
+      "choir",
+      "spoken words",
+      "rap",
+      "modern pop",
+      "electronic synth",
+      "EDM",
+      "rock drums",
+      "electric guitar",
+      "western orchestra pop",
+      "fade out",
+      "tempo changes"
+    ],
+    "sections": [
+      {
+        "section_name": "Into the Woods",
+        "positive_local_styles": [
+          "intro",
+          "airy dizi flute over gentle guzheng ostinato",
+          "birdsong-like flute trills",
+          "100 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "heavy drums"
+        ],
+        "duration_ms": 20000,
+        "lines": []
+      },
+      {
+        "section_name": "Wandering",
+        "positive_local_styles": [
+          "adventurous melody on dizi",
+          "pipa rhythmic plucks",
+          "light hand drum groove",
+          "walking pace",
+          "100 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "war drums",
+          "dark"
+        ],
+        "duration_ms": 30000,
+        "lines": []
+      },
+      {
+        "section_name": "Stream",
+        "positive_local_styles": [
+          "erhu warm counter-melody",
+          "guzheng glissandi",
+          "bright and hopeful",
+          "100 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "heavy drums"
+        ],
+        "duration_ms": 26000,
+        "lines": []
+      },
+      {
+        "section_name": "Onward",
+        "positive_local_styles": [
+          "dizi and guzheng ostinato like the opening",
+          "light groove",
+          "seamless loop ending",
+          "returns to the opening texture and groove",
+          "no final cadence",
+          "no ending",
+          "no fade out",
+          "continues as if repeating",
+          "100 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "climax"
+        ],
+        "duration_ms": 24000,
+        "lines": []
+      }
+    ]
+  }
+}

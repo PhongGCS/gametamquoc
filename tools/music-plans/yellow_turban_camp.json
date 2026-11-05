@@ -1,0 +1,116 @@
+{
+  "name": "Yellow Turban Camp",
+  "bpm": 96,
+  "key": "C minor",
+  "out": "art/audio/source/music/yellow_turban_camp.mp3",
+  "model_id": "music_v1",
+  "output_format": "mp3_44100_192",
+  "respect_sections_durations": true,
+  "_note": "Nhạc nền game Anh Hùng Tam Quốc — instrumental, loopable (đoạn cuối quay về kết cấu đoạn mở). Sau khi tạo: crossfade đuôi→đầu bằng ffmpeg để lặp liền.",
+  "composition_plan": {
+    "positive_global_styles": [
+      "instrumental",
+      "traditional Chinese instruments",
+      "ancient China Three Kingdoms era",
+      "video game background music",
+      "96 BPM",
+      "C minor",
+      "steady tempo",
+      "ominous rebel war camp",
+      "martial taiko war drums",
+      "low erhu",
+      "suona horn calls",
+      "dark and threatening",
+      "marching rhythm"
+    ],
+    "negative_global_styles": [
+      "vocals",
+      "singing",
+      "lyrics",
+      "choir",
+      "spoken words",
+      "rap",
+      "modern pop",
+      "electronic synth",
+      "EDM",
+      "rock drums",
+      "electric guitar",
+      "western orchestra pop",
+      "fade out",
+      "tempo changes"
+    ],
+    "sections": [
+      {
+        "section_name": "Smoke and Banners",
+        "positive_local_styles": [
+          "intro",
+          "slow heavy war drum beats",
+          "low drone",
+          "distant suona call",
+          "ominous",
+          "96 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "cheerful",
+          "bright"
+        ],
+        "duration_ms": 20000,
+        "lines": []
+      },
+      {
+        "section_name": "March of Rebels",
+        "positive_local_styles": [
+          "steady martial taiko marching rhythm",
+          "dark erhu melody",
+          "pipa tremolo",
+          "threatening",
+          "96 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "cheerful",
+          "happy"
+        ],
+        "duration_ms": 30000,
+        "lines": []
+      },
+      {
+        "section_name": "Campfires",
+        "positive_local_styles": [
+          "low guzheng and erhu",
+          "drums pull back to a steady pulse",
+          "tense waiting",
+          "96 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "cheerful"
+        ],
+        "duration_ms": 24000,
+        "lines": []
+      },
+      {
+        "section_name": "War Drums",
+        "positive_local_styles": [
+          "martial taiko rhythm like the opening",
+          "suona and erhu",
+          "seamless loop ending",
+          "returns to the opening texture and groove",
+          "no final cadence",
+          "no ending",
+          "no fade out",
+          "continues as if repeating",
+          "96 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "cheerful",
+          "climax"
+        ],
+        "duration_ms": 26000,
+        "lines": []
+      }
+    ]
+  }
+}

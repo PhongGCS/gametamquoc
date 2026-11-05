@@ -1,0 +1,116 @@
+{
+  "name": "Boss Battle",
+  "bpm": 150,
+  "key": "D minor",
+  "out": "art/audio/source/music/boss_battle.mp3",
+  "model_id": "music_v1",
+  "output_format": "mp3_44100_192",
+  "respect_sections_durations": true,
+  "_note": "Nhạc nền game Anh Hùng Tam Quốc — instrumental, loopable (đoạn cuối quay về kết cấu đoạn mở). Sau khi tạo: crossfade đuôi→đầu bằng ffmpeg để lặp liền.",
+  "composition_plan": {
+    "positive_global_styles": [
+      "instrumental",
+      "traditional Chinese instruments",
+      "ancient China Three Kingdoms era",
+      "video game background music",
+      "150 BPM",
+      "D minor",
+      "steady tempo",
+      "intense epic boss battle",
+      "heavy taiko war drums",
+      "fast aggressive erhu",
+      "pipa rapid tremolo",
+      "suona battle horn",
+      "driving relentless energy",
+      "high tension"
+    ],
+    "negative_global_styles": [
+      "vocals",
+      "singing",
+      "lyrics",
+      "choir",
+      "spoken words",
+      "rap",
+      "modern pop",
+      "electronic synth",
+      "EDM",
+      "rock drums",
+      "electric guitar",
+      "western orchestra pop",
+      "fade out",
+      "tempo changes"
+    ],
+    "sections": [
+      {
+        "section_name": "Clash",
+        "positive_local_styles": [
+          "intro",
+          "pounding taiko drums",
+          "fast pipa tremolo",
+          "aggressive",
+          "150 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "calm",
+          "soft"
+        ],
+        "duration_ms": 16000,
+        "lines": []
+      },
+      {
+        "section_name": "Duel",
+        "positive_local_styles": [
+          "fast erhu lead melody",
+          "driving taiko groove",
+          "suona stabs",
+          "intense",
+          "150 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "calm",
+          "soft"
+        ],
+        "duration_ms": 30000,
+        "lines": []
+      },
+      {
+        "section_name": "Fury",
+        "positive_local_styles": [
+          "dizi and erhu racing unison",
+          "double-time drums",
+          "climactic battle",
+          "150 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "calm"
+        ],
+        "duration_ms": 28000,
+        "lines": []
+      },
+      {
+        "section_name": "Relentless",
+        "positive_local_styles": [
+          "pounding taiko groove like the opening",
+          "fast pipa tremolo",
+          "seamless loop ending",
+          "returns to the opening texture and groove",
+          "no final cadence",
+          "no ending",
+          "no fade out",
+          "continues as if repeating",
+          "150 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "calm",
+          "soft"
+        ],
+        "duration_ms": 26000,
+        "lines": []
+      }
+    ]
+  }
+}

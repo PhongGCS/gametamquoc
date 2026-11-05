@@ -1,0 +1,235 @@
+[
+ {
+  "scene": "boss_trinh_vien_chi_down.tscn",
+  "name": "boss_trinh_vien_chi_down",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "skill",
+    "frames": 8,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.7574879227053141,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    -31.25
+   ],
+   "head": [
+    -3.79,
+    -123.09
+   ],
+   "pad_l": [
+    -44.5,
+    -122.14
+   ],
+   "pad_r": [
+    35.98,
+    -122.14
+   ],
+   "arm_l": [
+    -49.24,
+    -112.68
+   ],
+   "arm_r": [
+    45.45,
+    -108.89
+   ],
+   "weapon": [
+    -64.01,
+    -62.49
+   ],
+   "leg_l": [
+    -28.41,
+    -26.51
+   ],
+   "leg_r": [
+    25.57,
+    -24.62
+   ]
+  }
+ },
+ {
+  "scene": "boss_trinh_vien_chi_up.tscn",
+  "name": "boss_trinh_vien_chi_up",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "skill",
+    "frames": 8,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.7678746327130265,
+  "bones_1x": {
+   "root": [
+    0.0,
+    -0.19
+   ],
+   "body": [
+    0.0,
+    -27.07
+   ],
+   "head": [
+    -0.96,
+    -138.41
+   ],
+   "pad_l": [
+    -44.15,
+    -124.97
+   ],
+   "pad_r": [
+    37.43,
+    -123.05
+   ],
+   "arm_l": [
+    -49.91,
+    -113.45
+   ],
+   "arm_r": [
+    45.11,
+    -107.69
+   ],
+   "weapon": [
+    59.51,
+    -54.9
+   ],
+   "leg_l": [
+    -29.76,
+    -19.39
+   ],
+   "leg_r": [
+    27.84,
+    -19.39
+   ]
+  }
+ },
+ {
+  "scene": "boss_trinh_vien_chi_side.tscn",
+  "name": "boss_trinh_vien_chi_side",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "skill",
+    "frames": 8,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.7567567567567568,
+  "bones_1x": {
+   "root": [
+    0.0,
+    -1.14
+   ],
+   "body": [
+    -0.95,
+    -31.41
+   ],
+   "head": [
+    3.78,
+    -135.46
+   ],
+   "pad": [
+    -20.81,
+    -122.22
+   ],
+   "arm_f": [
+    -15.14,
+    -116.54
+   ],
+   "arm_n": [
+    -20.81,
+    -112.76
+   ],
+   "weapon": [
+    -9.46,
+    -48.05
+   ],
+   "leg_b": [
+    -21.76,
+    -29.51
+   ],
+   "leg_f": [
+    18.92,
+    -26.68
+   ]
+  }
+ }
+]

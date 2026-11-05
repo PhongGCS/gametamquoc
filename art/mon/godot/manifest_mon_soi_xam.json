@@ -1,0 +1,184 @@
+[
+ {
+  "scene": "mon_soi_xam_down.tscn",
+  "name": "mon_soi_xam_down",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.2879177377892031,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    0.0
+   ],
+   "head": [
+    0.0,
+    -26.42
+   ],
+   "tail": [
+    -12.38,
+    -14.9
+   ],
+   "front_l": [
+    -7.34,
+    -13.46
+   ],
+   "front_r": [
+    7.77,
+    -13.46
+   ]
+  }
+ },
+ {
+  "scene": "mon_soi_xam_up.tscn",
+  "name": "mon_soi_xam_up",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.2951251646903821,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    0.0
+   ],
+   "head": [
+    0.0,
+    -33.87
+   ],
+   "tail": [
+    0.0,
+    -25.38
+   ],
+   "hind_l": [
+    -7.53,
+    -10.26
+   ],
+   "hind_r": [
+    7.38,
+    -10.26
+   ]
+  }
+ },
+ {
+  "scene": "mon_soi_xam_side.tscn",
+  "name": "mon_soi_xam_side",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.30939226519337015,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    0.0
+   ],
+   "head": [
+    15.47,
+    -28.08
+   ],
+   "tail": [
+    -19.72,
+    -28.08
+   ],
+   "hind_n": [
+    -19.34,
+    -16.48
+   ],
+   "hind_f": [
+    -6.96,
+    -16.09
+   ],
+   "front_f": [
+    8.51,
+    -15.7
+   ],
+   "front_n": [
+    19.72,
+    -13.38
+   ]
+  }
+ }
+]

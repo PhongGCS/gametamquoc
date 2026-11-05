@@ -1,0 +1,386 @@
+{
+  "_note": "Âm thanh tạo bằng ElevenLabs (xem art/audio/notes.md). SFX chuẩn ≈ -16 LUFS, nhạc ≈ -20 LUFS; volume_db là chỉnh thêm khi phát. Nhạc đã nối vòng sẵn — đặt loop=true trên AudioStreamOggVorbis.",
+  "sfx": {
+    "ui_click": {
+      "file": "res://assets/audio/sfx/ui_click.ogg",
+      "volume_db": -4,
+      "desc": "Bấm nút",
+      "duration": 0.24
+    },
+    "ui_open": {
+      "file": "res://assets/audio/sfx/ui_open.ogg",
+      "volume_db": 0,
+      "desc": "Mở bảng / cuộn giấy",
+      "duration": 0.66
+    },
+    "ui_error": {
+      "file": "res://assets/audio/sfx/ui_error.ogg",
+      "volume_db": 0,
+      "desc": "Lỗi / không được phép",
+      "duration": 0.48
+    },
+    "coin": {
+      "file": "res://assets/audio/sfx/coin.ogg",
+      "volume_db": -2,
+      "desc": "Nhận vàng",
+      "duration": 0.37
+    },
+    "loot": {
+      "file": "res://assets/audio/sfx/loot.ogg",
+      "volume_db": 0,
+      "desc": "Nhặt đồ",
+      "duration": 0.6
+    },
+    "levelup": {
+      "file": "res://assets/audio/sfx/levelup.ogg",
+      "volume_db": 0,
+      "desc": "Lên cấp",
+      "duration": 1.6
+    },
+    "quest_accept": {
+      "file": "res://assets/audio/sfx/quest_accept.ogg",
+      "volume_db": 0,
+      "desc": "Nhận nhiệm vụ",
+      "duration": 0.96
+    },
+    "quest_complete": {
+      "file": "res://assets/audio/sfx/quest_complete.ogg",
+      "volume_db": 0,
+      "desc": "Hoàn thành nhiệm vụ",
+      "duration": 1.48
+    },
+    "sword_slash": {
+      "file": "res://assets/audio/sfx/sword_slash.ogg",
+      "volume_db": 0,
+      "desc": "Mãnh Tướng đánh thường (c_basic)",
+      "duration": 0.31
+    },
+    "whirlwind": {
+      "file": "res://assets/audio/sfx/whirlwind.ogg",
+      "volume_db": 0,
+      "desc": "Hoành Tảo Thiên Quân (c_1)",
+      "duration": 1.0
+    },
+    "dash": {
+      "file": "res://assets/audio/sfx/dash.ogg",
+      "volume_db": 0,
+      "desc": "Đột Kích (c_2)",
+      "duration": 0.6
+    },
+    "shield_up": {
+      "file": "res://assets/audio/sfx/shield_up.ogg",
+      "volume_db": 0,
+      "desc": "Thiết Bích (c_3)",
+      "duration": 1.0
+    },
+    "ground_quake": {
+      "file": "res://assets/audio/sfx/ground_quake.ogg",
+      "volume_db": 0,
+      "desc": "Bá Vương Nộ (c_4)",
+      "duration": 1.6
+    },
+    "talisman_throw": {
+      "file": "res://assets/audio/sfx/talisman_throw.ogg",
+      "volume_db": 0,
+      "desc": "Quân Sư đánh thường (m_basic)",
+      "duration": 0.6
+    },
+    "fire_burst": {
+      "file": "res://assets/audio/sfx/fire_burst.ogg",
+      "volume_db": 0,
+      "desc": "Hỏa Kế (m_1)",
+      "duration": 1.28
+    },
+    "lightning": {
+      "file": "res://assets/audio/sfx/lightning.ogg",
+      "volume_db": 0,
+      "desc": "Lôi Kích (m_2)",
+      "duration": 1.0
+    },
+    "heal": {
+      "file": "res://assets/audio/sfx/heal.ogg",
+      "volume_db": 0,
+      "desc": "Hồi Xuân (m_3)",
+      "duration": 0.85
+    },
+    "formation": {
+      "file": "res://assets/audio/sfx/formation.ogg",
+      "volume_db": 0,
+      "desc": "Bát Trận Đồ (m_4)",
+      "duration": 1.76
+    },
+    "bow_shot": {
+      "file": "res://assets/audio/sfx/bow_shot.ogg",
+      "volume_db": 0,
+      "desc": "Thần Xạ đánh thường (k_basic)",
+      "duration": 1.0
+    },
+    "triple_shot": {
+      "file": "res://assets/audio/sfx/triple_shot.ogg",
+      "volume_db": 0,
+      "desc": "Liên Tiễn (k_1)",
+      "duration": 0.46
+    },
+    "arrow_volley": {
+      "file": "res://assets/audio/sfx/arrow_volley.ogg",
+      "volume_db": 0,
+      "desc": "Tiễn Vũ (k_2)",
+      "duration": 1.1
+    },
+    "eagle_buff": {
+      "file": "res://assets/audio/sfx/eagle_buff.ogg",
+      "volume_db": 0,
+      "desc": "Ưng Nhãn (k_3)",
+      "duration": 1.2
+    },
+    "power_shot": {
+      "file": "res://assets/audio/sfx/power_shot.ogg",
+      "volume_db": 0,
+      "desc": "Xuyên Vân Tiễn (k_4)",
+      "duration": 1.2
+    },
+    "hit_flesh": {
+      "file": "res://assets/audio/sfx/hit_flesh.ogg",
+      "volume_db": -2,
+      "desc": "Trúng đòn",
+      "duration": 0.34
+    },
+    "hit_crit": {
+      "file": "res://assets/audio/sfx/hit_crit.ogg",
+      "volume_db": 0,
+      "desc": "Chí mạng",
+      "duration": 0.6
+    },
+    "player_hurt": {
+      "file": "res://assets/audio/sfx/player_hurt.ogg",
+      "volume_db": 0,
+      "desc": "Người chơi bị đánh",
+      "duration": 0.6
+    },
+    "death": {
+      "file": "res://assets/audio/sfx/death.ogg",
+      "volume_db": 0,
+      "desc": "Chết",
+      "duration": 1.48
+    },
+    "monster_rabbit": {
+      "file": "res://assets/audio/sfx/monster_rabbit.ogg",
+      "volume_db": -4,
+      "desc": "Thỏ Rừng",
+      "duration": 0.48
+    },
+    "monster_wolf": {
+      "file": "res://assets/audio/sfx/monster_wolf.ogg",
+      "volume_db": 0,
+      "desc": "Sói Xám",
+      "duration": 1.0
+    },
+    "monster_bandit": {
+      "file": "res://assets/audio/sfx/monster_bandit.ogg",
+      "volume_db": 0,
+      "desc": "Sơn Tặc",
+      "duration": 0.68
+    },
+    "monster_yellow_turban": {
+      "file": "res://assets/audio/sfx/monster_yellow_turban.ogg",
+      "volume_db": 0,
+      "desc": "Lính Khăn Vàng",
+      "duration": 1.0
+    },
+    "boss_slam": {
+      "file": "res://assets/audio/sfx/boss_slam.ogg",
+      "volume_db": 0,
+      "desc": "Boss đập đất",
+      "duration": 1.24
+    },
+    "boss_roar": {
+      "file": "res://assets/audio/sfx/boss_roar.ogg",
+      "volume_db": 0,
+      "desc": "Boss gầm",
+      "duration": 2.0
+    },
+    "footstep_grass": {
+      "file": "res://assets/audio/sfx/footstep_grass.ogg",
+      "volume_db": -8,
+      "desc": "Bước chân trên cỏ",
+      "duration": 0.32
+    },
+    "footstep_stone": {
+      "file": "res://assets/audio/sfx/footstep_stone.ogg",
+      "volume_db": -8,
+      "desc": "Bước chân trên đá",
+      "duration": 0.43
+    },
+    "horse_gallop": {
+      "file": "res://assets/audio/sfx/horse_gallop.ogg",
+      "volume_db": -6,
+      "desc": "Ngựa phi (lặp)",
+      "duration": 1.0,
+      "loop": true
+    },
+    "mine_hit": {
+      "file": "res://assets/audio/sfx/mine_hit.ogg",
+      "volume_db": 0,
+      "desc": "Đào quặng",
+      "duration": 1.0
+    },
+    "chop_wood": {
+      "file": "res://assets/audio/sfx/chop_wood.ogg",
+      "volume_db": 0,
+      "desc": "Chặt gỗ",
+      "duration": 0.6
+    },
+    "gather_herb": {
+      "file": "res://assets/audio/sfx/gather_herb.ogg",
+      "volume_db": -3,
+      "desc": "Hái thảo dược",
+      "duration": 0.37
+    },
+    "portal": {
+      "file": "res://assets/audio/sfx/portal.ogg",
+      "volume_db": 0,
+      "desc": "Qua cổng / dịch chuyển",
+      "duration": 1.48
+    },
+    "forge_hammer": {
+      "file": "res://assets/audio/sfx/forge_hammer.ogg",
+      "volume_db": 0,
+      "desc": "Lò rèn",
+      "duration": 0.8
+    },
+    "enhance_success": {
+      "file": "res://assets/audio/sfx/enhance_success.ogg",
+      "volume_db": 0,
+      "desc": "Cường hóa thành công",
+      "duration": 1.28
+    },
+    "enhance_fail": {
+      "file": "res://assets/audio/sfx/enhance_fail.ogg",
+      "volume_db": 0,
+      "desc": "Cường hóa thất bại",
+      "duration": 0.87
+    }
+  },
+  "music": {
+    "login_theme": {
+      "file": "res://assets/audio/music/login_theme.ogg",
+      "volume_db": 0,
+      "loop": true,
+      "desc": "Màn đăng nhập — chủ đề anh hùng",
+      "duration": 84.0
+    },
+    "town_trac_quan": {
+      "file": "res://assets/audio/music/town_trac_quan.ogg",
+      "volume_db": 0,
+      "loop": true,
+      "desc": "Thành Trác Quận — yên bình, ấm áp, phố cổ nhộn nhịp",
+      "duration": 91.0
+    },
+    "field_forest": {
+      "file": "res://assets/audio/music/field_forest.ogg",
+      "volume_db": 0,
+      "loop": true,
+      "desc": "Rừng Đông / đồng cỏ — phiêu lưu nhẹ nhàng",
+      "duration": 93.0
+    },
+    "hills_mine": {
+      "file": "res://assets/audio/music/hills_mine.ogg",
+      "volume_db": 0,
+      "loop": true,
+      "desc": "Đồi Bắc, Mỏ Đá Nam — căng thẳng, bí ẩn",
+      "duration": 90.5
+    },
+    "yellow_turban_camp": {
+      "file": "res://assets/audio/music/yellow_turban_camp.ogg",
+      "volume_db": 0,
+      "loop": true,
+      "desc": "Doanh trại Khăn Vàng — u ám, trống trận",
+      "duration": 92.0
+    },
+    "boss_battle": {
+      "file": "res://assets/audio/music/boss_battle.ogg",
+      "volume_db": -1,
+      "loop": true,
+      "desc": "Đánh boss Trình Viễn Chí — dồn dập",
+      "duration": 88.5
+    }
+  },
+  "events": {
+    "_note": "Gợi ý gắn âm thanh — chưa được dùng trong game. File .mp3 cùng tên nằm cạnh .ogg nếu cần.",
+    "skill": {
+      "c_basic": "sword_slash",
+      "c_1": "whirlwind",
+      "c_2": "dash",
+      "c_3": "shield_up",
+      "c_4": "ground_quake",
+      "m_basic": "talisman_throw",
+      "m_1": "fire_burst",
+      "m_2": "lightning",
+      "m_3": "heal",
+      "m_4": "formation",
+      "k_basic": "bow_shot",
+      "k_1": "triple_shot",
+      "k_2": "arrow_volley",
+      "k_3": "eagle_buff",
+      "k_4": "power_shot"
+    },
+    "monster_aggro": {
+      "tho_rung": "monster_rabbit",
+      "soi_xam": "monster_wolf",
+      "son_tac": "monster_bandit",
+      "khan_vang": "monster_yellow_turban",
+      "trinh_vien_chi": "boss_roar"
+    },
+    "boss_attack": {
+      "trinh_vien_chi": "boss_slam"
+    },
+    "combat": {
+      "hit": "hit_flesh",
+      "crit": "hit_crit",
+      "player_hurt": "player_hurt",
+      "death": "death",
+      "monster_death": "hit_crit"
+    },
+    "ui": {
+      "click": "ui_click",
+      "panel_open": "ui_open",
+      "error": "ui_error",
+      "gold_gained": "coin",
+      "item_pickup": "loot",
+      "level_up": "levelup",
+      "quest_accept": "quest_accept",
+      "quest_complete": "quest_complete"
+    },
+    "gather": {
+      "ore": "mine_hit",
+      "wood": "chop_wood",
+      "herb": "gather_herb",
+      "special_ore": "mine_hit",
+      "ancient_tree": "chop_wood",
+      "linh_chi": "gather_herb"
+    },
+    "craft": {
+      "forge": "forge_hammer",
+      "enhance_success": "enhance_success",
+      "enhance_fail": "enhance_fail"
+    },
+    "movement": {
+      "footstep_grass": "footstep_grass",
+      "footstep_stone": "footstep_stone",
+      "mounted": "horse_gallop",
+      "portal": "portal"
+    },
+    "map_music": {
+      "login": "login_theme",
+      "trac_quan": "town_trac_quan",
+      "rung_dong": "field_forest",
+      "doi_bac": "hills_mine",
+      "mo_da_nam": "hills_mine",
+      "trai_khan_vang": "yellow_turban_camp"
+    },
+    "boss_nearby_music": {
+      "trinh_vien_chi": "boss_battle",
+      "_rule": "khi boss trong tầm nhìn / đang giao chiến với boss → chuyển sang boss_battle (crossfade ~1.5 s), rời xa thì trả lại nhạc bản đồ"
+    }
+  }
+}

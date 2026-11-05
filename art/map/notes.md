@@ -34,6 +34,15 @@ Tỉ lệ cố định (sỏi nhỏ hơn đầu người), không có đế đ�
 Góc nhìn: **mặt tiền song song mép dưới** (top-down RPG 3/4, camera chỉ cúi, không xoay). Lần đầu AI vẽ isometric xoay 45°,
 đã làm lại. Xem `preview_props_town.png` / `_50pct.png` (có hero để so tỉ lệ).
 
+### 4. Tường thành dọc + tháp góc (2026-11-05)
+- `prop_wall_town_v.png` (ô 128×384): tường Tây chạy Bắc–Nam, chỉ lộ mặt đi trên đỉnh (góc nhìn 3/4 không thấy mặt Đông/Tây).
+  Dải tường x = 8..120. Lặp dọc sát nhau theo bước 384 px. Tường Đông thì **lật ngang**.
+  Vẽ bằng thuật toán (`tools/make_wall_v.py`) với đúng màu và nhịp răng cưa 32 px của tường ngang.
+- `prop_wall_corner.png` (ô 384, pivot giữa đáy cách đáy 8 px): thân rộng 194 px, cao 274 px (tường ngang cao 175).
+  Ghép từ đoạn tường ngang đã nắn thẳng và lầu trên cổng thành (`tools/make_wall_corner.py`): AI thử 4 lần đều ra tháp xoay góc isometric.
+- Cách ghép (xem `preview_wall_corner.png`): đặt tâm đáy tháp đúng điểm góc. Tường ngang bắt đầu dưới thân tháp.
+  Tường dọc đặt tâm dải (x = 64 trong ô) thẳng với tâm tháp, bắt đầu ngay dưới đáy tháp.
+
 ## Cho lập trình
 - Client đã đọc `terrain_*` / `decal_*` (theo lập trình, 2026-11-05).
 - `deco_view.gd` dùng `prop_house` cho **tường trong thành** (kéo giãn) — nên đổi sang `prop_wall_town`.

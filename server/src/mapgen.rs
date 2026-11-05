@@ -361,7 +361,7 @@ pub fn npc_positions() -> Vec<NpcPos> {
     vec![
         ("luu_bi", 2290.0, 1740.0),
         ("truong_phi", 2510.0, 1740.0),
-        ("quan_vu", 1460.0, 1760.0),
+        ("quan_vu", 1640.0, 1760.0),
         ("tap_hoa", 3200.0, 1370.0),
         ("tho_ren", 1600.0, 1370.0),
         ("ma_phu", 3200.0, 2260.0),
@@ -373,12 +373,15 @@ pub fn npc_positions() -> Vec<NpcPos> {
 
 /// Width of the doorway of `prop_gate` (112 px in the image) at the N/S gate scale 1.25 (client deco "gate").
 pub const GATE_DOOR: f32 = 140.0;
+/// Thickness of the E/W town walls = width of the `prop_wall_town_v` strip.
+const TV: f32 = 112.0;
 /// Town buildings are drawn at 1.2× the artist's size (client scales each prop to its rect width).
 const BUILDING_SCALE: f32 = 1.2;
 
 /// (prop, base width px in the image = widest opaque run in the bottom 32 rows, footprint depth in world px).
 /// Keep in sync with the PNGs in client/assets/sprites (the client measures the same base width at runtime).
-const PROP_BASE: [(&str, f32, f32); 10] = [
+const PROP_BASE: [(&str, f32, f32); 11] = [
+    ("wall_corner", 194.0 / BUILDING_SCALE, 50.0),
     ("forge", 158.0, 90.0),
     ("shop", 194.0, 90.0),
     ("warehouse", 236.0, 100.0),
@@ -452,11 +455,16 @@ fn trac_quan() -> MapDef {
         ([cx + door, ty, tx + tw - cx - door, t], "town_wall"),
         ([tx, ty + th - t, cx - door - tx, t], "town_wall"),
         ([cx + door, ty + th - t, tx + tw - cx - door, t], "town_wall"),
-        ([tx, ty, t, cy - side - ty], "town_wall"),
-        ([tx, cy + side, t, ty + th - cy - side], "town_wall"),
-        ([tx + tw - t, ty, t, cy - side - ty], "town_wall"),
-        ([tx + tw - t, cy + side, t, ty + th - cy - side], "town_wall"),
+        // E/W walls: `prop_wall_town_v` strip (112 px) centred on the corner towers, from under the N towers to the S wall
+        ([tx + t / 2.0 - TV / 2.0, ty + t, TV, cy - side - ty - t], "town_wall"),
+        ([tx + t / 2.0 - TV / 2.0, cy + side, TV, ty + th - cy - side], "town_wall"),
+        ([tx + tw - t / 2.0 - TV / 2.0, ty + t, TV, cy - side - ty - t], "town_wall"),
+        ([tx + tw - t / 2.0 - TV / 2.0, cy + side, TV, ty + th - cy - side], "town_wall"),
     ];
+    // corner towers (`prop_wall_corner`): base centred on the corner, bottom 1 px below the wall so it sorts in front
+    for (x, y) in [(tx + t / 2.0, ty + t), (tx + tw - t / 2.0, ty + t), (tx + t / 2.0, ty + th), (tx + tw - t / 2.0, ty + th)] {
+        walls.push((building("wall_corner", x, y + 1.0), "wall_corner"));
+    }
     // buildings: one prop each (wall kind = prop name). Rect = the prop's base at BUILDING_SCALE,
     // bottom edge = where the sprite stands; each special building faces its NPC (NPC just south of it).
     for (kind, x, bottom) in TOWN_BUILDINGS {

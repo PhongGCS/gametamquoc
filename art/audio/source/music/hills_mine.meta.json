@@ -1,0 +1,146 @@
+{
+  "name": "Hills Mine",
+  "bpm": 84,
+  "key": "E minor pentatonic",
+  "file": "hills_mine.mp3",
+  "bytes": 2401846,
+  "model_id": "music_v1",
+  "output_format": "mp3_44100_192",
+  "plan_total_ms": 100000,
+  "request_seconds": 13.072,
+  "song_id": "uqdAr7hyVVHcXCT6wjnK",
+  "response_headers": {
+    "access-control-allow-headers": "*",
+    "access-control-allow-methods": "POST, PATCH, OPTIONS, DELETE, GET, PUT",
+    "access-control-allow-origin": "*",
+    "access-control-max-age": "600",
+    "alt-svc": "h3=\":443\"; ma=2592000",
+    "content-length": "2401846",
+    "content-type": "audio/mpeg",
+    "date": "Thu, 05 Nov 2026 07:54:54 GMT",
+    "server": "uvicorn",
+    "song-id": "uqdAr7hyVVHcXCT6wjnK",
+    "strict-transport-security": "max-age=1800;",
+    "vary": "Accept-Language",
+    "via": "1.1 google",
+    "x-region": "us-central1",
+    "x-trace-id": "75bf39c422c723dc71596d86b117c975"
+  },
+  "credits": {
+    "before": {
+      "error": 401
+    },
+    "after": {
+      "error": 401
+    },
+    "used": null
+  },
+  "created_at": "2026-11-05T07:55:07.531Z",
+  "plan_file": "tools/music-plans/hills_mine.json",
+  "composition_plan": {
+    "positive_global_styles": [
+      "instrumental",
+      "traditional Chinese instruments",
+      "ancient China Three Kingdoms era",
+      "video game background music",
+      "84 BPM",
+      "E minor pentatonic",
+      "steady tempo",
+      "tense mysterious exploration",
+      "rocky hills and dark mines",
+      "low erhu",
+      "guzheng tremolo",
+      "xiao bass flute",
+      "sparse low taiko and wood percussion",
+      "suspenseful but not combat"
+    ],
+    "negative_global_styles": [
+      "vocals",
+      "singing",
+      "lyrics",
+      "choir",
+      "spoken words",
+      "rap",
+      "modern pop",
+      "electronic synth",
+      "EDM",
+      "rock drums",
+      "electric guitar",
+      "western orchestra pop",
+      "fade out",
+      "tempo changes"
+    ],
+    "sections": [
+      {
+        "section_name": "Shadows",
+        "positive_local_styles": [
+          "intro",
+          "low guzheng plucks and tremolo",
+          "distant low drum hits",
+          "mysterious",
+          "84 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "cheerful",
+          "bright"
+        ],
+        "duration_ms": 22000,
+        "lines": []
+      },
+      {
+        "section_name": "Bandit Trail",
+        "positive_local_styles": [
+          "erhu dark melody",
+          "pipa tense plucks",
+          "steady low hand drum pulse",
+          "cautious",
+          "84 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "cheerful",
+          "happy"
+        ],
+        "duration_ms": 30000,
+        "lines": []
+      },
+      {
+        "section_name": "Deep Shaft",
+        "positive_local_styles": [
+          "xiao flute haunting line",
+          "sparse percussion",
+          "echoing cave atmosphere",
+          "84 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "cheerful"
+        ],
+        "duration_ms": 24000,
+        "lines": []
+      },
+      {
+        "section_name": "Watchful",
+        "positive_local_styles": [
+          "low guzheng ostinato like the opening",
+          "steady low drum pulse",
+          "seamless loop ending",
+          "returns to the opening texture and groove",
+          "no final cadence",
+          "no ending",
+          "no fade out",
+          "continues as if repeating",
+          "84 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "cheerful",
+          "climax"
+        ],
+        "duration_ms": 24000,
+        "lines": []
+      }
+    ]
+  }
+}

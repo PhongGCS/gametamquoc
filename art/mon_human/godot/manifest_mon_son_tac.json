@@ -1,0 +1,200 @@
+[
+ {
+  "scene": "mon_son_tac_down.tscn",
+  "name": "mon_son_tac_down",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.34648700673724736,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    -13.25
+   ],
+   "head": [
+    0.0,
+    -45.3
+   ],
+   "arm_l": [
+    -13.43,
+    -40.11
+   ],
+   "arm_r": [
+    13.43,
+    -40.11
+   ],
+   "weapon": [
+    -17.76,
+    -21.22
+   ],
+   "leg_l": [
+    -7.8,
+    -13.25
+   ],
+   "leg_r": [
+    6.5,
+    -12.82
+   ]
+  }
+ },
+ {
+  "scene": "mon_son_tac_up.tscn",
+  "name": "mon_son_tac_up",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.3474903474903475,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    0.0,
+    -13.12
+   ],
+   "head": [
+    0.0,
+    -45.26
+   ],
+   "arm_l": [
+    -12.6,
+    -39.61
+   ],
+   "arm_r": [
+    13.2,
+    -39.61
+   ],
+   "weapon": [
+    17.37,
+    -20.24
+   ],
+   "leg_l": [
+    -7.82,
+    -13.12
+   ],
+   "leg_r": [
+    6.52,
+    -13.12
+   ]
+  }
+ },
+ {
+  "scene": "mon_son_tac_side.tscn",
+  "name": "mon_son_tac_side",
+  "anims": [
+   {
+    "name": "idle",
+    "frames": 4,
+    "fps": 10
+   },
+   {
+    "name": "walk",
+    "frames": 6,
+    "fps": 10
+   },
+   {
+    "name": "attack",
+    "frames": 6,
+    "fps": 12
+   },
+   {
+    "name": "hurt",
+    "frames": 2,
+    "fps": 10
+   },
+   {
+    "name": "die",
+    "frames": 6,
+    "fps": 10
+   }
+  ],
+  "scale_raw_to_4x": 0.34318398474737843,
+  "bones_1x": {
+   "root": [
+    0.0,
+    0.0
+   ],
+   "body": [
+    -0.43,
+    -13.64
+   ],
+   "head": [
+    -0.43,
+    -45.82
+   ],
+   "arm_f": [
+    -9.01,
+    -42.38
+   ],
+   "arm_n": [
+    -8.15,
+    -42.38
+   ],
+   "weapon": [
+    -6.61,
+    -18.79
+   ],
+   "leg_b": [
+    -4.29,
+    -13.21
+   ],
+   "leg_f": [
+    2.14,
+    -13.64
+   ]
+  }
+ }
+]

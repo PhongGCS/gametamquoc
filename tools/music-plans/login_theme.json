@@ -1,0 +1,114 @@
+{
+  "name": "Login Theme",
+  "bpm": 88,
+  "key": "A minor",
+  "out": "art/audio/source/music/login_theme.mp3",
+  "model_id": "music_v1",
+  "output_format": "mp3_44100_192",
+  "respect_sections_durations": true,
+  "_note": "Nhạc nền game Anh Hùng Tam Quốc — instrumental, loopable (đoạn cuối quay về kết cấu đoạn mở). Sau khi tạo: crossfade đuôi→đầu bằng ffmpeg để lặp liền.",
+  "composition_plan": {
+    "positive_global_styles": [
+      "instrumental",
+      "traditional Chinese instruments",
+      "ancient China Three Kingdoms era",
+      "video game background music",
+      "88 BPM",
+      "A minor",
+      "steady tempo",
+      "epic heroic main theme",
+      "grand cinematic",
+      "Three Kingdoms heroes oath",
+      "big taiko drums",
+      "erhu and dizi heroic melody",
+      "guzheng",
+      "pipa",
+      "suona",
+      "majestic and emotional"
+    ],
+    "negative_global_styles": [
+      "vocals",
+      "singing",
+      "lyrics",
+      "choir",
+      "spoken words",
+      "rap",
+      "modern pop",
+      "electronic synth",
+      "EDM",
+      "rock drums",
+      "electric guitar",
+      "western orchestra pop",
+      "fade out",
+      "tempo changes"
+    ],
+    "sections": [
+      {
+        "section_name": "Peach Garden",
+        "positive_local_styles": [
+          "intro",
+          "solo guzheng and dizi",
+          "gentle and nostalgic",
+          "sense of destiny",
+          "88 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "heavy drums"
+        ],
+        "duration_ms": 20000,
+        "lines": []
+      },
+      {
+        "section_name": "Rising Heroes",
+        "positive_local_styles": [
+          "erhu heroic main melody",
+          "taiko drums enter",
+          "building",
+          "88 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "soft"
+        ],
+        "duration_ms": 28000,
+        "lines": []
+      },
+      {
+        "section_name": "Oath of Brotherhood",
+        "positive_local_styles": [
+          "full epic heroic theme",
+          "big taiko",
+          "suona and erhu soaring melody",
+          "majestic climax",
+          "88 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals"
+        ],
+        "duration_ms": 32000,
+        "lines": []
+      },
+      {
+        "section_name": "Calm Again",
+        "positive_local_styles": [
+          "gentle guzheng and dizi like the opening",
+          "soft drums",
+          "seamless loop ending",
+          "returns to the opening texture and groove",
+          "no final cadence",
+          "no ending",
+          "no fade out",
+          "continues as if repeating",
+          "88 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "big climax"
+        ],
+        "duration_ms": 22000,
+        "lines": []
+      }
+    ]
+  }
+}

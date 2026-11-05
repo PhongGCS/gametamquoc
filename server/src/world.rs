@@ -6,14 +6,14 @@ use crate::player::BYTES_OUT;
 use crate::data::{Data, MapDef, EQUIP_SLOTS};
 use crate::items;
 use crate::player::{Player, PlayerSave, Stack};
-use crate::save;
-use crate::social::{Guild, GuildsFile, MarketState};
+use crate::auth::{self, Limiter, LoginDone, Outcome};
+use crate::db::Db;
+use crate::social::{Guild, MarketState};
 use crate::{Ev, Tx};
 use rand::{rngs::StdRng, SeedableRng};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
-use std::collections::HashMap;
-use std::path::Path;
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Instant;
 
@@ -34,6 +34,8 @@ pub const ME_EVERY: u64 = 4;
 pub const CHAT_CD_MS: u64 = 1500;
 /// After a map change portals are ignored this long (no bouncing back).
 pub const PORTAL_CD_MS: u64 = 1500;
+/// Login rate limit window.
+pub const LOGIN_FAIL_WINDOW_MS: u64 = 5 * 60 * 1000;
 
 /// One instance = (map, channel number). Monsters / nodes / fx are per instance; accounts, guilds, market, chat are global.
 /// A player's channel number carries over when walking through a portal.
@@ -69,8 +71,21 @@ pub struct NodeState {
 
 pub struct World {
     pub data: &'static Data,
-    pub data_dir: String,
+    pub db: Db,
     pub conns: HashMap<u64, Tx>,
+    /// Client IP per connection (rate limiting).
+    conn_ip: HashMap<u64, String>,
+    /// Connections with a login in flight (DB load / argon2 off-thread).
+    login_conns: HashSet<u64>,
+    /// Account keys with a login in flight.
+    login_keys: HashSet<String>,
+    /// Failed logins per IP / per account.
+    fail_ip: Limiter,
+    fail_acc: Limiter,
+    /// Caps concurrent argon2 hashing (memory-hard: ~19MB each).
+    auth_sem: Arc<tokio::sync::Semaphore>,
+    ev_tx: tokio::sync::mpsc::UnboundedSender<Ev>,
+    rt: tokio::runtime::Handle,
     pub conn_player: HashMap<u64, u32>,
     pub players: HashMap<u32, Player>,
     pub names: HashMap<String, u32>,
@@ -119,10 +134,15 @@ pub fn vf(v: &Value, k: &str) -> Option<f32> {
 }
 
 impl World {
-    pub fn new(data: &'static Data, data_dir: String) -> World {
-        let _ = std::fs::create_dir_all(Path::new(&data_dir).join("players"));
-        let gf: GuildsFile = save::load_json(&Path::new(&data_dir).join("guilds.json"));
-        let market: MarketState = save::load_json(&Path::new(&data_dir).join("market.json"));
+    pub fn new(
+        data: &'static Data,
+        db: Db,
+        guilds: Vec<Guild>,
+        market: MarketState,
+        ev_tx: tokio::sync::mpsc::UnboundedSender<Ev>,
+    ) -> World {
+        let env_n = |k: &str, d: usize| std::env::var(k).ok().and_then(|v| v.parse().ok()).unwrap_or(d);
+        let hash_par = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(2).clamp(1, 8);
         let cap = std::env::var("CHANNEL_CAP").ok().and_then(|v| v.parse().ok()).unwrap_or(150usize).max(1);
         let ngrids: Vec<Grid> = data
             .maps
@@ -137,8 +157,16 @@ impl World {
             .collect();
         let mut w = World {
             data,
-            data_dir,
+            db,
             conns: HashMap::new(),
+            conn_ip: HashMap::new(),
+            login_conns: HashSet::new(),
+            login_keys: HashSet::new(),
+            fail_ip: Limiter::new(env_n("LOGIN_MAX_FAIL_IP", 20), LOGIN_FAIL_WINDOW_MS),
+            fail_acc: Limiter::new(env_n("LOGIN_MAX_FAIL_ACCOUNT", 5), LOGIN_FAIL_WINDOW_MS),
+            auth_sem: Arc::new(tokio::sync::Semaphore::new(hash_par)),
+            ev_tx,
+            rt: tokio::runtime::Handle::current(),
             conn_player: HashMap::new(),
             players: HashMap::new(),
             names: HashMap::new(),
@@ -146,7 +174,7 @@ impl World {
             inst: HashMap::new(),
             cap,
             ngrids,
-            guilds: gf.guilds,
+            guilds,
             market,
             next_eid: 1,
             now: 0,
@@ -390,11 +418,14 @@ impl World {
     pub fn handle_event(&mut self, ev: Ev) {
         self.update_now();
         match ev {
-            Ev::Connect(id, tx) => {
+            Ev::Connect(id, tx, ip) => {
                 self.conns.insert(id, tx);
+                self.conn_ip.insert(id, ip);
             }
+            Ev::Login(done) => self.login_done(*done),
             Ev::Disconnect(id) => {
                 self.conns.remove(&id);
+                self.conn_ip.remove(&id);
                 if let Some(eid) = self.conn_player.remove(&id) {
                     self.logout(eid);
                 }
@@ -490,6 +521,9 @@ impl World {
     }
 
     fn login(&mut self, conn: u64, v: &Value) {
+        if self.login_conns.contains(&conn) {
+            return; // previous attempt still being checked
+        }
         let name = vs(v, "name").trim().to_string();
         let pass = vs(v, "pass").to_string();
         let cls = vs(v, "cls").to_string();
@@ -502,35 +536,86 @@ impl World {
         if !(2..=16).contains(&n) || !name.chars().all(|c| c.is_alphanumeric() || c == '_') {
             return self.login_err(conn, "Tên phải dài 2–16 ký tự, chỉ gồm chữ, số và dấu _");
         }
-        if pass.chars().count() < 3 || pass.len() > 64 {
-            return self.login_err(conn, "Mật khẩu phải có ít nhất 3 ký tự");
+        // old accounts may have shorter passwords: only new characters need PASS_MIN
+        let pl = pass.chars().count();
+        if pl == 0 || pl > auth::PASS_MAX {
+            return self.login_err(conn, "Mật khẩu phải dài 6–64 ký tự");
         }
         let key = name.to_lowercase();
         if self.names.contains_key(&key) {
             return self.login_err(conn, "Nhân vật này đang online");
         }
-        let mut h = Sha256::new();
-        h.update(format!("{key}:{pass}").as_bytes());
-        let hash: String = h.finalize().iter().map(|b| format!("{b:02x}")).collect();
+        if self.login_keys.contains(&key) {
+            return self.login_err(conn, "Nhân vật này đang đăng nhập, thử lại sau");
+        }
+        let ip = format!("ip:{}", self.conn_ip.get(&conn).map(|s| s.as_str()).unwrap_or("?"));
+        let now = self.now;
+        if let Some(ms) = self.fail_ip.blocked(&ip, now).or_else(|| self.fail_acc.blocked(&key, now)) {
+            return self.login_err(conn, &auth::blocked_msg(ms));
+        }
+        let can_create: Result<(), &'static str> = if !self.data.classes.iter().any(|(id, _, _)| *id == cls) {
+            Err("Nhân vật chưa tồn tại — hãy chọn hệ để tạo mới")
+        } else if pl < auth::PASS_MIN {
+            Err("Mật khẩu phải dài 6–64 ký tự")
+        } else {
+            Ok(())
+        };
+        self.login_conns.insert(conn);
+        self.login_keys.insert(key.clone());
+        // DB load on the writer thread, then argon2 on a blocking thread; result comes back as Ev::Login
+        let (ev_tx, sem, rt) = (self.ev_tx.clone(), self.auth_sem.clone(), self.rt.clone());
+        let k2 = key.clone();
+        self.db.load_player(
+            key.clone(),
+            Box::new(move |loaded| {
+                rt.spawn(async move {
+                    let _permit = sem.acquire_owned().await;
+                    let outcome = tokio::task::spawn_blocking(move || auth::process(&k2, &pass, loaded, can_create))
+                        .await
+                        .unwrap_or_else(|e| Outcome::Error(e.to_string()));
+                    let _ = ev_tx.send(Ev::Login(Box::new(LoginDone { conn, key, name, cls, gender, outcome })));
+                });
+            }),
+        );
+    }
+
+    fn login_done(&mut self, d: LoginDone) {
+        self.login_conns.remove(&d.conn);
+        self.login_keys.remove(&d.key);
+        let ip = format!("ip:{}", self.conn_ip.get(&d.conn).map(|s| s.as_str()).unwrap_or("?"));
+        let now = self.now;
         let data = self.data;
-        let mut created = false;
-        let mut s = match save::load_player(&self.data_dir, &key) {
-            Some(s) => {
-                if s.pass != hash {
-                    return self.login_err(conn, "Sai mật khẩu");
-                }
-                s
+        let online = self.conns.contains_key(&d.conn) && !self.conn_player.contains_key(&d.conn);
+        let (s, created) = match d.outcome {
+            Outcome::Error(e) => {
+                eprintln!("[login] lỗi {}: {e}", d.key);
+                return self.login_err(d.conn, "Lỗi máy chủ, vui lòng thử lại sau");
             }
-            None => {
-                if !data.classes.iter().any(|(id, _, _)| *id == cls) {
-                    return self.login_err(conn, "Nhân vật chưa tồn tại — hãy chọn hệ để tạo mới");
+            Outcome::NoChar(msg) => return self.login_err(d.conn, msg),
+            Outcome::WrongPass => {
+                self.fail_ip.fail(&ip, now);
+                self.fail_acc.fail(&d.key, now);
+                if self.fail_ip.blocked(&ip, now).is_some() || self.fail_acc.blocked(&d.key, now).is_some() {
+                    println!("[login] {} ({ip}) bị khoá tạm vì sai mật khẩu nhiều lần", d.key);
                 }
-                created = true;
+                return self.login_err(d.conn, "Sai mật khẩu");
+            }
+            Outcome::LoggedIn { save, rehashed } => {
+                if rehashed {
+                    self.db.save_player(&save); // persist the argon2 hash even if the client left
+                }
+                self.fail_acc.clear(&d.key);
+                (*save, false)
+            }
+            Outcome::Create { hash } => {
+                if !online {
+                    return;
+                }
                 let mut s = PlayerSave {
-                    name: name.clone(),
+                    name: d.name.clone(),
                     pass: hash,
-                    cls: cls.clone(),
-                    gender: gender.into(),
+                    cls: d.cls.clone(),
+                    gender: d.gender.into(),
                     lv: 1,
                     gold: 100,
                     sp: 1,
@@ -545,9 +630,25 @@ impl World {
                 s.equip.insert("weapon".into(), Stack::new("kiem_go", 1));
                 s.normalize(data);
                 items::add(&mut s.bag, data, "binh_hp", 5, 0);
-                s
+                self.db.save_player(&s); // register the name right away
+                (s, true)
             }
         };
+        if !online {
+            return;
+        }
+        if self.names.contains_key(&d.key) {
+            return self.login_err(d.conn, "Nhân vật này đang online");
+        }
+        self.enter_world(d.conn, s, created);
+    }
+
+    /// Put a loaded / new character into the world and send welcome.
+    fn enter_world(&mut self, conn: u64, mut s: PlayerSave, created: bool) {
+        let data = self.data;
+        let key = s.name.to_lowercase();
+        let name = s.name.clone();
+        let cls = s.cls.clone();
         s.normalize(data);
         // old layout / unknown map / stuck in a wall → town plaza
         let mi = match data.map_idx(&s.map) {
@@ -587,7 +688,13 @@ impl World {
         let num = self.chans[ch].num + 1;
         p.toast(&format!("Chào mừng {} đến {}! (Kênh {num})", p.s.name, data.maps[mi].name), "info");
         self.players.get_mut(&eid).unwrap().dirty = false;
+        let had_proceeds = self.market.earnings.contains_key(&key);
         self.credit_market(eid);
+        if had_proceeds {
+            // persist gold + cleared proceeds together so a crash can't credit twice
+            self.db.save_player(&self.players[&eid].s);
+            self.db.save_market(&self.market);
+        }
         if self.players.len() <= 20 || self.players.len() % 50 == 0 {
             println!(
                 "[login] {} ({}) {} kênh {}{} — online {}",
@@ -603,7 +710,7 @@ impl World {
 
     fn logout(&mut self, eid: u32) {
         if let Some(p) = self.players.remove(&eid) {
-            save::save_player(&self.data_dir, &p.s);
+            self.db.save_player(&p.s);
             self.names.remove(&p.s.name.to_lowercase());
             if self.players.len() < 20 {
                 println!("[logout] {}", p.s.name);
@@ -623,11 +730,10 @@ impl World {
 
     pub fn save_all(&mut self) {
         for p in self.players.values() {
-            save::save_player(&self.data_dir, &p.s);
+            self.db.save_player(&p.s);
         }
-        let dir = Path::new(&self.data_dir).to_path_buf();
-        save::save_json(&dir.join("guilds.json"), &GuildsFile { guilds: self.guilds.clone() });
-        save::save_json(&dir.join("market.json"), &self.market);
+        self.db.save_guilds(&self.guilds);
+        self.db.save_market(&self.market);
     }
 
     // ---------------------------------------------------------------- tick
@@ -652,13 +758,14 @@ impl World {
         let slot = self.tick_n % 600;
         for p in self.players.values() {
             if p.eid as u64 % 600 == slot {
-                save::save_player(&self.data_dir, &p.s);
+                self.db.save_player(&p.s);
             }
         }
         if slot == 0 {
-            let dir = Path::new(&self.data_dir).to_path_buf();
-            save::save_json(&dir.join("guilds.json"), &GuildsFile { guilds: self.guilds.clone() });
-            save::save_json(&dir.join("market.json"), &self.market);
+            self.db.save_guilds(&self.guilds);
+            self.db.save_market(&self.market);
+            self.fail_ip.gc(self.now);
+            self.fail_acc.gc(self.now);
         }
     }
 

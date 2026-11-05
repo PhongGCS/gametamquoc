@@ -30,6 +30,8 @@ var walls: Array = []  # Rect2
 var fade_views: Array = []
 const WALL_PIECE := 48.0
 const FADE_ALPHA := 0.45
+## Chỉ vật đủ cao mới làm mờ (nhà, cổng, tháp, tường) — đèn lồng, sạp, bảng không mờ.
+const FADE_MIN_H := 150.0
 var map_size := Vector2(3200, 2400)
 
 var me_view = null
@@ -129,14 +131,6 @@ func _build_map(m: Dictionary) -> void:
 			dv.setup_wall(rc, town, zone_at(rc.get_center()), k)
 			ysort.add_child(dv)
 			_fade_add(dv)
-	# tháp góc thành (chỉ khi có ảnh prop_wall_corner; chưa có thì tường dọc + ngang tự nối)
-	if safe.size.x > 0 and SpriteSheets.tex("prop_wall_corner") != null:
-		for c in [Vector2(safe.position.x + 20, safe.position.y + 42), Vector2(safe.end.x - 20, safe.position.y + 42),
-				Vector2(safe.position.x + 20, safe.end.y + 2), Vector2(safe.end.x - 20, safe.end.y + 2)]:
-			var cv := DecoView.new()
-			cv.setup("wall_corner", c, "town")
-			ysort.add_child(cv)
-			_fade_add(cv)
 	for d in _arr(m.get("deco")):
 		if d is Dictionary:
 			var dv2 := DecoView.new()
@@ -144,6 +138,7 @@ func _build_map(m: Dictionary) -> void:
 			dv2.setup(str(d.get("k", "rock")), p, zone_at(p))
 			ysort.add_child(dv2)
 			_fade_add(dv2)
+	_hide_walls_under_gates()
 	for n in _arr(m.get("nodes")):
 		if n is Dictionary:
 			var nv := NodeView.new()
@@ -490,8 +485,36 @@ func _process(delta: float) -> void:
 	_update_fade(delta)
 
 
+## Cổng thành vẽ đè lên tường: bỏ phần tường nằm sau ảnh cổng (khi cổng mờ đi không lộ tường bên dưới,
+## và tường dọc phía nam cổng E/W không vẽ chồng lên mặt cổng).
+func _hide_walls_under_gates() -> void:
+	var gates: Array = []
+	for dv in fade_views:
+		if dv.kind in ["gate", "gate_side"]:
+			gates.append(Rect2(dv.position + dv.fade_rect.position, dv.fade_rect.size))
+	if gates.is_empty():
+		return
+	for dv in fade_views:
+		if dv.wall_kind != "town_wall":
+			continue
+		var r := Rect2(dv.position + dv.fade_rect.position, dv.fade_rect.size)
+		for g in gates:
+			if not r.intersects(g):
+				continue
+			if dv.kind == "wall_v":
+				if dv.position.y > g.end.y:
+					dv.visible = false  # khúc tường phía nam chân cổng sẽ vẽ đè lên mặt cổng
+				else:
+					dv.wall_end = false  # đầu tường phía bắc nằm sau cổng: không vẽ mặt tiền đầu tường (lòi lên trên mái)
+					dv.queue_redraw()
+			elif absf(g.end.y - dv.position.y) < 8.0:
+				# tường ngang cùng chân với cổng: chừa khoảng giữa 2 mép cổng (trừ 24 px vát mép ảnh cổng)
+				dv.skip_x.append(Vector2(g.position.x + 24.0, g.end.x - 24.0) - Vector2.ONE * dv.position.x)
+				dv.queue_redraw()
+
+
 func _fade_add(dv) -> void:
-	if dv.tex != null and dv.fade_rect.size.y >= 90:
+	if dv.tex != null and dv.fade_rect.size.y >= FADE_MIN_H:
 		fade_views.append(dv)
 
 
@@ -499,7 +522,7 @@ func _fade_add(dv) -> void:
 func _update_fade(delta: float) -> void:
 	if not has_pos:
 		return
-	var body := Rect2(pred_pos + Vector2(-18, -80), Vector2(36, 80))
+	var body := Rect2(pred_pos + Vector2(-18, -90), Vector2(36, 60))  # thân trên (đầu, ngực)
 	for dv in fade_views:
 		if not is_instance_valid(dv):
 			continue

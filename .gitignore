@@ -1,2 +1,4 @@
 docker/cache/
 Claude-Code-Game-Studios/
+.env
+deploy/out/

@@ -1,0 +1,114 @@
+{
+  "name": "Field Forest",
+  "bpm": 100,
+  "key": "G major pentatonic",
+  "out": "art/audio/source/music/field_forest.mp3",
+  "model_id": "music_v1",
+  "output_format": "mp3_44100_192",
+  "respect_sections_durations": true,
+  "_note": "Nhạc nền game Anh Hùng Tam Quốc — instrumental, loopable (đoạn cuối quay về kết cấu đoạn mở). Sau khi tạo: crossfade đuôi→đầu bằng ffmpeg để lặp liền.",
+  "composition_plan": {
+    "positive_global_styles": [
+      "instrumental",
+      "traditional Chinese instruments",
+      "ancient China Three Kingdoms era",
+      "video game background music",
+      "100 BPM",
+      "G major pentatonic",
+      "steady tempo",
+      "peaceful adventurous journey",
+      "light and airy",
+      "peach blossom forest",
+      "dizi bamboo flute",
+      "guzheng",
+      "hulusi",
+      "light hand drums",
+      "flowing stream feeling"
+    ],
+    "negative_global_styles": [
+      "vocals",
+      "singing",
+      "lyrics",
+      "choir",
+      "spoken words",
+      "rap",
+      "modern pop",
+      "electronic synth",
+      "EDM",
+      "rock drums",
+      "electric guitar",
+      "western orchestra pop",
+      "fade out",
+      "tempo changes"
+    ],
+    "sections": [
+      {
+        "section_name": "Into the Woods",
+        "positive_local_styles": [
+          "intro",
+          "airy dizi flute over gentle guzheng ostinato",
+          "birdsong-like flute trills",
+          "100 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "heavy drums"
+        ],
+        "duration_ms": 20000,
+        "lines": []
+      },
+      {
+        "section_name": "Wandering",
+        "positive_local_styles": [
+          "adventurous melody on dizi",
+          "pipa rhythmic plucks",
+          "light hand drum groove",
+          "walking pace",
+          "100 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "war drums",
+          "dark"
+        ],
+        "duration_ms": 30000,
+        "lines": []
+      },
+      {
+        "section_name": "Stream",
+        "positive_local_styles": [
+          "erhu warm counter-melody",
+          "guzheng glissandi",
+          "bright and hopeful",
+          "100 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "heavy drums"
+        ],
+        "duration_ms": 26000,
+        "lines": []
+      },
+      {
+        "section_name": "Onward",
+        "positive_local_styles": [
+          "dizi and guzheng ostinato like the opening",
+          "light groove",
+          "seamless loop ending",
+          "returns to the opening texture and groove",
+          "no final cadence",
+          "no ending",
+          "no fade out",
+          "continues as if repeating",
+          "100 BPM"
+        ],
+        "negative_local_styles": [
+          "vocals",
+          "climax"
+        ],
+        "duration_ms": 24000,
+        "lines": []
+      }
+    ]
+  }
+}

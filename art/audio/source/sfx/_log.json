@@ -1,0 +1,475 @@
+{
+  "ui_click": {
+    "attempts": 2,
+    "text": "loud crisp wooden button click, single sharp wood block knock, clear and prominent, game UI sound",
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "4"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:56:23.033Z"
+  },
+  "ui_open": {
+    "attempts": 1,
+    "text": "quick paper scroll unrolling swoosh, ancient parchment opening, game menu panel open sound, short and clean",
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "4"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:53:44.351Z"
+  },
+  "ui_error": {
+    "attempts": 1,
+    "text": "short low dull wooden double knock error buzz, game UI denied sound, dry",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "3"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:53:46.276Z"
+  },
+  "coin": {
+    "attempts": 1,
+    "text": "a few bright metal coins clinking together, gold pickup in a fantasy game, short sparkle, clean",
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "4"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:53:48.278Z"
+  },
+  "loot": {
+    "attempts": 1,
+    "text": "quick item pickup sound, cloth bag rustle with a soft bright chime, mobile RPG loot collect, short",
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "4"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:53:50.276Z"
+  },
+  "levelup": {
+    "attempts": 1,
+    "text": "triumphant level up sound, bright Chinese gong hit with rising guzheng glissando and sparkling chimes, mobile RPG, short",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "9"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:53:51.822Z"
+  },
+  "quest_accept": {
+    "attempts": 1,
+    "text": "short positive quest accepted sound, brush stroke on paper and a soft wooden temple block plus a light chime, game UI",
+    "duration_seconds": 1,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "5"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:53:53.566Z"
+  },
+  "quest_complete": {
+    "attempts": 1,
+    "text": "quest complete jingle, short ascending guzheng pluck phrase ending with a small bright gong, rewarding, mobile RPG",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "8"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:53:56.236Z"
+  },
+  "sword_slash": {
+    "attempts": 1,
+    "text": "single fast heavy blade swing whoosh, Chinese guandao glaive slash through air, sharp and punchy, no impact",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "3"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:53:58.398Z"
+  },
+  "whirlwind": {
+    "attempts": 1,
+    "text": "spinning heavy polearm whirlwind attack, two fast circular whooshes swirling around, powerful wind sweep, game skill",
+    "duration_seconds": 1,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "5"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:00.054Z"
+  },
+  "dash": {
+    "attempts": 1,
+    "text": "fast warrior dash forward, quick air rush whoosh with armor rattle and a stomp, game skill, short",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "3"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:02.387Z"
+  },
+  "shield_up": {
+    "attempts": 1,
+    "text": "defensive buff activation, deep metallic shield clang with a resonant protective shimmer hum, iron wall, game skill",
+    "duration_seconds": 1,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "5"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:04.020Z"
+  },
+  "ground_quake": {
+    "attempts": 1,
+    "text": "massive ground slam earthquake, heavy weapon smashes the earth, deep boom, rocks cracking and debris, powerful rumble, game ultimate skill",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "9"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:05.743Z"
+  },
+  "talisman_throw": {
+    "attempts": 1,
+    "text": "paper talisman thrown and flicking through air with a small magical whoosh and soft spark, Taoist spell cast, short",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "3"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:07.821Z"
+  },
+  "fire_burst": {
+    "attempts": 1,
+    "text": "magic fire burst, flames whoosh and ignite into a roaring fireball explosion with crackling embers, game spell",
+    "duration_seconds": 1.3,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "7"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:09.835Z"
+  },
+  "lightning": {
+    "attempts": 1,
+    "text": "sharp magical lightning bolt strike, loud electric crack and zap with a short thunder snap, game spell",
+    "duration_seconds": 1,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "5"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:11.535Z"
+  },
+  "heal": {
+    "attempts": 1,
+    "text": "gentle healing spell, soft rising shimmering chimes and warm magical sparkle, restoration, game sound",
+    "duration_seconds": 1.3,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "7"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:13.608Z"
+  },
+  "formation": {
+    "attempts": 1,
+    "text": "mystical magic circle formation activates, deep resonant hum with swirling ethereal wind and a low Chinese bell tone, arcane, game ultimate",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "10"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:15.448Z"
+  },
+  "bow_shot": {
+    "attempts": 2,
+    "text": "loud bow string release twang and arrow whooshing away, clear archery shot, close perspective",
+    "duration_seconds": 1,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "5"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:56:25.057Z"
+  },
+  "triple_shot": {
+    "attempts": 1,
+    "text": "three quick consecutive bow shots, three rapid bowstring twangs with arrow whooshes, archery skill",
+    "duration_seconds": 0.9,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "5"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:19.368Z"
+  },
+  "arrow_volley": {
+    "attempts": 1,
+    "text": "volley of many arrows flying overhead and raining down, dense whistling arrows then rapid thuds into ground, archery skill",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "9"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:21.139Z"
+  },
+  "eagle_buff": {
+    "attempts": 1,
+    "text": "hawk screech with a focusing magical power-up shimmer, sharp eagle cry and rising energy, game buff skill",
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "7"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:22.793Z"
+  },
+  "power_shot": {
+    "attempts": 1,
+    "text": "powerful charged arrow shot, heavy bowstring release with a sonic boom whoosh piercing through air, energy trail, game ultimate",
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "7"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:25.024Z"
+  },
+  "hit_flesh": {
+    "attempts": 2,
+    "text": "short punchy melee hit impact on body, blunt thud with a slight slash, game combat hit, dry",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "3"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:56:26.754Z"
+  },
+  "hit_crit": {
+    "attempts": 1,
+    "text": "critical hit impact, heavy sharp slash hit with a metallic ring and punchy bass thump, game combat",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "3"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:27.477Z"
+  },
+  "player_hurt": {
+    "attempts": 1,
+    "text": "young male warrior short pained grunt when hit, single 'ugh', game character hurt",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "3"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:29.088Z"
+  },
+  "death": {
+    "attempts": 1,
+    "text": "game character death, a falling body thud on ground with a short descending somber tone, defeat",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "8"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:30.936Z"
+  },
+  "monster_rabbit": {
+    "attempts": 1,
+    "text": "small cute wild rabbit squeak, short high pitched creature squeal, game critter",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "3"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:33.623Z"
+  },
+  "monster_wolf": {
+    "attempts": 1,
+    "text": "grey wolf aggressive snarl and growl followed by a quick bite snap, game monster",
+    "duration_seconds": 1,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "5"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:35.699Z"
+  },
+  "monster_bandit": {
+    "attempts": 1,
+    "text": "rough male bandit short aggressive grunt shout, single battle grunt, no words",
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "4"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:37.234Z"
+  },
+  "monster_yellow_turban": {
+    "attempts": 1,
+    "text": "angry male rebel soldier short war cry yell, ancient Chinese foot soldier battle shout, no clear words",
+    "duration_seconds": 1,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "5"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:38.913Z"
+  },
+  "boss_slam": {
+    "attempts": 1,
+    "text": "giant boss heavy ground smash, huge weapon hits the ground with a massive deep boom and shockwave, rocks crumble",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "8"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:40.594Z"
+  },
+  "boss_roar": {
+    "attempts": 1,
+    "text": "powerful angry warlord battle roar, deep male bellowing war cry with reverb, intimidating boss, no words",
+    "duration_seconds": 2,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "11"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:42.509Z"
+  },
+  "footstep_grass": {
+    "attempts": 1,
+    "text": "single footstep on grass, soft crunchy leaf step, close, dry",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "3"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:44.134Z"
+  },
+  "footstep_stone": {
+    "attempts": 1,
+    "text": "single footstep on stone pavement, cloth shoe on hard stone, close, dry",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "3"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:45.846Z"
+  },
+  "horse_gallop": {
+    "attempts": 1,
+    "text": "horse galloping on dirt road, steady rhythmic hoof beats, continuous loop, no neigh",
+    "duration_seconds": 1,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "5"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:47.993Z"
+  },
+  "mine_hit": {
+    "attempts": 2,
+    "text": "loud iron pickaxe hitting hard rock, sharp metallic clang with stone chips falling, mining sound, close and clear",
+    "duration_seconds": 1,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "5"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:56:28.149Z"
+  },
+  "chop_wood": {
+    "attempts": 1,
+    "text": "single axe chop into a tree trunk, solid woody thunk with small wood splinters",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "3"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:51.319Z"
+  },
+  "gather_herb": {
+    "attempts": 2,
+    "text": "close loud rustling of leaves and grass while pulling a plant out of soil, quick foliage rustle and small snap",
+    "duration_seconds": 1,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "5"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:56:29.942Z"
+  },
+  "portal": {
+    "attempts": 1,
+    "text": "magical teleport portal whoosh, swirling airy energy rising then a soft shimmering pop, game travel",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "8"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:55.448Z"
+  },
+  "forge_hammer": {
+    "attempts": 1,
+    "text": "blacksmith hammer striking hot metal on an anvil, two ringing clangs with a faint sizzle",
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "4"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:57.564Z"
+  },
+  "enhance_success": {
+    "attempts": 1,
+    "text": "item enhancement success, bright magical metallic shing with rising sparkling chimes and a small gong, rewarding, game",
+    "duration_seconds": 1.3,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "7"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:54:59.190Z"
+  },
+  "enhance_fail": {
+    "attempts": 1,
+    "text": "item enhancement failure, dull metallic crack and a descending deflating magical tone, disappointing, game",
+    "duration_seconds": 1,
+    "prompt_influence": 0.6,
+    "headers": {
+      "character-cost": "5"
+    },
+    "status": 200,
+    "at": "2026-11-05T07:55:00.834Z"
+  }
+}

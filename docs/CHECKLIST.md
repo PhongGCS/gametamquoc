@@ -30,18 +30,18 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 - [x] 14 prop trong thành
 - [x] Liền mép ngang cho `prop_wall_town` — 2026-11-05: ô 384, tường phủ kín bề ngang, ghép sát theo bước 384 px là liền (`art/tools/tile_wall.py`, preview `art/map/preview_wall_town_tiled.png`)
 - [x] 9 NPC (hướng down: idle + talk) — 2026-11-05: 2 hàng × 4 frame, ô 128, đã copy client, §10 đạt (ghi chú `art/npc/notes.md`, preview `art/npc/preview_npc_2x.png`)
-- [ ] Quái: `mon_tho_rung`
-- [ ] Quái: `mon_soi_xam`
-- [ ] Quái: `mon_son_tac`
-- [ ] Quái: `mon_khan_vang`
-- [ ] Boss: `boss_trinh_vien_chi` (ô 256, có hàng skill)
-- [ ] Prop Rừng Đông (cây đào, bụi, khúc gỗ, đá)
-- [ ] Prop Đồi Bắc (vách đá, hàng rào nhọn, lều sơn trại)
-- [ ] Prop Mỏ Đá Nam (vách núi, cửa hang, xe goòng)
-- [ ] Prop Trại Khăn Vàng (lều vàng, cờ 4 frame, đống lửa 6 frame, hàng rào, lều chỉ huy)
-- [ ] Prop cổng dịch chuyển (`prop_portal.png`)
-- [ ] Tường thành dọc (mặt Đông/Tây): `prop_wall_town_v` — dải tường nhìn nghiêng 3/4, lặp theo chiều dọc
-- [ ] Tháp góc thành: `prop_wall_corner` — che chỗ ghép tường ngang và tường dọc
+- [x] Quái: `mon_tho_rung` — 2026-11-05: rig 4 chân, 3 hướng × 5 hàng, cao 44 px, §10 đạt (`art/mon/notes.md`, preview `art/mon/preview_tho_rung_2x.png`)
+- [x] Quái: `mon_soi_xam` — 2026-11-05: rig 4 chân, 3 hướng × 5 hàng, cao 60 / dài 83 px, §10 đạt, tốn 6 credit (`art/mon/notes.md`, preview `art/mon/preview_soi_xam_2x.png`)
+- [x] Quái: `mon_son_tac` — 2026-11-05: rig cắt bộ phận Godot từ ảnh nano-banana, 3 hướng, đòn bổ rìu; 0 px ngoài bảng màu, IoU ≥ 0.9998 (art/mon_human/notes.md)
+- [x] Quái: `mon_khan_vang` — 2026-11-05: rig cắt bộ phận Godot từ ảnh nano-banana, 3 hướng, đòn đâm giáo tre; 0 px ngoài bảng màu, IoU ≥ 0.9997 (art/mon_human/notes.md)
+- [x] Boss: `boss_trinh_vien_chi` (ô 256, có hàng skill) — 2026-11-05: rig Skeleton2D, 3 hướng × 6 hàng (skill đập đất 8 frame), cao 200 px, 0 màu ngoài bảng; xem art/boss/notes.md
+- [x] Prop Rừng Đông (cây đào, bụi, khúc gỗ, đá) — 2026-11-05: `prop_tree` (= cây đào anchor), `prop_bush`, `prop_log`, `prop_rock`; server chưa đặt bush/log (xem `art/props_zones/notes.md`)
+- [x] Prop Đồi Bắc (vách đá, hàng rào nhọn, lều sơn trại) — 2026-11-05: `prop_cliff`, `prop_fence` (+ `prop_fence_v` rào dọc), `prop_bandit_tent`; client đang kéo giãn cả ảnh tường cliff/fence → nên vẽ theo vùng used
+- [x] Prop Mỏ Đá Nam (vách núi, cửa hang, xe goòng) — 2026-11-05: `prop_mine_wall`, `prop_cave`, `prop_minecart`; server chưa có 3 kind này (mỏ đang dùng tường `cliff`)
+- [x] Prop Trại Khăn Vàng (lều vàng, cờ 4 frame, đống lửa 6 frame, hàng rào, lều chỉ huy) — 2026-11-05: `prop_tent`, `prop_flag` + `prop_flag_anim` (4 frame ngang), `prop_fire` + `prop_fire_anim` (6 frame ngang), `prop_fence`, `prop_command_tent` (ô 512); client cần đọc `_anim`
+- [x] Prop cổng dịch chuyển (`prop_portal.png`) — 2026-11-05: ô 384, cổng gỗ mái ngói + xoáy xanh gió, nhìn chính diện
+- [x] Tường thành dọc (mặt Đông/Tây): `prop_wall_town_v` — 2026-11-05: ô 128×384, dải tường 112 px, lặp dọc theo bước 384 px; vẽ là tường Tây, tường Đông lật ngang (`art/tools/make_wall_v.py`)
+- [x] Tháp góc thành: `prop_wall_corner` — 2026-11-05: ô 384, thân rộng 194 px, cao hơn tường; ghép từ tường ngang + chòi cổng thành vì AI cứ vẽ tháp xoay góc (`art/tools/make_wall_corner.py`, preview `art/map/preview_wall_corner.png`)
 
 **Giai đoạn 2 — làm sau**
 - [ ] VFX kỹ năng (18 hiệu ứng, `fx_*`)
@@ -53,6 +53,9 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 **Đánh bóng (làm sau, không chặn tiến độ)**
 - [ ] NPC: tách cẳng tay cho hàng talk để tay gập khuỷu, đỡ cứng
 - [ ] Tường thành: nếu trong game trông như đường ván nằm thì làm tối chân tường và thêm trụ ngắt nhịp
+- [ ] Tháp góc: phóng to chòi canh ~1,3 lần cho dễ đọc ở 50%
+- [ ] Boss: vẽ lại ảnh gốc down/side với tay tách khỏi thân (hiện chỗ hở khi vung tay lấp bằng mảng phẳng, vai hướng side hơi vuông) — ~18 credit pro
+- [ ] Cổng thành nhìn nghiêng `prop_gate_side` cho cổng Đông/Tây (hiện dùng cổng mặt tiền nên đi xuyên qua nhà cổng)
 
 ## C. Lập trình — nền tảng
 - [x] Server Rust realtime (WebSocket, 20 tick/s, lưu JSON)
@@ -61,35 +64,41 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 - [x] Nguyên liệu quý, nhân vật nam/nữ
 - [x] Chơi trên trình duyệt qua Docker — http://localhost:8686
 - [x] Font tiếng Việt nhúng (Be Vietnam Pro)
-- [~] Chia 5 map nối bằng cổng dịch chuyển — build OK, **chưa đi qua cổng thử**
+- [x] Chia 5 map nối bằng cổng dịch chuyển — 2026-11-05: đã đi bộ qua cả 4 cổng thành → 4 map và quay về trong Chrome (`docs/screens/map_*`, `portal_*`)
 - [~] Chia kênh (150 người/kênh) — build OK, chưa test
 - [~] Tối ưu mạng (chia lưới, tách `ent`/`snap`) — build OK, chưa test tải
-- [~] Client đọc terrain / decal / prop / fx / icon kỹ năng / `sprites.json` — build OK, chưa nhìn trong game
+- [~] Client đọc terrain / decal / prop / fx / icon kỹ năng / `sprites.json` — 2026-11-05: terrain, decal, prop thành, NPC, thỏ đã thấy trong game; fx / icon kỹ năng chưa có ảnh nên chưa thấy
 
 ## D. Lập trình — luồng 2 (đưa ảnh vào game)
-- [ ] Gắn 14 prop vào thành đúng vị trí (lò rèn cạnh Thợ rèn, tạp hóa, chuồng ngựa, kho, phủ bang hội, sạp chợ, bảng cáo thị, giếng, đèn lồng, nhà 3 kiểu, cổng thành)
-- [ ] Tường thành dùng `prop_wall_town` lặp theo chiều dài, không kéo giãn
-- [ ] Căn ảnh prop khớp vùng va chạm trên server
-- [ ] Kiểm tra trong game: texture nền và decal ở cả 5 map
-- [ ] Kiểm tra trong game: 6 hero (3 hướng, đủ animation)
-- [ ] Kiểm tra trong game: ngựa và người cưỡi (điểm hông 64,106)
-- [ ] Kiểm tra trong game: đi qua cổng giữa các map (màn chuyển tối, tên map)
-- [ ] Chụp màn hình gửi duyệt
+- [x] Gắn 14 prop vào thành đúng vị trí (lò rèn cạnh Thợ rèn, tạp hóa, chuồng ngựa, kho, phủ bang hội, sạp chợ, bảng cáo thị, giếng, đèn lồng, nhà 3 kiểu, cổng thành) — 2026-11-05: `mapgen.rs` TOWN_BUILDINGS (wall kind = tên prop), giếng/bảng/đèn/cổng là deco; xem `screens/town_plaza_npcs.png`, `town_north_market_guild.png`
+- [x] Tường thành dùng `prop_wall_town` lặp theo chiều dài, không kéo giãn — 2026-11-05: ghép ô 384 sát nhau, khoét chỗ cổng; tường Đông/Tây dùng `prop_wall_town_v` (lật ngang bên Đông), 4 góc `prop_wall_corner` (`screens/town_corner_tower_nw.png`, `town_north_gate_inside.png`)
+- [x] Căn ảnh prop khớp vùng va chạm trên server — 2026-11-05: chân ảnh (đo phần rộng nhất 32 hàng dưới) = bề rộng khối va chạm, ảnh giữ tỉ lệ; nhà phóng 1,2×, cổng N/S 1,25× (cửa 140 px), tường Đông/Tây dày 112 px; nhân vật đi khuất sau mái thì vật mờ đi (`town_north_gate_walkthrough_fade.png`)
+- [x] Kiểm tra trong game: texture nền và decal ở cả 5 map — 2026-11-05: `screens/map_doi_bac_*`, `map_rung_dong_*`, `map_mo_da_nam_arrival`, `map_trai_khan_vang_camp`, `town_rabbits_hill`
+- [~] Kiểm tra trong game: 6 hero (3 hướng, đủ animation) — 2026-11-05: mới thấy chiến nam + cung nữ (down/up/side, đứng + đi); 4 hero còn lại và đánh/cast/chết/khai thác chưa chụp
+- [~] Kiểm tra trong game: ngựa và người cưỡi (điểm hông 64,106) — 2026-11-05: chưa test, nhân vật mới không có ngựa và chưa có ảnh `mount_*`
+- [x] Kiểm tra trong game: đi qua cổng giữa các map (màn chuyển tối, tên map) — 2026-11-05: `screens/portal_back_to_town_title.png` (tên map hiện sau màn tối)
+- [x] Chụp màn hình gửi duyệt — 2026-11-05: `docs/screens/` (Chrome headless 1280×720)
+- [x] NPC thật (9 sheet) và thỏ `mon_tho_rung` hiện đúng trong game — 2026-11-05: `screens/town_plaza_npcs.png`, `town_rabbits_grass_ring.png`
+- [!] Web (Chrome swiftshader): 1 lần đổi sang Doanh trại Khăn Vàng bị treo hình — `RangeError: Invalid array length` trong `glGenVertexArrays`; tải lại trang thì vào được. Chưa rõ do máy ảo GL hay rò VAO, cần thử trên GPU thật
+
+- [ ] Client nhận bộ ảnh UI (`ui_*`: khung 9-slice, nút 3 trạng thái, joystick, nút kỹ năng, thanh máu/nội lực/kinh nghiệm, avatar, logo) từ `art/ui/`
+- [ ] Gắn âm thanh + nhạc nền vào game (đọc `client/assets/audio/audio.json`)
 
 ## E. Test (đã hoãn, làm sau)
-- [ ] Bot test toàn bộ hệ thống trên 5 map
+- [ ] Bot test toàn bộ hệ thống trên 5 map (cập nhật `server/src/bin/bot.rs` theo map 4800×3600 + cổng — 10 bước đang hỏng vì bot còn giả định map 9600)
+- [ ] Client: kiểm tra mật khẩu 6–64 ký tự ngay trên form đăng nhập (server đã chặn, client chưa báo trước)
 - [ ] Nhiệm vụ trải qua nhiều map (q1–q8, qd1)
 - [ ] Đổi kênh
 - [ ] Test tải nhiều người (đã bỏ test 500 bot, cân nhắc làm lại sau)
 
 ## G. Chuẩn bị chạy thật (ưu tiên ngay sau luồng 2)
-- [ ] Âm thanh: tiếng đánh / kỹ năng / trúng đòn / nhặt đồ / lên cấp / bấm nút
-- [ ] Nhạc nền: nhạc thành, nhạc từng khu, nhạc đánh boss (có nút tắt/bật trong cài đặt)
-- [ ] Đưa lên server thật: domain + nginx + Cloudflare (WebSocket `/ws`), HTTPS → `wss://`
+- [~] Âm thanh: tiếng đánh / kỹ năng / trúng đòn / nhặt đồ / lên cấp / bấm nút — đã tạo file, chưa gắn vào game (43 SFX trong `client/assets/audio/sfx/`, xem `art/audio/notes.md`)
+- [~] Nhạc nền: nhạc thành, nhạc từng khu, nhạc đánh boss (có nút tắt/bật trong cài đặt) — đã tạo file, chưa gắn vào game (6 bài lặp trong `client/assets/audio/music/`, nghe thử `art/audio/preview.html`)
+- [~] Đưa lên server thật: pagodaonline.site/tamquoc/ (đường dẫn con, chạy systemd không Docker) — 2026-11-05: đã viết `deploy/` (nginx, systemd, script build/cài, DEPLOY.md), đã test nginx thật trên máy local; **chưa deploy lên VPS**
 - [ ] Test trên điện thoại thật (Android + iPhone, màn ngang): FPS, độ trễ, cảm ứng joystick
 - [ ] Khoá tối đa 60fps (`max_fps = 60`) + hiện số FPS cạnh ping
-- [ ] Lưu dữ liệu bằng database (SQLite hoặc Postgres) thay cho file JSON
-- [ ] Bảo mật đăng nhập: băm mật khẩu bằng argon2/bcrypt, giới hạn số lần nhập sai
+- [x] Lưu dữ liệu bằng database (SQLite hoặc Postgres) thay cho file JSON — 2026-11-05: SQLite `DATA_DIR/game.db` (WAL, luồng ghi riêng), tự nhập JSON cũ rồi đổi tên `*.migrated`; sao lưu xem `server/README.md`
+- [x] Bảo mật đăng nhập: băm mật khẩu bằng argon2/bcrypt, giới hạn số lần nhập sai — 2026-11-05: argon2id (hash sha256 cũ tự đổi khi đăng nhập), sai 5 lần/5 phút mỗi tài khoản (20 lần mỗi IP) → khoá tạm; mật khẩu mới 6–64 ký tự
 - [ ] Hướng dẫn người mới: lần đầu vào game chỉ cách di chuyển, đánh, nhận nhiệm vụ
 
 ## F. Hệ thống làm sau (quay lại sau khi màn hình hoàn chỉnh)
@@ -97,3 +106,19 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 - [ ] Cân bằng chỉ số và kinh nghiệm
 - [ ] Export Android APK / iOS
 - [ ] Map 2 (Thanh Châu)
+
+## H. Giai đoạn 2 — 30 map · 60 quái · vũ khí (chi tiết: `KE_HOACH_GD2.md`)
+- [ ] Chốt kế hoạch GĐ2 (xác nhận các cách hiểu ở đầu `KE_HOACH_GD2.md`)
+- [ ] M1 — L1 dữ liệu tách khỏi code (map / quái / item / nhiệm vụ / rơi đồ), mapgen theo mẫu biome
+- [ ] M1 — L2 khung vùng (khoá vùng, Trạm dịch, cấp tối đa 60, đường cong exp)
+- [ ] M1 — L3 AI quái theo kiểu (xung phong, tầm xa, phép vùng, triệu hồi, tự nổ, tinh anh, boss nhiều giai đoạn)
+- [ ] M2 — L4 hệ thống vũ khí (2 loại/hệ biến đổi kỹ năng, đổi vũ khí, bậc, độ hiếm, dòng phụ, +15, tinh luyện, khảm ngọc, thức tỉnh, thần binh)
+- [ ] M2 — L5 client ghép lớp vũ khí + giao diện vũ khí
+- [ ] M2 — Ảnh: tách lớp vũ khí + `hand_anchor.json` cho 6 hero
+- [ ] M3 — Vùng 2 Quảng Tông hoàn chỉnh (5 map, 10 quái, nhiệm vụ, ảnh, âm thanh)
+- [ ] M4 — Vùng 3 Lạc Dương / Hổ Lao
+- [ ] M4 — Vùng 4 Từ Châu / Hạ Phì
+- [ ] M4 — Vùng 5 Quan Độ / Hà Bắc
+- [ ] M4 — Vùng 6 Kinh Châu / Xích Bích
+- [ ] M5 — Cân bằng 1→60, test tải, đánh bóng
+

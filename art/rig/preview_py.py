@@ -8,6 +8,7 @@ Biến đổi giống Node2D: global = parent_global · T(position) · R(rotatio
 """
 
 import json
+import os
 import math
 import sys
 from pathlib import Path
@@ -15,7 +16,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-GODOT = Path(__file__).resolve().parent / "godot"
+GODOT = (Path(os.environ["RIG_GODOT"]).resolve() if os.environ.get("RIG_GODOT")
+         else Path(__file__).resolve().parent / "godot")
 
 
 def mat(pos, rot, scl):
