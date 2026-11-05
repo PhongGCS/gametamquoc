@@ -78,7 +78,7 @@ func _scenario(name: String, map_id: String, start: Vector2, target: Callable, w
 func _go(name: String, tp: Vector2, wait_s: float) -> void:
 	var w = main.world
 	var from: Vector2 = w.pred_pos
-	w._tap(tp)
+	w.minimap_goto(tp)  # tự tìm đường giờ chỉ qua bản đồ nhỏ
 	await _wait(0.35)
 	_title("NAVPROBE " + name + "_a")
 	_shot(name + "_a")

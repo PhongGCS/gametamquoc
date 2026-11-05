@@ -7,6 +7,12 @@ config/name="Anh Hùng Tam Quốc"
 run/main_scene="res://scenes/main.tscn"
 run/max_fps=60
 config/features=PackedStringArray("4.3", "GL Compatibility")
+config/icon="res://assets/ui/ui_avatar_chien.png"
+boot_splash/bg_color=Color(0.08, 0.06, 0.05, 1)
+boot_splash/show_image=true
+boot_splash/image="res://assets/ui/ui_logo.png"
+boot_splash/fullsize=false
+boot_splash/use_filter=true
 
 [autoload]
 

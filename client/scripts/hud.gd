@@ -70,7 +70,7 @@ func setup() -> void:
 	target_frame = TargetFrame.new()
 	root.add_child(target_frame)
 	minimap = Minimap.new()
-	minimap.gui_input.connect(_tap_to.bind("worldmap"))
+	minimap.gui_input.connect(_minimap_input)  # chạm bản đồ nhỏ = tự đi tới; nút "Bản đồ" mở bản đồ thế giới
 	root.add_child(minimap)
 	map_btn = UI.btn("Bản đồ", open_panel.bind("worldmap"), 84, 36)
 	map_btn.add_theme_font_size_override("font_size", 15)
@@ -246,6 +246,23 @@ func _small_btn(t: String, accent: Color, cb: Callable) -> Control:
 	b.pressed_down.connect(cb)
 	root.add_child(b)
 	return b
+
+
+func _minimap_input(event: InputEvent) -> void:
+	var pos = null
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		pos = event.position
+	elif event is InputEventScreenTouch and event.pressed:
+		pos = event.position
+	if pos == null or G.world == null:
+		return
+	var w := float(G.map.get("w", 4800))
+	var h := float(G.map.get("h", 3600))
+	var sc: float = min(minimap.size.x / w, minimap.size.y / h)
+	if sc <= 0.0 or pos.x > w * sc or pos.y > h * sc:
+		return
+	G.world.minimap_goto(pos / sc)
+	minimap.accept_event()
 
 
 func _tap_to(event: InputEvent, what: String) -> void:
@@ -799,7 +816,7 @@ class TargetFrame extends Control:
 
 class Minimap extends Control:
 	## Bản đồ hiện tại thu nhỏ: vùng, suối, đường, thành, cổng, NPC, quái/người chơi trong tầm nhìn, vị trí mình;
-	## dải tên bản đồ + kênh ở trên. Chạm để mở bản đồ thế giới.
+	## dải tên bản đồ + kênh ở trên. Chạm để tự đi tới điểm đó (cờ đích vẽ trên bản đồ nhỏ).
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 
@@ -867,6 +884,11 @@ class Minimap extends Control:
 				if id == G.my_id or not ev.visible:
 					continue
 				draw_circle(ev.position * sc, 1.5, Pal.UI_HP if ev.kind == "m" else Pal.UI_INFO)
+			var gp = G.world.goal_point()
+			if gp != null:  # cờ đích khi đang tự đi (chạm bản đồ nhỏ)
+				var g: Vector2 = gp * sc
+				draw_line(g, g + Vector2(0, -9), Pal.UI_TITLE, 1.5)
+				draw_colored_polygon(PackedVector2Array([g + Vector2(0, -9), g + Vector2(6, -7), g + Vector2(0, -5)]), Pal.UI_HP)
 			var me_p: Vector2 = G.world.my_pos() * sc
 			# khung tầm nhìn
 			var view: Vector2 = G.world.get_viewport_rect().size * sc

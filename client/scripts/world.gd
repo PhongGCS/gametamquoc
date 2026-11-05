@@ -894,14 +894,19 @@ func _panel_open() -> bool:
 	return G.hud != null and G.hud.current_panel != null and is_instance_valid(G.hud.current_panel)
 
 
+## Chạm trên màn chơi: CHỈ chọn / tương tác, không tự tìm đường (người chơi tự đi bằng joystick / phím).
+## Tự tìm đường tới một điểm: chạm lên bản đồ nhỏ (minimap_goto). AUTO và nút "Đi tới" của nhiệm vụ vẫn tự đi.
 func _tap(wp: Vector2) -> void:
-	# NPC
+	# NPC: đủ gần thì nói chuyện
 	for nid in npc_views:
 		var ev = npc_views[nid]
 		if Rect2(ev.position - Vector2(30, 100), Vector2(60, 110)).has_point(wp):
-			go_to_npc(nid)
+			if pred_pos.distance_to(ev.position) <= NPC_RANGE:
+				Net.send("npc", {"npc": nid})
+			elif G.hud:
+				G.hud.show_toast("Lại gần %s để nói chuyện (hoặc chạm bản đồ nhỏ để tự đi)" % str(G.npc_def(nid).get("name", "NPC")), "info")
 			return
-	# Quái / người chơi
+	# Quái / người chơi: chỉ chọn mục tiêu
 	var best = null
 	var bd := 60.0
 	for id in entities:
@@ -914,23 +919,33 @@ func _tap(wp: Vector2) -> void:
 			best = id
 	if best != null:
 		set_target(best)
-		# chạm quái = tìm đường tới và đánh thường (cast() tự đi tới khi ngoài tầm)
-		if (entities[best].kind == "m" or pk_can_attack(best)) and not G.me.get("dead", false):
-			var b: String = G.basic_skill()
-			if b != "":
-				cast(b)
 		return
-	# Node khai thác
+	# Node khai thác: đủ gần thì khai thác
 	for nid2 in node_views:
 		var nv = node_views[nid2]
 		if nv.active and Rect2(nv.position - Vector2(40, 70), Vector2(80, 80)).has_point(wp):
 			if pred_pos.distance_to(nv.position) <= GATHER_RANGE:
 				Net.send("gather", {"node": int(nid2)})
-			else:
-				_set_goal({"kind": "node", "id": int(nid2)})
+			elif G.hud:
+				G.hud.show_toast("Lại gần để khai thác", "info")
 			return
-	# Đất trống: đi tới điểm đó (A* + làm mượt; đích bị chặn → ô đi được gần nhất + dấu X đỏ)
+	# Đất trống: không làm gì
+
+
+## Chạm bản đồ nhỏ → tự đi tới điểm đó (A* + làm mượt; đích bị chặn → ô đi được gần nhất + dấu X đỏ).
+func minimap_goto(wp: Vector2) -> void:
+	if G.me.get("dead", false):
+		return
+	wp.x = clamp(wp.x, PLAYER_R, map_size.x - PLAYER_R)
+	wp.y = clamp(wp.y, PLAYER_R, map_size.y - PLAYER_R)
 	_set_goal({"kind": "point", "pos": wp})
+
+
+## Điểm đang tự đi tới (để bản đồ nhỏ vẽ cờ); null khi không đi.
+func goal_point():
+	if str(goal.get("kind", "")) == "point":
+		return goal.pos
+	return null
 
 
 func _set_goal(g: Dictionary) -> void:
