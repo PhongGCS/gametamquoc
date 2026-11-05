@@ -2,7 +2,9 @@
 
 mod combat;
 mod data;
+mod grid;
 mod items;
+mod layout;
 mod mapgen;
 mod net;
 mod player;
@@ -25,6 +27,14 @@ pub enum Ev {
 
 #[tokio::main]
 async fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if let Some(i) = args.iter().position(|a| a == "--dump-layout") {
+        let out = args.get(i + 1).cloned().unwrap_or_else(|| "map_layout.svg".into());
+        let d = data::Data::new();
+        std::fs::write(&out, layout::svg(&d)).expect("ghi file");
+        println!("đã ghi {out} ({} đường, {} node, {} trại quái)", d.map.roads.len(), d.map.nodes.len(), d.spawns.len());
+        return;
+    }
     let port: u16 = std::env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(7777);
     let data_dir = std::env::var("DATA_DIR").unwrap_or_else(|_| "data".into());
 
@@ -42,10 +52,12 @@ async fn main() {
     loop {
         tokio::select! {
             _ = iv.tick() => {
+                let t0 = std::time::Instant::now();
                 while let Ok(ev) = ev_rx.try_recv() {
                     world.handle_event(ev);
                 }
                 world.tick();
+                world.perf_record(t0.elapsed().as_micros() as u64);
             }
             _ = tokio::signal::ctrl_c() => {
                 world.save_all();

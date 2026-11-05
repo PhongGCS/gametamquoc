@@ -9,6 +9,7 @@ var kind := "p"  # p | m | n
 var info: Dictionary = {}
 var is_me := false
 var selected := false
+var show_name := true  # world ẩn tên khi quá đông người
 var marker := ""  # NPC: "!" | "?" | "…"
 var gather_progress := -1.0
 
@@ -152,8 +153,9 @@ func _draw_player(dead: bool) -> float:
 	var riding: bool = mount is String and mount != "" and not dead
 	var moving := anim == "walk"
 	var lift := 0.0
+	var saddle := Vector2.ZERO
 	if riding:
-		_draw_horse(str(mount), moving)
+		saddle = _draw_horse(str(mount), moving)
 		lift = -44.0
 	var gender := str(info.get("s", "nam"))
 	if gender != "nu":
@@ -161,13 +163,17 @@ func _draw_player(dead: bool) -> float:
 	var code := "hero_%s_%s" % [cls, gender]
 	if _has_sprite(code):
 		var sanim := anim
+		var off := Vector2.ZERO
 		if riding:
 			sanim = "ride_walk" if moving else "ride_idle"
-		draw_set_transform(Vector2(0, lift), 0, Vector2.ONE)
+			# hông người cưỡi (64,106 trong ô 128) đặt đúng điểm yên ngựa
+			var hip := SpriteSheets.hip_offset(code)
+			if facing < 0 and dir == "side":
+				hip.x = -hip.x
+			off = saddle - hip
 		SpriteSheets.draw_frame(self, code, dir, sanim, t, facing < 0 and dir == "side",
-			anim != "dead", 12.0 if anim in ["atk", "cast"] else 10.0, Color(1, 1, 1, _a))
-		draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-		return H_HUMAN - lift
+			anim != "dead", 12.0 if anim in ["atk", "cast"] else 10.0, Color(1, 1, 1, _a), off)
+		return H_HUMAN - off.y
 	_humanoid(_class_style(cls, gender), Vector2(0, lift), 1.0, riding)
 	return H_HUMAN - lift
 
@@ -485,11 +491,16 @@ func _horse_colors(mount: String) -> Array:
 	return [Pal.HORSE_NAU, Pal.HAIR_BLACK]
 
 
-func _draw_horse(mount: String, moving: bool) -> void:
+## Vẽ ngựa, trả về điểm yên (so với gốc chân) để đặt hông người cưỡi.
+func _draw_horse(mount: String, moving: bool) -> Vector2:
 	var code := "mount_" + mount
 	if _has_sprite(code):
-		SpriteSheets.draw_frame(self, code, dir, "walk" if moving else "idle", t, facing < 0 and dir == "side")
-		return
+		var flip := facing < 0 and dir == "side"
+		SpriteSheets.draw_frame(self, code, dir, "walk" if moving else "idle", t, flip)
+		var sd := SpriteSheets.saddle_offset(code)
+		if flip:
+			sd.x = -sd.x
+		return sd
 	var cols := _horse_colors(mount)
 	var body: Color = cols[0]
 	var mane: Color = cols[1]
@@ -518,6 +529,7 @@ func _draw_horse(mount: String, moving: bool) -> void:
 			var fp := Vector2(36 - i * 6, -96 + fmod(life * 60 + i * 9, 22))
 			draw_circle(fp, 4.0 - i * 0.6, Color(Pal.FLAME_A.lerp(Pal.FLAME_B, i / 4.0), 0.8 * _a))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+	return Vector2(0, -72 + bob)  # mặt yên procedural
 
 
 # ------------------------------------------------------------------ thú
@@ -586,11 +598,14 @@ func _draw_overhead(height: float, dead: bool) -> void:
 		col = Pal.FX_FIRE[1] if boss else Pal.UI_TEXT
 	var label := name if lv <= 0 else "%s  Lv%d" % [name, lv]
 	var y := top
+	if not show_name and kind == "p" and not is_me:
+		label = ""
 	var g = info.get("g", null)
-	if kind == "p" and g is String and g != "":
+	if kind == "p" and g is String and g != "" and label != "":
 		_text(Vector2(0, y), "«%s»" % g, 13, Pal.UI_INFO)
 		y -= 16
-	_text(Vector2(0, y - 4), label, 16 if boss else 15, col)
+	if label != "":
+		_text(Vector2(0, y - 4), label, 16 if boss else 15, col)
 	var mhp := float(info.get("mhp", 0))
 	if mhp > 0 and (kind == "m" or float(info.get("hp", mhp)) < mhp or is_me):
 		var w := 90.0 if boss else 56.0

@@ -14,6 +14,9 @@ struct Bot {
     id: u64,
     me: Value,
     defs: Value,
+    map: Value,
+    statics: std::collections::HashMap<u64, Value>,
+    dynamic: std::collections::HashMap<u64, Value>,
     pos: (f64, f64),
     ents: Vec<Value>,
     toasts: Vec<String>,
@@ -24,7 +27,7 @@ struct Bot {
 impl Bot {
     async fn connect(url: &str) -> Bot {
         let (ws, _) = connect_async(url).await.expect("connect");
-        Bot { ws, id: 0, me: Value::Null, defs: Value::Null, pos: (0.0, 0.0), ents: vec![], toasts: vec![], msgs: vec![], snaps: 0 }
+        Bot { ws, id: 0, me: Value::Null, defs: Value::Null, map: Value::Null, statics: Default::default(), dynamic: Default::default(), pos: (0.0, 0.0), ents: vec![], toasts: vec![], msgs: vec![], snaps: 0 }
     }
 
     async fn send(&mut self, v: Value) {
@@ -36,16 +39,43 @@ impl Bot {
             "welcome" => {
                 self.id = v["id"].as_u64().unwrap();
                 self.defs = v["defs"].clone();
+                self.map = v["map"].clone();
             }
-            "me" => self.me = v.clone(),
-            "snap" => {
-                self.snaps += 1;
-                self.ents = v["e"].as_array().cloned().unwrap_or_default();
-                for e in &self.ents {
-                    if e["id"].as_u64() == Some(self.id) && e["k"] == "p" {
-                        self.pos = (e["x"].as_f64().unwrap(), e["y"].as_f64().unwrap());
+            "me" => {
+                if v["partial"] == true && self.me.is_object() {
+                    for (k, val) in v.as_object().unwrap() {
+                        self.me[k] = val.clone();
+                    }
+                } else {
+                    self.me = v.clone();
+                }
+            }
+            "ent" => {
+                for e in v["e"].as_array().cloned().unwrap_or_default() {
+                    if let Some(id) = e["id"].as_u64() {
+                        self.statics.insert(id, e);
                     }
                 }
+            }
+            "snap" => {
+                self.snaps += 1;
+                for g in v["gone"].as_array().cloned().unwrap_or_default() {
+                    if let Some(id) = g.as_u64() {
+                        self.dynamic.remove(&id);
+                    }
+                }
+                for a in v["e"].as_array().cloned().unwrap_or_default() {
+                    let Some(id) = a[0].as_u64() else { continue };
+                    let mut e = self.statics.get(&id).cloned().unwrap_or_else(|| json!({"id": id}));
+                    for (i, k) in ["id", "x", "y", "hp", "mhp", "a", "f", "d"].iter().enumerate() {
+                        e[*k] = a[i].clone();
+                    }
+                    if id == self.id {
+                        self.pos = (e["x"].as_f64().unwrap(), e["y"].as_f64().unwrap());
+                    }
+                    self.dynamic.insert(id, e);
+                }
+                self.ents = self.dynamic.values().cloned().collect();
             }
             "toast" | "err" => {
                 let m = v["msg"].as_str().unwrap_or("").to_string();
@@ -123,6 +153,11 @@ impl Bot {
     }
 }
 
+fn npc_pos(b: &Bot, id: &str) -> (f64, f64) {
+    let n = b.defs["npcs"].as_array().unwrap().iter().find(|n| n["id"] == id).unwrap().clone();
+    (n["x"].as_f64().unwrap(), n["y"].as_f64().unwrap())
+}
+
 struct T {
     fails: u32,
 }
@@ -171,9 +206,13 @@ async fn main() {
     t.check(ok && a.me["riding"] == false, "ride without mount rejected");
 
     // quest q1
+    let (lx, ly) = npc_pos(&a, "luu_bi");
+    a.walk_to(lx, ly + 50.0, 20.0, 5000).await;
     a.send(json!({"t": "quest_accept", "quest": "q1"})).await;
     let ok = a.wait_for(1000, |b| b.me["quests"]["active"].as_array().map(|q| q.iter().any(|q| q["id"] == "q1")).unwrap_or(false)).await;
     t.check(ok, "quest_accept q1");
+    let (tx_, ty_) = npc_pos(&a, "truong_phi");
+    a.walk_to(tx_, ty_ + 50.0, 20.0, 5000).await;
     a.send(json!({"t": "npc", "npc": "truong_phi"})).await;
     let ok = a
         .wait_for(1000, |b| {
@@ -196,10 +235,18 @@ async fn main() {
     // ---------------------------------------------------------- market with bot B
     let mut b = Bot::connect(&url).await;
     t.check(b.login(&format!("botB{suffix}"), "cung", "nam").await, "bot B login");
+    let (mx_, my_) = npc_pos(&a, "thuong_nhan");
+    a.walk_to(mx_, my_ + 50.0, 20.0, 6000).await;
+    b.walk_to(mx_, my_ + 60.0, 20.0, 6000).await;
     let slot = a.bag_slot("binh_hp").unwrap();
     a.send(json!({"t": "market_list", "slot": slot, "qty": 3, "price": 50})).await;
-    let ok = a.wait_for(1000, |b| b.msgs.iter().any(|m| m["t"] == "market" && m["mine"].as_array().map(|x| x.len() == 1).unwrap_or(false))).await;
-    t.check(ok && a.bag_count("binh_hp") == 7, "market_list 3 binh_hp @50");
+    let ok = a
+        .wait_for(1500, |b| {
+            b.bag_count("binh_hp") == 7
+                && b.msgs.iter().any(|m| m["t"] == "market" && m["mine"].as_array().map(|x| x.len() == 1).unwrap_or(false))
+        })
+        .await;
+    t.check(ok, "market_list 3 binh_hp @50");
     b.send(json!({"t": "market_query", "q": "bình máu"})).await;
     let ok = b.wait_for(1000, |x| x.got("market")).await;
     let lid = b
@@ -235,15 +282,23 @@ async fn main() {
     t.check(ok, "guild_create rejected (too far / low level)");
     drop(b);
 
+    t.check(a.statics.get(&a.id).map(|e| e["k"] == "p").unwrap_or(false), "ent message for self");
+    t.check(a.map["w"] == 9600.0 && a.map["roads"].as_array().map(|r| r.len() > 10).unwrap_or(false), "map 9600 + roads");
+    a.send(json!({"t": "channel_list"})).await;
+    let ok = a.wait_for(1000, |b| b.msgs.iter().any(|m| m["t"] == "channels" && m["list"].is_array())).await;
+    t.check(ok, "channels list");
+
     // ---------------------------------------------------------- shop
-    t.check(a.walk_to(1830.0, 1170.0, 20.0, 6000).await, "walk to tạp hóa");
+    let (sx, sy) = npc_pos(&a, "tap_hoa");
+    a.walk_to(sx, 3600.0, 20.0, 8000).await;
+    t.check(a.walk_to(sx, sy + 60.0, 20.0, 6000).await, "walk to tạp hóa");
     a.send(json!({"t": "shop_buy", "shop": "tap_hoa", "item": "binh_mp", "qty": 2})).await;
     let ok = a.wait_for(1000, |x| x.bag_count("binh_mp") == 2 && x.me["gold"] == 208).await;
     t.check(ok, "shop_buy 2 binh_mp (-40 gold)");
 
     // ---------------------------------------------------------- combat
-    a.walk_to(1880.0, 1280.0, 15.0, 4000).await;
-    t.check(a.walk_to(2150.0, 1280.0, 20.0, 6000).await, "walk out of east gate");
+    a.walk_to(sx, 3600.0, 20.0, 6000).await;
+    t.check(a.walk_to(6120.0, 3600.0, 20.0, 8000).await, "walk out of east gate");
     let start_exp = a.me["exp"].as_u64().unwrap_or(0);
     let start_lv = a.me["lv"].as_u64().unwrap_or(1);
     let mut cast_c1 = false;
@@ -260,7 +315,7 @@ async fn main() {
             })
             .cloned();
         let Some(m) = target else {
-            a.walk_to(2300.0, 1300.0, 30.0, 2000).await;
+            a.walk_to(6150.0, 3250.0, 30.0, 3000).await;
             continue;
         };
         let (mx, my) = (m["x"].as_f64().unwrap(), m["y"].as_f64().unwrap());
@@ -282,9 +337,23 @@ async fn main() {
     t.check(killed, "killed a Thỏ Rừng → exp gained");
     t.check(a.got("loot"), "loot message");
 
-    // ---------------------------------------------------------- gathering (thao_duoc node id 17 at 2250,1100)
-    let node = a.defs.as_object().and_then(|_| Some(17u64)).unwrap();
-    a.walk_to(2250.0, 1135.0, 15.0, 8000).await;
+    // ---------------------------------------------------------- gathering: nearest thao_duoc node
+    let (node, nx, ny) = {
+        let n = a.map["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|n| n["kind"] == "thao_duoc")
+            .min_by(|x, y| {
+                let d = |n: &Value| (n["x"].as_f64().unwrap() - a.pos.0).powi(2) + (n["y"].as_f64().unwrap() - a.pos.1).powi(2);
+                d(x).partial_cmp(&d(y)).unwrap()
+            })
+            .unwrap()
+            .clone();
+        (n["id"].as_u64().unwrap(), n["x"].as_f64().unwrap(), n["y"].as_f64().unwrap())
+    };
+    println!("    thao_duoc node {node} at ({nx},{ny})");
+    a.walk_to(nx, ny + 35.0, 15.0, 15000).await;
     let before = a.bag_count("thao_duoc");
     a.send(json!({"t": "gather", "node": node})).await;
     let started = a.wait_for(800, |x| !x.me["gathering"].is_null()).await;
@@ -296,7 +365,7 @@ async fn main() {
             println!("    gather interrupted (hp {}), retry {attempt}", a.me["hp"]);
             a.send(json!({"t": "cast", "skill": "c_basic"})).await;
             a.pump(800).await;
-            a.walk_to(2250.0, 1135.0, 15.0, 3000).await;
+            a.walk_to(nx, ny + 35.0, 15.0, 3000).await;
             a.send(json!({"t": "gather", "node": node})).await;
         }
         if a.wait_for(2600, |x| x.bag_count("thao_duoc") > before).await {

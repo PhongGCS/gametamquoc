@@ -55,6 +55,8 @@ pub struct PlayerSave {
     pub sp: u32,
     pub quests_active: Vec<QuestProg>,
     pub quests_done: Vec<String>,
+    /// Map layout version the saved x/y belong to (old saves = 0 → moved to spawn).
+    pub map_ver: u32,
 }
 
 impl PlayerSave {

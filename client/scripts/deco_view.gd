@@ -7,6 +7,7 @@ var kind := "tree"
 var zone := "grass"  # ground của khu chứa vật (đổi màu cây/vách)
 var wall_size := Vector2.ZERO  # chỉ dùng cho kind "wall"
 var in_town := false
+var wall_kind := "cliff"  # town_wall | house | cliff | fence | rock (map.wall_kinds)
 var tex: Texture2D = null
 var seed_v := 0.0
 var _t := 0.0
@@ -22,13 +23,17 @@ func setup(k: String, pos: Vector2, z: String) -> void:
 
 
 ## Tường chặn từ server: rect thế giới. Gốc đặt ở giữa cạnh dưới.
-func setup_wall(rc: Rect2, town: bool, z: String) -> void:
+func setup_wall(rc: Rect2, town: bool, z: String, wk := "") -> void:
 	kind = "wall"
 	wall_size = rc.size
 	in_town = town
 	zone = z
+	wall_kind = wk if wk != "" else ("house" if town else "cliff")
+	seed_v = fmod(rc.position.x * 0.37 + rc.position.y * 0.11, 10.0)
 	position = Vector2(rc.get_center().x, rc.end.y)
-	tex = SpriteSheets.tex("prop_house" if town else "prop_cliff")
+	tex = SpriteSheets.tex("prop_" + wall_kind)
+	if tex == null and wall_kind == "rock":
+		tex = SpriteSheets.tex("prop_cliff")
 	set_process(false)
 
 
@@ -142,9 +147,16 @@ func _house(sz: Vector2) -> void:
 func _wall() -> void:
 	var w := wall_size.x
 	var h := wall_size.y
-	if in_town:
-		_house(Vector2(w, max(h, 50.0)))
-		return
+	match wall_kind:
+		"house":
+			_house(Vector2(w, max(h, 50.0)))
+			return
+		"town_wall":
+			_town_wall(w, h)
+			return
+		"fence":
+			_fence(w, h)
+			return
 	var c := Pal.MINE if zone in ["mine", "camp"] else Pal.HILL
 	# vách đá: khối chính + đỉnh lởm chởm (mặt trên nhìn thấy)
 	Cel.rect(self, Rect2(-w / 2, -h, w, h), c)
@@ -154,3 +166,33 @@ func _wall() -> void:
 		top.append(Vector2(-w / 2 + w * i / n, -h - 18 - 14 * abs(sin(i * 1.7 + seed_v))))
 	top.append(Vector2(w / 2, -h))
 	Cel.poly(self, top, c.lightened(0.1))
+
+
+## Tường thành: thân tường đất + mái ngói chạy dọc đỉnh (nhìn 3/4 thấy mặt trên).
+func _town_wall(w: float, h: float) -> void:
+	var tall := 70.0
+	Cel.rect(self, Rect2(-w / 2, -h - tall, w, h + tall), Pal.EARTH_WALL)
+	Cel.rect(self, Rect2(-w / 2 - 4, -h - tall - 14, w + 8, 18), Pal.ROOF)
+	if w >= h:
+		var n := int(w / 48)
+		for i in n:
+			var x := -w / 2 + 12 + i * 48
+			draw_rect(Rect2(x, -h - tall - 28, 22, 14), Pal.ROOF)
+			draw_rect(Rect2(x, -h - tall - 28, 22, 14), Pal.OUTLINE, false, 2)
+	else:
+		var y := -h - tall
+		while y < -20:
+			draw_line(Vector2(-w / 2, y), Vector2(w / 2, y), Pal.shade(Pal.EARTH_WALL), 2)
+			y += 40
+
+
+## Hàng rào gỗ nhọn dọc theo rect.
+func _fence(w: float, h: float) -> void:
+	var horiz := w >= h
+	var n := int(max(w, h) / 22)
+	for i in n + 1:
+		var k: float = float(i) / maxi(1, n)
+		var p := Vector2(-w / 2 + w * k, 0.0) if horiz else Vector2(0.0, -h + h * k)
+		Cel.poly(self, PackedVector2Array([p + Vector2(-8, 0), p + Vector2(-8, -46), p + Vector2(0, -58), p + Vector2(8, -46), p + Vector2(8, 0)]), Pal.WOOD_WALL)
+	if horiz:
+		draw_line(Vector2(-w / 2, -30), Vector2(w / 2, -30), Pal.shade(Pal.WOOD_WALL), 5)

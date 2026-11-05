@@ -1,0 +1,2 @@
+Seamless tileable top-down ground texture for a 2D game, Three Kingdoms ancient China, flat even lighting, low contrast, no objects, no shadows, hand-painted cel style with flat color patches and very few thin outlines, not pixel art, not realistic, fills the whole square edge to edge, no border, no vignette. Use the reference image only for the painting style and color warmth.
+Shallow clear stream water seen from above: blue (#4FA3C7) with soft light ripple lines (#8FD0E6), evenly distributed gentle ripples, no rocks, no banks.

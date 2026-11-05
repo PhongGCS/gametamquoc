@@ -9,6 +9,7 @@ const NpcPanel := preload("res://scripts/ui/npc_panel.gd")
 const SkillPanel := preload("res://scripts/ui/skill_panel.gd")
 const QuestPanel := preload("res://scripts/ui/quest_panel.gd")
 const ChatPanel := preload("res://scripts/ui/chat_panel.gd")
+const ChannelPanel := preload("res://scripts/ui/channel_panel.gd")
 const TabPanel := preload("res://scripts/ui/tab_panel.gd")
 const MarketTab := preload("res://scripts/ui/market_tab.gd")
 const GuildTab := preload("res://scripts/ui/guild_tab.gd")
@@ -32,6 +33,7 @@ var respawn_box: PanelContainer
 var panel_layer: Control
 var current_panel: Control = null
 var ping_label: Label
+var ch_btn: Button
 
 var _atk_held := false
 var _atk_t := 0.0
@@ -62,6 +64,10 @@ func setup() -> void:
 	menu = GridContainer.new()
 	menu.columns = 3
 	root.add_child(menu)
+	ch_btn = UI.btn("Kênh 1", open_panel.bind("channels"), 110, 36)
+	ch_btn.add_theme_font_size_override("font_size", 15)
+	root.add_child(ch_btn)
+	G.channels_changed.connect(_update_channel_label)
 	for m in [["Túi đồ", "inventory"], ["Kỹ năng", "skills"], ["N.vụ", "quests"], ["Bang", "guild"], ["Chợ", "market"], ["Chat", "chat"]]:
 		var b := UI.btn(m[0], open_panel.bind(m[1]), 70, 50)
 		b.add_theme_font_size_override("font_size", 16)
@@ -194,8 +200,10 @@ func _layout() -> void:
 	target_frame.position = Vector2((vs.x - 320) / 2, 10)
 	minimap.size = Vector2(200, 150)
 	minimap.position = Vector2(vs.x - 210, 10)
-	menu.position = Vector2(vs.x - 238, 168)
-	ping_label.position = Vector2(vs.x - 210, 140)
+	ch_btn.position = Vector2(vs.x - 210, 166)
+	ch_btn.size = Vector2(110, 36)
+	menu.position = Vector2(vs.x - 238, 208)
+	ping_label.position = Vector2(vs.x - 94, 174)
 	ping_label.size = Vector2(200, 20)
 	toasts.position = Vector2(vs.x / 2 - 260, 84)
 	toasts.size = Vector2(520, 10)
@@ -241,6 +249,7 @@ func _process(delta: float) -> void:
 		var slv := G.skill_lv(sid)
 		var words := str(sd.get("name", sid)).split(" ", false)
 		b.text = " ".join(words.slice(0, 2))
+		b.icon = SpriteSheets.skill_icon(sid)
 		b.accent = _skill_accent(sd)
 		b.locked = slv <= 0 or lv < int(sd.get("unlock", 1))
 		b.sub = ("Cấp %d" % int(sd.get("unlock", 1))) if b.locked else ("Lv%d" % slv)
@@ -282,6 +291,8 @@ func _skill_accent(sd: Dictionary) -> Color:
 
 
 func _on_me() -> void:
+	_update_channel_label()
+	atk_btn.icon = SpriteSheets.skill_icon(G.basic_skill())
 	var has_mount: bool = G.equip().get("mount", null) is Dictionary
 	ride_btn.visible = has_mount
 	ride_btn.text = "Xuống" if G.me.get("riding", false) else "Cưỡi"
@@ -390,6 +401,11 @@ func show_toast(msg: String, kind := "info") -> void:
 	tw.tween_callback(p.queue_free)
 
 
+func _update_channel_label() -> void:
+	if ch_btn:
+		ch_btn.text = "Kênh %d" % int(G.channels.get("cur", G.me.get("ch", 1)))
+
+
 func open_panel(what: String, arg = null) -> void:
 	if current_panel and is_instance_valid(current_panel):
 		current_panel.queue_free()
@@ -404,6 +420,8 @@ func open_panel(what: String, arg = null) -> void:
 			p = QuestPanel.new()
 		"chat":
 			p = ChatPanel.new()
+		"channels":
+			p = ChannelPanel.new()
 		"npc":
 			p = NpcPanel.new()
 			p.npc_id = str(arg)
@@ -518,40 +536,57 @@ class TargetFrame extends Control:
 
 
 class Minimap extends Control:
+	## Toàn bản đồ thu nhỏ: vùng, suối, đường, thành, NPC, quái/người chơi trong tầm nhìn, vị trí mình.
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	func _poly(v, sc: float, w: float, col: Color) -> void:
+		if not (v is Array):
+			return
+		for r in v:
+			if not (r is Dictionary):
+				continue
+			var pts := PackedVector2Array()
+			for p in r.get("pts", []):
+				if p is Array and p.size() >= 2:
+					pts.append(Vector2(float(p[0]), float(p[1])) * sc)
+			if pts.size() >= 2:
+				draw_polyline(pts, col, max(w, float(r.get("w", 128)) * sc), true)
+
 	func _draw() -> void:
 		var m := G.map
-		var w := float(m.get("w", 3200))
-		var h := float(m.get("h", 2400))
+		var w := float(m.get("w", 9600))
+		var h := float(m.get("h", 7200))
 		var sc: float = min(size.x / w, size.y / h)
 		var r := Rect2(Vector2.ZERO, Vector2(w, h) * sc)
 		draw_rect(r.grow(3), Pal.UI_WOOD)
 		draw_rect(r, Pal.GRASS[1])
+		var MR = preload("res://scripts/map_renderer.gd")
 		var zs = m.get("zones", [])
 		if zs is Array:
 			for z in zs:
 				if z is Dictionary and z.get("rect") is Array and z.rect.size() >= 4:
 					var zr := Rect2(float(z.rect[0]), float(z.rect[1]), float(z.rect[2]), float(z.rect[3]))
-					draw_rect(Rect2(zr.position * sc, zr.size * sc), Pal.shade(preload("res://scripts/map_renderer.gd").ground_color(str(z.get("ground", "grass")))))
+					draw_rect(Rect2(zr.position * sc, zr.size * sc), Pal.shade(MR.ground_color(str(z.get("ground", "grass")))))
+		_poly(m.get("water", []), sc, 2.0, Pal.WATER)
+		_poly(m.get("roads", []), sc, 1.5, Pal.DIRT)
 		var safe = m.get("safe", null)
 		if safe is Array and safe.size() >= 4:
-			draw_rect(Rect2(Vector2(float(safe[0]), float(safe[1])) * sc, Vector2(float(safe[2]), float(safe[3])) * sc), Pal.PAVING)
-		var wl = m.get("walls", [])
-		if wl is Array:
-			for wr in wl:
-				if wr is Array and wr.size() >= 4:
-					draw_rect(Rect2(Vector2(float(wr[0]), float(wr[1])) * sc, Vector2(float(wr[2]), float(wr[3])) * sc), Pal.OUTLINE)
+			var sr := Rect2(Vector2(float(safe[0]), float(safe[1])) * sc, Vector2(float(safe[2]), float(safe[3])) * sc)
+			draw_rect(sr, Pal.PAVING)
+			draw_rect(sr, Pal.EARTH_WALL.darkened(0.4), false, 1.5)
 		for n in G.npcs():
-			draw_circle(Vector2(float(n.get("x", 0)), float(n.get("y", 0))) * sc, 2.5, Pal.UI_TITLE)
+			draw_circle(Vector2(float(n.get("x", 0)), float(n.get("y", 0))) * sc, 1.5, Pal.UI_TITLE)
 		if G.world:
 			for id in G.world.entities:
 				var ev = G.world.entities[id]
-				if id == G.my_id:
+				if id == G.my_id or not ev.visible:
 					continue
-				draw_circle(ev.position * sc, 2.0, Pal.UI_HP if ev.kind == "m" else Pal.UI_INFO)
+				draw_circle(ev.position * sc, 1.5, Pal.UI_HP if ev.kind == "m" else Pal.UI_INFO)
 			var me_p: Vector2 = G.world.my_pos() * sc
+			# khung tầm nhìn
+			var view: Vector2 = G.world.get_viewport_rect().size * sc
+			draw_rect(Rect2(me_p - view / 2, view), Color(Pal.UI_PAPER, 0.6), false, 1)
 			draw_circle(me_p, 4, Pal.OUTLINE)
 			draw_circle(me_p, 3, Pal.UI_PAPER)
 		draw_rect(r, Pal.UI_GOLD, false, 2)

@@ -1,0 +1,2 @@
+Seamless tileable top-down ground texture for a 2D game, flat even lighting, very low contrast, no objects, no shadows, no paths, no lines crossing the image, no text, no signature, no watermark, hand-painted cel style with flat soft color patches, not pixel art, not realistic, uniform pattern that fills the whole square edge to edge, no border, no vignette.
+Packed light brown dirt surface (#C9A66B), uniform, with faint small scuffs and a few tiny pebbles scattered evenly. No ruts, no lines, no edges, no grass.

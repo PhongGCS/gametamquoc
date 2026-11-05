@@ -2,6 +2,19 @@ extends Node2D
 ## Hiệu ứng kỹ năng + số sát thương. VFX dùng màu theo nguyên tố trong Pal (STYLE_GUIDE §6),
 ## không viền, cộng sáng (additive). Số sát thương vẽ ở lớp `texts` (blend thường, có viền).
 
+## Ảnh VFX tuỳ chọn `fx_<tên>.png` (1 hàng, YEU_CAU_SPRITE §5): có ảnh thì dùng, không có thì vẽ procedural.
+const FX_BY_SKILL := {
+	"c_basic": "fx_slash", "c_1": "fx_hoanh_tao", "c_2": "fx_dot_kich", "c_3": "fx_thiet_bich", "c_4": "fx_ba_vuong",
+	"m_basic": "fx_phu_chu", "m_1": "fx_hoa_ke", "m_2": "fx_loi_kich", "m_3": "fx_hoi_xuan", "m_4": "fx_bat_tran",
+	"k_basic": "fx_arrow", "k_1": "fx_lien_tien", "k_2": "fx_tien_vu", "k_3": "fx_ung_nhan", "k_4": "fx_xuyen_van",
+	"mon_atk": "fx_slash", "boss_slam": "fx_boss_slam",
+}
+## Bay từ người dùng tới mục tiêu (ảnh hướng sang phải, game tự xoay).
+const FX_PROJ := ["fx_phu_chu", "fx_arrow", "fx_lien_tien", "fx_xuyen_van"]
+## Đặt ở thân người (không phải mặt đất); hiệu ứng lặp theo nhân vật.
+const FX_BODY := ["fx_thiet_bich", "fx_ung_nhan", "fx_hoi_xuan", "fx_levelup", "fx_hit", "fx_slash", "fx_dot_kich"]
+const FX_LOOP := ["fx_thiet_bich", "fx_ung_nhan"]
+
 var world = null
 var fx: Array = []
 var texts: Node2D
@@ -22,6 +35,10 @@ func _process(delta: float) -> void:
 	var keep: Array = []
 	for e in fx:
 		e.t += delta
+		if e.has("follow") and world:
+			var fp = world.entity_pos(e.follow)
+			if fp != null:
+				e.pos = fp + e.get("off", Vector2.ZERO)
 		if e.t < e.life:
 			keep.append(e)
 		elif e.has("then"):
@@ -73,7 +90,8 @@ func miss(id: int) -> void:
 func level_up(id: int) -> void:
 	var p = _pos(id)
 	if p != null:
-		fx.append({"type": "pillar", "pos": p, "t": 0.0, "life": 1.4, "el": Pal.FX_BUFF})
+		if not _sheet("fx_levelup", p, 0.0, id):
+			fx.append({"type": "pillar", "pos": p, "t": 0.0, "life": 1.4, "el": Pal.FX_BUFF})
 		fx.append({"type": "text", "pos": p + Vector2(0, -130), "t": 0.0, "life": 1.6, "s": "LÊN CẤP!", "c": Pal.UI_TITLE, "sz": 30})
 
 
@@ -88,7 +106,10 @@ func skill(d: Dictionary) -> void:
 		at = tp
 	if sp == null:
 		sp = at
-	var sd := G.skill_def(d.get("skill", ""))
+	var sid := str(d.get("skill", ""))
+	if _skill_sheet(sid, sp, at, tid, src_id):
+		return
+	var sd := G.skill_def(sid)
 	var kind := str(sd.get("kind", "melee"))
 	var cls := str(sd.get("cls", ""))
 	var radius := float(sd.get("radius", 100))
@@ -153,6 +174,8 @@ func _slash(from: Vector2, to: Vector2, el: Array) -> void:
 
 
 func _hit(p: Vector2, el: Array) -> void:
+	if _sheet("fx_hit", p, 0.0):
+		return
 	fx.append({"type": "spark", "pos": p + Vector2(0, -40), "t": 0.0, "life": 0.25, "el": el})
 
 
@@ -170,6 +193,65 @@ func _proj(from: Vector2, to: Vector2, el: Array, style: String, tid: int, count
 		fx.append(e)
 
 
+# ------------------------------------------------------------------ VFX bằng ảnh (fx_<tên>.png)
+
+## Thêm 1 hiệu ứng ảnh tại `p` (chân); trả false nếu không có ảnh.
+func _sheet(name: String, p: Vector2, ang := 0.0, follow = null, life := -1.0) -> bool:
+	var info := SpriteSheets.fx_info(name)
+	if info.is_empty():
+		return false
+	var off := Vector2(0, -48) if name in FX_BODY else Vector2.ZERO
+	var loop: bool = name in FX_LOOP
+	var e := {"type": "sheet", "info": info, "pos": p + off, "off": off, "ang": ang, "t": 0.0, "loop": loop,
+		"life": life if life > 0 else (1.2 if loop else float(info.frames) / float(info.fps))}
+	if follow != null and int(follow) >= 0:
+		e["follow"] = int(follow)
+	fx.append(e)
+	return true
+
+
+## Kỹ năng có ảnh riêng → dùng ảnh (đạn bay hoặc hiệu ứng tại chỗ). Trả false để rơi về procedural.
+func _skill_sheet(sid: String, sp: Vector2, at: Vector2, tid, src_id) -> bool:
+	var name: String = FX_BY_SKILL.get(sid, "")
+	if name == "":
+		return false
+	var info := SpriteSheets.fx_info(name)
+	if info.is_empty():
+		return false
+	var sd := G.skill_def(sid)
+	if name in FX_PROJ:
+		var dist := sp.distance_to(at)
+		var life: float = clamp(dist / 900.0, 0.08, 0.4)
+		var count := 3 if sid == "k_1" else 1
+		for i in count:
+			var e := {"type": "sheetproj", "info": info, "from": sp + Vector2(0, -50), "to": at + Vector2(0, -40),
+				"t": -0.07 * i, "life": life, "tid": int(tid) if tid != null else -1}
+			var hit := SpriteSheets.fx_info("fx_hit")
+			if not hit.is_empty():
+				e["then"] = {"type": "sheet", "info": hit, "pos": at + Vector2(0, -48), "t": 0.0, "life": float(hit.frames) / float(hit.fps), "ang": 0.0, "loop": false}
+			else:
+				var el: Array = Pal.FX_WIND if str(sd.get("cls", "")) == "cung" else Pal.FX_BUFF
+				e["then"] = {"type": "spark", "pos": at + Vector2(0, -40), "t": 0.0, "life": 0.22, "el": el}
+			fx.append(e)
+		return true
+	var kind := str(sd.get("kind", "melee"))
+	match kind:
+		"aoe_target", "single", "dash":
+			_sheet(name, at, 0.0)
+		"buff", "heal":
+			_sheet(name, sp, 0.0, src_id)
+		"melee":
+			var dirv := at - sp
+			_sheet(name, sp + dirv.limit_length(46.0), dirv.angle() if dirv.length() > 1 else 0.0)
+		_:
+			if sid == "mon_atk":
+				var dv := at - sp
+				_sheet(name, sp + dv.limit_length(46.0), dv.angle() if dv.length() > 1 else 0.0)
+			else:
+				_sheet(name, sp, 0.0)  # aoe_self, boss_slam
+	return true
+
+
 # ------------------------------------------------------------------ vẽ VFX (additive)
 
 func _draw() -> void:
@@ -183,6 +265,11 @@ func _draw() -> void:
 		var edge: Color = el[2]
 		var fade := 1.0 - k
 		match e.type:
+			"sheet":
+				SpriteSheets.draw_fx(self, e.info, e.pos, k, e.get("ang", 0.0), Color(1, 1, 1, 1.0 if not e.loop else min(1.0, fade * 3.0)), e.loop, e.t)
+			"sheetproj":
+				var pp: Vector2 = e.from.lerp(e.to, k)
+				SpriteSheets.draw_fx(self, e.info, pp, 0.0, (e.to - e.from).angle(), Color.WHITE, true, e.t)
 			"slash":
 				var r := 44.0 + 16 * k
 				var a0: float = e.ang - 1.3

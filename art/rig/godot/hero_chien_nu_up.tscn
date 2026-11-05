@@ -3129,7 +3129,7 @@ position = Vector2(-99.402, -150.16)
 z_index = 2
 texture = ExtResource("t6")
 centered = false
-position = Vector2(-20.6, -213.74)
+position = Vector2(-20.6, -220)
 
 [node name="spr_tool" type="Sprite2D" parent="Skeleton/root/body/arm_r/tool"]
 z_index = 2

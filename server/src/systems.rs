@@ -41,10 +41,10 @@ impl World {
                 p.s.hp = (p.s.hp + heal_hp).min(p.st.hp);
                 p.s.mp = (p.s.mp + heal_mp).min(p.st.mp);
                 items::take_slot(&mut p.s.bag, slot, 1);
-                let (x, y) = (p.s.x, p.s.y);
+                let (x, y, ch) = (p.s.x, p.s.y, p.ch);
                 p.dirty = true;
                 if gained > 0.0 {
-                    self.push_fx(x, y, json!({"t": "fx", "k": "dmg", "id": eid, "v": gained.round() as i64, "crit": false, "heal": true}));
+                    self.push_fx(ch, x, y, json!({"t": "fx", "k": "dmg", "id": eid, "v": gained.round() as i64, "crit": false, "heal": true}));
                 }
             }
             k if def.is_equip() => {
@@ -142,7 +142,8 @@ impl World {
         let Some(id) = vu(v, "node").map(|n| n as u32) else { return };
         let Some(nd) = data.map.nodes.iter().find(|n| n.id == id) else { return };
         let idx = (id - 1) as usize;
-        let charges = self.nodes.get(idx).map(|n| n.charges).unwrap_or(0);
+        let Some(ch) = self.players.get(&eid).map(|p| p.ch) else { return };
+        let charges = self.chans[ch].nodes.get(idx).map(|n| n.charges).unwrap_or(0);
         let Some(p) = self.players.get_mut(&eid) else { return };
         if p.dead {
             return;
@@ -168,7 +169,8 @@ impl World {
         let idx = (node - 1) as usize;
         let Some(nd) = data.map.nodes.get(idx) else { return };
         let Some(kind) = data.node_kinds.get(&nd.kind) else { return };
-        if self.nodes[idx].charges == 0 {
+        let Some(ch) = self.players.get(&eid).map(|p| p.ch) else { return };
+        if self.chans[ch].nodes[idx].charges == 0 {
             if let Some(p) = self.players.get(&eid) {
                 p.toast("Điểm khai thác đã cạn", "info");
             }
@@ -188,7 +190,7 @@ impl World {
         }
         p.dirty = true;
         p.send(&json!({"t": "loot", "items": got, "gold": 0}));
-        let n = &mut self.nodes[idx];
+        let n = &mut self.chans[ch].nodes[idx];
         n.charges -= 1;
         if n.charges == 0 {
             n.respawn_at = now + kind.respawn;

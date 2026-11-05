@@ -52,15 +52,21 @@ Server: `ws://HOST:7777/` (env `PORT`, mặc định 7777). Server-authoritative
 
 ```jsonc
 "map": {
-  "id":"trac_quan","name":"Trác Quận","w":3200,"h":2400,
-  "spawn":[1600,1300],
-  "safe":[x,y,w,h],                         // vùng an toàn (thành)
-  "zones":[ {"name":"Rừng Đông","rect":[x,y,w,h],"ground":"forest|hill|mine|camp|town|grass"} ],
-  "walls":[ [x,y,w,h], ... ],               // chướng ngại (nhà, vách, tường) — client vẽ, server chặn
-  "deco": [ {"k":"tree|rock|tent|fire|flag|house|well|lantern","x":..,"y":..} ],
-  "nodes":[ {"id":1,"kind":"quang_sat","x":..,"y":..} ]
+  "id":"trac_quan","name":"Trác Quận","w":9600,"h":7200,
+  "spawn":[4800,3650],
+  "safe":[x,y,w,h],                         // vùng an toàn (thành 2200×1600 ở giữa)
+  "zones":[ {"name":"Rừng Đông","rect":[x,y,w,h],"ground":"forest|hill|mine|camp|town|grass"} ],  // không phủ = grass
+  "walls":[ [x,y,w,h], ... ],               // chướng ngại — client vẽ, server chặn
+  "wall_kinds":[ "town_wall|house|cliff|fence|rock", ... ],   // cùng thứ tự với walls (gợi ý cách vẽ)
+  "deco": [ {"k":"tree|rock|tent|fire|flag|well|lantern","x":..,"y":..} ],
+  "nodes":[ {"id":1,"kind":"quang_sat","x":..,"y":..} ],
+  "roads":[ {"k":"street|main|branch|trail","w":256|160|96,"pts":[[x,y],...]} ],  // polyline + bề rộng thật (px)
+  "water":[ {"k":"river","w":200,"pts":[[x,y],...]} ],     // suối: server chặn đi qua, trừ trong `bridges`
+  "bridges":[ [x,y,w,h], ... ]
 }
 ```
+
+Bố cục trực quan: `docs/map_layout.svg` / `.png` — sinh bằng `tamquoc-server --dump-layout docs/map_layout.svg`.
 
 ## 3. Client → Server
 
@@ -99,18 +105,29 @@ Server: `ws://HOST:7777/` (env `PORT`, mặc định 7777). Server-authoritative
 | `guild_promote` | `name` | member ↔ officer |
 | `guild_donate` | `gold` | Góp vàng → exp bang + cống hiến |
 | `guild_query` | — | Trả `guild_info` + `guild_list` |
-| `chat` | `ch` (`world`/`guild`), `text` | ≤ 120 ký tự |
+| `chat` | `ch` (`world`/`guild`), `text` | ≤ 120 ký tự, tối đa 1 tin / 1,5s |
+| `channel_list` | — | Trả `channels` |
+| `channel_switch` | `ch` (số kênh, từ 1) | Không được khi đang chiến đấu / đã chết / kênh đầy. Giữ nguyên vị trí. |
 | `ping` | `c` | Server trả `pong` với cùng `c` |
 
 ## 4. Server → Client
 
 ### `welcome`
-`{t:"welcome", id:<my entity id>, defs:{...}, map:{...}}` rồi ngay sau đó là `me`.
+`{t:"welcome", id:<my entity id>, defs:{...}, map:{...}}` rồi ngay sau đó là `me` và `channels`.
+
+### `channels` — kênh (mỗi kênh là một bản sao của map: quái, node, fx riêng; tài khoản, bang, chợ, chat thế giới dùng chung)
+`{t:"channels", cur:<kênh hiện tại, từ 1>, list:[{id, count, cap}]}` — gửi khi login, khi đổi kênh và khi `channel_list`.
+Server vào kênh ít người nhất còn chỗ; mọi kênh đầy (env `CHANNEL_CAP`, mặc định 150) thì mở kênh mới.
+Khi đổi kênh, server gửi trước 1 `snap` có `gone` = mọi entity của kênh cũ.
 
 ### `err`
 `{t:"err", msg:"Sai mật khẩu"}` (login lỗi → client ở lại màn login).
 
-### `me` — toàn bộ trạng thái người chơi, gửi khi có thay đổi
+### `me` — trạng thái người chơi, tối đa 5 lần/giây
+Hai dạng:
+- **Đầy đủ** (khi túi đồ / trang bị / nhiệm vụ / kỹ năng / bang... đổi): như dưới.
+- **Một phần** `{t:"me", partial:true, lv, exp, exp_next, gold, hp, mhp, mp, mmp, stats, power, sp, cds, riding, buffs, dead, gathering, x, y, ch}`
+  (khi chỉ máu / nội lực / exp / hồi chiêu đổi) → client **gộp** các khoá vào `me` hiện có.
 ```jsonc
 {t:"me", name, cls, gender, lv, exp, exp_next, gold, hp, mhp, mp, mmp,
  stats:{atk,def,crit,spd,hp,mp}, power:1234,       // power = Lực chiến
@@ -124,18 +141,33 @@ Server: `ws://HOST:7777/` (env `PORT`, mặc định 7777). Server-authoritative
  quests:{ active:[ {id, prog, done:bool} ], done:[ "q1", ... ] },
  guild: null | "Tên bang",
  buffs:[ {skill, ms} ],
- dead:false, gathering: null | {node, ms, total} }
+ dead:false, gathering: null | {node, ms, total},
+ x, y,                                              // số nguyên
+ ch: 1 }                                            // kênh hiện tại
 ```
 
-### `snap` — 10Hz, các entity trong bán kính 1100px quanh người chơi
+### `ent` + `snap` — 10Hz, tối đa 80 entity gần nhất trong bán kính 1100px (luôn gồm chính mình)
+
+Thông tin **tĩnh** và **động** gửi riêng; chỉ gửi phần **đã đổi** so với lần trước gửi cho client đó.
+
+`ent` — thông tin tĩnh, gửi khi entity mới vào tầm nhìn hoặc thông tin tĩnh đổi (lên cấp, đổi bang, lên/xuống ngựa).
+Luôn đến **trước** `snap` cùng tick.
 ```jsonc
-{t:"snap", ts:<server ms>, e:[
-  {id, k:"p", x, y, hp, mhp, a:"idle|walk|atk|cast|dead|gather|hurt", f:1|-1, d:"down|up|side",
-   n:"Tên", lv, c:"chien|muu|cung", s:"nam|nu", m:null|"ngua_nau", g:null|"Tên bang"},
-  {id, k:"m", x, y, hp, mhp, a, f, d, n, lv, mt:"soi_xam"},
-], nodes:[ [node_id, 0|1] ] }   // trạng thái node trong tầm: 1 = còn khai thác được
+{t:"ent", e:[
+  {id, k:"p", n:"Tên", lv, c:"chien|muu|cung", s:"nam|nu", m:null|"ngua_nau", g:null|"Tên bang"},
+  {id, k:"m", n:"Sói Xám", lv, mt:"soi_xam"}
+]}
 ```
-Entity biến khỏi danh sách → client xoá.
+
+`snap` — thông tin động dạng mảng, chỉ entity có thay đổi:
+```jsonc
+{t:"snap", ts:<server ms>,
+ e:[ [id, x, y, hp, mhp, "a", f, "d"], ... ],   // x,y số nguyên; a: idle|walk|atk|cast|dead|gather|hurt; f: 1|-1; d: down|up|side
+ gone:[ id, ... ],                               // rời tầm nhìn / chết quá 1,5s → client xoá
+ nodes:[ [node_id, 0|1] ] }                      // 2 lần/giây (không phải snap nào cũng có); 1 = còn khai thác
+```
+Entity **không** có trong `e` = không đổi, client giữ nguyên trạng thái cũ. Không có gì đổi thì có thể không gửi `snap`
+(mỗi giây vẫn gửi ít nhất 1 cái). Id quái = `1000000 + kênh×100000 + chỉ số`.
 
 ### `fx` — sự kiện hiệu ứng (broadcast cho người gần)
 ```jsonc
@@ -166,9 +198,11 @@ Entity biến khỏi danh sách → client xoá.
 - Hồi phục ngoài combat: 2% máu/s, 3% nội lực/s.
 - Vùng an toàn: quái không vào, không bị tấn công.
 - Item rơi tự động vào túi (`loot`); túi đầy → `toast` báo mất.
-- Lưu: `data/players/<name>.json`, `data/guilds.json`, `data/market.json` — lưu mỗi 30s và khi thoát.
+- Lưu: `data/players/<name>.json`, `data/guilds.json`, `data/market.json` — lưu rải đều trong mỗi 30s và khi thoát.
+- Quy mô: lưới không gian 400px cho tầm nhìn / aggro / AoE; quái cách mọi người chơi > 1500px trong kênh thì "ngủ" (không chạy AI).
 
 ## 6. Sprite override (client)
 
 Nếu có `res://assets/sprites/<code>_<dir>.png` (hero: `hero_<cls>_<nam|nu>_<dir>.png`) (xem `docs/YEU_CAU_SPRITE.md`), client dùng sprite sheet thật
-(hàng × frame theo bảng trong tài liệu). Không có thì vẽ placeholder procedural.
+(hàng × frame theo bảng trong tài liệu). Không có thì vẽ placeholder procedural. Texture nền, decal, VFX `fx_*`, icon `skill_*`
+và manifest `sprites.json`: xem `client/assets/sprites/README.md`.

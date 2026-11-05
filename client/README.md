@@ -38,6 +38,17 @@ PROBE_URL=ws://127.0.0.1:7790 godot --headless --path client -- --login-probe   
 | `scripts/hud.gd`, `joystick.gd`, `touch_button.gd` | HUD đa điểm chạm |
 | `scripts/ui/*` | Túi đồ, NPC (nhiệm vụ, shop, rèn, cường hóa, kho, chợ, bang), kỹ năng, nhiệm vụ, chat |
 
+## Ảnh thật & manifest
+
+Danh sách tên file ảnh, bảng VFX, decal và manifest `assets/sprites/sprites.json` (ghi đè số hàng/frame, ô, fps,
+điểm yên ngựa / hông người cưỡi): xem [assets/sprites/README.md](assets/sprites/README.md).
+
+## Bản đồ lớn, kênh, hiển thị đông người
+
+- Bản đồ 9600×7200 vẽ theo ô 1200×900 (ô ngoài màn hình không tốn thời gian vẽ); đường, suối, cầu lấy từ `map.roads / water / bridges`.
+- Kênh: nút **Kênh N** dưới minimap mở bảng kênh (đổi kênh, số người) và tuỳ chọn **Ẩn người chơi khác**.
+- Chỉ vẽ 60 người chơi khác gần nhất; trên 30 người trong màn hình thì ẩn tên người khác.
+
 ## Xuất bản điện thoại
 
 1. Editor → **Editor > Manage Export Templates** → tải template 4.x đúng phiên bản.

@@ -1,0 +1,2 @@
+Seamless tileable top-down ground texture for a 2D game, Three Kingdoms ancient China, flat even lighting, low contrast, no objects, no shadows, hand-painted cel style with flat color patches and very few thin outlines, not pixel art, not realistic, fills the whole square edge to edge, no border, no vignette. Use the reference image only for the painting style and color warmth.
+Forest floor: darker green grass (#5E8F45 and #6AA04B), scattered small fallen leaves and a few small pink peach blossom petals (#F4A6B8), evenly distributed, no trees, no roots.

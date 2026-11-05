@@ -87,9 +87,16 @@ def cut_parts(src, parts, line_px):
         for f in p.get("fills", []):
             # chỉ tô bù TRONG đường bao gốc (phần bị che luôn nằm trong đó), không lòi ra ngoài thân
             fm = poly_mask((H, W), f["poly"]) & (rgba[..., 3] == 0) & opaque
-            sx, sy = f["sample"]
-            col = src[sy, sx, :3]
-            rgba[fm, :3] = col
+            if f.get("inpaint"):
+                # lan màu: mỗi điểm lấy màu điểm gần nhất của chính bộ phận (bỏ nét viền tối),
+                # để thắt lưng / giáp kéo dài liền mạch thay vì một mảng phẳng
+                lum = rgba[..., :3].astype(float).mean(-1)
+                good = own & (lum > 70)
+                _, (iy, ix) = ndimage.distance_transform_edt(~good, return_indices=True)
+                rgba[fm, :3] = rgba[iy[fm], ix[fm], :3]
+            else:
+                sx, sy = f["sample"]
+                rgba[fm, :3] = src[sy, sx, :3]
             rgba[fm, 3] = 255
             filled |= fm
         alpha = rgba[..., 3] > 127
@@ -347,6 +354,15 @@ def build_direction(code, dname, D, common):
         Image.fromarray(small, "RGBA").save(f)
         tex_paths[name] = str(f.relative_to(GODOT))
         sprites.append((name, p["bone"], pos, p["z"], p.get("visible", True)))
+
+    # Hướng ngang: ảnh gốc vẽ sẵn 1 bước sải -> kéo 2 chân lại gần nhau quanh điểm giữa hông
+    # (đứng yên 2 bàn chân nằm dưới thân, không dạng xa). Điểm xoay (hông) giữ nguyên.
+    if D["role"]["dir"] == "side":
+        k = D.get("leg_squeeze", 0.45)
+        l1, l2 = D["role"]["legs"]
+        mid = (abs4[l1][0] + abs4[l2][0]) / 2
+        sprites = [(n, b, ((p0 + (mid - abs4[b][0]) * k) if n in (l1, l2) else p0, p1), z, v)
+                   for n, b, (p0, p1), z, v in sprites]
 
     # Chân ngồi khi cưỡi: cùng hình dáng cho mọi hero, màu quần / giày theo hero (common["ride_colors"]).
     # Gắn vào bone chân sẵn có (điểm xoay = hông); chỉ hiện ở hàng ride_*.

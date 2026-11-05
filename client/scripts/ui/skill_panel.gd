@@ -29,6 +29,16 @@ func refresh() -> void:
 		var h := UI.hbox(12)
 		p.add_child(h)
 		var locked := lv < int(sd.get("unlock", 1))
+		var ic := SpriteSheets.skill_icon(id)
+		if ic != null:
+			var tr := TextureRect.new()
+			tr.texture = ic
+			tr.custom_minimum_size = Vector2(72, 72)
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			if locked:
+				tr.modulate = Color(0.45, 0.45, 0.45)
+			h.add_child(tr)
 		var head := "[b]%s[/b]" % str(sd.get("name", id))
 		if sd.get("basic", false):
 			head += "  [color=#B9A27E](đánh thường)[/color]"

@@ -376,13 +376,19 @@ impl World {
         if text.is_empty() {
             return;
         }
-        let Some(p) = self.players.get(&eid) else { return };
+        let now = self.now;
+        let Some(p) = self.players.get_mut(&eid) else { return };
+        if now < p.last_chat + crate::world::CHAT_CD_MS {
+            return p.toast("Nói chậm thôi!", "info");
+        }
+        p.last_chat = now;
+        let p = &self.players[&eid];
         let from = p.s.name.clone();
         match ch {
             "world" => {
-                let msg = json!({"t": "chat", "ch": "world", "from": from, "text": text});
+                let msg = json!({"t": "chat", "ch": "world", "from": from, "text": text}).to_string();
                 for p in self.players.values() {
-                    p.send(&msg);
+                    p.send_str(msg.clone());
                 }
             }
             "guild" => {

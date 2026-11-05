@@ -7,6 +7,8 @@ signal guild_changed
 signal chat_received(msg: Dictionary)
 signal toast(msg: String, kind: String)
 signal npc_opened(npc_id: String)
+signal channels_changed
+signal settings_changed
 
 const EQUIP_SLOTS := ["weapon", "armor", "helmet", "boots", "ring", "mount"]
 const EQUIP_NAMES := {"weapon": "Vũ khí", "armor": "Giáp", "helmet": "Mũ", "boots": "Giày", "ring": "Nhẫn", "mount": "Thú cưỡi"}
@@ -36,6 +38,12 @@ var chat_log: Array = []
 var market: Dictionary = {"listings": [], "mine": []}
 var guild_info = null
 var guild_list: Array = []
+var ents: Dictionary = {}  # id -> thông tin tĩnh từ `ent` (tên, cấp, hệ, giới tính, bang, ngựa, loại quái)
+var channels: Dictionary = {}  # {cur, list:[{id,count,cap}]}
+
+# Cài đặt người chơi (user://settings.cfg)
+const SETTINGS_PATH := "user://settings.cfg"
+var hide_others := false
 
 var world = null  # world.gd
 var hud = null  # hud.gd
@@ -50,7 +58,19 @@ func _ready() -> void:
 	font = load("res://assets/fonts/BeVietnamPro-Regular.ttf")
 	title_font = load("res://assets/fonts/BeVietnamPro-Bold.ttf")
 	theme = _make_theme()
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS_PATH) == OK:
+		hide_others = bool(cfg.get_value("view", "hide_others", false))
 	Net.message.connect(_on_message)
+
+
+func set_hide_others(v: bool) -> void:
+	hide_others = v
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
+	cfg.set_value("view", "hide_others", v)
+	cfg.save(SETTINGS_PATH)
+	settings_changed.emit()
 
 
 func reset() -> void:
@@ -63,6 +83,8 @@ func reset() -> void:
 	market = {"listings": [], "mine": []}
 	guild_info = null
 	guild_list = []
+	ents = {}
+	channels = {}
 
 
 func _on_message(t: String, d: Dictionary) -> void:
@@ -72,7 +94,11 @@ func _on_message(t: String, d: Dictionary) -> void:
 			map = d.get("map", {}) if d.get("map") is Dictionary else {}
 			my_id = int(d.get("id", -1))
 		"me":
-			me = d
+			if d.get("partial", false) and not me.is_empty():
+				for k in d:
+					me[k] = d[k]
+			else:
+				me = d
 			me_time = Time.get_ticks_msec()
 			var cds = d.get("cds", {})
 			cd_end.clear()
@@ -118,6 +144,15 @@ func _on_message(t: String, d: Dictionary) -> void:
 			chat_received.emit(d)
 		"npc_open":
 			npc_opened.emit(str(d.get("npc", "")))
+		"ent":
+			var l = d.get("e", [])
+			if l is Array:
+				for e in l:
+					if e is Dictionary:
+						ents[int(e.get("id", -1))] = e
+		"channels":
+			channels = d
+			channels_changed.emit()
 
 
 func _arr(v) -> Array:

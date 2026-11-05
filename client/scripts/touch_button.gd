@@ -13,6 +13,7 @@ var locked := false
 var dim := false
 var held := false
 var font_size := 18
+var icon: Texture2D = null  # skill_<id>.png nếu có
 var _touch := -1
 
 
@@ -57,8 +58,14 @@ func _draw() -> void:
 	var tc := Pal.UI_TEXT if not (locked or dim) else Pal.UI_LOCKED
 	var w := size.x
 	var ty := c.y + font_size * 0.35 - (6 if sub != "" else 0)
-	draw_string_outline(G.font, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, w, font_size, 4, Pal.OUTLINE)
-	draw_string(G.font, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, w, font_size, tc)
+	if icon != null:
+		var ir := r * 0.78
+		var mod := Color.WHITE if not (locked or dim) else Color(0.45, 0.45, 0.45)
+		draw_texture_rect(icon, Rect2(c - Vector2(ir, ir), Vector2(ir, ir) * 2), false, mod)
+		ty = c.y + r * 0.62
+	else:
+		draw_string_outline(G.font, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, w, font_size, 4, Pal.OUTLINE)
+		draw_string(G.font, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, w, font_size, tc)
 	if sub != "":
 		draw_string_outline(G.font, Vector2(0, ty + 18), sub, HORIZONTAL_ALIGNMENT_CENTER, w, 13, 3, Pal.OUTLINE)
 		draw_string(G.font, Vector2(0, ty + 18), sub, HORIZONTAL_ALIGNMENT_CENTER, w, 13, Pal.UI_TEXT_DIM if not locked else Pal.UI_LOCKED)

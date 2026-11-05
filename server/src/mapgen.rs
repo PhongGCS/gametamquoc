@@ -8,7 +8,9 @@ use rand::{rngs::StdRng, Rng, SeedableRng};
 pub const W: f32 = 9600.0;
 pub const H: f32 = 7200.0;
 pub const TOWN: Rect = [3700.0, 2800.0, 2200.0, 1600.0];
-pub const SPAWN: (f32, f32) = (4800.0, 3700.0);
+pub const SPAWN: (f32, f32) = (4800.0, 3650.0);
+/// Bump when the layout changes so saved positions are reset to spawn.
+pub const MAP_VER: u32 = 2;
 
 /// Road widths (px): main 256, branch 160, trail 96. "street" = paved road inside town.
 pub const W_MAIN: f32 = 256.0;
@@ -198,8 +200,8 @@ pub fn spawns() -> Vec<SpawnDef> {
 
 pub fn npc_positions() -> Vec<NpcPos> {
     vec![
-        ("luu_bi", 4600.0, 3420.0),
-        ("truong_phi", 5000.0, 3420.0),
+        ("luu_bi", 4690.0, 3540.0),
+        ("truong_phi", 4910.0, 3540.0),
         ("quan_vu", 3860.0, 3560.0),
         ("tap_hoa", 5600.0, 3170.0),
         ("tho_ren", 4000.0, 3170.0),
@@ -273,12 +275,12 @@ pub fn build() -> MapDef {
     let mine = [3400.0, 4850.0, 2800.0, 2250.0];
     let forest_w = [6350.0, 300.0, 400.0, 6600.0];
     let forest_e = [7050.0, 300.0, 2400.0, 6600.0];
-    place_nodes("quang_sat", mine, 30, &mut nodes, &mut rng);
-    place_nodes("quang_dong", mine, 20, &mut nodes, &mut rng);
-    place_nodes("cay", forest_w, 8, &mut nodes, &mut rng);
-    place_nodes("cay", forest_e, 22, &mut nodes, &mut rng);
-    place_nodes("thao_duoc", forest_w, 6, &mut nodes, &mut rng);
-    place_nodes("thao_duoc", forest_e, 18, &mut nodes, &mut rng);
+    place_nodes("quang_sat", mine, 36, &mut nodes, &mut rng);
+    place_nodes("quang_dong", mine, 24, &mut nodes, &mut rng);
+    place_nodes("cay", forest_w, 10, &mut nodes, &mut rng);
+    place_nodes("cay", forest_e, 26, &mut nodes, &mut rng);
+    place_nodes("thao_duoc", forest_w, 8, &mut nodes, &mut rng);
+    place_nodes("thao_duoc", forest_e, 20, &mut nodes, &mut rng);
     place_nodes("thao_duoc", [5950.0, 2700.0, 340.0, 1900.0], 6, &mut nodes, &mut rng); // grass east of town
     // rare nodes, deep in zones
     place_nodes("cay_co_thu", [8700.0, 600.0, 800.0, 6000.0], 4, &mut nodes, &mut rng);
@@ -312,7 +314,7 @@ pub fn build() -> MapDef {
     scatter("rock", [0.0, 0.0, 3300.0, 7200.0], 50, 40.0, &mut deco, &mut rng);
     // town furniture
     let mut push = |k: &str, x: f32, y: f32| deco.push((k.to_string(), x, y));
-    push("well", 4800.0, 3420.0);
+    push("well", 4800.0, 3330.0);
     for (x, y) in [
         (4560.0, 3330.0), (5040.0, 3330.0), (4560.0, 3880.0), (5040.0, 3880.0),
         (3800.0, 3420.0), (3800.0, 3780.0), (5800.0, 3420.0), (5800.0, 3780.0),

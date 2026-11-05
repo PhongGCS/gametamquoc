@@ -36,8 +36,8 @@ def walk(f, n, role):
     b = {"body": {"y": bob, "r": 2 * math.sin(ph)}, "head": {"y": 0.5 * math.sin(ph)}}
     l1, l2 = role["legs"]
     if role["dir"] == "side":
-        b[l1] = {"r": -28 * math.sin(ph)}
-        b[l2] = {"r": 28 * math.sin(ph)}
+        b[l1] = {"r": -20 * math.sin(ph)}
+        b[l2] = {"r": 20 * math.sin(ph)}
         b[role["hold"]] = {"r": 18 * math.sin(ph)}
         b[role["other"]] = {"r": -18 * math.sin(ph)}
     else:

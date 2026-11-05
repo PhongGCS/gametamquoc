@@ -3,7 +3,7 @@
 use crate::data::{MonDef, MAX_LV};
 use crate::items;
 use crate::player::Buff;
-use crate::world::{dist, vf, vs, vu, World, MON_BASE, PLAYER_R};
+use crate::world::{dist, vf, vs, vu, World, MON_BASE, MON_STRIDE, PLAYER_R};
 use rand::Rng;
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -89,14 +89,16 @@ fn mon_dmg(rng: &mut impl Rng, atk: f32, mult: f32, def: f32) -> f32 {
 }
 
 impl World {
-    pub fn spawn_monsters(&mut self) {
+    /// Fresh monster set for channel `ch` (eid = MON_BASE + ch*MON_STRIDE + index).
+    pub fn new_monsters(&mut self, ch: usize) -> Vec<Monster> {
         let data = self.data;
+        let mut out: Vec<Monster> = vec![];
         for sp in &data.spawns {
             let def = &data.monsters[&sp.mon];
             for _ in 0..sp.count {
-                let (x, y) = self.random_point(sp.x, sp.y, sp.r);
-                let eid = MON_BASE + self.monsters.len() as u32;
-                self.monsters.push(Monster {
+                let (x, y) = random_point(&mut self.rng, &data.map, sp.x, sp.y, sp.r);
+                let eid = MON_BASE + ch as u32 * MON_STRIDE + out.len() as u32;
+                out.push(Monster {
                     eid,
                     def,
                     x,
@@ -124,41 +126,49 @@ impl World {
                 });
             }
         }
+        out
     }
 
-    fn random_point(&mut self, cx: f32, cy: f32, r: f32) -> (f32, f32) {
-        let map = &self.data.map;
-        for _ in 0..30 {
-            let a = self.rng.gen_range(0.0..std::f32::consts::TAU);
-            let d = if r > 0.0 { self.rng.gen_range(0.0..r) } else { 0.0 };
-            let (x, y) = (cx + a.cos() * d, cy + a.sin() * d);
-            if !map.blocked(x, y, MON_R) && !map.in_safe(x, y) {
-                return (x, y);
-            }
-        }
-        (cx, cy)
-    }
-
-    pub fn mon_idx(&self, eid: u32) -> Option<usize> {
+    /// (channel, index) of a monster eid.
+    pub fn mon_loc(&self, eid: u32) -> Option<(usize, usize)> {
         if eid < MON_BASE {
             return None;
         }
-        let i = (eid - MON_BASE) as usize;
-        (i < self.monsters.len()).then_some(i)
+        let ch = ((eid - MON_BASE) / MON_STRIDE) as usize;
+        let i = ((eid - MON_BASE) % MON_STRIDE) as usize;
+        (ch < self.chans.len() && i < self.chans[ch].monsters.len()).then_some((ch, i))
     }
 
-    fn nearest_monster(&self, x: f32, y: f32, maxd: f32) -> Option<usize> {
+    fn nearest_monster(&self, ch: usize, x: f32, y: f32, maxd: f32) -> Option<usize> {
+        let c = &self.chans[ch];
+        let mut ids = Vec::new();
+        c.mgrid.query(x, y, maxd, &mut ids);
         let mut best: Option<(usize, f32)> = None;
-        for (i, m) in self.monsters.iter().enumerate() {
+        for i in ids {
+            let m = &c.monsters[i as usize];
             if m.dead {
                 continue;
             }
             let d = dist(x, y, m.x, m.y);
             if d <= maxd && best.map(|b| d < b.1).unwrap_or(true) {
-                best = Some((i, d));
+                best = Some((i as usize, d));
             }
         }
         best.map(|b| b.0)
+    }
+
+    /// Alive monster indices in channel `ch` within r of (x,y).
+    fn monsters_in(&self, ch: usize, x: f32, y: f32, r: f32) -> Vec<usize> {
+        let c = &self.chans[ch];
+        let mut ids = Vec::new();
+        c.mgrid.query(x, y, r, &mut ids);
+        ids.into_iter()
+            .map(|i| i as usize)
+            .filter(|&i| {
+                let m = &c.monsters[i];
+                !m.dead && dist(x, y, m.x, m.y) <= r
+            })
+            .collect()
     }
 
     // ------------------------------------------------------------ monster AI
@@ -167,125 +177,142 @@ impl World {
         let now = self.now;
         let data = self.data;
         let map = &data.map;
-        // snapshot of players: (eid, x, y, alive & attackable)
-        let ps: Vec<(u32, f32, f32, bool)> = self
+        // eid -> (x, y, attackable)
+        let pinfo: HashMap<u32, (f32, f32, bool)> = self
             .players
             .values()
-            .map(|p| (p.eid, p.s.x, p.s.y, !p.dead && !map.in_safe(p.s.x, p.s.y)))
+            .map(|p| (p.eid, (p.s.x, p.s.y, !p.dead && !map.in_safe(p.s.x, p.s.y))))
             .collect();
-        let mut hits: Vec<(u32, f32, usize)> = vec![]; // (player, dmg, monster idx)
-        let mut slams: Vec<usize> = vec![];
-        for i in 0..self.monsters.len() {
-            let mut m_rng: f32 = self.rng.gen();
-            let m = &mut self.monsters[i];
-            if m.dead {
-                if now >= m.respawn_at {
-                    m.dead = false;
-                    m.hp = m.def.hp;
-                    m.x = m.hx;
-                    m.y = m.hy;
-                    m.target = None;
-                    m.dmg.clear();
-                    m.returning = false;
-                    m.slow_until = 0;
-                    m.next_slam = 0;
+        let mut hits: Vec<(u32, f32, usize, usize)> = vec![]; // (player, dmg, ch, monster idx)
+        let mut slams: Vec<(usize, usize)> = vec![];
+        let mut near: Vec<u32> = Vec::new();
+        for c in 0..self.chans.len() {
+            let empty = self.chans[c].players.is_empty();
+            let rng = &mut self.rng;
+            let ch = &mut self.chans[c];
+            for i in 0..ch.monsters.len() {
+                let m = &mut ch.monsters[i];
+                if m.dead {
+                    if now >= m.respawn_at {
+                        m.dead = false;
+                        m.hp = m.def.hp;
+                        m.x = m.hx;
+                        m.y = m.hy;
+                        m.target = None;
+                        m.dmg.clear();
+                        m.returning = false;
+                        m.slow_until = 0;
+                        m.next_slam = 0;
+                    }
+                    continue;
                 }
-                continue;
-            }
-            m.moving = false;
-            let speed_mul = if now < m.slow_until { 0.5 } else { 1.0 };
-            // validate target
-            if let Some(t) = m.target {
-                let ok = ps.iter().find(|p| p.0 == t).map(|p| p.3).unwrap_or(false);
-                if !ok || dist(m.x, m.y, m.hx, m.hy) > LEASH {
-                    m.target = None;
-                    m.returning = true;
+                // sleep: nobody nearby → no AI at all
+                if empty || (m.target.is_none() && !m.returning && !ch.active[ch.mgrid.idx(m.x, m.y)]) {
+                    m.moving = false;
+                    continue;
                 }
-            }
-            // acquire target
-            if m.target.is_none() && !m.returning && m.def.aggro > 0.0 {
-                let mut best: Option<(u32, f32)> = None;
-                for p in ps.iter().filter(|p| p.3) {
-                    let d = dist(m.x, m.y, p.1, p.2);
-                    if d <= m.def.aggro && best.map(|b| d < b.1).unwrap_or(true) {
-                        best = Some((p.0, d));
+                let mut m_rng: f32 = rng.gen();
+                m.moving = false;
+                let speed_mul = if now < m.slow_until { 0.5 } else { 1.0 };
+                if let Some(t) = m.target {
+                    let ok = pinfo.get(&t).map(|p| p.2).unwrap_or(false);
+                    if !ok || dist(m.x, m.y, m.hx, m.hy) > LEASH {
+                        m.target = None;
+                        m.returning = true;
                     }
                 }
-                m.target = best.map(|b| b.0);
-            }
-            if let Some(t) = m.target {
-                let p = ps.iter().find(|p| p.0 == t).copied().unwrap();
-                let d = dist(m.x, m.y, p.1, p.2);
-                m.face(p.1, p.2);
-                if d > m.def.range {
-                    step(m, map, p.1, p.2, m.def.speed * speed_mul * dt);
-                } else if now >= m.atk_ready {
-                    m.atk_ready = now + m.def.atk_cd;
-                    m.anim = "atk";
-                    m.anim_until = now + 400;
-                    let dmg = mon_dmg(&mut self.rng, m.def.atk, 1.0, 0.0); // def applied later
-                    hits.push((t, dmg, i));
+                if m.target.is_none() && !m.returning && m.def.aggro > 0.0 {
+                    near.clear();
+                    ch.pgrid.query(m.x, m.y, m.def.aggro, &mut near);
+                    let mut best: Option<(u32, f32)> = None;
+                    for pid in near.iter() {
+                        let Some(p) = pinfo.get(pid) else { continue };
+                        if !p.2 {
+                            continue;
+                        }
+                        let d = dist(m.x, m.y, p.0, p.1);
+                        if d <= m.def.aggro && best.map(|b| d < b.1).unwrap_or(true) {
+                            best = Some((*pid, d));
+                        }
+                    }
+                    m.target = best.map(|b| b.0);
                 }
-                if m.def.boss && now >= m.next_slam {
-                    if m.next_slam == 0 {
-                        m.next_slam = now + BOSS_SLAM_CD / 2;
-                    } else {
-                        m.next_slam = now + BOSS_SLAM_CD;
+                if let Some(t) = m.target {
+                    let p = pinfo[&t];
+                    let d = dist(m.x, m.y, p.0, p.1);
+                    m.face(p.0, p.1);
+                    if d > m.def.range {
+                        step(m, map, p.0, p.1, m.def.speed * speed_mul * dt);
+                    } else if now >= m.atk_ready {
+                        m.atk_ready = now + m.def.atk_cd;
                         m.anim = "atk";
-                        m.anim_until = now + 600;
-                        slams.push(i);
+                        m.anim_until = now + 400;
+                        let dmg = mon_dmg(rng, m.def.atk, 1.0, 0.0); // def applied later
+                        hits.push((t, dmg, c, i));
                     }
-                }
-            } else if m.returning {
-                let (hx, hy) = (m.hx, m.hy);
-                m.face(hx, hy);
-                step(m, map, hx, hy, m.def.speed * 1.5 * dt);
-                m.hp = (m.hp + m.def.hp * 0.05 * dt * 4.0).min(m.def.hp);
-                if dist(m.x, m.y, hx, hy) < 20.0 || !m.moving {
-                    m.returning = false;
-                    m.hp = m.def.hp;
-                    m.dmg.clear();
-                }
-            } else {
-                // wander
-                if m.wander.is_none() && now >= m.next_wander && m.spawn_r > 0.0 {
-                    if m_rng < 0.5 {
-                        let a = m_rng * 4.0 * std::f32::consts::PI;
-                        let r = m.spawn_r.min(140.0) * (0.3 + m_rng);
-                        m.wander = Some((m.hx + a.cos() * r, m.hy + a.sin() * r));
+                    if m.def.boss && now >= m.next_slam {
+                        if m.next_slam == 0 {
+                            m.next_slam = now + BOSS_SLAM_CD / 2;
+                        } else {
+                            m.next_slam = now + BOSS_SLAM_CD;
+                            m.anim = "atk";
+                            m.anim_until = now + 600;
+                            slams.push((c, i));
+                        }
                     }
-                    m_rng = self_rand_reset(m_rng);
-                    m.next_wander = now + 2000 + (m_rng * 3000.0) as u64;
-                }
-                if let Some((wx, wy)) = m.wander {
-                    m.face(wx, wy);
-                    step(m, map, wx, wy, m.def.speed * 0.4 * dt);
-                    if dist(m.x, m.y, wx, wy) < 8.0 || !m.moving {
-                        m.wander = None;
+                } else if m.returning {
+                    let (hx, hy) = (m.hx, m.hy);
+                    m.face(hx, hy);
+                    step(m, map, hx, hy, m.def.speed * 1.5 * dt);
+                    m.hp = (m.hp + m.def.hp * 0.05 * dt * 4.0).min(m.def.hp);
+                    if dist(m.x, m.y, hx, hy) < 20.0 || !m.moving {
+                        m.returning = false;
+                        m.hp = m.def.hp;
+                        m.dmg.clear();
+                    }
+                } else {
+                    if m.wander.is_none() && now >= m.next_wander && m.spawn_r > 0.0 {
+                        if m_rng < 0.5 {
+                            let a = m_rng * 4.0 * std::f32::consts::PI;
+                            let r = m.spawn_r.min(140.0) * (0.3 + m_rng);
+                            m.wander = Some((m.hx + a.cos() * r, m.hy + a.sin() * r));
+                        }
+                        m_rng = self_rand_reset(m_rng);
+                        m.next_wander = now + 2000 + (m_rng * 3000.0) as u64;
+                    }
+                    if let Some((wx, wy)) = m.wander {
+                        m.face(wx, wy);
+                        step(m, map, wx, wy, m.def.speed * 0.4 * dt);
+                        if dist(m.x, m.y, wx, wy) < 8.0 || !m.moving {
+                            m.wander = None;
+                        }
                     }
                 }
             }
         }
-        // apply monster hits to players
-        for (pid, raw, mi) in hits {
-            let (mx, my) = (self.monsters[mi].x, self.monsters[mi].y);
-            let eid = self.monsters[mi].eid;
+        for (pid, raw, c, mi) in hits {
+            let (mx, my, eid) = {
+                let m = &self.chans[c].monsters[mi];
+                (m.x, m.y, m.eid)
+            };
             let info = self.players.get(&pid).map(|p| (p.st.def, p.s.x, p.s.y));
             if let Some((def, px, py)) = info {
                 let dmg = (raw * 100.0 / (100.0 + def)).max(1.0).round();
-                self.push_fx(mx, my, json!({"t": "fx", "k": "skill", "src": eid, "skill": "mon_atk", "x": px.round(), "y": py.round(), "tid": pid}));
+                self.push_fx(c, mx, my, json!({"t": "fx", "k": "skill", "src": eid, "skill": "mon_atk", "x": px.round(), "y": py.round(), "tid": pid}));
                 self.damage_player(pid, dmg);
             }
         }
-        for mi in slams {
+        for (c, mi) in slams {
             let (mx, my, atk, eid) = {
-                let m = &self.monsters[mi];
+                let m = &self.chans[c].monsters[mi];
                 (m.x, m.y, m.def.atk, m.eid)
             };
-            self.push_fx(mx, my, json!({"t": "fx", "k": "skill", "src": eid, "skill": "boss_slam", "x": mx, "y": my, "tid": null}));
-            let targets: Vec<(u32, f32)> = self
-                .players
-                .values()
+            self.push_fx(c, mx, my, json!({"t": "fx", "k": "skill", "src": eid, "skill": "boss_slam", "x": mx.round(), "y": my.round(), "tid": null}));
+            let mut ids = Vec::new();
+            self.chans[c].pgrid.query(mx, my, BOSS_SLAM_R, &mut ids);
+            let targets: Vec<(u32, f32)> = ids
+                .into_iter()
+                .filter_map(|pid| self.players.get(&pid))
                 .filter(|p| !p.dead && !map.in_safe(p.s.x, p.s.y) && dist(mx, my, p.s.x, p.s.y) <= BOSS_SLAM_R)
                 .map(|p| (p.eid, p.st.def))
                 .collect();
@@ -309,8 +336,8 @@ impl World {
             p.anim = "hurt";
             p.anim_until = now + 200;
         }
-        p.dirty = true;
-        let (x, y) = (p.s.x, p.s.y);
+        p.dirty_lite = true;
+        let (x, y, ch) = (p.s.x, p.s.y, p.ch);
         let mut died = false;
         if p.s.hp <= 0.0 {
             p.s.hp = 0.0;
@@ -323,7 +350,7 @@ impl World {
             died = true;
         }
         if died {
-            for m in self.monsters.iter_mut() {
+            for m in self.chans[ch].monsters.iter_mut() {
                 if m.target == Some(pid) {
                     m.target = None;
                     m.returning = true;
@@ -332,7 +359,7 @@ impl World {
             let data = self.data;
             self.players.get_mut(&pid).unwrap().recalc(data);
         }
-        self.push_fx(x, y, json!({"t": "fx", "k": "dmg", "id": pid, "v": dmg as i64, "crit": false, "heal": false}));
+        self.push_fx(ch, x, y, json!({"t": "fx", "k": "dmg", "id": pid, "v": dmg as i64, "crit": false, "heal": false}));
     }
 
     // ------------------------------------------------------------ casting
@@ -359,22 +386,25 @@ impl World {
         if p.s.mp < sk.mp {
             return p.toast("Không đủ nội lực", "bad");
         }
-        let (px, py) = (p.s.x, p.s.y);
+        let (px, py, ch) = (p.s.x, p.s.y, p.ch);
         let (atk, crit) = (p.st.atk, p.st.crit);
         let reach = sk.range + 40.0;
         // resolve target
         let tid = vu(v, "target").map(|t| t as u32);
-        let given = tid.and_then(|t| self.mon_idx(t)).filter(|&i| {
-            let m = &self.monsters[i];
-            !m.dead && dist(px, py, m.x, m.y) <= reach
-        });
+        let given = tid
+            .and_then(|t| self.mon_loc(t))
+            .filter(|&(c, i)| {
+                let m = &self.chans[c].monsters[i];
+                c == ch && !m.dead && dist(px, py, m.x, m.y) <= reach
+            })
+            .map(|(_, i)| i);
         let mut center = (px, py);
         let mut target: Option<usize> = None;
         match sk.kind.as_str() {
             "melee" | "single" | "dash" => {
-                target = given.or_else(|| self.nearest_monster(px, py, reach));
+                target = given.or_else(|| self.nearest_monster(ch, px, py, reach));
                 match target {
-                    Some(i) => center = (self.monsters[i].x, self.monsters[i].y),
+                    Some(i) => center = (self.chans[ch].monsters[i].x, self.chans[ch].monsters[i].y),
                     None => {
                         if !sk.basic {
                             p.toast("Không có mục tiêu trong tầm", "info");
@@ -386,17 +416,17 @@ impl World {
             "aoe_target" => {
                 target = given;
                 if let Some(i) = target {
-                    center = (self.monsters[i].x, self.monsters[i].y);
+                    center = (self.chans[ch].monsters[i].x, self.chans[ch].monsters[i].y);
                 } else if let (Some(x), Some(y)) = (vf(v, "x"), vf(v, "y")) {
                     if dist(px, py, x, y) <= reach {
                         center = (x, y);
-                    } else if let Some(i) = self.nearest_monster(px, py, reach) {
-                        center = (self.monsters[i].x, self.monsters[i].y);
+                    } else if let Some(i) = self.nearest_monster(ch, px, py, reach) {
+                        center = (self.chans[ch].monsters[i].x, self.chans[ch].monsters[i].y);
                     } else {
                         return p.toast("Ngoài tầm thi triển", "info");
                     }
-                } else if let Some(i) = self.nearest_monster(px, py, reach) {
-                    center = (self.monsters[i].x, self.monsters[i].y);
+                } else if let Some(i) = self.nearest_monster(ch, px, py, reach) {
+                    center = (self.chans[ch].monsters[i].x, self.chans[ch].monsters[i].y);
                 } else {
                     return p.toast("Không có mục tiêu trong tầm", "info");
                 }
@@ -449,14 +479,15 @@ impl World {
                     let amt = (p.st.hp * sk.heal_pct / 100.0 * (1.0 + 0.12 * (slv - 1) as f32)).round();
                     p.s.hp = (p.s.hp + amt).min(p.st.hp);
                     let (x, y) = (p.s.x, p.s.y);
-                    self.fx.push((x, y, json!({"t": "fx", "k": "dmg", "id": eid, "v": amt as i64, "crit": false, "heal": true})));
+                    self.chans[ch].fx.push((x, y, json!({"t": "fx", "k": "dmg", "id": eid, "v": amt as i64, "crit": false, "heal": true}).to_string()));
                 }
                 _ => {}
             }
-            p.dirty = true;
+            p.dirty_lite = true;
         }
-        let tid_json = target.map(|i| json!(self.monsters[i].eid)).unwrap_or(Value::Null);
+        let tid_json = target.map(|i| json!(self.chans[ch].monsters[i].eid)).unwrap_or(Value::Null);
         self.push_fx(
+            ch,
             px,
             py,
             json!({"t": "fx", "k": "skill", "src": eid, "skill": sid, "x": center.0.round(), "y": center.1.round(), "tid": tid_json}),
@@ -468,29 +499,25 @@ impl World {
         let hits: Vec<usize> = match sk.kind.as_str() {
             "aoe_self" | "aoe_target" => {
                 let (cx, cy) = if sk.kind == "aoe_self" { (px, py) } else { center };
-                self.monsters
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, m)| !m.dead && dist(cx, cy, m.x, m.y) <= sk.radius + MON_R)
-                    .map(|(i, _)| i)
-                    .take(12)
-                    .collect()
+                let mut v = self.monsters_in(ch, cx, cy, sk.radius + MON_R);
+                v.truncate(12);
+                v
             }
             _ => target.into_iter().collect(),
         };
         for i in hits {
-            let def = self.monsters[i].def.def;
+            let def = self.chans[ch].monsters[i].def.def;
             let (dmg, is_crit) = calc_dmg(&mut self.rng, atk, sk.mult, slv, crit, def);
             if sk.slow {
-                self.monsters[i].slow_until = now + 3000;
+                self.chans[ch].monsters[i].slow_until = now + 3000;
             }
-            self.damage_monster(i, eid, dmg, is_crit);
+            self.damage_monster(ch, i, eid, dmg, is_crit);
         }
     }
 
-    pub fn damage_monster(&mut self, i: usize, attacker: u32, dmg: f32, crit: bool) {
+    pub fn damage_monster(&mut self, ch: usize, i: usize, attacker: u32, dmg: f32, crit: bool) {
         let now = self.now;
-        let m = &mut self.monsters[i];
+        let m = &mut self.chans[ch].monsters[i];
         if m.dead {
             return;
         }
@@ -506,17 +533,17 @@ impl World {
         }
         let (x, y, eid) = (m.x, m.y, m.eid);
         let dead = m.hp <= 0.0;
-        self.push_fx(x, y, json!({"t": "fx", "k": "dmg", "id": eid, "v": dmg as i64, "crit": crit, "heal": false}));
+        self.push_fx(ch, x, y, json!({"t": "fx", "k": "dmg", "id": eid, "v": dmg as i64, "crit": crit, "heal": false}));
         if dead {
-            self.kill_monster(i);
+            self.kill_monster(ch, i);
         }
     }
 
-    fn kill_monster(&mut self, i: usize) {
+    fn kill_monster(&mut self, ch: usize, i: usize) {
         let now = self.now;
         let data = self.data;
         let (def, mx, my, dmg_map) = {
-            let m = &mut self.monsters[i];
+            let m = &mut self.chans[ch].monsters[i];
             m.dead = true;
             m.hp = 0.0;
             m.died_at = now;
@@ -528,7 +555,7 @@ impl World {
         let mut contrib: Vec<(u32, f32)> = dmg_map
             .into_iter()
             .filter(|(pid, _)| {
-                self.players.get(pid).map(|p| dist(p.s.x, p.s.y, mx, my) <= DMG_SHARE_RANGE).unwrap_or(false)
+                self.players.get(pid).map(|p| p.ch == ch && dist(p.s.x, p.s.y, mx, my) <= DMG_SHARE_RANGE).unwrap_or(false)
             })
             .collect();
         contrib.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
@@ -565,10 +592,10 @@ impl World {
             p.toast("Túi đồ đã đầy, vật phẩm bị mất!", "bad");
         }
         if def.boss {
-            let msg = format!("{} đã trảm {}!", p.s.name, def.name);
-            let v = json!({"t": "chat", "ch": "world", "from": "Hệ thống", "text": msg});
+            let msg = format!("{} đã trảm {} (kênh {})!", p.s.name, def.name, ch + 1);
+            let v = json!({"t": "chat", "ch": "world", "from": "Hệ thống", "text": msg}).to_string();
             for p in self.players.values() {
-                p.send(&v);
+                p.send_str(v.clone());
             }
         }
     }
@@ -594,15 +621,15 @@ impl World {
         if p.s.lv >= MAX_LV {
             p.s.exp = 0;
         }
-        p.dirty = true;
+        p.dirty_lite = true;
         if leveled {
             p.recalc(data);
             p.s.hp = p.st.hp;
             p.s.mp = p.st.mp;
             let lv = p.s.lv;
             p.toast(&format!("Lên cấp {lv}! Nhận 1 điểm kỹ năng."), "good");
-            let (x, y) = (p.s.x, p.s.y);
-            self.push_fx(x, y, json!({"t": "fx", "k": "lvup", "id": pid}));
+            let (x, y, ch) = (p.s.x, p.s.y, p.ch);
+            self.push_fx(ch, x, y, json!({"t": "fx", "k": "lvup", "id": pid}));
         }
     }
 }
@@ -632,4 +659,16 @@ fn step(m: &mut Monster, map: &crate::data::MapDef, tx: f32, ty: f32, amount: f3
         moved = true;
     }
     m.moving = moved;
+}
+
+fn random_point(rng: &mut impl Rng, map: &crate::data::MapDef, cx: f32, cy: f32, r: f32) -> (f32, f32) {
+    for _ in 0..30 {
+        let a = rng.gen_range(0.0..std::f32::consts::TAU);
+        let d = if r > 0.0 { rng.gen_range(0.0..r) } else { 0.0 };
+        let (x, y) = (cx + a.cos() * d, cy + a.sin() * d);
+        if !map.blocked(x, y, MON_R) && !map.in_safe(x, y) {
+            return (x, y);
+        }
+    }
+    (cx, cy)
 }

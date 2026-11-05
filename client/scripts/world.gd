@@ -11,6 +11,9 @@ const BASE_SPEED := 200.0
 const PLAYER_R := 14.0
 const NPC_RANGE := 140.0
 const GATHER_RANGE := 64.0
+## Số người chơi khác tối đa được vẽ (gần nhất); quá MAX_NAMES người trên màn hình thì ẩn tên.
+const MAX_OTHERS := 60
+const MAX_NAMES := 30
 
 var ground: Node2D
 var ysort: Node2D
@@ -65,14 +68,17 @@ func setup() -> void:
 	# tường / vật thể / node / npc
 	var safe := _rect(m.get("safe"))
 	var wl = m.get("walls", [])
+	var wk = m.get("wall_kinds", [])
 	if wl is Array:
-		for w in wl:
-			var rc := _rect(w)
+		for i in wl.size():
+			var rc := _rect(wl[i])
 			if rc.size.x <= 0:
 				continue
 			walls.append(rc)
 			var dv := DecoView.new()
-			dv.setup_wall(rc, safe.has_point(rc.get_center()), zone_at(rc.get_center()))
+			var town := safe.grow(10).has_point(rc.get_center())
+			var k := str(wk[i]) if wk is Array and i < wk.size() else ("house" if town else "cliff")
+			dv.setup_wall(rc, town, zone_at(rc.get_center()), k)
 			ysort.add_child(dv)
 	var deco = m.get("deco", [])
 	if deco is Array:
@@ -102,6 +108,7 @@ func setup() -> void:
 		npc_views[str(n.get("id", ""))] = ev
 	Net.message.connect(_on_message)
 	G.me_changed.connect(_refresh_npc_markers)
+	G.settings_changed.connect(_apply_visibility)
 	_refresh_npc_markers()
 
 
@@ -139,6 +146,16 @@ func _on_message(t: String, d: Dictionary) -> void:
 	match t:
 		"snap":
 			_on_snap(d)
+		"ent":
+			# thông tin tĩnh đổi (lên cấp, đổi bang, lên/xuống ngựa) cho entity đang thấy
+			var l = d.get("e", [])
+			if l is Array:
+				for e in l:
+					if e is Dictionary:
+						var ev = entities.get(int(e.get("id", -1)))
+						if ev:
+							for k in e:
+								ev.info[k] = e[k]
 		"fx":
 			var k := str(d.get("k", ""))
 			match k:
@@ -164,15 +181,39 @@ func _on_message(t: String, d: Dictionary) -> void:
 				goal = {}
 
 
+## snap: e = [[id, x, y, hp, mhp, a, f, d], ...] chỉ các entity đổi trạng thái; gone = id rời tầm nhìn.
+## Thông tin tĩnh (tên, cấp, hệ...) lấy từ G.ents (message `ent`).
 func _on_snap(d: Dictionary) -> void:
-	var seen := {}
+	var gone = d.get("gone", [])
+	if gone is Array:
+		for gid in gone:
+			var id := int(gid)
+			if id == G.my_id:
+				continue
+			G.ents.erase(id)
+			var ev2 = entities.get(id)
+			if ev2:
+				entities.erase(id)
+				if ev2 == me_view:
+					me_view = null
+				ev2.queue_free()
+			if id == target_id:
+				target_id = -1
 	var list = d.get("e", [])
 	if list is Array:
-		for e in list:
-			if not (e is Dictionary):
+		for a in list:
+			if not (a is Array) or a.size() < 8:
 				continue
-			var id := int(e.get("id", -1))
-			seen[id] = true
+			var id := int(a[0])
+			var e: Dictionary = G.ents.get(id, {"id": id, "k": "m" if id >= 1000000 else "p"}).duplicate()
+			e["id"] = id
+			e["x"] = a[1]
+			e["y"] = a[2]
+			e["hp"] = a[3]
+			e["mhp"] = a[4]
+			e["a"] = a[5]
+			e["f"] = a[6]
+			e["d"] = a[7]
 			var ev = entities.get(id)
 			if ev == null:
 				ev = EntityView.new()
@@ -186,15 +227,6 @@ func _on_snap(d: Dictionary) -> void:
 				_on_my_snap(ev, e)
 			else:
 				ev.push(e)
-	for id in entities.keys():
-		if not seen.has(id):
-			var ev2 = entities[id]
-			entities.erase(id)
-			if ev2 == me_view:
-				me_view = null
-			ev2.queue_free()
-			if id == target_id:
-				target_id = -1
 	var ns = d.get("nodes", [])
 	if ns is Array:
 		for n in ns:
@@ -202,6 +234,35 @@ func _on_snap(d: Dictionary) -> void:
 				var nv = node_views.get(int(n[0]))
 				if nv:
 					nv.set_active(int(n[1]) == 1)
+	_apply_visibility()
+
+
+## Chỉ vẽ MAX_OTHERS người chơi khác gần nhất (hoặc ẩn hết nếu bật "Ẩn người chơi khác");
+## đông quá MAX_NAMES người trên màn hình thì ẩn tên cho đỡ rối.
+func _apply_visibility() -> void:
+	var others: Array = []
+	for id in entities:
+		var ev = entities[id]
+		if ev.kind == "p" and not ev.is_me:
+			others.append(ev)
+	var me_p := pred_pos
+	if G.hide_others:
+		for ev in others:
+			ev.visible = ev.id == target_id
+		return
+	if others.size() > MAX_OTHERS:
+		others.sort_custom(func(a, b): return a.position.distance_squared_to(me_p) < b.position.distance_squared_to(me_p))
+	var vis_count := 0
+	var view := get_viewport_rect().size / (cam.zoom if cam else Vector2.ONE)
+	var screen := Rect2(me_p - view / 2, view)
+	for i in others.size():
+		var ev = others[i]
+		ev.visible = i < MAX_OTHERS or ev.id == target_id
+		if ev.visible and screen.has_point(ev.position):
+			vis_count += 1
+	var names := vis_count <= MAX_NAMES
+	for ev in others:
+		ev.show_name = names or ev.id == target_id
 
 
 func _on_my_snap(ev, e: Dictionary) -> void:
@@ -408,7 +469,7 @@ func _tap(wp: Vector2) -> void:
 	var bd := 60.0
 	for id in entities:
 		var ev2 = entities[id]
-		if id == G.my_id or ev2.anim == "dead":
+		if id == G.my_id or ev2.anim == "dead" or not ev2.visible:
 			continue
 		var hit: float = ev2.position.distance_to(wp + Vector2(0, 40 * ev2._size_mul()))
 		if hit < bd * ev2._size_mul():
