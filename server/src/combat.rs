@@ -44,6 +44,11 @@ pub struct Monster {
     pub next_slam: u64,
     /// Pending slam impact time (0 = none) — the boss is in its "skill" animation until then.
     pub slam_at: u64,
+    /// Chase / return path (waypoints, world units) when the straight line is blocked; see `chase`.
+    pub path: Vec<(f32, f32)>,
+    /// Target position the path was planned for, and when.
+    pub path_goal: (f32, f32),
+    pub path_at: u64,
 }
 
 impl Monster {
@@ -130,6 +135,9 @@ impl World {
                     dmg: HashMap::new(),
                     next_slam: 0,
                     slam_at: 0,
+                    path: vec![],
+                    path_goal: (0.0, 0.0),
+                    path_at: 0,
                 });
             }
         }
@@ -198,6 +206,9 @@ impl World {
             let map = &data.maps[self.chans[c].map];
             let rng = &mut self.rng;
             let ch = &mut self.chans[c];
+            // A* budget for this instance this tick (monsters without one keep their old path / go straight)
+            let mut repaths = REPATH_PER_TICK;
+            let mut awake: Vec<usize> = vec![];
             for i in 0..ch.monsters.len() {
                 let m = &mut ch.monsters[i];
                 if m.dead {
@@ -226,6 +237,7 @@ impl World {
                 }
                 let mut m_rng: f32 = rng.gen();
                 m.moving = false;
+                awake.push(i);
                 let speed_mul = if now < m.slow_until { 0.5 } else { 1.0 };
                 if let Some(t) = m.target {
                     let ok = pinfo.get(&t).map(|p| p.2).unwrap_or(false);
@@ -257,7 +269,7 @@ impl World {
                     if m.slam_at != 0 {
                         // winding up the ground slam: stand still, no basic attack
                     } else if d > m.def.range {
-                        step(m, map, p.0, p.1, m.def.speed * speed_mul * dt);
+                        chase(m, map, p.0, p.1, m.def.speed * speed_mul * dt, now, &mut repaths);
                     } else if now >= m.atk_ready {
                         m.atk_ready = now + m.def.atk_cd;
                         m.anim = "atk";
@@ -279,7 +291,7 @@ impl World {
                 } else if m.returning {
                     let (hx, hy) = (m.hx, m.hy);
                     m.face(hx, hy);
-                    step(m, map, hx, hy, m.def.speed * 1.5 * dt);
+                    chase(m, map, hx, hy, m.def.speed * 1.5 * dt, now, &mut repaths);
                     m.hp = (m.hp + m.def.hp * 0.05 * dt * 4.0).min(m.def.hp);
                     if dist(m.x, m.y, hx, hy) < 20.0 || !m.moving {
                         m.returning = false;
@@ -305,6 +317,7 @@ impl World {
                     }
                 }
             }
+            separate(ch, map, &awake, &mut near, &pinfo);
         }
         for (pid, raw, c, mi) in hits {
             let (mx, my, eid) = {
@@ -656,7 +669,15 @@ fn self_rand_reset(r: f32) -> f32 {
     (r * 7.31).fract()
 }
 
-/// Move monster toward (tx,ty) with wall collision; never enters the safe zone.
+/// Max A* searches per instance per tick (monster chase / return). 20 Hz × 8 = 160/s per instance at most.
+const REPATH_PER_TICK: u32 = 8;
+/// Node expansions per monster A* (a few hundred cells around an obstacle is plenty; caps the worst case).
+const MON_ASTAR_BUDGET: usize = 1500;
+/// Re-plan when the target moved this far from where the path was planned, or after this long.
+const REPATH_DIST: f32 = 64.0;
+const REPATH_MS: u64 = 2000;
+
+/// Move monster toward (tx,ty) with collision (sliding); never enters the safe zone.
 fn step(m: &mut Monster, map: &crate::data::MapDef, tx: f32, ty: f32, amount: f32) {
     let dx = tx - m.x;
     let dy = ty - m.y;
@@ -664,19 +685,99 @@ fn step(m: &mut Monster, map: &crate::data::MapDef, tx: f32, ty: f32, amount: f3
     if d < 1.0 {
         return;
     }
-    let s = amount.min(d);
-    let nx = m.x + dx / d * s;
-    let ny = m.y + dy / d * s;
-    let mut moved = false;
-    if !map.blocked(nx, m.y, MON_R) && !map.in_safe(nx, m.y) {
-        m.x = nx;
-        moved = true;
-    }
-    if !map.blocked(m.x, ny, MON_R) && !map.in_safe(m.x, ny) {
-        m.y = ny;
-        moved = true;
-    }
+    let (nx, ny, moved) = crate::nav::slide(m.x, m.y, dx / d, dy / d, amount.min(d), &|x, y| map.blocked(x, y, MON_R) || map.in_safe(x, y), &|x, y| map.col.round_at(x, y, MON_R));
+    m.x = nx;
+    m.y = ny;
     m.moving = moved;
+}
+
+/// Chase (tx, ty): straight while the nav grid has line of sight, otherwise follow an A* path around obstacles
+/// (re-planned when the target moves > REPATH_DIST or every REPATH_MS, never more than `budget` searches per tick).
+pub fn chase(m: &mut Monster, map: &crate::data::MapDef, tx: f32, ty: f32, amount: f32, now: u64, budget: &mut u32) {
+    let nav = &map.nav;
+    let no_safe = |c: crate::nav::Cell| {
+        let (x, y) = nav.centre(c);
+        map.in_safe(x, y)
+    };
+    if m.path.is_empty() && nav.los((m.x, m.y), (tx, ty), MON_R * 0.6, &no_safe) {
+        step(m, map, tx, ty, amount);
+        if m.moving {
+            return;
+        }
+        // grid says clear but the body (radius > grid agent) is caught on a corner → plan around it
+    } else if !m.path.is_empty() && nav.los((m.x, m.y), (tx, ty), MON_R * 0.6, &no_safe) && dist(m.x, m.y, tx, ty) < 200.0 {
+        m.path.clear();
+        step(m, map, tx, ty, amount);
+        if m.moving {
+            return;
+        }
+    }
+    let stale = m.path.is_empty() || dist(m.path_goal.0, m.path_goal.1, tx, ty) > REPATH_DIST || now >= m.path_at + REPATH_MS;
+    if stale && *budget > 0 {
+        *budget -= 1;
+        m.path = nav.find_path((m.x, m.y), (tx, ty), MON_ASTAR_BUDGET, &no_safe).pts;
+        m.path_goal = (tx, ty);
+        m.path_at = now;
+    }
+    while m.path.len() > 1 && dist(m.x, m.y, m.path[0].0, m.path[0].1) < 12.0 {
+        m.path.remove(0);
+    }
+    let (wx, wy) = m.path.first().copied().unwrap_or((tx, ty));
+    step(m, map, wx, wy, amount);
+}
+
+/// Soft separation: awake monsters closer than 2·MON_R push each other apart a little (never into obstacles),
+/// and step off players they overlap,
+/// so packs don't stack on one spot or lock each other in a corridor.
+fn separate(ch: &mut crate::world::Channel, map: &crate::data::MapDef, awake: &[usize], near: &mut Vec<u32>, pinfo: &HashMap<u32, (f32, f32, bool)>) {
+    let min_d = MON_R * 2.0;
+    // players are never pushed (no body-blocking / griefing); a monster standing on a player steps off instead
+    let min_p = MON_R + PLAYER_R;
+    for &i in awake {
+        let (x, y) = (ch.monsters[i].x, ch.monsters[i].y);
+        near.clear();
+        ch.mgrid.query(x, y, min_d, near);
+        let (mut px, mut py) = (0.0f32, 0.0f32);
+        for &j in near.iter() {
+            let j = j as usize;
+            if j == i || j >= ch.monsters.len() || ch.monsters[j].dead {
+                continue;
+            }
+            let (ox, oy) = (ch.monsters[j].x, ch.monsters[j].y);
+            let (dx, dy) = (x - ox, y - oy);
+            let d = (dx * dx + dy * dy).sqrt();
+            if d >= min_d {
+                continue;
+            }
+            let (ux, uy) = if d > 0.01 { (dx / d, dy / d) } else if i < j { (1.0, 0.0) } else { (-1.0, 0.0) };
+            let k = (min_d - d) * 0.25;
+            px += ux * k;
+            py += uy * k;
+        }
+        near.clear();
+        ch.pgrid.query(x, y, min_p, near);
+        for pid in near.iter() {
+            let Some(&(ox, oy, _)) = pinfo.get(pid) else { continue };
+            let (dx, dy) = (x - ox, y - oy);
+            let d = (dx * dx + dy * dy).sqrt();
+            if d >= min_p || d < 0.01 {
+                continue;
+            }
+            let k = (min_p - d) * 0.3;
+            px += dx / d * k;
+            py += dy / d * k;
+        }
+        let l = (px * px + py * py).sqrt();
+        if l < 0.05 {
+            continue;
+        }
+        let s = l.min(3.0) / l;
+        let (nx, ny) = (x + px * s, y + py * s);
+        if !map.blocked(nx, ny, MON_R) && !map.in_safe(nx, ny) {
+            ch.monsters[i].x = nx;
+            ch.monsters[i].y = ny;
+        }
+    }
 }
 
 fn random_point(rng: &mut impl Rng, map: &crate::data::MapDef, cx: f32, cy: f32, r: f32) -> (f32, f32) {
@@ -689,4 +790,63 @@ fn random_point(rng: &mut impl Rng, map: &crate::data::MapDef, cx: f32, cy: f32,
         }
     }
     (cx, cy)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn mon(def: &'static MonDef, x: f32, y: f32) -> Monster {
+        Monster {
+            eid: 1, def, x, y, hx: x, hy: y, spawn_r: 0.0, hp: def.hp, dead: false, died_at: 0, respawn_at: 0, target: None,
+            atk_ready: 0, wander: None, next_wander: 0, slow_until: 0, facing: 1, dir: "down", anim: "idle", anim_until: 0,
+            moving: false, returning: false, dmg: HashMap::new(), next_slam: 0, slam_at: 0, path: vec![], path_goal: (0.0, 0.0), path_at: 0,
+        }
+    }
+
+    /// Chase from one side of an obstacle to the other: never inside an obstacle, gets there, few A* searches.
+    fn run_chase(map: &crate::data::MapDef, def: &'static MonDef, from: (f32, f32), to: (f32, f32)) -> (bool, u32) {
+        let mut m = mon(def, from.0, from.1);
+        let mut searches = 0;
+        for t in 0..600u64 {
+            let mut budget = REPATH_PER_TICK;
+            chase(&mut m, map, to.0, to.1, def.speed * 0.05, t * 50, &mut budget);
+            searches += REPATH_PER_TICK - budget;
+            assert!(!map.blocked(m.x, m.y, MON_R), "monster inside an obstacle at ({}, {})", m.x, m.y);
+            if dist(m.x, m.y, to.0, to.1) < 30.0 {
+                return (true, searches);
+            }
+        }
+        println!("chase stuck at ({}, {}) path {:?}", m.x, m.y, m.path);
+        (false, searches)
+    }
+
+    #[test]
+    fn monster_chases_around_rock_house_and_fence() {
+        let data: &'static crate::data::Data = Box::leak(Box::new(crate::data::Data::new()));
+        for (id, d) in &data.monsters {
+            let (ok, _) = run_chase(&data.maps[data.map_idx("trai_khan_vang").unwrap()], d, (1300.0, 1230.0), (1300.0, 1360.0));
+            assert!(ok, "{id} (speed {}) around the fence", d.speed);
+        }
+        let def = &data.monsters["soi_xam"];
+        let map_of = |id: &str| &data.maps[data.map_idx(id).unwrap()];
+        // rock wall on rung_dong [3000,1300,120,80]: west → east
+        let (ok, n) = run_chase(map_of("rung_dong"), def, (2960.0, 1340.0), (3160.0, 1340.0));
+        assert!(ok, "around the rock");
+        assert!(n <= 10, "too many A* searches: {n}");
+        // town map (outside the safe walls): rock [3950,2950,120,80] north → south
+        let (ok, _) = run_chase(map_of("trac_quan"), def, (4010.0, 2920.0), (4010.0, 3060.0));
+        assert!(ok, "around the town-map rock");
+        // monsters never path into the safe town: target inside → stops outside, never enters
+        let town = map_of("trac_quan");
+        let mut m = mon(def, 1100.0, 1800.0);
+        for t in 0..300u64 {
+            let mut b = REPATH_PER_TICK;
+            chase(&mut m, town, 1700.0, 1800.0, def.speed * 0.05, t * 50, &mut b);
+            assert!(!town.in_safe(m.x, m.y));
+        }
+        // trai_khan_vang palisade [1100,1280,400,30]: north → south
+        let (ok, _) = run_chase(map_of("trai_khan_vang"), def, (1300.0, 1230.0), (1300.0, 1360.0));
+        assert!(ok, "around the fence");
+    }
 }

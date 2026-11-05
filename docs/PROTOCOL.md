@@ -79,6 +79,12 @@ Client chỉ giữ **bản đồ hiện tại**. `welcome.map` = bản đồ ng�
   "roads":[ {"k":"street|main|branch|trail","w":256|160|96,"pts":[[x,y],...]} ],  // polyline + bề rộng thật (px)
   "water":[ {"k":"river","w":200,"pts":[[x,y],...]} ],     // suối: server chặn đi qua, trừ trong `bridges`
   "bridges":[ [x,y,w,h], ... ],
+  // (hero-pathfinding, thêm — client cũ bỏ qua được) hình va chạm theo CHÂN vật, server dùng để chặn:
+  "obstacles":[ ["tree", ["c", x, y, r]], ["house_1", ["b", x, y, w, h]], ["rock", ["p", x0,y0, x1,y1, ...]], ... ],
+  //   kind = wall_kind / deco kind / "npc"; c = tròn, b = hộp, p = đa giác. Bảng: server/assets/collision.json
+  "nav": {"cell":32, "w":150, "h":113, "rle":"150x3x2g…", "cost":{"g":12,"r":10,"b":10}},
+  //   lưới điều hướng, RLE theo hàng: <số lần><ký tự>, ký tự: g đất · r đường · b cầu (đi được) · x vật cản/mép · w nước · f cấm
+  //   client dùng để A* (chạm-để-đi); server vẫn kiểm va chạm từng bước (docs/PATHFINDING.md)
   "portals":[ {"id":"to_rung_dong","rect":[x,y,w,h],"to":"rung_dong","to_pos":[230,1800],"label":"Rừng Đông"} ]
     // cổng: đứng trong `rect` (còn sống) → server chuyển sang map `to`, đặt ở `to_pos` (toạ độ của map đích,
     // trên đường, cách mép ~230px — ngoài cổng của map đích). Client vẽ cổng sáng + biển tên `label`.
@@ -101,7 +107,7 @@ Bố cục trực quan: `docs/map_layout_<map_id>.svg` / `.png` cho từng map (
 | t | Fields | Ghi chú |
 |---|---|---|
 | `login` | `name, pass, cls?, gender?` | Tên chưa có → tạo nhân vật mới với `cls` và `gender` (`"nam"`/`"nu"`, mặc định `"nam"`). Có rồi → kiểm tra mật khẩu. |
-| `input` | `dx, dy` | Vector joystick, đã normalize hoặc 0. Gửi khi thay đổi. |
+| `input` | `dx, dy` | Vector joystick, đã normalize hoặc 0. Gửi khi thay đổi. Chạm-để-đi cũng chỉ gửi `input` (hướng tới waypoint kế tiếp) — server trượt dọc vật cản, không tin toạ độ client. |
 | `cast` | `skill, target?` (entity id), `x?, y?` | Dùng kỹ năng. Không có target → server tự chọn quái gần nhất trong tầm. |
 | `use` | `slot` | Dùng item ở túi (consumable) hoặc mặc trang bị / chọn thú cưỡi. |
 | `unequip` | `slot` | slot ∈ weapon/armor/helmet/boots/ring/mount |

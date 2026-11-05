@@ -24,12 +24,71 @@ struct Bot {
     toasts: Vec<String>,
     msgs: Vec<Value>,
     snaps: u32,
+    /// Static obstacles of the current map: (kind, shape) from `map.obstacles`.
+    obs: Vec<(String, Shape)>,
+    /// Own positions from every snapshot (pathfinding checks).
+    trail: Vec<(f64, f64)>,
+    /// Monster positions seen inside an obstacle footprint / total monster samples.
+    mon_inside: u32,
+    mon_samples: u32,
+}
+
+#[derive(Clone, Debug)]
+enum Shape {
+    Circle(f64, f64, f64),
+    Box(f64, f64, f64, f64),
+    Poly(Vec<(f64, f64)>),
+}
+
+impl Shape {
+    fn hits(&self, p: (f64, f64), r: f64) -> bool {
+        match self {
+            Shape::Circle(x, y, cr) => dist(p, (*x, *y)) < cr + r,
+            Shape::Box(x, y, w, h) => p.0 > x - r && p.0 < x + w + r && p.1 > y - r && p.1 < y + h + r,
+            Shape::Poly(pts) => {
+                let n = pts.len();
+                let mut inside = false;
+                let mut j = n - 1;
+                for i in 0..n {
+                    let (a, b) = (pts[i], pts[j]);
+                    if (a.1 > p.1) != (b.1 > p.1) && p.0 < (b.0 - a.0) * (p.1 - a.1) / (b.1 - a.1) + a.0 {
+                        inside = !inside;
+                    }
+                    j = i;
+                }
+                inside || (0..n).any(|i| seg_dist(p, pts[i], pts[(i + 1) % n]) < r)
+            }
+        }
+    }
+    fn centre(&self) -> (f64, f64) {
+        match self {
+            Shape::Circle(x, y, _) => (*x, *y),
+            Shape::Box(x, y, w, h) => (x + w / 2.0, y + h / 2.0),
+            Shape::Poly(pts) => (pts.iter().map(|p| p.0).sum::<f64>() / pts.len() as f64, pts.iter().map(|p| p.1).sum::<f64>() / pts.len() as f64),
+        }
+    }
+}
+
+fn parse_obstacles(map: &Value) -> Vec<(String, Shape)> {
+    let mut out = vec![];
+    for o in map["obstacles"].as_array().cloned().unwrap_or_default() {
+        let kind = o[0].as_str().unwrap_or("").to_string();
+        let a: Vec<f64> = o[1].as_array().cloned().unwrap_or_default().iter().skip(1).map(|v| v.as_f64().unwrap_or(0.0)).collect();
+        let shape = match o[1][0].as_str().unwrap_or("") {
+            "c" if a.len() >= 3 => Shape::Circle(a[0], a[1], a[2]),
+            "b" if a.len() >= 4 => Shape::Box(a[0], a[1], a[2], a[3]),
+            "p" if a.len() >= 6 => Shape::Poly(a.chunks(2).map(|c| (c[0], c[1])).collect()),
+            _ => continue,
+        };
+        out.push((kind, shape));
+    }
+    out
 }
 
 impl Bot {
     async fn connect(url: &str) -> Bot {
         let (ws, _) = connect_async(url).await.expect("connect");
-        Bot { ws, id: 0, me: Value::Null, defs: Value::Null, map: Value::Null, statics: Default::default(), dynamic: Default::default(), pos: (0.0, 0.0), ents: vec![], toasts: vec![], msgs: vec![], snaps: 0 }
+        Bot { ws, id: 0, me: Value::Null, defs: Value::Null, map: Value::Null, statics: Default::default(), dynamic: Default::default(), pos: (0.0, 0.0), ents: vec![], toasts: vec![], msgs: vec![], snaps: 0, obs: vec![], trail: vec![], mon_inside: 0, mon_samples: 0 }
     }
 
     async fn send(&mut self, v: Value) {
@@ -42,9 +101,11 @@ impl Bot {
                 self.id = v["id"].as_u64().unwrap();
                 self.defs = v["defs"].clone();
                 self.map = v["map"].clone();
+                self.obs = parse_obstacles(&self.map);
             }
             "map_change" => {
                 self.map = v["map"].clone();
+                self.obs = parse_obstacles(&self.map);
                 self.pos = (v["x"].as_f64().unwrap_or(0.0), v["y"].as_f64().unwrap_or(0.0));
                 self.dynamic.clear();
                 self.statics.clear();
@@ -81,6 +142,13 @@ impl Bot {
                     }
                     if id == self.id {
                         self.pos = (e["x"].as_f64().unwrap(), e["y"].as_f64().unwrap());
+                        self.trail.push(self.pos);
+                    } else if e["k"] == "m" && e["a"] != "dead" {
+                        let p = (e["x"].as_f64().unwrap_or(0.0), e["y"].as_f64().unwrap_or(0.0));
+                        self.mon_samples += 1;
+                        if self.obs.iter().any(|o| o.1.hits(p, 4.0)) {
+                            self.mon_inside += 1;
+                        }
                     }
                     self.dynamic.insert(id, e);
                 }
@@ -206,6 +274,30 @@ impl Bot {
         dist(self.pos, (x, y)) <= tol
     }
 
+    /// Own snapshot positions inside an obstacle footprint (body radius `r`) since `from` in `trail`.
+    fn trail_hits(&self, from: usize, r: f64) -> usize {
+        self.trail[from..].iter().filter(|p| self.obs.iter().any(|o| o.1.hits(**p, r))).count()
+    }
+
+    /// Nearest obstacle of `kind` (circle/poly) to `p` whose west and east approach points are walkable.
+    fn obstacle_near(&self, kind: &str, p: (f64, f64), max_d: f64, side: f64) -> Option<Shape> {
+        let grid = nav_grid(&self.map)?;
+        let walk = |q: (f64, f64)| {
+            let (cs, gw, gh, ref f) = grid;
+            let (cx, cy) = ((q.0 / cs) as i32, (q.1 / cs) as i32);
+            cx >= 0 && cy >= 0 && cx < gw && cy < gh && f[(cy * gw + cx) as usize]
+        };
+        self.obs
+            .iter()
+            .filter(|o| o.0 == kind)
+            .map(|o| o.1.clone())
+            .filter(|sh| {
+                let c = sh.centre();
+                dist(c, p) < max_d && walk((c.0 - side, c.1)) && walk((c.0 + side, c.1)) && !self.obs.iter().any(|o| o.1.hits((c.0 - side, c.1), 16.0) || o.1.hits((c.0 + side, c.1), 16.0))
+            })
+            .min_by(|a, b| dist(a.centre(), p).partial_cmp(&dist(b.centre(), p)).unwrap())
+    }
+
     async fn login(&mut self, name: &str, cls: &str, gender: &str) -> bool {
         self.send(json!({"t": "login", "name": name, "pass": "123456", "cls": cls, "gender": gender})).await;
         self.wait_for(3000, |b| b.id > 0 && !b.me.is_null() && b.snaps > 0).await
@@ -265,18 +357,43 @@ fn blocked(map: &Value, p: (f64, f64), r: f64) -> bool {
     false
 }
 
-/// BFS on a CELL grid (8-neighbour, no corner cutting); returns waypoint cell centres from start to goal.
-fn find_path(map: &Value, from: (f64, f64), to: (f64, f64)) -> Vec<(f64, f64)> {
-    let (w, h) = (map["w"].as_f64().unwrap_or(0.0), map["h"].as_f64().unwrap_or(0.0));
-    let (gw, gh) = ((w / CELL) as i32, (h / CELL) as i32);
-    let centre = |c: (i32, i32)| ((c.0 as f64 + 0.5) * CELL, (c.1 as f64 + 0.5) * CELL);
-    let mut free = vec![false; (gw * gh) as usize];
-    for y in 0..gh {
-        for x in 0..gw {
-            free[(y * gw + x) as usize] = !blocked(map, centre((x, y)), CLEAR);
+/// Decoded server nav grid (`map.nav`): (cell size, width, height, walkable per cell).
+fn nav_grid(map: &Value) -> Option<(f64, i32, i32, Vec<bool>)> {
+    let nav = &map["nav"];
+    let (cell, gw, gh) = (nav["cell"].as_f64()?, nav["w"].as_i64()? as i32, nav["h"].as_i64()? as i32);
+    let mut free = Vec::with_capacity((gw * gh) as usize);
+    let mut num = String::new();
+    for ch in nav["rle"].as_str()?.chars() {
+        if ch.is_ascii_digit() {
+            num.push(ch);
+            continue;
         }
+        let n: usize = if num.is_empty() { 1 } else { num.parse().ok()? };
+        num.clear();
+        free.extend(std::iter::repeat(matches!(ch, 'g' | 'r' | 'b')).take(n));
     }
-    let cell = |p: (f64, f64)| (((p.0 / CELL) as i32).clamp(0, gw - 1), ((p.1 / CELL) as i32).clamp(0, gh - 1));
+    (free.len() == (gw * gh) as usize).then_some((cell, gw, gh, free))
+}
+
+/// BFS on the server's nav grid (falls back to a CELL grid rebuilt from walls / water for old servers);
+/// 8-neighbour, no corner cutting; returns waypoint cell centres from start to goal.
+fn find_path(map: &Value, from: (f64, f64), to: (f64, f64)) -> Vec<(f64, f64)> {
+    let (cs, gw, gh, free) = match nav_grid(map) {
+        Some(g) => g,
+        None => {
+            let (w, h) = (map["w"].as_f64().unwrap_or(0.0), map["h"].as_f64().unwrap_or(0.0));
+            let (gw, gh) = ((w / CELL) as i32, (h / CELL) as i32);
+            let mut free = vec![false; (gw * gh) as usize];
+            for y in 0..gh {
+                for x in 0..gw {
+                    free[(y * gw + x) as usize] = !blocked(map, ((x as f64 + 0.5) * CELL, (y as f64 + 0.5) * CELL), CLEAR);
+                }
+            }
+            (CELL, gw, gh, free)
+        }
+    };
+    let centre = |c: (i32, i32)| ((c.0 as f64 + 0.5) * cs, (c.1 as f64 + 0.5) * cs);
+    let cell = |p: (f64, f64)| (((p.0 / cs) as i32).clamp(0, gw - 1), ((p.1 / cs) as i32).clamp(0, gh - 1));
     // nearest free cell to a point (start / goal may sit right against a wall)
     let snap = |p: (f64, f64)| -> Option<(i32, i32)> {
         let c = cell(p);
@@ -606,6 +723,51 @@ async fn main() {
     t.check(ok, "west portal of rung_dong → back to trac_quan");
     let ok = a.wait_for(2000, |x| dist(x.pos, back_pos) < 60.0).await;
     t.check(ok, "arrived beside the town's east gate");
+
+    // ---------------------------------------------------------- pathfinding / collision (hero-pathfinding)
+    t.check(!a.obs.is_empty() && nav_grid(&a.map).is_some(), "map.obstacles + map.nav (decoded grid)");
+    // 1) walk straight (no path-finding) head-on into a tree trunk: never inside, slides past it
+    if let Some(Shape::Circle(cx, cy, cr)) = a.obstacle_near("tree", a.pos, 1500.0, 80.0) {
+        println!("    tree at ({cx},{cy}) r={cr}");
+        a.walk_to(cx - 80.0, cy, 12.0, 20000).await;
+        let from = a.trail.len();
+        a.walk_direct(cx + 80.0, cy, 14.0, 4000).await;
+        let inside = a.trail[from..].iter().filter(|p| dist(**p, (cx, cy)) < cr + 14.0 - 1.5).count();
+        t.check(inside == 0, "walk into a tree: never inside its footprint (server collision)");
+        t.check(a.pos.0 > cx + 40.0, "head-on into a tree: slides around it instead of stopping dead");
+    } else {
+        t.check(false, "found a tree near the east gate");
+    }
+    // 2) path around a rock (poly footprint) from its west side to its east side
+    if let Some(rock) = a.obstacle_near("rock", a.pos, 2500.0, 90.0) {
+        let c = rock.centre();
+        println!("    rock at ({:.0},{:.0})", c.0, c.1);
+        a.walk_to(c.0 - 90.0, c.1, 15.0, 30000).await;
+        let from = a.trail.len();
+        let ok = a.walk_to(c.0 + 90.0, c.1, 15.0, 15000).await;
+        t.check(ok && a.trail_hits(from, 10.0) == 0, "path around a rock → arrives, never inside an obstacle");
+    } else {
+        t.check(false, "found a rock on the town map");
+    }
+    // 3) into town (east gate): path around a house (house_1 @ 3100, bottom 1600) north → south
+    t.check(a.walk_to(3100.0, 1470.0, 20.0, 40000).await, "walk into town north of a house (via the gate)");
+    let from = a.trail.len();
+    let ok = a.walk_to(3100.0, 1660.0, 20.0, 15000).await;
+    t.check(ok && a.trail_hits(from, 10.0) == 0, "path around a house → south side, never through it");
+    // 4) blocked target (house centre) → nearest walkable cell, stays outside the footprint
+    let from = a.trail.len();
+    a.walk_to(3100.0, 1555.0, 20.0, 8000).await;
+    let near = dist(a.pos, (3100.0, 1555.0));
+    t.check(a.trail_hits(from, 10.0) == 0 && near < 120.0, &format!("blocked target → nearest walkable ({near:.0} px from the house centre)"));
+    // 5) town wall: push north into it from inside, never through
+    a.walk_to(2700.0, 1100.0, 20.0, 20000).await;
+    let from = a.trail.len();
+    a.walk_direct(2700.0, 900.0, 5.0, 2000).await;
+    let wall_bottom = 1000.0 + 40.0;
+    t.check(a.trail[from..].iter().all(|p| p.1 >= wall_bottom + 14.0 - 1.0), "walk into the town wall: blocked (no tunnelling)");
+    // 6) monsters seen during the whole run never stood inside an obstacle
+    println!("    monster samples {} inside {}", a.mon_samples, a.mon_inside);
+    t.check(a.mon_samples > 20 && a.mon_inside == 0, "monsters never inside obstacle footprints");
 
     a.send(json!({"t": "unequip", "slot": "weapon"})).await;
     let ok = a.wait_for(1000, |x| x.me["equip"]["weapon"].is_null() && x.bag_count("kiem_go") == 1).await;

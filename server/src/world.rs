@@ -794,14 +794,11 @@ impl World {
                 p.moving = false;
             } else {
                 let spd = 200.0 * (1.0 + (p.st.spd + p.mount_spd) / 100.0);
-                let nx = p.s.x + dx * spd * dt;
-                if !map.blocked(nx, p.s.y, PLAYER_R) {
-                    p.s.x = nx;
-                }
-                let ny = p.s.y + dy * spd * dt;
-                if !map.blocked(p.s.x, ny, PLAYER_R) {
-                    p.s.y = ny;
-                }
+                // authoritative collision against walls / deco footprints / NPCs / water, sliding along obstacles
+                let l = (dx * dx + dy * dy).sqrt().max(1e-6);
+                let (nx, ny, _) = crate::nav::slide(p.s.x, p.s.y, dx / l, dy / l, spd * dt * l.min(1.0), &|x, y| map.blocked(x, y, PLAYER_R), &|x, y| map.col.round_at(x, y, PLAYER_R));
+                p.s.x = nx;
+                p.s.y = ny;
                 p.moving = true;
                 if dx.abs() > 0.1 {
                     p.facing = if dx > 0.0 { 1 } else { -1 };

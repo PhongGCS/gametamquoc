@@ -377,7 +377,7 @@ impl Spec {
                 _ => {}
             }
         }
-        MapDef {
+        let mut m = MapDef {
             id: id.into(),
             name: name.into(),
             w: W,
@@ -397,8 +397,106 @@ impl Spec {
             portals,
             lv_range: (0, 0),
             grid,
+            col: Default::default(),
+            nav: Default::default(),
+        };
+        let npcs: Vec<(f32, f32)> = if id == TOWN_ID { npc_positions().iter().map(|n| (n.1, n.2)).collect() } else { vec![] };
+        m.build_nav(&npcs);
+        let removed = fix_reach(&mut m, &npcs);
+        if removed > 0 {
+            eprintln!("[mapgen] {id}: bỏ {removed} vật trang trí chắn đường tới cổng / NPC / node / trại");
+        }
+        m
+    }
+}
+
+/// Points that must be reachable on foot from the map's spawn: (label, x, y, radius within which reaching is enough).
+pub fn key_points(m: &MapDef, npcs: &[(f32, f32)]) -> Vec<(String, f32, f32, f32)> {
+    let mut v = vec![("spawn".to_string(), m.spawn.0, m.spawn.1, 24.0)];
+    for p in &m.portals {
+        v.push((format!("portal {}", p.id), p.rect[0] + p.rect[2] / 2.0, p.rect[1] + p.rect[3] / 2.0, 48.0));
+        for e in [Edge::North, Edge::South, Edge::East, Edge::West] {
+            if gate_rect(e) == p.rect {
+                let a = arrival(e);
+                v.push((format!("arrival {}", p.id), a.0, a.1, 24.0));
+            }
         }
     }
+    for &(x, y) in npcs {
+        v.push((format!("npc ({x},{y})"), x, y, 100.0));
+    }
+    for n in &m.nodes {
+        v.push((format!("node {} {}", n.id, n.kind), n.x, n.y, 56.0));
+    }
+    for s in &m.spawns {
+        v.push((format!("camp {} ({},{})", s.mon, s.x, s.y), s.x, s.y, s.r.clamp(60.0, 160.0)));
+    }
+    v
+}
+
+/// Make every key point reachable: where scattered deco (trees, rocks, logs, tents…) closes the way, find the route
+/// on a walls-only grid and drop the deco props lying on it. Returns how many props were removed.
+pub fn fix_reach(m: &mut MapDef, npcs: &[(f32, f32)]) -> usize {
+    use crate::nav::{config, Collision, NavGrid, Obstacle, AGENT_R, T_GROUND, T_OBSTACLE};
+    let mut removed = 0;
+    // points that must themselves be free (monster camp centres = respawn points, spawn, arrivals)
+    let mut hits = vec![];
+    for (label, x, y, _) in key_points(m, npcs) {
+        if label.starts_with("camp") || label.starts_with("spawn") || label.starts_with("arrival") {
+            m.col.all_hits(x, y, 18.0, &mut hits);
+        }
+    }
+    let drop: std::collections::HashSet<usize> = hits.iter().filter_map(|&i| m.col.obs[i].deco).collect();
+    if !drop.is_empty() {
+        removed += drop.len();
+        let deco = std::mem::take(&mut m.deco);
+        m.deco = deco.into_iter().enumerate().filter(|(i, _)| !drop.contains(i)).map(|(_, d)| d).collect();
+        m.build_nav(npcs);
+    }
+    for _ in 0..8 {
+        let s = m.nav.cell_of(m.spawn.0, m.spawn.1);
+        let reach = m.nav.flood(s);
+        let bad: Vec<(String, f32, f32, f32)> = key_points(m, npcs).into_iter().filter(|k| !m.nav.reach_near(&reach, k.1, k.2, k.3)).collect();
+        if bad.is_empty() {
+            break;
+        }
+        // walls / water / NPC only (no deco)
+        let base_obs: Vec<Obstacle> = m.col.obs.iter().filter(|o| o.deco.is_none()).map(|o| Obstacle { kind: o.kind.clone(), shape: o.shape.clone(), deco: None }).collect();
+        let base_col = Collision::new(m.w, m.h, base_obs);
+        let base = NavGrid::build(m.w, m.h, config().cell, |x, y| {
+            if m.blocked_by_edge_or_water(x, y, AGENT_R) || base_col.hits(x, y, AGENT_R) {
+                (T_OBSTACLE, None)
+            } else {
+                (T_GROUND, None)
+            }
+        });
+        let mut drop: std::collections::HashSet<usize> = Default::default();
+        for (label, x, y, _) in &bad {
+            let Some(g) = base.nearest_walkable(base.cell_of(*x, *y), 6, &|_| true) else {
+                eprintln!("[mapgen] {}: {label} không tới được kể cả khi bỏ vật trang trí", m.id);
+                continue;
+            };
+            let (cells, ok) = base.astar(s, g, usize::MAX, &|_| false);
+            if !ok {
+                eprintln!("[mapgen] {}: {label} không tới được kể cả khi bỏ vật trang trí", m.id);
+                continue;
+            }
+            for c in cells {
+                let (cx, cy) = base.centre(c);
+                hits.clear();
+                m.col.all_hits(cx, cy, AGENT_R + 12.0, &mut hits);
+                drop.extend(hits.iter().filter_map(|&i| m.col.obs[i].deco));
+            }
+        }
+        if drop.is_empty() {
+            break;
+        }
+        removed += drop.len();
+        let deco = std::mem::take(&mut m.deco);
+        m.deco = deco.into_iter().enumerate().filter(|(i, _)| !drop.contains(i)).map(|(_, d)| d).collect();
+        m.build_nav(npcs);
+    }
+    removed
 }
 
 // ====================================================================== Thành Trác Quận
@@ -872,10 +970,55 @@ fn trai_khan_vang() -> MapDef {
             d.0 = "tree_burnt".into();
         }
     }
+    m.build_nav(&[]);
+    fix_reach(&mut m, &[]);
     m
 }
 
 /// All maps; index 0 is the town (login / respawn map).
 pub fn build_all() -> Vec<MapDef> {
     vec![trac_quan(), rung_dong(), doi_bac(), mo_da_nam(), trai_khan_vang()]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_key_point_reachable_from_spawn_on_every_map() {
+        let t0 = std::time::Instant::now();
+        let maps = build_all();
+        println!("build_all (with nav) {:?}", t0.elapsed());
+        for m in &maps {
+            let npcs: Vec<(f32, f32)> = if m.id == TOWN_ID { npc_positions().iter().map(|n| (n.1, n.2)).collect() } else { vec![] };
+            assert!(!m.blocked(m.spawn.0, m.spawn.1, 14.0), "{}: spawn blocked", m.id);
+            let reach = m.nav.flood(m.nav.cell_of(m.spawn.0, m.spawn.1));
+            let walk = m.nav.cost.iter().filter(|c| **c > 0).count();
+            let solid = m.col.obs.iter().filter(|o| o.deco.is_some()).count();
+            println!("{}: grid {}x{} walkable {} reachable {} deco obstacles {}", m.id, m.nav.gw, m.nav.gh, walk, reach.iter().filter(|r| **r).count(), solid);
+            for (label, x, y, rad) in key_points(m, &npcs) {
+                assert!(m.nav.reach_near(&reach, x, y, rad), "{}: {label} unreachable from spawn", m.id);
+            }
+        }
+        // every portal's destination is free on the target map
+        for m in &maps {
+            for p in &m.portals {
+                let d = maps.iter().find(|d| d.id == p.to).unwrap();
+                assert!(!d.blocked(p.to_pos.0, p.to_pos.1, 14.0), "{} → {}: to_pos blocked", m.id, p.to);
+            }
+        }
+    }
+
+    #[test]
+    fn deco_footprints_block_and_canopy_does_not() {
+        let maps = build_all();
+        let m = maps.iter().find(|m| m.id == "rung_dong").unwrap();
+        let (_, x, y) = m.deco.iter().find(|d| d.0 == "tree").cloned().unwrap();
+        assert!(m.blocked(x, y - 8.0, 14.0), "tree trunk must block");
+        // 70 px above the trunk is canopy only (unless another prop is there)
+        let above = (x, y - 70.0);
+        if !m.col.obs.iter().any(|o| o.shape.hits(above.0, above.1, 14.0)) {
+            assert!(!m.blocked(above.0, above.1, 14.0));
+        }
+    }
 }

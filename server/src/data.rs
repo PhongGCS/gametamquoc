@@ -230,27 +230,79 @@ pub struct MapDef {
     pub lv_range: (u32, u32),
     /// Cell in the world-map cross (column, row).
     pub grid: (i32, i32),
+    /// Static collision shapes (walls + deco footprints + NPCs), see nav.rs / assets/collision.json.
+    pub col: crate::nav::Collision,
+    /// Navigation grid (built from `col`, water, roads, bridges, forbidden zones).
+    pub nav: crate::nav::NavGrid,
 }
 
 impl MapDef {
-    /// True if a circle of radius `r` at (x,y) is outside the map, overlaps a wall, or is in water (not on a bridge).
+    /// True if a circle of radius `r` at (x,y) is outside the map, overlaps a static obstacle (wall, building, tree /
+    /// rock / tent footprint, NPC) or is in water (not on a bridge).
     pub fn blocked(&self, x: f32, y: f32, r: f32) -> bool {
         if x < r || y < r || x > self.w - r || y > self.h - r {
             return true;
         }
-        if self
-            .walls
-            .iter()
-            .any(|w| x > w[0] - r && x < w[0] + w[2] + r && y > w[1] - r && y < w[1] + w[3] + r)
-        {
+        if self.col.hits(x, y, r) {
             return true;
         }
+        self.in_water(x, y, r)
+    }
+    pub fn blocked_by_edge_or_water(&self, x: f32, y: f32, r: f32) -> bool {
+        x < r || y < r || x > self.w - r || y > self.h - r || self.in_water(x, y, r)
+    }
+    pub fn in_water(&self, x: f32, y: f32, r: f32) -> bool {
         for river in &self.water {
             if crate::mapgen::poly_dist(x, y, &river.pts) < river.w / 2.0 + r * 0.5 {
                 return !self.bridges.iter().any(|b| in_rect(b, x, y));
             }
         }
         false
+    }
+    /// (Re)build `col` + `nav` from walls, deco (collision table), NPC positions, water, roads and forbidden zones.
+    pub fn build_nav(&mut self, npcs: &[(f32, f32)]) {
+        use crate::nav::*;
+        let cfg = config();
+        let mut obs: Vec<Obstacle> = vec![];
+        for (i, w) in self.walls.iter().enumerate() {
+            let kind = self.wall_kinds.get(i).cloned().unwrap_or_else(|| "wall".into());
+            obs.push(Obstacle { kind, shape: Shape::rect(w), deco: None });
+        }
+        for (i, (k, x, y)) in self.deco.iter().enumerate() {
+            if let Some(shape) = cfg.props.get(k).and_then(|d| d.place(*x, *y)) {
+                obs.push(Obstacle { kind: k.clone(), shape, deco: Some(i) });
+            }
+        }
+        for &(x, y) in npcs {
+            if let Some(shape) = cfg.npc.place(x, y) {
+                obs.push(Obstacle { kind: "npc".into(), shape, deco: None });
+            }
+        }
+        self.col = Collision::new(self.w, self.h, obs);
+        let forbidden = cfg.forbidden.get(&self.id).cloned().unwrap_or_default();
+        let m = &*self;
+        self.nav = NavGrid::build(self.w, self.h, cfg.cell, |x, y| {
+            let r = AGENT_R;
+            if x < r || y < r || x > m.w - r || y > m.h - r {
+                return (T_EDGE, None);
+            }
+            if forbidden.iter().any(|f| in_rect(f, x, y)) {
+                return (T_FORBIDDEN, None);
+            }
+            if let Some(i) = m.col.first_hit(x, y, r) {
+                return (T_OBSTACLE, Some(i));
+            }
+            if m.in_water(x, y, r) {
+                return (T_WATER, None);
+            }
+            if m.bridges.iter().any(|b| in_rect(b, x, y)) {
+                return (T_BRIDGE, None);
+            }
+            if m.roads.iter().any(|rd| crate::mapgen::poly_dist(x, y, &rd.pts) < rd.w / 2.0) {
+                return (T_ROAD, None);
+            }
+            (T_GROUND, None)
+        });
     }
     pub fn in_safe(&self, x: f32, y: f32) -> bool {
         self.safe[2] > 0.0 && in_rect(&self.safe, x, y)
@@ -430,10 +482,12 @@ impl Data {
                 }
             }
         }
+        // NPCs are solid (collision circle): check they can be reached on foot instead
         for n in &self.npcs {
             if let Some(m) = self.map_idx(&n.map).map(|i| &self.maps[i]) {
-                if m.blocked(n.x, n.y, 14.0) {
-                    eprintln!("[map] NPC {} ({}, {}) bị chặn", n.id, n.x, n.y);
+                let reach = m.nav.flood(m.nav.cell_of(m.spawn.0, m.spawn.1));
+                if !m.nav.reach_near(&reach, n.x, n.y, 100.0) {
+                    eprintln!("[map] NPC {} ({}, {}) không tới được", n.id, n.x, n.y);
                 }
             }
         }
@@ -904,11 +958,27 @@ pub fn build_map_json(m: &MapDef) -> Value {
         "spawn": [m.spawn.0, m.spawn.1], "safe": m.safe, "lv_range": [m.lv_range.0, m.lv_range.1],
         "zones": zones, "walls": m.walls, "wall_kinds": m.wall_kinds, "deco": deco, "nodes": nodes,
         "roads": roads, "water": water, "bridges": m.bridges, "portals": portals,
+        "obstacles": m.col.json(), "nav": m.nav.json(),
     })
 }
 
 impl Default for Data {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn map_json_size_with_nav() {
+        let d = super::Data::new();
+        for (m, j) in d.maps.iter().zip(d.map_json.iter()) {
+            let all = j.to_string().len();
+            let nav = j["nav"].to_string().len();
+            let obs = j["obstacles"].to_string().len();
+            println!("{}: map json {} B (nav {} B, obstacles {} B)", m.id, all, nav, obs);
+            assert!(all < 400_000);
+        }
     }
 }

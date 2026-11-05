@@ -8,6 +8,7 @@ mod grid;
 mod items;
 mod layout;
 mod mapgen;
+mod nav;
 mod net;
 mod player;
 mod save;
