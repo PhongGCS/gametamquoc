@@ -21,7 +21,7 @@ pub const TICK_MS: u64 = 50;
 pub const AOI: f32 = 1100.0;
 pub const FX_RANGE: f32 = 1300.0;
 pub const NPC_RANGE: f32 = 160.0;
-pub const PLAYER_R: f32 = 14.0;
+pub const PLAYER_R: f32 = 10.0;
 pub const MON_BASE: u32 = 1_000_000;
 /// Monster eid stride per channel.
 pub const MON_STRIDE: u32 = 100_000;

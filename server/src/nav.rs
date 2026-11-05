@@ -11,7 +11,7 @@ use std::collections::{BinaryHeap, HashMap};
 use std::sync::OnceLock;
 
 /// Player body radius (same as world::PLAYER_R). The nav grid is built for this radius.
-pub const AGENT_R: f32 = 14.0;
+pub const AGENT_R: f32 = 10.0;
 /// Cost units (×10) per cell step for each terrain.
 pub const COST_ROAD: u8 = 10;
 pub const COST_GROUND: u8 = 12;
@@ -309,7 +309,7 @@ pub fn slide(
     let h = std::f32::consts::FRAC_1_SQRT_2;
     for sgn in [1.0f32, -1.0] {
         let (rx, ry) = (dx * h - dy * sgn * h, dx * sgn * h + dy * h);
-        let (nx, ny) = (x + rx * amount * 0.7, y + ry * amount * 0.7);
+        let (nx, ny) = (x + rx * amount * 0.9, y + ry * amount * 0.9);
         if !blocked(nx, ny) {
             return (nx, ny, true);
         }
@@ -324,7 +324,7 @@ pub fn slide(
             let (tx, ty) = (t1x * side, t1y * side);
             // only when the tangent still makes some progress (never walk backwards around it)
             if tx * dx + ty * dy > -0.2 {
-                let (nx, ny) = (x + tx * amount * 0.8, y + ty * amount * 0.8);
+                let (nx, ny) = (x + tx * amount * 0.95, y + ty * amount * 0.95);
                 if !blocked(nx, ny) {
                     return (nx, ny, true);
                 }

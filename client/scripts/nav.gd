@@ -5,7 +5,7 @@ extends RefCounted
 ## Mọi toạ độ ở đây là toạ độ THẾ GIỚI (world). world → ô: cell_of(); ô → world: centre(). Màn hình ↔ world do
 ## camera lo (get_global_mouse_position), nav không bao giờ nhận toạ độ màn hình.
 
-const AGENT_R := 14.0
+const AGENT_R := 10.0
 const BUCKET := 128.0
 ## A* trên client: giới hạn chiều dài đường (ô) — quá thì vẫn trả đường một phần.
 const COST := {"g": 1.2, "r": 1.0, "b": 1.0}
@@ -226,7 +226,7 @@ func slide(p: Vector2, d: Vector2, amount: float, r: float) -> Vector2:
 	var hh := 0.70710678
 	for sgn in [1.0, -1.0]:
 		var rv := Vector2(d.x * hh - d.y * sgn * hh, d.x * sgn * hh + d.y * hh)
-		var q2: Vector2 = p + rv * amount * 0.7
+		var q2: Vector2 = p + rv * amount * 0.9
 		if not blocked(q2, r):
 			return q2
 	var c = round_at(f, r)
@@ -237,7 +237,7 @@ func slide(p: Vector2, d: Vector2, amount: float, r: float) -> Vector2:
 			var t1 := Vector2(-o.y / l, o.x / l)
 			var t := t1 if t1.dot(d) >= -0.001 else -t1
 			if t.dot(d) > -0.2:
-				var q3 := p + t * amount * 0.8
+				var q3 := p + t * amount * 0.95
 				if not blocked(q3, r):
 					return q3
 	return p

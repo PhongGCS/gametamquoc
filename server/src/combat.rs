@@ -9,7 +9,7 @@ use rand::Rng;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 
-const MON_R: f32 = 16.0;
+const MON_R: f32 = 12.0;
 const LEASH: f32 = 650.0;
 const DMG_SHARE_RANGE: f32 = 1500.0;
 const BOSS_SLAM_CD: u64 = 8000;

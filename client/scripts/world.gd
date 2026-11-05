@@ -11,7 +11,7 @@ const Nav := preload("res://scripts/nav.gd")
 const NavDebug := preload("res://scripts/nav_debug.gd")
 
 const BASE_SPEED := 200.0
-const PLAYER_R := 14.0
+const PLAYER_R := 10.0
 const NPC_RANGE := 140.0
 const GATHER_RANGE := 64.0
 ## Số người chơi khác tối đa được vẽ (gần nhất); quá MAX_NAMES người trên màn hình thì ẩn tên.
