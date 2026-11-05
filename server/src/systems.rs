@@ -128,6 +128,7 @@ impl World {
         p.s.hp = p.st.hp;
         p.s.mp = p.st.mp;
         p.combat_until = 0;
+        p.killed_by = None;
         p.dirty = true;
         p.toast("Đã hồi sinh tại thành Trác Quận", "info");
         let town = &data.maps[0];

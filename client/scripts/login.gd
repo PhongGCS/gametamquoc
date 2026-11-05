@@ -2,6 +2,7 @@ extends Control
 ## Màn hình đăng nhập / tạo nhân vật.
 
 const CFG_PATH := "user://login.cfg"
+const WebInputs := preload("res://scripts/web_inputs.gd")
 const CLASSES := [
 	["chien", "Mãnh Tướng", "Cận chiến, máu thủ cao, đánh lan"],
 	["muu", "Quân Sư", "Phép thuật đánh xa, đánh vùng, hồi máu"],
@@ -125,6 +126,13 @@ func _ready() -> void:
 	status.add_theme_color_override("font_color", G.C_RED)
 	v.add_child(status)
 	pass_edit.text_submitted.connect(func(_s): _go())
+	if WebInputs.wanted():  # điện thoại (web): ô nhập HTML thật để chạm là bật bàn phím
+		var wi = WebInputs.new()
+		add_child(wi)
+		wi.add(url_edit)
+		wi.add(name_edit)
+		wi.add(pass_edit, true)
+		wi.submitted.connect(_go)
 	var ver := Label.new()
 	ver.text = "Phiên bản " + G.client_ver() + ("  ·  máy chủ " + G.server_ver if G.server_ver != "" else "")
 	ver.add_theme_font_size_override("font_size", 14)

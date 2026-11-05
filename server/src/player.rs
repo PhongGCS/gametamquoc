@@ -63,6 +63,12 @@ pub struct PlayerSave {
     pub skill_bar: crate::skillbar::SkillBarCfg,
     /// Cooldowns still running at logout: skill id -> unix ms when ready.
     pub cd_ready: BTreeMap<String, u64>,
+    /// PK flag (opt-in PvP) — see pk.rs. Re-activates with the on-delay after login.
+    pub pk_flag: bool,
+    /// PK points (≥ PK_RED_AT → red name); decay over online time.
+    pub pk_points: u32,
+    /// Online ms accumulated toward the next PK point decay.
+    pub pk_online_ms: u64,
 }
 
 impl PlayerSave {
@@ -154,6 +160,12 @@ pub struct Player {
     /// `cast` rate limit window start / count (skillbar::rate_ok).
     pub cast_win: u64,
     pub cast_n: u32,
+    /// PK flag becomes active at this time (0 = active / not pending).
+    pub pk_ready_at: u64,
+    /// Last PvP damage dealt/received + PK_COMBAT_LOCK_MS (can't turn PK off before).
+    pub pvp_until: u64,
+    /// Name of the player who killed us (cleared on respawn).
+    pub killed_by: Option<String>,
 }
 
 impl Player {
@@ -188,6 +200,9 @@ impl Player {
             snap_n: 0,
             cast_win: 0,
             cast_n: 0,
+            pk_ready_at: 0,
+            pvp_until: 0,
+            killed_by: None,
         }
     }
 

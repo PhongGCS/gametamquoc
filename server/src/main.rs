@@ -12,6 +12,7 @@ mod layout;
 mod mapgen;
 mod nav;
 mod net;
+mod pk;
 mod player;
 mod save;
 mod skillbar;

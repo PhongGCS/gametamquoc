@@ -12,6 +12,7 @@ func _init(st = null, cap := "") -> void:
 	stack = st
 	caption = cap
 	custom_minimum_size = Vector2(72, 72)
+	size_flags_vertical = Control.SIZE_SHRINK_CENTER  # giữ ô vuông khi nằm trong hàng cao
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 

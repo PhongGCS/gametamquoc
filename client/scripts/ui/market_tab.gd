@@ -125,7 +125,7 @@ func _listing_row(parent: Control, l: Dictionary, mine: bool) -> void:
 	var st = l.get("item", {})
 	h.add_child(ItemSlot.new(st if st is Dictionary else null))
 	h.add_child(UI.rich("[b]%s[/b]\n[color=#B9A27E]Người bán: %s[/color]" % [G.stack_label(st), str(l.get("seller", ""))]))
-	h.add_child(UI.label("%d vàng" % int(l.get("price", 0)), 20, Pal.UI_TITLE))
+	h.add_child(UI.field_label("%d vàng" % int(l.get("price", 0)), 20, 0.0, Pal.UI_TITLE))
 	var lid := int(l.get("id", 0))
 	if mine:
 		h.add_child(UI.btn("Huỷ tin", func(): Net.send("market_cancel", {"id": lid}); query(), 120))

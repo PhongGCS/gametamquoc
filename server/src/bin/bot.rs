@@ -313,6 +313,40 @@ impl Bot {
         self.me["mp"].as_i64().unwrap_or(-1)
     }
 
+    /// Test-only chat command (server needs TEST_CHEATS=1); waits out the chat cooldown.
+    async fn cheat(&mut self, cmd: &str) {
+        self.send(json!({"t": "chat", "ch": "world", "text": cmd})).await;
+        self.pump(1600).await;
+    }
+
+    async fn pk_toggle(&mut self, on: bool) -> Value {
+        let n = self.msgs.len();
+        self.send(json!({"t": "pk_toggle", "on": on})).await;
+        self.wait_for(1500, move |b| b.msgs[n..].iter().any(|m| m["t"] == "pk_res")).await;
+        self.msgs[n..].iter().rev().find(|m| m["t"] == "pk_res").cloned().unwrap_or(Value::Null)
+    }
+
+    fn ent(&self, id: u64) -> Value {
+        self.dynamic.get(&id).cloned().unwrap_or(Value::Null)
+    }
+
+    /// Hit player `tid` with the basic attack until it dies (or timeout); returns whether it died.
+    async fn kill_player(&mut self, skill: &str, tid: u64, ms: u64) -> bool {
+        let end = Instant::now() + Duration::from_millis(ms);
+        while Instant::now() < end {
+            let e = self.ent(tid);
+            if e["a"] == "dead" || e["hp"] == 0 {
+                return true;
+            }
+            let r = self.cast_req(json!({"skill": skill, "target": tid})).await;
+            if r["ok"] == false && r["reason"] != "cooldown" && r["reason"] != "rate" {
+                println!("    kill_player cast: {r}");
+            }
+            self.pump(250).await;
+        }
+        false
+    }
+
     async fn login(&mut self, name: &str, cls: &str, gender: &str) -> bool {
         self.send(json!({"t": "login", "name": name, "pass": "123456", "cls": cls, "gender": gender})).await;
         self.wait_for(3000, |b| b.id > 0 && !b.me.is_null() && b.snaps > 0).await
@@ -916,6 +950,109 @@ async fn main() {
     }
     t.check(got_mp, "cast with insufficient MP → mp, no MP loss / no cooldown");
 
+    // ---------------------------------------------------------- PK (needs a TEST_CHEATS=1 server for /lv /tp)
+    pk_tests(&url, suffix, &mut t).await;
+
     println!("\n{} lỗi", t.fails);
     std::process::exit(if t.fails == 0 { 0 } else { 1 });
+}
+
+async fn pk_tests(url: &str, suffix: u128, t: &mut T) {
+    let (pn, qn, rn) = (format!("pkP{suffix}"), format!("pkQ{suffix}"), format!("pkR{suffix}"));
+    let mut p = Bot::connect(url).await;
+    let mut q = Bot::connect(url).await;
+    t.check(p.login(&pn, "chien", "nam").await && q.login(&qn, "cung", "nu").await, "PK: bots P/Q login");
+    let r = p.pk_toggle(true).await;
+    t.check(r["ok"] == false && r["reason"] == "level" && p.me["pk"]["on"] == false, "PK: level < 10 cannot enable PK");
+    p.cheat("/lv 30").await;
+    if p.me["lv"].as_u64().unwrap_or(0) < 30 {
+        println!("SKIP  PK scenarios (server without TEST_CHEATS=1)");
+        return;
+    }
+    q.cheat("/lv 12").await;
+    p.cheat("/tp rung_dong 425 1800").await;
+    q.cheat("/tp rung_dong 470 1800").await;
+    p.wait_for(2000, |b| b.map["id"] == "rung_dong" && b.dynamic.contains_key(&(q.id))).await;
+    let qid = q.id;
+    let pid = p.id;
+    p.wait_for(2000, move |b| b.dynamic.contains_key(&qid)).await;
+    let r = p.cast_req(json!({"skill": "c_basic", "target": qid})).await;
+    t.check(r["ok"] == false && r["reason"] == "pvp_off", "PK: attack unflagged player → pvp_off");
+    let r1 = p.pk_toggle(true).await;
+    let r2 = q.pk_toggle(true).await;
+    t.check(r1["ok"] == true && r2["ok"] == true && r1["ms"].as_u64().unwrap_or(0) > 4000, "PK: enable at lv ≥ 10 (5 s delay)");
+    let hp0 = q.me["hp"].as_i64().unwrap_or(0);
+    let r = p.cast_req(json!({"skill": "c_basic", "target": qid})).await;
+    q.pump(300).await;
+    t.check(r["ok"] == false && r["reason"] == "pvp_off" && q.me["hp"].as_i64() == Some(hp0), "PK: no damage during the on-delay");
+    p.pump(5200).await;
+    q.pump(100).await;
+    let ok = p.wait_for(1500, move |b| b.statics.get(&qid).map(|e| e["pk"] == true).unwrap_or(false)).await;
+    t.check(ok && p.me["pk"]["active"] == true, "PK: flag active after delay (me.pk + entity pk)");
+    // AUTO / no target never picks a player: Q (flagged, in reach) is the only thing around
+    let r = p.cast_req(json!({"skill": "c_basic"})).await;
+    t.check(r["ok"] == false && r["reason"] == "no_target", "PK: cast without target never picks a player");
+    let hp0 = q.me["hp"].as_i64().unwrap_or(0);
+    let r = p.cast_req(json!({"skill": "c_basic", "target": qid})).await;
+    let ok = q.wait_for(1500, move |b| b.me["hp"].as_i64().unwrap_or(0) < hp0).await;
+    t.check(r["ok"] == true && ok, "PK: both flagged → damage");
+    let r = q.pk_toggle(false).await;
+    t.check(r["ok"] == false && r["reason"] == "combat" && r["msg"] == "Đang giao tranh, chưa thể tắt PK", "PK: cannot turn off during the 30 s combat window");
+    // kill 1: EXP loss 2% of exp_next, killer +1 point, kill feed, killed_by
+    let (exp0, need) = (q.me["exp"].as_u64().unwrap_or(0), q.me["exp_next"].as_u64().unwrap_or(0));
+    let died = p.kill_player("c_basic", qid, 30000).await;
+    q.wait_for(2000, |b| b.me["dead"] == true).await;
+    p.pump(600).await;
+    let want = (need * 2 / 100).min(exp0);
+    println!("    Q exp {exp0} → {} (need {need}, want -{want})", q.me["exp"]);
+    t.check(died && q.me["dead"] == true && q.me["exp"].as_u64() == Some(exp0 - want), "PK: PvP death → -2% level EXP, no delevel");
+    t.check(q.me["pk"]["killed_by"] == pn.as_str() && p.me["pk"]["pts"] == 1, "PK: killed_by on victim, killer +1 PK point");
+    let feed = p.msgs.iter().any(|m| m["t"] == "chat" && m["text"].as_str().map(|x| x.contains("đã hạ gục")).unwrap_or(false));
+    t.check(feed, "PK: kill feed in near chat");
+    // kills 2 and 3 → red name
+    for _ in 0..2 {
+        q.send(json!({"t": "respawn"})).await;
+        q.wait_for(2000, |b| b.me["dead"] == false).await;
+        q.pump(300).await;
+        q.cheat("/tp rung_dong 470 1800").await;
+        p.wait_for(3000, move |b| b.ent(qid)["a"] != "dead" && b.dynamic.contains_key(&qid)).await;
+        p.kill_player("c_basic", qid, 30000).await;
+        q.wait_for(2000, |b| b.me["dead"] == true).await;
+        p.pump(400).await;
+    }
+    let ok = q.wait_for(1500, move |b| b.statics.get(&pid).map(|e| e["red"] == true).unwrap_or(false)).await;
+    t.check(p.me["pk"]["pts"] == 3 && p.me["pk"]["red"] == true && ok, "PK: 3 kills → red name (me + entity)");
+    // R kills red P: no point for R, P loses 5%
+    let mut r = Bot::connect(url).await;
+    t.check(r.login(&rn, "chien", "nam").await, "PK: bot R login");
+    r.cheat("/lv 40").await;
+    r.cheat("/tp rung_dong 425 1840").await;
+    r.pk_toggle(true).await;
+    r.pump(5300).await;
+    let (pexp0, pneed) = (p.me["exp"].as_u64().unwrap_or(0), p.me["exp_next"].as_u64().unwrap_or(0));
+    let died = r.kill_player("c_basic", pid, 40000).await;
+    p.wait_for(2000, |b| b.me["dead"] == true).await;
+    r.pump(500).await;
+    let want = (pneed * 5 / 100).min(pexp0);
+    println!("    P exp {pexp0} → {} (need {pneed}, want -{want})", p.me["exp"]);
+    t.check(died && p.me["exp"].as_u64() == Some(pexp0 - want), "PK: red-name death → -5% level EXP");
+    t.check(r.me["pk"]["pts"] == 0, "PK: killing a red-name player gives no PK point");
+    // safe zone: town map, both flagged
+    q.send(json!({"t": "respawn"})).await;
+    q.wait_for(2000, |b| b.me["dead"] == false && b.map["id"] == "trac_quan").await;
+    let (sx, sy) = (q.pos.0 + 30.0, q.pos.1);
+    r.cheat(&format!("/tp trac_quan {sx} {sy}")).await;
+    r.wait_for(2000, move |b| b.dynamic.contains_key(&qid)).await;
+    q.pump(200).await;
+    let hp0 = q.me["hp"].as_i64().unwrap_or(0);
+    let res = r.cast_req(json!({"skill": "c_basic", "target": qid})).await;
+    q.pump(400).await;
+    t.check(res["ok"] == false && res["reason"] == "safe_zone" && q.me["hp"].as_i64() == Some(hp0), "PK: no PvP damage in Trác Quận (safe_zone)");
+    // persistence: P relogs → points + flag kept, flag re-arms with the delay
+    p.ws.close(None).await.ok();
+    drop(p);
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    let mut p = Bot::connect(url).await;
+    p.login(&pn, "chien", "nam").await;
+    t.check(p.me["pk"]["pts"] == 3 && p.me["pk"]["on"] == true && p.me["pk"]["active"] == false, "PK: points + flag persisted across relog");
 }

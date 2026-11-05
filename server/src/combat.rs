@@ -355,13 +355,30 @@ impl World {
     }
 
     pub fn damage_player(&mut self, pid: u32, dmg: f32) {
+        self.damage_player_by(pid, dmg, None, false);
+    }
+
+    /// Damage a player; `by` = attacking player (PvP: combat lock, kill credit, PvP death penalty).
+    pub fn damage_player_by(&mut self, pid: u32, dmg: f32, by: Option<u32>, crit: bool) {
         let now = self.now;
-        let Some(p) = self.players.get_mut(&pid) else { return };
+        let Some(p) = self.players.get(&pid) else { return };
         if p.dead {
             return;
         }
+        let dies = p.s.hp - dmg <= 0.0;
+        let victim_red = p.pk_red();
+        let lost = if dies { self.death_exp_loss(p, by.is_some()) } else { 0 };
+        let killer_name = by.and_then(|k| self.players.get(&k)).map(|k| k.s.name.clone());
+        if let Some(k) = by.and_then(|k| self.players.get_mut(&k)) {
+            k.pvp_until = now + crate::pk::PK_COMBAT_LOCK_MS;
+            k.combat_until = now + 4000;
+        }
+        let p = self.players.get_mut(&pid).unwrap();
         p.s.hp -= dmg;
         p.combat_until = now + 4000;
+        if by.is_some() {
+            p.pvp_until = now + crate::pk::PK_COMBAT_LOCK_MS;
+        }
         p.gathering = None;
         if now >= p.anim_until {
             p.anim = "hurt";
@@ -369,18 +386,17 @@ impl World {
         }
         p.dirty_lite = true;
         let (x, y, ch) = (p.s.x, p.s.y, p.ch);
-        let mut died = false;
-        if p.s.hp <= 0.0 {
+        if dies {
             p.s.hp = 0.0;
             p.dead = true;
             p.input = (0.0, 0.0);
             p.riding = false;
-            let lost = p.s.exp / 50;
             p.s.exp -= lost;
+            p.killed_by = killer_name;
+            p.dirty = true;
             p.toast(&format!("Bạn đã tử trận! Mất {lost} kinh nghiệm."), "bad");
-            died = true;
         }
-        if died {
+        if dies {
             for m in self.chans[ch].monsters.iter_mut() {
                 if m.target == Some(pid) {
                     m.target = None;
@@ -389,8 +405,11 @@ impl World {
             }
             let data = self.data;
             self.players.get_mut(&pid).unwrap().recalc(data);
+            if let Some(k) = by {
+                self.pk_kill(k, pid, victim_red);
+            }
         }
-        self.push_fx(ch, x, y, json!({"t": "fx", "k": "dmg", "id": pid, "v": dmg as i64, "crit": false, "heal": false}));
+        self.push_fx(ch, x, y, json!({"t": "fx", "k": "dmg", "id": pid, "v": dmg as i64, "crit": crit, "heal": false}));
     }
 
     // ------------------------------------------------------------ casting
@@ -423,6 +442,7 @@ impl World {
                 let kind = match e.reason {
                     "locked" | "mp" => "bad",
                     "cooldown" | "no_target" | "range" if !basic => "info",
+                    "pvp_off" | "safe_zone" => "info",
                     _ => return,
                 };
                 p.toast(&e.msg, kind);
@@ -445,8 +465,20 @@ impl World {
         let reach = sk.range + 40.0;
         // resolve target: a given living monster of this instance must be within reach (no silent retarget)
         let tid = vu(v, "target").map(|t| t as u32);
-        let given_alive = tid.and_then(|t| self.mon_loc(t)).filter(|&(c, i)| c == ch && !self.chans[c].monsters[i].dead);
         let needs_target = matches!(sk.kind.as_str(), "melee" | "single" | "dash" | "aoe_target");
+        // explicit player target (PK): must be attackable — never falls back to another target
+        let mut ptarget: Option<u32> = None;
+        if let Some(t) = tid.filter(|t| self.players.contains_key(t)) {
+            if needs_target {
+                self.pvp_check(eid, t)?;
+                let q = &self.players[&t];
+                if dist(px, py, q.s.x, q.s.y) > reach {
+                    return Err(rej("range", "Mục tiêu ngoài tầm"));
+                }
+                ptarget = Some(t);
+            }
+        }
+        let given_alive = tid.and_then(|t| self.mon_loc(t)).filter(|&(c, i)| c == ch && !self.chans[c].monsters[i].dead);
         if let (true, Some((c, i))) = (needs_target, given_alive) {
             let m = &self.chans[c].monsters[i];
             if dist(px, py, m.x, m.y) > reach {
@@ -456,33 +488,37 @@ impl World {
         let given = given_alive.map(|(_, i)| i);
         let mut center = (px, py);
         let mut target: Option<usize> = None;
-        match sk.kind.as_str() {
-            "melee" | "single" | "dash" => {
-                target = given.or_else(|| self.nearest_monster(ch, px, py, reach));
-                match target {
-                    Some(i) => center = (self.chans[ch].monsters[i].x, self.chans[ch].monsters[i].y),
-                    None => return Err(rej("no_target", "Không có mục tiêu trong tầm")),
+        if let Some(t) = ptarget {
+            center = (self.players[&t].s.x, self.players[&t].s.y);
+        } else {
+            match sk.kind.as_str() {
+                "melee" | "single" | "dash" => {
+                    target = given.or_else(|| self.nearest_monster(ch, px, py, reach));
+                    match target {
+                        Some(i) => center = (self.chans[ch].monsters[i].x, self.chans[ch].monsters[i].y),
+                        None => return Err(rej("no_target", "Không có mục tiêu trong tầm")),
+                    }
                 }
-            }
-            "aoe_target" => {
-                target = given;
-                if let Some(i) = target {
-                    center = (self.chans[ch].monsters[i].x, self.chans[ch].monsters[i].y);
-                } else if let (Some(x), Some(y)) = (vf(v, "x"), vf(v, "y")) {
-                    if dist(px, py, x, y) <= reach {
-                        center = (x, y);
+                "aoe_target" => {
+                    target = given;
+                    if let Some(i) = target {
+                        center = (self.chans[ch].monsters[i].x, self.chans[ch].monsters[i].y);
+                    } else if let (Some(x), Some(y)) = (vf(v, "x"), vf(v, "y")) {
+                        if dist(px, py, x, y) <= reach {
+                            center = (x, y);
+                        } else if let Some(i) = self.nearest_monster(ch, px, py, reach) {
+                            center = (self.chans[ch].monsters[i].x, self.chans[ch].monsters[i].y);
+                        } else {
+                            return Err(rej("range", "Ngoài tầm thi triển"));
+                        }
                     } else if let Some(i) = self.nearest_monster(ch, px, py, reach) {
                         center = (self.chans[ch].monsters[i].x, self.chans[ch].monsters[i].y);
                     } else {
-                        return Err(rej("range", "Ngoài tầm thi triển"));
+                        return Err(rej("no_target", "Không có mục tiêu trong tầm"));
                     }
-                } else if let Some(i) = self.nearest_monster(ch, px, py, reach) {
-                    center = (self.chans[ch].monsters[i].x, self.chans[ch].monsters[i].y);
-                } else {
-                    return Err(rej("no_target", "Không có mục tiêu trong tầm"));
                 }
+                _ => {}
             }
-            _ => {}
         }
         // pay & set state
         let offensive = !matches!(sk.kind.as_str(), "buff" | "heal");
@@ -536,7 +572,11 @@ impl World {
             }
             p.dirty_lite = true;
         }
-        let tid_json = target.map(|i| json!(self.chans[ch].monsters[i].eid)).unwrap_or(Value::Null);
+        let tid_json = match (ptarget, target) {
+            (Some(t), _) => json!(t),
+            (None, Some(i)) => json!(self.chans[ch].monsters[i].eid),
+            _ => Value::Null,
+        };
         self.push_fx(
             ch,
             px,
@@ -556,6 +596,26 @@ impl World {
             }
             _ => target.into_iter().collect(),
         };
+        // PvP hits: the explicit player target, or flagged players inside an AOE (only if both may fight)
+        let phits: Vec<u32> = match sk.kind.as_str() {
+            "aoe_self" | "aoe_target" => {
+                let (cx, cy) = if sk.kind == "aoe_self" { (px, py) } else { center };
+                let mut ids = Vec::new();
+                self.chans[ch].pgrid.query(cx, cy, sk.radius + PLAYER_R, &mut ids);
+                ids.retain(|&q| {
+                    self.players.get(&q).map(|o| dist(cx, cy, o.s.x, o.s.y) <= sk.radius + PLAYER_R).unwrap_or(false) && self.pvp_check(eid, q).is_ok()
+                });
+                ids.truncate(12);
+                ids
+            }
+            _ => ptarget.into_iter().collect(),
+        };
+        for q in phits {
+            let def = self.players[&q].st.def;
+            let (dmg, is_crit) = calc_dmg(&mut self.rng, atk, sk.mult, slv, crit, def);
+            let dmg = (dmg * crate::pk::PVP_DMG_PCT / 100.0).max(1.0).round();
+            self.damage_player_by(q, dmg, Some(eid), is_crit);
+        }
         for i in hits {
             let def = self.chans[ch].monsters[i].def.def;
             let (dmg, is_crit) = calc_dmg(&mut self.rng, atk, sk.mult, slv, crit, def);

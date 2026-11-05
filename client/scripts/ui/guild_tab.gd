@@ -95,7 +95,7 @@ func _my_guild(gi: Dictionary) -> void:
 		for a in apps:
 			var an := str(a.get("name", "")) if a is Dictionary else str(a)
 			var row := UI.hbox()
-			row.add_child(UI.label(an))
+			row.add_child(UI.field_label(an))
 			row.add_child(UI.spacer())
 			row.add_child(UI.btn("Duyệt", func(): Net.send("guild_accept", {"name": an}), 100))
 			row.add_child(UI.btn("Từ chối", func(): Net.send("guild_reject", {"name": an}), 110))

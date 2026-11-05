@@ -473,6 +473,7 @@ impl World {
                 }
             }
             "cast" => self.cast(eid, v),
+            "pk_toggle" => self.pk_toggle(eid, v),
             "skill_bar_set" => self.skill_bar_set(eid, v),
             "use" => self.use_item(eid, v),
             "unequip" => self.unequip(eid, v),
@@ -669,6 +670,9 @@ impl World {
         let mut p = Player::new(eid, conn, tx, s);
         p.ch = ch;
         p.portal_cd = self.now + PORTAL_CD_MS;
+        if p.s.pk_flag {
+            p.pk_ready_at = self.now + crate::pk::PK_ON_DELAY_MS;
+        }
         World::restore_cds(&mut p, self.now);
         if p.s.hp <= 0.0 {
             p.s.hp = 1.0;
@@ -751,6 +755,7 @@ impl World {
         self.update_monsters(dt);
         if self.tick_n % 20 == 0 {
             self.regen();
+            self.pk_tick();
         }
         self.flush_fx();
         if self.tick_n % 2 == 0 {
@@ -979,7 +984,7 @@ impl World {
                 let mount = if p.riding { p.s.equip.get("mount").map(|m| m.item.clone()) } else { None };
                 let st = json!({
                     "id": p.eid, "k": "p", "n": p.s.name, "lv": p.s.lv, "c": p.s.cls, "s": p.s.gender,
-                    "m": mount, "g": p.guild,
+                    "m": mount, "g": p.guild, "pk": p.pk_active(now), "red": p.pk_red(),
                 })
                 .to_string();
                 let (dh, sh) = (fnv(&d), fnv(&st));
@@ -1141,7 +1146,7 @@ impl World {
             "hp": p.s.hp.round() as i64, "mhp": p.st.hp.round() as i64,
             "mp": p.s.mp.round() as i64, "mmp": p.st.mp.round() as i64,
             "stats": p.st.to_json(), "power": p.power(), "sp": p.s.sp, "cds": cds, "riding": p.riding,
-            "buffs": buffs, "dead": p.dead, "gathering": gathering,
+            "buffs": buffs, "dead": p.dead, "gathering": gathering, "pk": p.pk_json(now),
             "x": p.s.x.round(), "y": p.s.y.round(), "ch": self.chans[p.ch].num + 1, "map": p.s.map,
         })
     }
@@ -1190,7 +1195,7 @@ impl World {
             "skills": p.s.skills, "cds": cds, "skill_bar": self.skill_bar_json(p), "bag": bag, "equip": equip, "riding": p.riding,
             "storage": storage,
             "quests": {"active": active, "done": p.s.quests_done},
-            "guild": p.guild, "buffs": buffs, "dead": p.dead, "gathering": gathering,
+            "guild": p.guild, "buffs": buffs, "dead": p.dead, "gathering": gathering, "pk": p.pk_json(now),
             "x": p.s.x.round(), "y": p.s.y.round(), "ch": self.chans[p.ch].num + 1, "map": p.s.map,
         })
     }

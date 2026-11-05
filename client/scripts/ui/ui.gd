@@ -7,6 +7,7 @@ static func btn(text: String, cb: Callable, min_w := 0.0, min_h := 52.0) -> Butt
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(min_w, min_h)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER  # trong hàng (HBox) không bị kéo cao theo nội dung bên cạnh
 	if cb.is_valid():
 		b.pressed.connect(cb)
 	return b
@@ -33,8 +34,8 @@ static func title(text: String, sz := 26) -> Label:
 
 
 ## Nhãn đứng cạnh ô nhập trong HBox: không xuống dòng (label autowrap trong HBox bị co về 0 → mỗi chữ một dòng).
-static func field_label(text: String, sz := 18, min_w := 0.0) -> Label:
-	var l := label(text, sz)
+static func field_label(text: String, sz := 18, min_w := 0.0, col: Color = Pal.UI_TEXT) -> Label:
+	var l := label(text, sz, col)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
