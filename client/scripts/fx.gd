@@ -17,7 +17,7 @@ const FX_LOOP := ["fx_thiet_bich", "fx_ung_nhan"]
 ## Hiệu ứng mặt đất / vùng: trộn alpha thường (cộng sáng trên cỏ làm đỏ / tím ngả vàng trắng — art/vfx/notes.md).
 ## Còn lại (sét, lên cấp, trúng đòn, hào quang, đạn) giữ cộng sáng.
 ## Vật thể đặc có viền tối (lao móc, nổ kim phù…): vẽ blend thường ở lớp `texts` (trên nhân vật), không cộng sáng.
-const FX_MIX := ["fx_mon_lao_moc", "fx_mon_kim_phu_no"]
+const FX_MIX := ["fx_mon_lao_moc", "fx_mon_kim_phu_no", "fx_mon_hoa_thuyen_no"]
 const FX_NORMAL := ["fx_ba_vuong", "fx_hoa_ke", "fx_bat_tran", "fx_tien_vu", "fx_boss_slam", "fx_hoanh_tao"]
 
 var world = null

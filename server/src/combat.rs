@@ -29,6 +29,8 @@ const SUMMON_MAX: usize = 4;
 const HEAL_CD: u64 = 9000;
 const HEAL_R: f32 = 300.0;
 const HEAL_PCT: f32 = 0.15;
+/// Bán kính nổ của quái tự nổ.
+const EXPLODE_R: f32 = 130.0;
 
 pub struct Monster {
     pub eid: u32,
@@ -73,6 +75,8 @@ impl Monster {
     pub fn anim_now(&self, now: u64) -> &'static str {
         if self.dead {
             "dead"
+        } else if self.def.stealth && self.target.is_none() && !self.returning && now >= self.anim_until {
+            "hide"
         } else if now < self.anim_until {
             self.anim
         } else if self.moving {
@@ -262,6 +266,8 @@ impl World {
         let mut casts: Vec<(usize, usize, f32, f32)> = vec![]; // (ch, monster idx, target x, y)
         let mut summons: Vec<(usize, usize)> = vec![];
         let mut heals: Vec<(usize, usize)> = vec![];
+        let mut reveals: Vec<(usize, f32, f32, u32)> = vec![];
+        let mut explodes: Vec<(usize, usize)> = vec![];
         let mut near: Vec<u32> = Vec::new();
         for c in 0..self.chans.len() {
             let empty = self.chans[c].players.is_empty();
@@ -323,6 +329,9 @@ impl World {
                         }
                     }
                     m.target = best.map(|b| b.0);
+                    if m.def.stealth && m.target.is_some() {
+                        reveals.push((c, m.x, m.y, m.eid));
+                    }
                 }
                 if let Some(t) = m.target {
                     let p = pinfo[&t];
@@ -361,6 +370,8 @@ impl World {
                         // winding up the ground slam: stand still, no basic attack
                     } else if d > m.def.range {
                         chase(m, map, p.0, p.1, m.def.speed * speed_mul * dt, now, &mut repaths);
+                    } else if m.def.explode && now >= m.atk_ready {
+                        explodes.push((c, i));
                     } else if now >= m.atk_ready {
                         m.atk_ready = now + m.def.atk_cd;
                         m.anim = "atk";
@@ -500,6 +511,22 @@ impl World {
                 }
             }
             self.push_fx(c, mx, my, json!({"t": "fx", "k": "skill", "src": eid, "skill": "mon_fx", "fx": "fx_mon_hoi_mau", "x": mx.round(), "y": my.round(), "tid": null}));
+        }
+        for (c, x, y, eid) in reveals {
+            self.push_fx(c, x, y, json!({"t": "fx", "k": "skill", "src": eid, "skill": "mon_fx", "fx": "fx_mon_khoi", "x": x.round(), "y": y.round(), "tid": null}));
+        }
+        // tự nổ: nổ ngay tại chỗ (vùng EXPLODE_R), quái chết không cho EXP / đồ
+        for (c, mi) in explodes {
+            let (x, y, atk) = {
+                let m = &mut self.chans[c].monsters[mi];
+                if m.dead {
+                    continue;
+                }
+                m.dmg.clear();
+                (m.x, m.y, m.def.atk)
+            };
+            self.aoes.push((c, x, y, EXPLODE_R, atk * 2.5, now, "fx_mon_hoa_thuyen_no".into()));
+            self.kill_monster(c, mi);
         }
         self.tick_aoes_dots();
     }

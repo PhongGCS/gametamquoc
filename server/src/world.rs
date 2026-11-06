@@ -1018,6 +1018,10 @@ impl World {
                 if !gear.is_null() {
                     stv["gear"] = gear;
                 }
+                // danh hiệu "Anh Hùng Tam Quốc" (xong nhiệm vụ cuối GĐ2)
+                if p.s.quests_done.iter().any(|q| q == "q7_12") {
+                    stv["ttl"] = json!(true);
+                }
                 let st = stv.to_string();
                 let (dh, sh) = (fnv(&d), fnv(&st));
                 pinfo.insert(p.eid, (d, dh, st, sh));

@@ -288,7 +288,9 @@ func _draw_monster() -> float:
 	if _has_sprite(code):
 		# tinh anh: cùng ô 128 với quái thường, game phóng 1,2×
 		var mul := 1.2 if md.get("elite", false) else 1.0
-		SpriteSheets.draw_frame(self, code, dir, anim, t, facing < 0 and dir == "side", not (anim in ["dead", "skill"]), 10.0, Color(1, 1, 1, _a), Vector2.ZERO, mul)
+		# "hide" = quái ẩn thân chưa lộ diện (server): vẽ mờ, khung idle
+		var alpha := _a * (0.22 if anim == "hide" else 1.0)
+		SpriteSheets.draw_frame(self, code, dir, anim, t, facing < 0 and dir == "side", not (anim in ["dead", "skill"]), 10.0, Color(1, 1, 1, alpha), Vector2.ZERO, mul)
 		return (200.0 if boss else 96.0 * mul)
 	if mt.contains("tho"):
 		_draw_rabbit(sm)
@@ -734,6 +736,11 @@ func _draw_overhead(height: float, dead: bool) -> void:
 	if kind == "p" and g is String and g != "" and label != "":
 		_text(Vector2(0, y), "«%s»" % g, 13, Pal.UI_INFO)
 		y -= 16
+	# danh hiệu Anh Hùng Tam Quốc (xong q7_12): khung 三國英雄 trên tên
+	if kind == "p" and info.get("ttl", false) == true and label != "":
+		var tt := SpriteSheets.tex("ui_title_anh_hung_tam_quoc")
+		if tt != null:
+			draw_texture(tt, Vector2(-tt.get_width() / 2.0, y - 24 - tt.get_height()))
 	if label != "":
 		_text(Vector2(0, y - 4), label, 16 if boss else 15, col)
 		if pk_on or red:

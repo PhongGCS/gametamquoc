@@ -18,10 +18,14 @@ mod v2;
 mod v3;
 mod v4;
 mod v5;
+mod v6;
+mod v7;
 pub use v2::{HUB_ID as V2_HUB, NPCS as V2_NPCS};
 pub use v3::{HUB_ID as V3_HUB, NPCS as V3_NPCS};
 pub use v4::{HUB_ID as V4_HUB, NPCS as V4_NPCS};
 pub use v5::{HUB_ID as V5_HUB, NPCS as V5_NPCS};
+pub use v6::{HUB_ID as V6_HUB, NPCS as V6_NPCS};
+pub use v7::{HUB_ID as V7_HUB, NPCS as V7_NPCS};
 
 pub const W: f32 = 4800.0;
 pub const H: f32 = 3600.0;
@@ -539,6 +543,8 @@ pub fn npc_points(id: &str) -> Vec<(f32, f32)> {
     v.extend(v3::NPCS.iter().filter(|n| n.map == id).map(|n| (n.x, n.y)));
     v.extend(v4::NPCS.iter().filter(|n| n.map == id).map(|n| (n.x, n.y)));
     v.extend(v5::NPCS.iter().filter(|n| n.map == id).map(|n| (n.x, n.y)));
+    v.extend(v6::NPCS.iter().filter(|n| n.map == id).map(|n| (n.x, n.y)));
+    v.extend(v7::NPCS.iter().filter(|n| n.map == id).map(|n| (n.x, n.y)));
     v
 }
 
@@ -1024,6 +1030,8 @@ pub fn build_all() -> Vec<MapDef> {
     v.extend(v3::maps());
     v.extend(v4::maps());
     v.extend(v5::maps());
+    v.extend(v6::maps());
+    v.extend(v7::maps());
     v
 }
 

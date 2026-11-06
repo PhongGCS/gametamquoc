@@ -200,6 +200,8 @@ fn ben_dien_tan() -> MapDef {
         m.deco.push(("yanjin_ferry".into(), x + 60.0, y + 140.0));
         m.deco.push(("yanjin_mooring_post".into(), x - 200.0, y));
     }
+    m.build_nav(&[]);
+    fix_reach(&mut m, &[]);
     m
 }
 
