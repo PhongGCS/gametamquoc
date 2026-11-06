@@ -44,6 +44,7 @@ var pk_safe_lbl: Label  # "Vùng an toàn" khi ở thành mà cờ PK đang bậ
 var killer_lbl: Label  # màn tử trận: ai hạ gục mình
 var map_btn: Button
 var logout_btn: Button
+var music_btn: Button
 var _logout_confirm_until := 0
 
 var _atk_held := false
@@ -78,6 +79,10 @@ func setup() -> void:
 	logout_btn = UI.btn("Đăng xuất", _logout, 84, 36)
 	logout_btn.add_theme_font_size_override("font_size", 14)
 	root.add_child(logout_btn)
+	music_btn = UI.btn("", _toggle_music, 84, 36)
+	music_btn.add_theme_font_size_override("font_size", 14)
+	root.add_child(music_btn)
+	_music_label()
 
 	tracker = UI.vbox(2)
 	tracker.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -134,6 +139,7 @@ func setup() -> void:
 
 	atk_btn = TouchButton.new()
 	atk_btn.text = "Đánh"
+	atk_btn.hotkey = "5"
 	atk_btn.font_size = 24
 	atk_btn.accent = Pal.CHIEN[2]
 	atk_btn.pressed_down.connect(_atk_down)
@@ -238,6 +244,16 @@ func _update_pk_btn() -> void:
 	pk_safe_lbl.visible = on and G.in_town()
 
 
+func _toggle_music() -> void:
+	Snd.unlock()
+	Snd.set_music(not Snd.music_on, Snd.music_vol if Snd.music_vol > 0.05 else 0.7)
+	_music_label()
+
+
+func _music_label() -> void:
+	music_btn.text = "♪ Nhạc: Bật" if Snd.music_on and Snd.music_vol > 0.001 else "♪ Nhạc: Tắt"
+
+
 func _small_btn(t: String, accent: Color, cb: Callable) -> Control:
 	var b := TouchButton.new()
 	b.text = t
@@ -320,6 +336,8 @@ func _layout() -> void:
 	map_btn.position = Vector2(vs.x - 302, 10)
 	logout_btn.size = Vector2(84, 36)
 	logout_btn.position = Vector2(vs.x - 302, 52)
+	music_btn.size = Vector2(84, 36)
+	music_btn.position = Vector2(vs.x - 302, 94)
 	ch_btn.position = Vector2(vs.x - 210, 166)
 	ch_btn.size = Vector2(110, 36)
 	var mw := menu.get_combined_minimum_size().x

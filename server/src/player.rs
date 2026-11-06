@@ -7,8 +7,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap};
 
-pub const BAG_SIZE: usize = 30;
-pub const STORAGE_SIZE: usize = 40;
+pub const BAG_SIZE: usize = 60;
+pub const STORAGE_SIZE: usize = 80;
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Stack {
@@ -69,6 +69,8 @@ pub struct PlayerSave {
     pub pk_points: u32,
     /// Online ms accumulated toward the next PK point decay.
     pub pk_online_ms: u64,
+    /// Tắt tự lượm: đồ quái rớt nằm dưới đất (ground.rs), phải tự nhặt.
+    pub no_auto_loot: bool,
 }
 
 impl PlayerSave {
@@ -166,6 +168,8 @@ pub struct Player {
     pub pvp_until: u64,
     /// Bình máu / nội lực dùng lại được sau mốc này (ms).
     pub hp_pot_at: u64,
+    /// (kênh, phiên bản) danh sách đồ trên đất đã gửi cho client.
+    pub ground_seen: (usize, u64),
     pub mp_pot_at: u64,
     /// Name of the player who killed us (cleared on respawn).
     pub killed_by: Option<String>,
@@ -210,6 +214,7 @@ impl Player {
             pk_ready_at: 0,
             pvp_until: 0,
             hp_pot_at: 0,
+            ground_seen: (usize::MAX, 0),
             mp_pot_at: 0,
             killed_by: None,
             god: false,

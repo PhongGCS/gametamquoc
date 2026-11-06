@@ -27,7 +27,7 @@ func refresh() -> void:
 			continue
 		var to := str(t.get("map", ""))
 		var row := UI.hbox(12)
-		var name_l := UI.label(str(t.get("name", to)), 18)
+		var name_l := UI.field_label(str(t.get("name", to)), 18)
 		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(name_l)
 		var why := ""
@@ -39,7 +39,7 @@ func refresh() -> void:
 		if to == G.map_id():
 			why = "Đang ở đây"
 		if why != "":
-			row.add_child(UI.label(why, 16, Pal.UI_TEXT_DIM))
+			row.add_child(UI.field_label(why, 16, 0.0, Pal.UI_TEXT_DIM))
 		else:
 			row.add_child(UI.btn("Đi", func(): Net.send("travel", {"to": to}), 110, 52))
 		list.add_child(row)

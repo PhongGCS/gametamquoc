@@ -93,8 +93,20 @@ func _on_message(t: String, d: Dictionary) -> void:
 	match t:
 		"welcome":
 			G.server_ver = str(d.get("ver", ""))
+			_rc_tries = 0
+			_hide_rc()
 			start_world()
 		"err":
+			if _rc_tries > 0:
+				# đang tự kết nối lại: phiên cũ chưa được server dọn → thử tiếp; lỗi khác (sai mật khẩu…) → về đăng nhập
+				var msg := str(d.get("msg", "Lỗi"))
+				Net.close()
+				if msg.contains("đang đăng nhập"):
+					_on_disconnected(msg)
+				else:
+					_rc_tries = RC_MAX
+					_on_disconnected(msg)
+				return
 			if world == null and login:
 				login.set_status(str(d.get("msg", "Lỗi")))
 				login.set_busy(false)
@@ -102,6 +114,55 @@ func _on_message(t: String, d: Dictionary) -> void:
 				hud.show_toast(str(d.get("msg", "Lỗi")), "bad")
 
 
+## Mất kết nối khi đang trong game (server restart, rớt mạng): giữ màn chơi, hiện thông báo và tự đăng nhập lại
+## mỗi RC_EVERY giây, tối đa RC_MAX lần; hết lượt (hoặc sai mật khẩu…) mới về màn đăng nhập.
+const RC_EVERY := 3.0
+const RC_MAX := 60
+var _rc_tries := 0
+var _rc_layer: CanvasLayer = null
+var _rc_label: Label = null
+
+
 func _on_disconnected(reason: String) -> void:
+	if reason != "Đã đăng xuất" and not Net.last_login.is_empty() and (world != null or _rc_tries > 0) and _rc_tries < RC_MAX:
+		_rc_tries += 1
+		_show_rc("Mất kết nối máy chủ — đang kết nối lại… (lần %d)" % _rc_tries)
+		await get_tree().create_timer(RC_EVERY).timeout
+		if _rc_tries > 0 and not Net.last_login.is_empty():
+			Net.connect_to(Net.url)
+			Net.send("login", Net.last_login)
+		return
+	if reason == "Đã đăng xuất":
+		Net.last_login = {}
+	_rc_tries = 0
+	_hide_rc()
 	G.reset()
 	show_login(reason)
+
+
+func _show_rc(msg: String) -> void:
+	if _rc_layer == null:
+		_rc_layer = CanvasLayer.new()
+		_rc_layer.layer = 100
+		add_child(_rc_layer)
+		var bg := ColorRect.new()
+		bg.color = Color(0, 0, 0, 0.55)
+		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		bg.mouse_filter = Control.MOUSE_FILTER_STOP
+		_rc_layer.add_child(bg)
+		_rc_label = Label.new()
+		_rc_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_rc_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_rc_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_rc_label.add_theme_font_size_override("font_size", 26)
+		_rc_label.add_theme_color_override("font_color", Pal.UI_TITLE)
+		_rc_label.add_theme_color_override("font_outline_color", Pal.OUTLINE)
+		_rc_label.add_theme_constant_override("outline_size", 6)
+		_rc_layer.add_child(_rc_label)
+	_rc_layer.visible = true
+	_rc_label.text = msg
+
+
+func _hide_rc() -> void:
+	if _rc_layer != null:
+		_rc_layer.visible = false

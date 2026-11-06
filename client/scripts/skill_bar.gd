@@ -3,6 +3,7 @@ extends Node
 ## (khoá / hồi chiêu / nội lực) để phản hồi tức thì, nhận `cast_res` từ server (server quyết định). docs/AUTO_BATTLE.md
 
 const SLOT_KEYS := [KEY_1, KEY_2, KEY_3, KEY_4]
+const ATK_KEYS := [KEY_5, KEY_SPACE]
 const SLOT_THROTTLE_MS := 250  # mỗi ô tối đa 1 yêu cầu / 250 ms (giữ phím không spam)
 const MODE_NAMES := {"nearest": "Gần nhất", "lowest_hp": "Ít máu nhất", "keep": "Giữ mục tiêu", "in_range": "Chỉ trong tầm"}
 
@@ -88,10 +89,21 @@ func press_slot(i: int) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.pressed or event.echo:
+	if not (event is InputEventKey):
 		return
 	var f = get_viewport().gui_get_focus_owner()
 	if f is LineEdit or f is TextEdit:
+		return
+	# phím 5 / Space = đánh thường (giữ phím = đánh liên tục như giữ nút "Đánh")
+	if event.keycode in ATK_KEYS:
+		if G.hud:
+			if event.pressed and not event.echo:
+				G.hud._atk_down()
+			elif not event.pressed:
+				G.hud._atk_up()
+		get_viewport().set_input_as_handled()
+		return
+	if not event.pressed or event.echo:
 		return
 	var i := SLOT_KEYS.find(event.keycode)
 	if i >= 0:

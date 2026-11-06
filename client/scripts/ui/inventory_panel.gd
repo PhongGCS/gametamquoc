@@ -1,5 +1,5 @@
 extends "res://scripts/ui/base_panel.gd"
-## Túi đồ (30 ô) + trang bị + chỉ số / Lực chiến.
+## Túi đồ (60 ô) + trang bị + chỉ số / Lực chiến.
 
 const ItemSlot := preload("res://scripts/ui/item_slot.gd")
 
@@ -35,6 +35,13 @@ func build() -> void:
 		equip_slots[s] = sl
 	stats_box = UI.rich("")
 	left.add_child(stats_box)
+	var loot_cb := CheckBox.new()
+	loot_cb.text = "Tự lượm đồ rớt"
+	loot_cb.tooltip_text = "Tắt: đồ quái rớt nằm dưới đất 2 phút, chạm vào để nhặt"
+	loot_cb.add_theme_font_size_override("font_size", 16)
+	loot_cb.button_pressed = bool(G.me.get("auto_loot", true))
+	loot_cb.toggled.connect(func(v): Net.send("auto_loot", {"on": v}))
+	left.add_child(loot_cb)
 	# phải: túi + chi tiết
 	var right := UI.vbox(8)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -79,7 +86,7 @@ func refresh() -> void:
 		equip_slots[s].set_stack(eq.get(s, null))
 		equip_slots[s].selected = (sel_kind == "equip" and sel_key == s)
 	var b := G.bag()
-	var n: int = max(30, b.size())
+	var n: int = max(60, b.size())
 	while bag_slots.size() < n:
 		var sl := ItemSlot.new()
 		sl.pressed.connect(_select.bind("bag", bag_slots.size()))
@@ -122,6 +129,8 @@ func _refresh_detail() -> void:
 		elif G.is_equip_kind(kind):
 			actions.add_child(UI.btn("Trang bị", func(): Net.send("use", {"slot": slot}), 140))
 		actions.add_child(UI.spacer())
+		if kind != "quest":
+			actions.add_child(UI.btn("Vứt xuống đất", func(): _drop_ground(slot), 160))
 		var drop := UI.btn("Chắc chắn huỷ?" if _confirm_drop else "Huỷ", _drop, 140)
 		actions.add_child(drop)
 	else:
@@ -132,6 +141,15 @@ func _refresh_detail() -> void:
 			actions.add_child(UI.btn("Tháo", func(): Net.send("unequip", {"slot": s}), 140))
 		if s == "mount":
 			actions.add_child(UI.btn("Xuống ngựa" if G.me.get("riding", false) else "Cưỡi ngựa", func(): Net.send("ride"), 160))
+
+
+func _drop_ground(slot: int) -> void:
+	var st = _sel_stack()
+	if st is Dictionary:
+		Net.send("drop_ground", {"slot": slot, "qty": int(st.get("qty", 1))})
+	sel_kind = ""
+	sel_key = null
+	_confirm_drop = false
 
 
 func _drop() -> void:

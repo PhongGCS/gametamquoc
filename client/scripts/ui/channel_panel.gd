@@ -20,6 +20,13 @@ func build() -> void:
 	hide_cb.button_pressed = G.hide_others
 	hide_cb.toggled.connect(func(v): G.set_hide_others(v))
 	h.add_child(hide_cb)
+	var loot_cb := CheckBox.new()
+	loot_cb.text = "Tự lượm đồ rớt"
+	loot_cb.tooltip_text = "Tắt: đồ quái rớt nằm dưới đất 2 phút, chạm vào để nhặt (30 giây đầu chỉ bạn nhặt được)"
+	loot_cb.add_theme_font_size_override("font_size", 20)
+	loot_cb.button_pressed = bool(G.me.get("auto_loot", true))
+	loot_cb.toggled.connect(func(v): Net.send("auto_loot", {"on": v}))
+	h.add_child(loot_cb)
 	# âm thanh: bật/tắt + âm lượng (Snd lưu vào user://settings.cfg)
 	body.add_child(_audio_row("Nhạc nền", Snd.music_on, Snd.music_vol, func(on, v): Snd.set_music(on, v)))
 	body.add_child(_audio_row("Hiệu ứng âm thanh", Snd.sfx_on, Snd.sfx_vol, func(on, v): Snd.set_sfx(on, v)))

@@ -54,6 +54,9 @@ pub struct Channel {
     pub players: Vec<u32>,
     /// Pending fx: (x, y, serialized json).
     pub fx: Vec<(f32, f32, String)>,
+    /// Đồ nằm trên đất (ground.rs) + số phiên bản (đổi → gửi lại cho client).
+    pub ground: Vec<crate::ground::GroundItem>,
+    pub ground_ver: u64,
 }
 
 #[derive(Default)]
@@ -101,8 +104,10 @@ pub struct World {
     pub market: MarketState,
     pub next_eid: u32,
     pub now: u64,
+    /// Id cấp cho đồ nằm đất.
+    pub ground_seq: u32,
     start: Instant,
-    tick_n: u64,
+    pub tick_n: u64,
     pub rng: StdRng,
     /// Phép vùng của quái đang chờ nổ: (instance, x, y, bán kính, sát thương thô, lúc nổ, fx).
     pub aoes: Vec<(usize, f32, f32, f32, f32, u64, String)>,
@@ -186,6 +191,7 @@ impl World {
             market,
             next_eid: 1,
             now: 0,
+            ground_seq: 0,
             start: Instant::now(),
             tick_n: 0,
             rng: StdRng::from_entropy(),
@@ -251,6 +257,8 @@ impl World {
             active: vec![false; cells],
             players: vec![],
             fx: vec![],
+            ground: vec![],
+            ground_ver: 1,
         });
         self.inst.insert((map, num), inst);
         if inst >= data.maps.len() {
@@ -492,6 +500,9 @@ impl World {
             "use" => self.use_item(eid, v),
             "unequip" => self.unequip(eid, v),
             "drop" => self.drop_item(eid, v),
+            "drop_ground" => self.drop_ground(eid, v),
+            "pickup" => self.pickup(eid, v),
+            "auto_loot" => self.set_auto_loot(eid, v),
             "ride" => self.ride(eid),
             "respawn" => self.respawn(eid),
             "travel" => self.travel(eid, v),
@@ -780,6 +791,7 @@ impl World {
         if self.tick_n % 2 == 0 {
             self.send_snapshots();
         }
+        self.tick_ground();
         self.send_dirty();
         // autosave spread over 30s: each tick saves the players whose eid falls in this tick's slot
         let slot = self.tick_n % 600;
@@ -1229,7 +1241,7 @@ impl World {
             "mp": p.s.mp.round() as i64, "mmp": p.st.mp.round() as i64,
             "stats": p.st.to_json(), "power": p.power(), "sp": p.s.sp,
             "skills": p.s.skills, "cds": cds, "skill_bar": self.skill_bar_json(p), "bag": bag, "equip": equip, "riding": p.riding,
-            "storage": storage,
+            "storage": storage, "auto_loot": !p.s.no_auto_loot,
             "quests": {"active": active, "done": p.s.quests_done},
             "guild": p.guild, "buffs": buffs, "dead": p.dead, "gathering": gathering, "pk": p.pk_json(now),
             "x": p.s.x.round(), "y": p.s.y.round(), "ch": self.chans[p.ch].num + 1, "map": p.s.map,

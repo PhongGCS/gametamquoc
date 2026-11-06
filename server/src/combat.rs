@@ -923,24 +923,30 @@ impl World {
         let p = self.players.get_mut(&winner).unwrap();
         p.s.gold += gold;
         let mut added: Vec<Value> = vec![];
-        let mut lost = false;
+        // tắt tự lượm → mọi món nằm đất; túi đầy → phần thừa nằm đất (không mất)
+        let mut to_ground: Vec<(String, u32)> = vec![];
+        let auto = !p.s.no_auto_loot;
         for (it, q) in got {
-            let left = items::add(&mut p.s.bag, data, &it, q, 0);
+            let left = if auto { items::add(&mut p.s.bag, data, &it, q, 0) } else { q };
             if left < q {
                 added.push(json!([it, q - left]));
             }
             if left > 0 {
-                lost = true;
+                to_ground.push((it, left));
             }
         }
         p.dirty = true;
         p.send(&json!({"t": "loot", "items": added, "gold": gold}));
-        if lost {
-            p.toast("Túi đồ đã đầy, vật phẩm bị mất!", "bad");
+        if auto && !to_ground.is_empty() {
+            p.toast("Túi đồ đã đầy — đồ rớt nằm dưới đất, dọn túi rồi nhặt", "bad");
+        }
+        let owner = p.s.name.clone();
+        for (it, q) in to_ground {
+            self.ground_add(ch, &it, q, 0, mx, my, &owner);
         }
         if def.boss {
             let (mname, num) = (&data.maps[self.chans[ch].map].name, self.chans[ch].num);
-            let msg = format!("{} đã trảm {} ({}, kênh {})!", p.s.name, def.name, mname, num + 1);
+            let msg = format!("{} đã trảm {} ({}, kênh {})!", owner, def.name, mname, num + 1);
             let v = json!({"t": "chat", "ch": "world", "from": "Hệ thống", "text": msg}).to_string();
             for p in self.players.values() {
                 p.send_str(v.clone());

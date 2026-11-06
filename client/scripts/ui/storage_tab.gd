@@ -26,7 +26,7 @@ func _ready() -> void:
 	var r := UI.vbox()
 	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(r)
-	r.add_child(UI.label("Kho (40 ô)", 18, Pal.UI_TITLE))
+	r.add_child(UI.label("Kho (80 ô)", 18, Pal.UI_TITLE))
 	st_grid = GridContainer.new()
 	st_grid.columns = 6
 	r.add_child(UI.scroll(st_grid))
@@ -50,8 +50,8 @@ func refresh() -> void:
 	var s = G.me.get("storage", [])
 	if not (s is Array):
 		s = []
-	_fill(bag_grid, b, max(30, b.size()), _put)
-	_fill(st_grid, s, max(40, s.size()), _take)
+	_fill(bag_grid, b, max(60, b.size()), _put)
+	_fill(st_grid, s, max(80, s.size()), _take)
 
 
 func _put(i: int) -> void:

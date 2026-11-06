@@ -9,6 +9,8 @@ const Fx := preload("res://scripts/fx.gd")
 const PortalView := preload("res://scripts/portal_view.gd")
 const Nav := preload("res://scripts/nav.gd")
 const NavDebug := preload("res://scripts/nav_debug.gd")
+const GroundView := preload("res://scripts/ground_view.gd")
+const PICKUP_RANGE := 100.0
 
 const BASE_SPEED := 200.0
 const PLAYER_R := 10.0
@@ -20,6 +22,7 @@ const MAX_NAMES := 30
 
 var ground: Node2D
 var portals: Node2D  # cổng sang bản đồ khác (PortalView)
+var ground_items: Node2D  # đồ nằm trên đất (GroundView)
 var ysort: Node2D
 var fx: Node2D
 var cam: Camera2D
@@ -111,15 +114,18 @@ func _build_map(m: Dictionary) -> void:
 			var pv := PortalView.new()
 			pv.setup(p, map_size)
 			portals.add_child(pv)
+	ground_items = GroundView.new()
+	add_child(ground_items)
+	move_child(ground_items, 2)
 	ysort = Node2D.new()
 	ysort.y_sort_enabled = true
 	add_child(ysort)
-	move_child(ysort, 2)
+	move_child(ysort, 3)
 	fx = Fx.new()
 	fx.world = self
 	fx.z_index = 5
 	add_child(fx)
-	move_child(fx, 3)
+	move_child(fx, 4)
 	# hiệu ứng mặt đất (blend thường) nằm dưới nhân vật / prop: chuyển lớp `ground` của Fx xuống trước ysort
 	fx.remove_child(fx.ground)
 	fx.ground.show_behind_parent = false  # nếu không sẽ vẽ trước cả nền map (con của world)
@@ -202,12 +208,13 @@ func _build_map(m: Dictionary) -> void:
 
 func _clear_map() -> void:
 	var fx_ground: Node = fx.ground if fx != null and is_instance_valid(fx) else null
-	for n in [ground, portals, ysort, fx, fx_ground]:
+	for n in [ground, portals, ground_items, ysort, fx, fx_ground]:
 		if n != null and is_instance_valid(n):
 			remove_child(n)
 			n.queue_free()
 	ground = null
 	portals = null
+	ground_items = null
 	ysort = null
 	fx = null
 	entities.clear()
@@ -754,6 +761,9 @@ func _goal_dir() -> Vector2:
 				return Vector2.ZERO
 			to = tp
 			reach = max(40.0, float(G.skill_def(goal.skill).get("range", 80)) - 10)
+		"pickup":
+			to = goal.pos
+			reach = PICKUP_RANGE - 30
 		"point":
 			to = goal.pos
 			reach = 6.0
@@ -844,6 +854,8 @@ func _arrive() -> void:
 			Net.send("gather", {"node": int(g.id)})
 		"cast":
 			cast(g.skill)
+		"pickup":
+			Net.send("pickup", {"id": int(g.id)})
 
 
 ## Auto Battle: MỌI di chuyển tự động đi qua đây (auto_battle.gd). Goal kiểu "auto" đi qua A* như chạm-để-đi
@@ -903,6 +915,16 @@ func _panel_open() -> bool:
 ## Chạm trên màn chơi: CHỈ chọn / tương tác, không tự tìm đường (người chơi tự đi bằng joystick / phím).
 ## Tự tìm đường tới một điểm: chạm lên bản đồ nhỏ (minimap_goto). AUTO và nút "Đi tới" của nhiệm vụ vẫn tự đi.
 func _tap(wp: Vector2) -> void:
+	# Đồ trên đất: đủ gần thì nhặt, xa thì tự đi tới rồi nhặt
+	if ground_items != null:
+		var gi = ground_items.pick_at(wp)
+		if gi != null:
+			var gp := Vector2(float(gi[4]), float(gi[5]))
+			if pred_pos.distance_to(gp) <= PICKUP_RANGE:
+				Net.send("pickup", {"id": int(gi[0])})
+			else:
+				_set_goal({"kind": "pickup", "id": int(gi[0]), "pos": gp})
+			return
 	# NPC: đủ gần thì nói chuyện
 	for nid in npc_views:
 		var ev = npc_views[nid]

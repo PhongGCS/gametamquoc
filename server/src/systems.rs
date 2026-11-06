@@ -423,7 +423,7 @@ impl World {
         let data = self.data;
         let shop = vs(v, "shop");
         let item = vs(v, "item").to_string();
-        let qty = vu(v, "qty").unwrap_or(1).clamp(1, 99) as u32;
+        let qty = vu(v, "qty").unwrap_or(1).clamp(1, 999) as u32;
         let Some((_, list)) = data.shops.iter().find(|(id, _)| id == shop) else { return };
         if !list.contains(&item) {
             return;

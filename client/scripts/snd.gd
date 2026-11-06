@@ -197,6 +197,12 @@ func play_music(name: String) -> void:
 	_mus_cur = 1 - _mus_cur
 	var nxt: AudioStreamPlayer = _mus[_mus_cur]
 	nxt.stream = st
+	if OS.has_feature("web"):
+		# web (phát kiểu sample): đổi volume_db khi đang phát có thể không ăn → kẹt ở −60 dB = im. Phát thẳng, không crossfade.
+		old.stop()
+		nxt.volume_db = float(def.get("volume_db", 0))
+		nxt.play()
+		return
 	nxt.volume_db = SILENT_DB
 	nxt.play()
 	_mus_tw = create_tween().set_parallel(true)

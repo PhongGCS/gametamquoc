@@ -565,7 +565,7 @@ impl Data {
         color: &str,
         desc: &str,
     ) {
-        let stack = if matches!(kind, "material" | "consumable" | "quest") { 99 } else { 1 };
+        let stack = if matches!(kind, "material" | "consumable" | "quest" | "box") { 999 } else { 1 };
         self.items.insert(
             id.into(),
             ItemDef {

@@ -50,6 +50,9 @@ var nav_debug: bool = "--nav-debug" in OS.get_cmdline_user_args()
 var map: Dictionary = {}  # bản đồ hiện tại (welcome.map / map_change.map)
 ## Bình dùng lại được lúc (Time.get_ticks_msec) — server gửi pot_cd sau mỗi lần uống.
 var pot_ready := {"hp": 0, "mp": 0}
+## Đồ nằm trên đất ở kênh hiện tại: [[id, item, qty, plus, x, y, locked], …] (server `ground`).
+var ground_items: Array = []
+signal ground_changed
 var maps: Array = []  # chỉ mục bản đồ thế giới: [{id, name, lv_range, gx, gy, links}]
 var my_id: int = -1
 var me: Dictionary = {}
@@ -151,6 +154,9 @@ func _on_message(t: String, d: Dictionary) -> void:
 			me_changed.emit()
 		"toast":
 			toast.emit(str(d.get("msg", "")), str(d.get("kind", "info")))
+		"ground":
+			ground_items = d.get("items", []) if d.get("items") is Array else []
+			ground_changed.emit()
 		"pot_cd":
 			pot_ready[str(d.get("k", "hp"))] = Time.get_ticks_msec() + int(d.get("ms", 0))
 		"quest_story":
