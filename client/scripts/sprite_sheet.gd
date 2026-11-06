@@ -174,11 +174,11 @@ static func fx_info(name: String) -> Dictionary:
 
 
 ## Vẽ frame VFX tâm tại `pos` (đã xoay `ang`).
-static func draw_fx(ci: CanvasItem, info: Dictionary, pos: Vector2, k: float, ang := 0.0, modulate := Color.WHITE, loop := false, t := 0.0) -> void:
+static func draw_fx(ci: CanvasItem, info: Dictionary, pos: Vector2, k: float, ang := 0.0, modulate := Color.WHITE, loop := false, t := 0.0, scl := 1.0) -> void:
 	var frames: int = info.frames
 	var f: int = (int(t * float(info.fps)) % frames) if loop else mini(frames - 1, int(k * frames))
 	var cell: Vector2 = info.cell
-	ci.draw_set_transform(pos, ang, Vector2.ONE)
+	ci.draw_set_transform(pos, ang, Vector2(scl, scl))
 	ci.draw_texture_rect_region(info.tex, Rect2(-cell / 2, cell), Rect2(f * cell.x, 0, cell.x, cell.y), modulate)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 

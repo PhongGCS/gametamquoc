@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-11-06T16:25:31.684Z",
+  "endpoint": "image-to-image",
+  "task_id": "01a1b1ad-9992-7265-b70e-e1e59afcb71e",
+  "model_requested": "nano-banana-pro",
+  "model_used": "nano-banana-pro",
+  "aspect_ratio": "16:9",
+  "seed": null,
+  "seed_note": "Meshy image API không hỗ trợ seed",
+  "references": [
+    "/Users/phongdo/Downloads/pagoda/server-hero-tam-quoc/art/vfx2/chien_v3/source/dragon_fat.png"
+  ],
+  "prompt": "Game VFX sprite, chibi pixel-art game style, on pure black background, no character, no text.\nThe SAME fat fire dragon as the reference image (same big head, open roaring jaws, fangs, horns, thick flame mane, whiskers, thick scaled orange body, cream belly plates, flame spikes on the back), but now in a FLYING DIVE pose, airborne, charging to the RIGHT:\nhead forward on the right, jaws wide open; body stretched out horizontally behind it, still very thick and heavy (body thickness about half the head height), with only a gentle wave; front legs reaching FORWARD under the head with big spread claws; hind legs trailing BACKWARD along the body; tail streaming straight back to the LEFT and ending in a big flame plume.\nNo legs standing on ground, no ground, nothing below. Long horizontal silhouette, about 3 times wider than tall.\nSame fire palette: #FFF1B0 core, #FF7A2A orange, #B8321A red-orange shading, #5E1A0C dark red outline, gold highlights.\nDragon fills about 90% of the width, black margin around, nothing else.",
+  "credits_spent": 9,
+  "files": [
+    "dragon_fly.png"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+ "fx_hoa_long_bay": {
+  "cell": [
+   512,
+   224
+  ],
+  "frames": 8,
+  "fps": 16,
+  "sheet": [
+   4096,
+   224
+  ],
+  "alpha_mean_max": 0.153,
+  "edge_alpha_max": 0,
+  "colors": 17,
+  "purple_like": 0,
+  "loop_delta": 0.0272,
+  "step_delta": 0.0258
+ },
+ "fx_hoa_long_tu": {
+  "cell": [
+   192,
+   192
+  ],
+  "frames": 6,
+  "fps": 16,
+  "sheet": [
+   1152,
+   192
+  ],
+  "alpha_mean_max": 0.075,
+  "edge_alpha_max": 0,
+  "colors": 12,
+  "purple_like": 0,
+  "loop_delta": 0.0872,
+  "step_delta": 0.0555
+ },
+ "fx_hoa_long_no": {
+  "cell": [
+   448,
+   448
+  ],
+  "frames": 12,
+  "fps": 16,
+  "sheet": [
+   5376,
+   448
+  ],
+  "alpha_mean_max": 0.153,
+  "edge_alpha_max": 0,
+  "colors": 17,
+  "purple_like": 0,
+  "loop_delta": 0.0606,
+  "step_delta": 0.0423
+ }
+}

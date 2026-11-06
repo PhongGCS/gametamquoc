@@ -22,8 +22,18 @@ const FX_LOOP := ["fx_thiet_bich", "fx_ung_nhan"]
 const FX_MIX := ["fx_mon_lao_moc", "fx_mon_kim_phu_no", "fx_mon_hoa_thuyen_no",
 	"fx_hoanh_tao", "fx_dot_kich", "fx_thiet_bich", "fx_ba_vuong",
 	"fx_phu_chu", "fx_hoa_ke", "fx_loi_kich", "fx_hoi_xuan", "fx_bat_tran",
-	"fx_arrow", "fx_lien_tien", "fx_tien_vu", "fx_ung_nhan", "fx_xuyen_van"]
+	"fx_arrow", "fx_lien_tien", "fx_tien_vu", "fx_ung_nhan", "fx_xuyen_van",
+	"fx_hoa_long_tu", "fx_hoa_long_bay", "fx_hoa_long_no", "fx_thien_tien_tu", "fx_thien_tien_no"]
 const FX_NORMAL := ["fx_boss_slam"]
+## Chiêu nhiều pha (bộ skill v3): tụ lực tại thân → đạn bay vòng cung (xoay theo hướng bay, có bóng mờ) → nổ tại chân mục tiêu.
+## charge_t: giây chờ sau ảnh tụ lực; arc: độ vồng (px); speed: px/giây, kẹp trong [tmin, tmax];
+## lead: mũi đạn nằm trước tâm ô bao nhiêu px (vẽ lùi lại để mũi/mõm chạm đúng mục tiêu).
+const FX_CHAIN := {
+	"c_2": {"charge": "fx_hoa_long_tu", "charge_t": 0.2, "proj": "fx_hoa_long_bay", "impact": "fx_hoa_long_no",
+		"arc": 110.0, "speed": 620.0, "tmin": 0.38, "tmax": 0.6, "lead": 92.0},
+	"k_4": {"charge": "fx_thien_tien_tu", "charge_t": 0.35, "proj": "fx_xuyen_van", "impact": "fx_thien_tien_no",
+		"arc": 0.0, "speed": 1100.0, "tmin": 0.16, "tmax": 0.3},
+}
 ## Tia trúng đích của đạn hero theo hệ (thay fx_hit màu Chém).
 const HIT_EL_BY_CLS := {"muu": "ice", "cung": "jade"}
 
@@ -158,6 +168,8 @@ func skill(d: Dictionary) -> void:
 			return
 		if _sheet(nm, sp):
 			return
+	if FX_CHAIN.has(sid) and _chain(FX_CHAIN[sid], sp, at, tid, src_id):
+		return
 	if _skill_sheet(sid, sp, at, tid, src_id):
 		return
 	var sd := G.skill_def(sid)
@@ -242,6 +254,44 @@ func _proj(from: Vector2, to: Vector2, el: Array, style: String, tid: int, count
 			"el": el, "style": style, "tid": tid}
 		e["then"] = {"type": "spark", "pos": to + Vector2(0, -40), "t": 0.0, "life": 0.22, "el": el}
 		fx.append(e)
+
+
+## Chiêu nhiều pha (xem FX_CHAIN). Trả false nếu thiếu ảnh đạn → rơi về cách vẽ thường.
+func _chain(cfg: Dictionary, sp: Vector2, at: Vector2, tid, src_id) -> bool:
+	var info := SpriteSheets.fx_info(str(cfg.proj))
+	if info.is_empty():
+		return false
+	var delay := 0.0
+	if _sheet(str(cfg.charge), sp, 0.0, src_id):
+		fx[-1]["off"] = Vector2(0, -48)
+		fx[-1]["pos"] = sp + Vector2(0, -48)
+		delay = float(cfg.charge_t)
+	var from := sp + Vector2(0, -50)
+	var to := at + Vector2(0, -30)
+	var life: float = clamp(from.distance_to(to) / float(cfg.speed), float(cfg.tmin), float(cfg.tmax))
+	var tid_i := int(tid) if tid != null else -1
+	var e := {"type": "arcproj", "name": str(cfg.proj), "info": info, "from": from, "to": to, "t": -delay, "life": life,
+		"arc": float(cfg.arc), "lead": float(cfg.get("lead", 0.0)), "tid": tid_i}
+	var imp := SpriteSheets.fx_info(str(cfg.impact))
+	if not imp.is_empty():
+		e["then"] = {"type": "sheet", "name": str(cfg.impact), "info": imp, "pos": at, "t": 0.0, "ang": 0.0, "loop": false,
+			"life": float(imp.frames) / float(imp.fps), "follow_tid": tid_i}
+	else:
+		e["then"] = {"type": "spark", "pos": at + Vector2(0, -40), "t": 0.0, "life": 0.25, "el": Pal.FX_FIRE}
+	fx.append(e)
+	return true
+
+
+## Vị trí + góc của đạn vòng cung tại tiến độ k (0..1): nhanh dần khi bổ xuống.
+func _arc_at(e: Dictionary, k: float) -> Array:
+	var kk := k * k * (1.6 - 0.6 * k)  # chậm lúc vút lên, nhanh lúc bổ xuống; kk(1) = 1
+	var p: Vector2 = (e.from as Vector2).lerp(e.to, kk) + Vector2(0, -float(e.arc) * 4.0 * kk * (1.0 - kk))
+	var k2: float = min(1.0, k + 0.03)
+	var kk2 := k2 * k2 * (1.6 - 0.6 * k2)
+	var p2: Vector2 = (e.from as Vector2).lerp(e.to, kk2) + Vector2(0, -float(e.arc) * 4.0 * kk2 * (1.0 - kk2))
+	var d := p2 - p
+	var ang: float = d.angle() if d.length() > 0.01 else ((e.to as Vector2) - (e.from as Vector2)).angle()
+	return [p - Vector2.from_angle(ang) * float(e.get("lead", 0.0)), ang]
 
 
 func _cls_el(cls: String) -> Array:
@@ -498,6 +548,17 @@ func _draw_ground() -> void:
 
 func _draw_texts() -> void:
 	for e in fx:
+		if e.type == "arcproj" and e.t >= 0:
+			var ka: float = clamp(e.t / e.life, 0.0, 1.0)
+			var grow: float = lerp(0.6, 1.0, min(1.0, ka / 0.15))
+			# 2 bóng mờ phía sau cho chuyển động mượt
+			for g in [[0.12, 0.22], [0.06, 0.45]]:
+				if ka - g[0] > 0.0:
+					var pg: Array = _arc_at(e, ka - g[0])
+					SpriteSheets.draw_fx(texts, e.info, pg[0], 0.0, pg[1], Color(1, 1, 1, g[1]), true, maxf(0.0, e.t - g[0] * e.life), grow)
+			var pa: Array = _arc_at(e, ka)
+			SpriteSheets.draw_fx(texts, e.info, pa[0], 0.0, pa[1], Color.WHITE, true, e.t, grow)
+			continue
 		if e.t >= 0 and e.get("name", "") in FX_MIX and (e.type == "sheet" or e.type == "sheetproj"):
 			var km: float = clamp(e.t / e.life, 0.0, 1.0)
 			if e.type == "sheet":

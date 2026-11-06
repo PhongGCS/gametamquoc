@@ -1,0 +1,7 @@
+Game VFX sprite, chibi pixel-art game style, on pure black background, no character, no text.
+A long serpentine Chinese fire dragon flying horizontally to the RIGHT, side view, full body visible.
+Big fierce head on the right, jaws wide open roaring, fangs, angry eyes, back-swept horns, long whiskers, thick flame mane.
+Long snake-like body in a smooth S-curve wave, moderately thick (body length about 8 times its thickness), tapering gradually toward the tail, clear scales and a lighter belly stripe, flame fins along the back.
+Four SMALL legs with claws tucked close to the body. Tail on the far LEFT ends in a flame plume.
+Fire palette: pale yellow core #FFF1B0, orange #FF7A2A, red-orange #B8321A shading, dark red #5E1A0C outline, gold highlights. Solid readable shape.
+Dragon spans 90% of the image width, black margin around, nothing else.

@@ -21,7 +21,7 @@ static func defs() -> Dictionary:
 		"skills": {
 			"c_basic": {"name": "Chém", "cls": "chien", "unlock": 1, "mp": 0, "cd": 700, "range": 70, "kind": "melee", "mult": 1.0, "basic": true},
 			"c_1": {"name": "Tam Long Phá Thiên", "cls": "chien", "unlock": 1, "mp": 15, "cd": 5000, "range": 0, "kind": "aoe_self", "radius": 120, "mult": 1.6},
-			"c_2": {"name": "Hỏa Long Xuất Hải", "cls": "chien", "unlock": 3, "mp": 20, "cd": 8000, "range": 260, "kind": "dash", "mult": 2.2},
+			"c_2": {"name": "Hỏa Long Xuất Hải", "cls": "chien", "unlock": 3, "mp": 20, "cd": 8000, "range": 320, "kind": "single", "mult": 2.2},
 			"c_3": {"name": "Long Viêm Hộ Thể", "cls": "chien", "unlock": 6, "mp": 25, "cd": 20000, "range": 0, "kind": "buff"},
 			"c_4": {"name": "Vẫn Thạch Hỏa Vũ", "cls": "chien", "unlock": 10, "mp": 40, "cd": 25000, "range": 0, "kind": "aoe_self", "radius": 180, "mult": 3.5},
 			"m_basic": {"name": "Băng Châm", "cls": "muu", "unlock": 1, "mp": 0, "cd": 900, "range": 260, "kind": "single", "mult": 1.0, "basic": true},

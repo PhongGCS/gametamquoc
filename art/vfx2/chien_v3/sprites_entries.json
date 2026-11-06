@@ -1,0 +1,26 @@
+{
+ "fx_hoa_long_bay": {
+  "cell": [
+   512,
+   224
+  ],
+  "frames": 8,
+  "fps": 16
+ },
+ "fx_hoa_long_tu": {
+  "cell": [
+   192,
+   192
+  ],
+  "frames": 6,
+  "fps": 16
+ },
+ "fx_hoa_long_no": {
+  "cell": [
+   448,
+   448
+  ],
+  "frames": 12,
+  "fps": 16
+ }
+}

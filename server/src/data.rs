@@ -694,7 +694,7 @@ impl Data {
     fn skills_init(&mut self) {
         self.skill("c_basic", "Chém", "chien", 1, 0.0, 700, 70.0, "melee", 0.0, 1.0, "#FFE2B0", "Đòn chém thường.");
         self.skill("c_1", "Tam Long Phá Thiên", "chien", 1, 15.0, 5000, 0.0, "aoe_self", 120.0, 1.6, "#FF7A2A", "Ba rồng lửa xoáy bung quanh thân, gây 160% công cho kẻ địch xung quanh.");
-        self.skill("c_2", "Hỏa Long Xuất Hải", "chien", 3, 20.0, 8000, 260.0, "dash", 0.0, 2.2, "#FF7A2A", "Cưỡi rồng lửa lao tới mục tiêu, gây 220% công.");
+        self.skill("c_2", "Hỏa Long Xuất Hải", "chien", 3, 20.0, 8000, 320.0, "single", 0.0, 2.2, "#FF7A2A", "Phóng rồng lửa bay vút lên rồi bổ xuống mục tiêu ở xa, gây 220% công.");
         self.skill("c_3", "Long Viêm Hộ Thể", "chien", 6, 25.0, 20000, 0.0, "buff", 0.0, 0.0, "#FF7A2A", "Rồng lửa hộ thân, tăng 50% phòng thủ trong 8 giây.");
         self.skill("c_4", "Vẫn Thạch Hỏa Vũ", "chien", 10, 40.0, 25000, 0.0, "aoe_self", 180.0, 3.5, "#FF7A2A", "Gọi mưa thiên thạch lửa quanh thân, gây 350% công trong vùng lớn.");
         self.skill("m_basic", "Băng Châm", "muu", 1, 0.0, 900, 260.0, "single", 0.0, 1.0, "#8FD3FF", "Phóng mũi băng.");

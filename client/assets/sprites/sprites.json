@@ -1214,7 +1214,7 @@
   "fx_lien_tien": {"cell": [256, 96], "frames": 4, "fps": 12},
   "fx_tien_vu": {"cell": [320, 480], "frames": 10, "fps": 12},
   "fx_ung_nhan": {"cell": [192, 192], "frames": 8, "fps": 12},
-  "fx_xuyen_van": {"cell": [384, 176], "frames": 6, "fps": 12},
+  "fx_xuyen_van": {"cell": [384, 176], "frames": 8, "fps": 16},
   "fx_arrow": {"cell": [64, 16], "frames": 1, "fps": 12},
   "fx_dot_kich": {"cell": [640, 256], "frames": 10, "fps": 16},
   "fx_hoanh_tao": {"cell": [384, 384], "frames": 12, "fps": 16},
@@ -1224,5 +1224,10 @@
   "fx_hoa_ke": {"cell": [448, 448], "frames": 14, "fps": 16},
   "fx_hoi_xuan": {"cell": [256, 256], "frames": 12, "fps": 14},
   "fx_bat_tran": {"cell": [560, 560], "frames": 14, "fps": 14},
-  "fx_phu_chu": {"cell": [96, 48], "frames": 4, "fps": 12}
+  "fx_phu_chu": {"cell": [96, 48], "frames": 4, "fps": 12},
+  "fx_thien_tien_tu": {"cell": [256, 256], "frames": 8, "fps": 16},
+  "fx_thien_tien_no": {"cell": [448, 640], "frames": 16, "fps": 16},
+  "fx_hoa_long_bay": {"cell": [512, 224], "frames": 8, "fps": 16},
+  "fx_hoa_long_tu": {"cell": [192, 192], "frames": 6, "fps": 16},
+  "fx_hoa_long_no": {"cell": [448, 448], "frames": 12, "fps": 16}
 }

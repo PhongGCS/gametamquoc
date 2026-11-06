@@ -547,3 +547,11 @@ Dòng agent "K2:<tên>" tính vào trần riêng 3.100. Tài khoản 1 đã về
 | 2026-11-06 23:09:14 | K2:skill_v2-icon | vfx2/icon/raw/muu_v1.png | nano-banana-pro | 9 | ok |
 | 2026-11-06 23:10:49 | K2:skill_v2-icon | vfx2/icon/raw/cung_v2.png | nano-banana-pro | 9 | ok |
 | 2026-11-06 23:12:50 | K2:skill_v2-icon | CHỐT icon kỹ năng v2: ok 36 (4 pro); số dư K2 481 → 445 (API) khớp sổ | — | 0 | chốt |
+| 2026-11-06 23:24:01 | K2:skill_v3-cung | vfx2/cung_v3/source/arrow_solid.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 23:24:01 | K2:skill_v3-cung | vfx2/cung_v3/source/rune_circle.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 23:24:10 | K2:skill_v3-chien | vfx2/chien_v3/source/dragon_fat.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 23:24:13 | K2:skill_v3-chien | vfx2/chien_v3/source/dragon_fat_b.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 23:25:05 | K2:skill_v3-chien | vfx2/chien_v3/source/dragon_fly.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 23:25:45 | K2:skill_v3-chien | vfx2/chien_v3/source/dragon_fly2.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 23:33:11 | K2:skill_v3-chien | vfx2/chien_v3/source/dragon_long.png | nano-banana | 3 | ok |
+| 2026-11-06 23:36:57 | K2:skill_v3 | CHỐT skill v3 (c_2 rồng lửa đánh xa + k_4 Thiên Tiễn nhiều pha): ok 57 (chien 39 · cung 18); số dư K2 445 → 388 (API) khớp sổ | — | 0 | chốt |

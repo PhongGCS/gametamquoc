@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-11-06T16:26:13.043Z",
+  "endpoint": "text-to-image",
+  "task_id": "01a1b1ae-356b-75f0-872b-9da2a0694a4f",
+  "model_requested": "nano-banana-pro",
+  "model_used": "nano-banana-pro",
+  "aspect_ratio": "16:9",
+  "seed": null,
+  "seed_note": "Meshy image API không hỗ trợ seed",
+  "references": [],
+  "prompt": "Game VFX sprite, chibi pixel-art game style, on pure black background, no character, no text.\nA huge HEAVY fire dragon FLYING through the air to the RIGHT like a fired missile, side view, full body visible, long horizontal silhouette about 3 times wider than tall.\nBig fierce head on the right (head height about one third of the image height), jaws wide open roaring, big fangs, glowing angry eyes, back-swept horns, whiskers streaming backward, a thick blazing mane flowing BACK along the neck.\nThick muscular body like a big python or crocodile, body thickness about half the head height, never thin; big clear scales, cream belly plates, flame spikes along the back blown backward by speed.\nBoth front legs stretched FORWARD below the jaw with spread claws, both hind legs stretched BACKWARD flat along the body, like a diving tiger in mid-air. Nothing touches the ground.\nBody nearly straight with one gentle wave, tail streaming straight to the LEFT, ending in a large flame plume blown backward.\nFire palette only: #FFF1B0 core, #FF7A2A orange, #B8321A red-orange shading, #5E1A0C dark red outline, gold highlights.\nDragon fills 90% of the width, black margin around, nothing else.",
+  "credits_spent": 9,
+  "files": [
+    "dragon_fly2.png"
+  ]
+}

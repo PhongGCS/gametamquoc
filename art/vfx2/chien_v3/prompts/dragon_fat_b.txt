@@ -1,0 +1,6 @@
+Game VFX sprite, chibi pixel-art game style, on pure black background, no character, no text.
+Side view of a massive, chunky, heavy-bodied fire dragon lunging to the RIGHT, like a fierce flying lion-dragon from Chinese myth. Full body visible, horizontal.
+Oversized head on the right with mouth wide open, big teeth, fierce eyes, curved horns, flowing whiskers, a large thick blazing mane. Thick muscular neck and a thick barrel-shaped scaled body (body thickness about half the head height), belly scales, front claws reaching forward, hind claws, flame fins along the spine, tail on the left ending in a large swirling fire plume.
+Not slim, not serpent-thin: stocky, powerful, intimidating.
+Palette only fire colors: pale yellow core #FFF1B0, orange #FF7A2A, red-orange #B8321A, dark red #5E1A0C, gold. Glowing, crisp pixel shapes.
+Dragon spans most of the image width, black margin all around, nothing else.

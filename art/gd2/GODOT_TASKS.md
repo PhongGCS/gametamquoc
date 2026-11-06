@@ -119,3 +119,7 @@ Theo `docs/KICH_BAN_NHIEM_VU.md`, mục Vùng 7.
   - `fx_tien_vu` 0,17–0,5 s;
   - `fx_dot_kich` ≈ 0,19 s.
 - [ ] (Tùy chọn) `fx_slash` dùng chung với đòn quái nên chưa đổi; muốn chém lửa riêng thì thêm `fx_slash_chien`.
+- [x] (v3) c_2 Hỏa Long Xuất Hải đổi từ lướt (`dash`) sang đánh xa (`single`, tầm 320). k_4 nhiều pha.
+  - Client `fx.gd` có `FX_CHAIN`: tụ lực → đạn bay vòng cung (`arcproj`, xoay theo hướng, 2 bóng mờ, `lead` để mõm chạm đích) → nổ tại chân mục tiêu.
+  - Ảnh: `fx_hoa_long_{tu,bay,no}`, `fx_thien_tien_{tu,no}`, `fx_xuyen_van` mới (`art/vfx2/{chien,cung}_v3/`). `fx_dot_kich` không còn dùng.
+- [ ] (Tùy chọn) Số sát thương của c_2 / k_4 hiện ra ngay khi bấm, trước lúc rồng/tên chạm đích khoảng 0,4–0,7 s. Nên trễ cho khớp.

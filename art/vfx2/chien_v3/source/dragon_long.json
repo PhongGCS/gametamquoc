@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-11-06T16:33:26.097Z",
+  "endpoint": "text-to-image",
+  "task_id": "01a1b1b5-0321-720d-97d6-b0986806f4c9",
+  "model_requested": "nano-banana",
+  "model_used": "nano-banana",
+  "aspect_ratio": "16:9",
+  "seed": null,
+  "seed_note": "Meshy image API không hỗ trợ seed",
+  "references": [],
+  "prompt": "Game VFX sprite, chibi pixel-art game style, on pure black background, no character, no text.\nA long serpentine Chinese fire dragon flying horizontally to the RIGHT, side view, full body visible.\nBig fierce head on the right, jaws wide open roaring, fangs, angry eyes, back-swept horns, long whiskers, thick flame mane.\nLong snake-like body in a smooth S-curve wave, moderately thick (body length about 8 times its thickness), tapering gradually toward the tail, clear scales and a lighter belly stripe, flame fins along the back.\nFour SMALL legs with claws tucked close to the body. Tail on the far LEFT ends in a flame plume.\nFire palette: pale yellow core #FFF1B0, orange #FF7A2A, red-orange #B8321A shading, dark red #5E1A0C outline, gold highlights. Solid readable shape.\nDragon spans 90% of the image width, black margin around, nothing else.",
+  "credits_spent": 3,
+  "files": [
+    "dragon_long.png"
+  ]
+}

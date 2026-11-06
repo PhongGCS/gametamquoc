@@ -1,0 +1,8 @@
+Game VFX sprite, chibi pixel-art game style, on pure black background, no character, no text.
+A huge, FAT, powerful, ferocious Chinese fire dragon charging horizontally from left to right, side view, full body visible.
+HEAD on the RIGHT: very big head (about a quarter of the whole dragon length), jaws wide open roaring with sharp fangs, angry glowing eyes, big back-swept horns, thick long whiskers, a THICK bushy mane of flames around the head and neck.
+BODY: very thick and muscular, the body is as thick as half the head height, clearly visible big scales and a lighter belly plate stripe, a row of flame spikes along the back, two strong front legs with big spread claws under the chest and two hind legs with claws.
+TAIL on the far LEFT: body tapers into a big flaming tail plume.
+Body only gently curved (a soft shallow S, almost straight), stocky and compact, not thin, not snake-like.
+Colors: made of fire, white-hot pale yellow core (#FFF1B0), orange (#FF7A2A), deep red-orange shading and outline (#B8321A), dark red (#5E1A0C) scale lines, golden highlights. Bright and self-luminous, solid readable shape.
+Wide composition, dragon fills about 85% of the width, black margin around, nothing else in the image.
