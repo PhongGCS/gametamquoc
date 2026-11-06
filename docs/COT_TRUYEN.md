@@ -98,7 +98,7 @@ Chết ở đâu cũng hồi sinh ở quảng trường thành Trác Quận. Sơ
 
 Nhiệm vụ lặp lại (Trương Phi, từ cấp 6): **Diệt Khăn Vàng** — diệt 15 lính Khăn Vàng → 800 EXP, 200 vàng.
 
-**Kết map 1:** Trình Viễn Chí bị trảm, quân Khăn Vàng tan rã. Lưu Bị nói: *"Thanh Châu đang bị vây, ta phải tiếp viện. Ngươi có theo không?"* → mở Map 2 (làm sau).
+**Kết map 1:** Trình Viễn Chí bị trảm, quân Khăn Vàng tan rã. Lưu Bị nói: *"Nghe nói thầy ta là Lư Thực đang vây Trương Giác ở Quảng Tông, chính lúc cần người."* → nhiệm vụ `q9` mở vùng 2 Quảng Tông. Kịch bản vùng 2–7: `KICH_BAN_NHIEM_VU.md`.
 
 ## Nguyên liệu quý
 

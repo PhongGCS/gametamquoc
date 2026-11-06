@@ -1,12 +1,13 @@
 # Anh Hùng Tam Quốc — Kế hoạch Giai đoạn 2
 
-**Phạm vi:** 30 map · 60 loại quái · hệ thống vũ khí · **kỹ năng giữ nguyên** (mỗi hệ 1 đòn thường + 4 tuyệt kỹ như hiện tại, không thêm kỹ năng mới).
+**Phạm vi:** 35 map (7 vùng) · 70 loại quái · hệ thống vũ khí · cấp tối đa 180 · **kỹ năng giữ nguyên** (mỗi hệ 1 đòn thường + 4 tuyệt kỹ như hiện tại, không thêm kỹ năng mới).
 
-> **Các cách hiểu cần bạn xác nhận** (sửa trực tiếp tại đây nếu khác ý):
-> 1. **30 map tính cả 5 map Trác Quận đã có** → chỉ cần làm thêm 25 map mới.
-> 2. **"Chế độ vũ khí"** được hiểu là: mỗi hệ có **2 loại vũ khí**, mỗi loại **làm 4 kỹ năng hoạt động khác đi**. Người chơi mang được 2 vũ khí và đổi qua lại bằng một nút. Vì kỹ năng cố định, vũ khí chính là nơi tạo sự đa dạng: bậc vũ khí, độ hiếm, dòng phụ, cường hóa, khảm ngọc, thần binh.
-> 3. Cấp tối đa nâng từ 30 lên **60**.
-> 4. Chưa làm PvP và phó bản riêng (instance). Có thể đưa vào giai đoạn 3.
+> **Đã chốt (2026-11-06)** — các chỗ khác trong file này viết theo bản cũ (6 vùng, cấp 60); khi lệch, **`KICH_BAN_NHIEM_VU.md` là chuẩn** (vùng, cấp, quái, nhiệm vụ):
+> 1. **Thêm 30 map mới**, không tính 5 map Trác Quận → 35 map, 7 vùng. Thêm **vùng 7: Ích Châu – Hán Trung** (cấp 150–180, 10 quái mới).
+> 2. **Cấp tối đa 180.** Mỗi vùng mới ~30 cấp, khớp phẩm trang bị P1–P6: vùng 2 cấp 12–30, vùng 3 30–60, vùng 4 60–90, vùng 5 90–120, vùng 6 120–150, vùng 7 150–180.
+> 3. Vũ khí: mỗi hệ 2 loại, làm 4 kỹ năng hoạt động khác đi. Hình vũ khí và trang bị P1–P6 đã xong (`KE_HOACH_TRANG_BI.md`).
+> 4. Chưa làm phó bản riêng (instance). PvP đã có (cờ PK).
+> 5. Thứ tự làm: **M1 trước** (dữ liệu tách khỏi code, khung vùng, AI quái), rồi vùng 2 làm mẫu, rồi vùng 3–7.
 
 ---
 

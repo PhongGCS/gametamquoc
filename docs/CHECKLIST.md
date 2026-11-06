@@ -168,10 +168,11 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 - [ ] Export Android APK / iOS
 - [ ] Map 2 (Thanh Châu)
 
-## H. Giai đoạn 2 — 30 map · 60 quái · vũ khí (chi tiết: `KE_HOACH_GD2.md`)
-- [ ] Chốt kế hoạch GĐ2 (xác nhận các cách hiểu ở đầu `KE_HOACH_GD2.md`)
+## H. Giai đoạn 2 — 35 map · 70 quái · cấp 180 · vũ khí (chi tiết: `KE_HOACH_GD2.md`, `KICH_BAN_NHIEM_VU.md`)
+- [x] Chốt kế hoạch GĐ2 — 2026-11-06: thêm 30 map (7 vùng), cấp tối đa 180, M1 trước
+- [x] Kịch bản nhiệm vụ 7 vùng (73 chính, 15 phụ, 12 lặp lại) — `KICH_BAN_NHIEM_VU.md`
 - [ ] M1 — L1 dữ liệu tách khỏi code (map / quái / item / nhiệm vụ / rơi đồ), mapgen theo mẫu biome
-- [ ] M1 — L2 khung vùng (khoá vùng, Trạm dịch, cấp tối đa 60, đường cong exp)
+- [ ] M1 — L2 khung vùng (khoá vùng, Trạm dịch, cấp tối đa 180, đường cong exp)
 - [ ] M1 — L3 AI quái theo kiểu (xung phong, tầm xa, phép vùng, triệu hồi, tự nổ, tinh anh, boss nhiều giai đoạn)
 - [ ] M2 — L4 hệ thống vũ khí (2 loại/hệ biến đổi kỹ năng, đổi vũ khí, bậc, độ hiếm, dòng phụ, +15, tinh luyện, khảm ngọc, thức tỉnh, thần binh)
 - [ ] M2 — L5 client ghép lớp vũ khí + giao diện vũ khí
@@ -181,6 +182,7 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 - [ ] M4 — Vùng 4 Từ Châu / Hạ Phì
 - [ ] M4 — Vùng 5 Quan Độ / Hà Bắc
 - [ ] M4 — Vùng 6 Kinh Châu / Xích Bích
-- [ ] M5 — Cân bằng 1→60, test tải, đánh bóng
+- [ ] M4 — Vùng 7 Ích Châu / Hán Trung
+- [ ] M5 — Cân bằng 1→180, test tải, đánh bóng
 
 - [x] Admin web chỉ local (`ADMIN_TOKEN` ≥ 12 ký tự, http://127.0.0.1:7780): tặng đồ/nguyên liệu/vàng/bộ đồ, cấp/EXP/kỹ năng, bất tử/một đòn/tốc độ, dịch chuyển, gọi/giết quái, hồi boss, thông báo, cấu hình runtime (EXP/vàng/rơi/khai thác/hồi quái ×, cường hóa 100%, thời gian PK) — 2026-11-06: bot 104/104 PASS (+3 kiểm admin), kiểm admin tắt khi không có token; xem `server/README.md`
