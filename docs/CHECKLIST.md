@@ -148,6 +148,10 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 - [x] M3 — Giáp P3, P4: 3 hệ × 2 giới — 2026-11-06: đủ 12/12 bộ (`art/gear/`, `art/gear/P34/{muu,chien,cung}/`). Sheet giáp giữ tóc gáy/tai/mép tóc gốc (đường cắt như P1) để chồng đúng lớp tóc chung `hair_<hero>_<dir>`; không có lớp tóc riêng theo giáp
 - [x] M4 — Icon giày / nhẫn / dây chuyền P1–P4 — 2026-11-06: 56 icon (thêm bao tay `glove`, đai lưng `belt`, ngọc bội `jade`; đai lưng P2–P4 + dây chuyền P1 đã sửa) + `icon_cape_p1..p4`; ảnh duyệt `art/gear/C/`, `icon2/`
 - [x] Áo choàng P1–P4 × 3 hướng (dùng chung) + `cape_anchor.json` (6 hero) — 2026-11-06; ảnh duyệt `art/gear/cape/`
+- [x] Đ2 — Đợt 2: giáp + mũ P5 Long Văn / P6 Thiên Tướng, 3 hệ × 2 giới × 3 hướng — 2026-11-06: đủ 12/12 bộ (sheet giáp đã cấy tóc gốc + `helm_<hệ>_p<n>[_nu]` + fg từ render gốc), đạt §10 (0 màu ngoài §6, 0 mảnh rời giáp+mũ / giáp+tóc chung, đáy 119); P5 đen tuyền + vàng + ngọc, P6 ngà + vàng + đỏ son, viền màu hệ; không áo choàng / hào quang trong sheet; ảnh duyệt `art/gear/P56/{chien,muu,cung}/`, gộp `art/gear/P56/tonghop/preview_p4p5p6_all.png`
+- [x] Đ2 — Vũ khí P5, P6 (12 món, cán / điểm cầm như P4, `hand_anchor.json` không đổi) — `art/gear/P56/weapon/`
+- [x] Đ2 — Áo choàng P5, P6 × 3 hướng (P6 dài tới mắt cá, viền vàng; vừa ô 64, `cape_anchor.json` không đổi) + `icon_cape_p5/p6` — `art/gear/P56/cape/`
+- [x] Đ2 — Icon P5, P6: giày / nhẫn / bao tay / đai lưng theo hệ, dây chuyền, ngọc bội (28) + `icon_armor_<hệ>_p5/p6`, `icon_helmet_<hệ>_p5/p6` (12, cắt từ ảnh pro) — `art/gear/P56/icon/`. Credit đợt 2: 444 / 800 (key 2, số dư 2.104)
 - **Lập trình trang bị đợt 1 (cấp 10–100, P1–P4)** — `server/src/gear.rs`, `client/scripts/gear_draw.gd`
 - [x] Server: 10 ô (thêm neck, cape, gloves, belt, jade; giữ ID cũ, save cũ tải được — không migration); sinh 270 món cấp 10…100 (`eq_<slot>_<hệ>_<lv>`, vũ khí `eq_<loại>_<lv>`, `eq_neck|jade|cape_<lv>`), chỉ số theo công thức cấp × độ hiếm, `tier`/`wtype`/`icon` trong defs — cargo test
 - [x] Server: `ent.gear` {w,a,h,c,r} gửi khi đổi, người khác thấy; `me.equip` đủ 10 ô + thú cưỡi; `/gear <lv> [b]` (TEST_CHEATS) — bot

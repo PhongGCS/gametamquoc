@@ -1,0 +1,10 @@
+"""Giáp P6 — muu_nu, biến thể 'maska' (xem gear_muu.py)."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from gear_muu import make  # noqa: E402
+
+_m, DIRS, ANIMS, ANIM_LIST = make("p6", "maska")
+CODE = "hero_muu_nu_p6maska"
+RIDE_COLORS = {"pants": "#EFE8D8", "boot": "#5A3A22"}

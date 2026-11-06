@@ -133,3 +133,69 @@ Dòng agent "K2:<tên>" tính vào trần riêng 3.100. Tài khoản 1 đã về
 | 2026-11-06 00:15:41 | K2:icon | gear/icon2/raw/neck_p1_v1.png | nano-banana | 3 | ok |
 > 2026-11-06: cấp thêm 9 (dự phòng) cho P2-chien để vẽ lại chien_nam P2 side (ảnh pro đầu sai góc).
 | 2026-11-06 00:46:28 | K2:P2-chien | gear/P2/chien/nam/source/raw/chien_nam_p2_side_v1.png | nano-banana-pro | 9 | ok |
+
+> 2026-11-06 10:40: chốt đợt 1 — số dư thật key 2 = **2.548** (API /balance) = 3.100 − 552; tổng dòng K2 trong sổ = 552 → **khớp, lệch 0**.
+
+## Đợt 2 — P5 Long Văn + P6 Thiên Tướng (key 2), từ 2026-11-06
+> Ngân sách 800 (trần K2 tính cả đợt 1: 552 + 800 = 1.352). Nhánh: P56-chien/muu/cung 115 mỗi nhánh · P56-weapon 40 · P56-cape 25 · P56-icon 30 (tổng 440); dự phòng 360 luồng chính cấp khi làm lại (tối đa 2 lần/ảnh). Số dư đầu đợt 2.548.
+| 2026-11-06 11:12:23 | K2:P56-chien | gear/P56/chien/source/raw/chien_nam_p5_down_sketch.png | nano-banana | 3 | ok |
+| 2026-11-06 11:12:24 | K2:P56-cape | gear/P56/cape/raw/cape_up_p56_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:12:25 | K2:P56-chien | gear/P56/chien/source/raw/chien_nam_p6_down_sketch.png | nano-banana | 3 | ok |
+| 2026-11-06 11:12:40 | K2:P56-cung | gear/P56/cung/source/raw/cung_nam_p5_down_sketch.png | nano-banana | 3 | ok |
+| 2026-11-06 11:12:40 | K2:P56-cung | gear/P56/cung/source/raw/cung_nam_p6_down_sketch.png | nano-banana | 3 | ok |
+| 2026-11-06 11:12:43 | K2:P56-weapon | gear/P56/weapon/raw/weapon_chien_p5p6_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:12:43 | K2:P56-weapon | gear/P56/weapon/raw/weapon_muu_p5p6_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:12:43 | K2:P56-weapon | gear/P56/weapon/raw/weapon_cung_p5p6_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:12:53 | K2:P56-chien | gear/P56/chien/source/raw/chien_nam_p5_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:12:54 | K2:P56-icon | gear/P56/icon/raw/s1_p5_v1.png | nano-banana | 3 | ok |
+| 2026-11-06 11:12:54 | K2:P56-icon | gear/P56/icon/raw/s3_belt_neck_v1.png | nano-banana | 3 | ok |
+| 2026-11-06 11:12:54 | K2:P56-icon | gear/P56/icon/raw/s2_p6_v1.png | nano-banana | 3 | ok |
+| 2026-11-06 11:12:56 | K2:P56-chien | gear/P56/chien/source/raw/chien_nam_p5_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:00 | K2:P56-chien | gear/P56/chien/source/raw/chien_nam_p5_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:03 | K2:P56-chien | gear/P56/chien/source/raw/chien_nam_p6_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:04 | K2:P56-muu | gear/P56/muu/source/raw/muu_nam_p5_down_sketch.png | nano-banana | 3 | ok |
+| 2026-11-06 11:13:04 | K2:P56-muu | gear/P56/muu/source/raw/muu_nam_p6_down_sketch.png | nano-banana | 3 | ok |
+| 2026-11-06 11:13:06 | K2:P56-chien | gear/P56/chien/source/raw/chien_nam_p6_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:09 | K2:P56-chien | gear/P56/chien/source/raw/chien_nam_p6_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:10 | K2:P56-cung | gear/P56/cung/source/raw/cung_nam_p5_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:12 | K2:P56-cung | gear/P56/cung/source/raw/cung_nam_p5_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:14 | K2:P56-cung | gear/P56/cung/source/raw/cung_nam_p5_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:16 | K2:P56-cung | gear/P56/cung/source/raw/cung_nam_p6_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:18 | K2:P56-cung | gear/P56/cung/source/raw/cung_nam_p6_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:20 | K2:P56-cung | gear/P56/cung/source/raw/cung_nam_p6_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:36 | K2:P56-muu | gear/P56/muu/source/raw/muu_nam_p5_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:36 | K2:P56-muu | gear/P56/muu/source/raw/muu_nam_p6_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:36 | K2:P56-muu | gear/P56/muu/source/raw/muu_nam_p6_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:36 | K2:P56-muu | gear/P56/muu/source/raw/muu_nam_p5_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:36 | K2:P56-muu | gear/P56/muu/source/raw/muu_nam_p5_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:36 | K2:P56-muu | gear/P56/muu/source/raw/muu_nam_p6_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:13:48 | K2:P56-icon | gear/P56/icon/raw/s1_p5_v2.png | nano-banana | 3 | ok |
+| 2026-11-06 11:13:48 | K2:P56-icon | gear/P56/icon/raw/s2_p6_v2.png | nano-banana | 3 | ok |
+| 2026-11-06 11:14:17 | K2:P56-chien | gear/P56/chien/source/raw/chien_nam_p5_side_v2.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:14:20 | K2:P56-chien | gear/P56/chien/source/raw/chien_nam_p6_side_v2.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:14:36 | K2:P56-muu | gear/P56/muu/source/raw/muu_nu_p5_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:14:36 | K2:P56-muu | gear/P56/muu/source/raw/muu_nu_p5_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:14:36 | K2:P56-muu | gear/P56/muu/source/raw/muu_nu_p5_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:14:36 | K2:P56-muu | gear/P56/muu/source/raw/muu_nu_p6_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:14:36 | K2:P56-muu | gear/P56/muu/source/raw/muu_nu_p6_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:14:36 | K2:P56-muu | gear/P56/muu/source/raw/muu_nu_p6_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:14:37 | K2:P56-icon | gear/P56/icon/raw/s4_fix_v1.png | nano-banana | 3 | ok |
+| 2026-11-06 11:14:43 | K2:P56-cung | gear/P56/cung/source/raw/cung_nu_p5_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:14:44 | K2:P56-cung | gear/P56/cung/source/raw/cung_nu_p5_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:14:47 | K2:P56-cung | gear/P56/cung/source/raw/cung_nu_p5_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:14:49 | K2:P56-cung | gear/P56/cung/source/raw/cung_nu_p6_down_v1.png | nano-banana-pro | 9 | ok |
+> 11:16 luồng chính cấp dự phòng +18 cho P56-chien (vẽ lại side nam P5/P6 sai góc) → 133.
+| 2026-11-06 11:14:51 | K2:P56-cung | gear/P56/cung/source/raw/cung_nu_p6_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:14:53 | K2:P56-cung | gear/P56/cung/source/raw/cung_nu_p6_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:15:16 | K2:P56-chien | gear/P56/chien/source/raw/chien_nam_p5_side_v3.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:15:19 | K2:P56-chien | gear/P56/chien/source/raw/chien_nam_p6_side_v3.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:15:21 | K2:P56-icon | gear/P56/icon/raw/s5_belt_v1.png | nano-banana | 3 | ok |
+> 11:17 luồng chính cấp thêm +36 cho P56-chien (pro nữ P5/P6 sau khi side nam tốn 2 lần làm lại) → 169. Dự phòng còn 306.
+| 2026-11-06 11:16:13 | K2:P56-chien | gear/P56/chien/source/raw/chien_nu_p5_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:16:16 | K2:P56-chien | gear/P56/chien/source/raw/chien_nu_p5_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:16:19 | K2:P56-chien | gear/P56/chien/source/raw/chien_nu_p5_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:16:22 | K2:P56-chien | gear/P56/chien/source/raw/chien_nu_p6_down_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:16:25 | K2:P56-chien | gear/P56/chien/source/raw/chien_nu_p6_side_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:16:28 | K2:P56-chien | gear/P56/chien/source/raw/chien_nu_p6_up_v1.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 11:25:32 | K2:P56-chien | gear/P56/chien/source/raw/chien_nu_p6_side_v2.png | nano-banana-pro | 9 | ok |
+> 2026-11-06 12:20: chốt đợt 2 — tiêu 444 (chien 159 · muu 114 · cung 114 · weapon 27 · cape 9 · icon 21); số dư thật 2.104 = 2.548 − 444, khớp sổ.

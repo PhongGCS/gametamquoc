@@ -1,0 +1,92 @@
+{
+ "cape_p5_up": {
+  "cell": [
+   64,
+   64
+  ],
+  "anchor": [
+   32,
+   7
+  ],
+  "layer": "cape",
+  "draw": "over_sheet_under_head",
+  "tier": 5,
+  "dir": "up",
+  "anchor_file": "cape_anchor.json"
+ },
+ "cape_p5_down": {
+  "cell": [
+   64,
+   64
+  ],
+  "anchor": [
+   32,
+   7
+  ],
+  "layer": "cape",
+  "draw": "behind_sheet",
+  "tier": 5,
+  "dir": "down",
+  "anchor_file": "cape_anchor.json"
+ },
+ "cape_p5_side": {
+  "cell": [
+   64,
+   64
+  ],
+  "anchor": [
+   46,
+   7
+  ],
+  "layer": "cape",
+  "draw": "behind_sheet",
+  "tier": 5,
+  "dir": "side",
+  "anchor_file": "cape_anchor.json"
+ },
+ "cape_p6_up": {
+  "cell": [
+   64,
+   64
+  ],
+  "anchor": [
+   32,
+   7
+  ],
+  "layer": "cape",
+  "draw": "over_sheet_under_head",
+  "tier": 6,
+  "dir": "up",
+  "anchor_file": "cape_anchor.json"
+ },
+ "cape_p6_down": {
+  "cell": [
+   64,
+   64
+  ],
+  "anchor": [
+   32,
+   7
+  ],
+  "layer": "cape",
+  "draw": "behind_sheet",
+  "tier": 6,
+  "dir": "down",
+  "anchor_file": "cape_anchor.json"
+ },
+ "cape_p6_side": {
+  "cell": [
+   64,
+   64
+  ],
+  "anchor": [
+   46,
+   7
+  ],
+  "layer": "cape",
+  "draw": "behind_sheet",
+  "tier": 6,
+  "dir": "side",
+  "anchor_file": "cape_anchor.json"
+ }
+}
