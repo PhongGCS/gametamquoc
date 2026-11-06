@@ -648,6 +648,7 @@ func _make_theme() -> Theme:
 	t.set_stylebox("focus", "LineEdit", _sb(Pal.UI_PAPER, Pal.UI_GOLD, 2, 6, 6))
 	t.set_color("font_color", "LineEdit", Pal.UI_INK)
 	t.set_color("caret_color", "LineEdit", Pal.UI_INK)
+	t.set_constant("caret_width", "LineEdit", 3)  # 1px mảnh, canvas thu nhỏ trên điện thoại là mất
 	t.set_color("font_placeholder_color", "LineEdit", Pal.shade(Pal.UI_PAPER))
 	t.set_color("font_color", "Label", Pal.UI_TEXT)
 	t.set_color("default_color", "RichTextLabel", Pal.UI_TEXT)

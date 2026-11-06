@@ -158,6 +158,12 @@ func _field(parent: Control, label: String, value: String) -> LineEdit:
 	e.custom_minimum_size = Vector2(0, 42 if compact else 48)
 	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(e)
+	# Web: khi ô <input> HTML phủ trên nhận focus thì canvas mất focus → Godot ẩn con trỏ.
+	# Ép hiện con trỏ ở ô đang chọn, không nhấp nháy.
+	e.focus_entered.connect(func():
+		e.caret_force_displayed = true
+		e.caret_column = e.text.length())
+	e.focus_exited.connect(func(): e.caret_force_displayed = false)
 	return e
 
 
