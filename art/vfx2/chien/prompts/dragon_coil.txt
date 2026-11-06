@@ -1,0 +1,4 @@
+Game VFX sprite, chibi pixel-art game style, on pure black background, no character, no text.
+A small Chinese fire dragon curling in a circular arc, viewed from the side, head at the top right looking forward with open mouth, horns, whiskers and fiery mane, its scaled body curving around in a C-shaped crescent, tail tip at the bottom left dissolving into embers.
+The dragon is made entirely of glowing fire: bright pale-yellow white-hot core (#FFF1B0), orange flames (#FF7A2A), deep red-orange edges (#B8321A), golden highlights. Self-luminous, no dark outline, no smoke.
+Centered, generous black margin around, nothing else in the image.

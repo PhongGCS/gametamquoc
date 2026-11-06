@@ -1,0 +1,4 @@
+Game VFX sprite, chibi pixel-art game style, on pure black background, no character, no text.
+A single long serpentine Chinese fire dragon flying horizontally from left to right, full body visible, head on the RIGHT side with open roaring jaws, horns, long whiskers and flowing fiery mane, scaled body undulating in a gentle S wave, tail on the far LEFT dissolving into flames and embers.
+The dragon is made entirely of glowing fire: bright pale-yellow white-hot core (#FFF1B0), orange flames (#FF7A2A), deep red-orange edges (#B8321A), golden highlights. Self-luminous, no dark outline, no smoke.
+Wide composition, dragon fills the width, generous black margin around, nothing else in the image.

@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-11-06T15:45:36.226Z",
+  "endpoint": "text-to-image",
+  "task_id": "01a1b188-ed84-7728-b261-0f6957e5914a",
+  "model_requested": "nano-banana-pro",
+  "model_used": "nano-banana-pro",
+  "aspect_ratio": "16:9",
+  "seed": null,
+  "seed_note": "Meshy image API không hỗ trợ seed",
+  "references": [],
+  "prompt": "Game VFX sprite: one huge legendary celestial arrow flying horizontally to the RIGHT, centered, arrowhead pointing right. The arrow is wrapped in swirling jade-green and golden energy: a large ornate glowing gold-and-green arrowhead with a white-hot tip, spiral energy ribbons coiling around the shaft, radiating light rays and star-shaped flare at the tip, a long wide comet trail of green and gold light streaming behind it to the left with sparks and light streaks. Bright, luminous, additive glow, no dark outlines. Chibi pixel-art mobile game VFX style. On a pure solid black background. No character, no bow, no text, no ground, no border.",
+  "credits_spent": 72,
+  "files": [
+    "arrow_big.png"
+  ]
+}

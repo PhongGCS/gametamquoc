@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-11-06T15:45:39.099Z",
+  "endpoint": "text-to-image",
+  "task_id": "01a1b188-f955-7785-8063-f52f055ab027",
+  "model_requested": "nano-banana-pro",
+  "model_used": "nano-banana-pro",
+  "aspect_ratio": "1:1",
+  "seed": null,
+  "seed_note": "Meshy image API không hỗ trợ seed",
+  "references": [],
+  "prompt": "Game VFX sprite, chibi pixel-art game style, on pure black background, no character, no text.\nA small Chinese fire dragon curling in a circular arc, viewed from the side, head at the top right looking forward with open mouth, horns, whiskers and fiery mane, its scaled body curving around in a C-shaped crescent, tail tip at the bottom left dissolving into embers.\nThe dragon is made entirely of glowing fire: bright pale-yellow white-hot core (#FFF1B0), orange flames (#FF7A2A), deep red-orange edges (#B8321A), golden highlights. Self-luminous, no dark outline, no smoke.\nCentered, generous black margin around, nothing else in the image.",
+  "credits_spent": 30,
+  "files": [
+    "dragon_coil.png"
+  ]
+}

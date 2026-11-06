@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-11-06T15:45:17.276Z",
+  "endpoint": "text-to-image",
+  "task_id": "01a1b188-c967-753a-ae6f-34118689e21e",
+  "model_requested": "nano-banana-pro",
+  "model_used": "nano-banana-pro",
+  "aspect_ratio": "16:9",
+  "seed": null,
+  "seed_note": "Meshy image API không hỗ trợ seed",
+  "references": [],
+  "prompt": "Game VFX sprite sheet: a set of 8 separate large sharp ice crystal shards, glowing translucent blue ice, each shard a long faceted spear-like crystal pointing diagonally down-right, with bright white core, pale ice blue #8FD3FF body and deep blue #3A6EA5 facets, small frost sparkles, each crystal clearly separated from the others with black space between them, arranged in a 4x2 grid. Chibi pixel-art game style, on a pure solid black background, no character, no text, no ground.",
+  "credits_spent": 90,
+  "files": [
+    "crystals.png"
+  ]
+}

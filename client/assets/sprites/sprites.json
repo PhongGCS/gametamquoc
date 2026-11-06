@@ -1210,5 +1210,19 @@
   "mon_no_thu_lac_thanh": {"cell": [128, 128], "pivot": [64, 120]},
   "mon_ho_ve_quan": {"cell": [128, 128], "pivot": [64, 120]},
   "mon_truong_nhiem": {"cell": [128, 128], "pivot": [64, 120], "rows": {"idle": [0, 4], "walk": [1, 6], "atk": [2, 6], "hurt": [3, 2], "dead": [4, 6], "skill": [5, 8]}},
-  "mon_ha_hau_uyen": {"cell": [160, 128], "pivot": [80, 120], "rows": {"idle": [0, 4], "walk": [1, 6], "atk": [2, 6], "hurt": [3, 2], "dead": [4, 6], "skill": [5, 8]}}
+  "mon_ha_hau_uyen": {"cell": [160, 128], "pivot": [80, 120], "rows": {"idle": [0, 4], "walk": [1, 6], "atk": [2, 6], "hurt": [3, 2], "dead": [4, 6], "skill": [5, 8]}},
+  "fx_lien_tien": {"cell": [256, 96], "frames": 4, "fps": 12},
+  "fx_tien_vu": {"cell": [320, 480], "frames": 10, "fps": 12},
+  "fx_ung_nhan": {"cell": [192, 192], "frames": 8, "fps": 12},
+  "fx_xuyen_van": {"cell": [384, 176], "frames": 6, "fps": 12},
+  "fx_arrow": {"cell": [64, 16], "frames": 1, "fps": 12},
+  "fx_dot_kich": {"cell": [640, 256], "frames": 10, "fps": 16},
+  "fx_hoanh_tao": {"cell": [384, 384], "frames": 12, "fps": 16},
+  "fx_thiet_bich": {"cell": [256, 256], "frames": 12, "fps": 12},
+  "fx_ba_vuong": {"cell": [576, 576], "frames": 14, "fps": 14},
+  "fx_loi_kich": {"cell": [384, 512], "frames": 12, "fps": 16},
+  "fx_hoa_ke": {"cell": [448, 448], "frames": 14, "fps": 16},
+  "fx_hoi_xuan": {"cell": [256, 256], "frames": 12, "fps": 14},
+  "fx_bat_tran": {"cell": [560, 560], "frames": 14, "fps": 14},
+  "fx_phu_chu": {"cell": [96, 48], "frames": 4, "fps": 12}
 }

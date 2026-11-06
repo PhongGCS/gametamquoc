@@ -528,3 +528,17 @@ Dòng agent "K2:<tên>" tính vào trần riêng 3.100. Tài khoản 1 đã về
 | 2026-11-06 17:10:40 | K2:gd2-quai_v7 | gd2/quai_v7/source/raw/no_thu_lac_thanh_side_rig.png | nano-banana-pro | 9 | ok |
 | 2026-11-06 17:12:41 | K2:gd2-quai_v7 | gd2/quai_v7/source/raw/no_thu_lac_thanh_side_rig.png | nano-banana-pro | 9 | ok |
 | 2026-11-06 17:18:55 | K2:gd2-tonghop_c | CHỐT GĐ2 đợt C (vùng 6+7): ok 432 (quai_v7 126 · quai_v6 114 · boss_c 45 · npc_c 39 · quai_v6b 33 · map_v7 18 · quai_v7b 18 · map_v6 15 · map_v6b 12 · map_v7b 12 · icon_vfx_c 0); 9 dòng 'lỗi' quai_v6b không trừ API; số dư K2 1012 → 580 (API) khớp sổ | — | 0 | chốt |
+| 2026-11-06 22:44:52 | K2:skill_v2-muu | vfx2/muu/source/dragon.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 22:44:52 | K2:skill_v2-muu | vfx2/muu/source/crystals.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 22:44:52 | K2:skill_v2-muu | vfx2/muu/source/spikes.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 22:45:02 | K2:skill_v2-cung | vfx2/cung/source/arrow_big.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 22:45:02 | K2:skill_v2-cung | vfx2/cung/source/leaves.png | nano-banana | 3 | ok |
+| 2026-11-06 22:45:02 | K2:skill_v2-cung | vfx2/cung/source/arrow_down.png | nano-banana | 3 | ok |
+| 2026-11-06 22:45:02 | K2:skill_v2-cung | vfx2/cung/source/arrow_h.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 22:45:02 | K2:skill_v2-cung | vfx2/cung/source/wind.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 22:45:02 | K2:skill_v2-chien | vfx2/chien/source/dragon_h.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 22:45:05 | K2:skill_v2-chien | vfx2/chien/source/dragon_coil.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 22:45:08 | K2:skill_v2-chien | vfx2/chien/source/meteor.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 22:45:11 | K2:skill_v2-chien | vfx2/chien/source/impact.png | nano-banana | 3 | ok |
+| 2026-11-06 22:45:32 | K2:skill_v2-muu | vfx2/muu/source/crystals2.png | nano-banana-pro | 9 | ok |
+| 2026-11-06 22:57:58 | K2:skill_v2 | CHỐT bộ skill v2 (VFX 3 hệ): ok 99 (muu 36 · cung 33 · chien 30); số dư K2 580 → 481 (API) khớp sổ | — | 0 | chốt |

@@ -1,0 +1,52 @@
+{
+ "fx_lien_tien": {
+  "size": [
+   1024,
+   96
+  ],
+  "edge_alpha_max": 0,
+  "mean_alpha_max": 0.147,
+  "purple_px": 0,
+  "n_colors": 7
+ },
+ "fx_tien_vu": {
+  "size": [
+   3200,
+   480
+  ],
+  "edge_alpha_max": 13,
+  "mean_alpha_max": 0.235,
+  "purple_px": 0,
+  "n_colors": 13
+ },
+ "fx_ung_nhan": {
+  "size": [
+   1536,
+   192
+  ],
+  "edge_alpha_max": 1,
+  "mean_alpha_max": 0.101,
+  "purple_px": 0,
+  "n_colors": 7
+ },
+ "fx_xuyen_van": {
+  "size": [
+   2304,
+   176
+  ],
+  "edge_alpha_max": 7,
+  "mean_alpha_max": 0.154,
+  "purple_px": 0,
+  "n_colors": 7
+ },
+ "fx_arrow": {
+  "size": [
+   64,
+   16
+  ],
+  "edge_alpha_max": 0,
+  "mean_alpha_max": 0.177,
+  "purple_px": 0,
+  "n_colors": 7
+ }
+}

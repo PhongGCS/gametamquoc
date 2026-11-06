@@ -102,3 +102,26 @@ Theo `docs/KICH_BAN_NHIEM_VU.md`, mục Vùng 7.
 ## 4. Ghi chú kỹ thuật
 - Bộ tường `xinye` / `hanzhong` giữ hình học GĐ1, đáy ở y=376, giống `guangzong` / `xuzhou` / `ye`.
 - Cờ có `_anim`: 4 frame 1024×256, 8 fps; khói/sương/lửa: 6–8 frame.
+
+## 5. Bộ skill hero v2 (VFX mới, 2026-11-06)
+- Ảnh đã thay tại chỗ: cùng tên `fx_*`, meta `cell`/`frames`/`fps` đã gộp vào `sprites.json`. Chi tiết và preview ở `art/vfx2/<chien|muu|cung>/` (`STATUS.md`, `preview/*.gif`). Bản cũ lưu ở `art/vfx2/*/old/`.
+- Hệ: **Mãnh Tướng = Lửa (Hỏa Long)**, **Quân Sư = Băng (Băng Long)**, **Cung Thủ = lục ánh vàng**.
+- [ ] Đổi tên + mô tả chiêu trong `server/src/data.rs`:
+  - c_1 Tam Long Phá Thiên · c_2 Hỏa Long Xuất Hải · c_3 Long Viêm Hộ Thể · c_4 Vẫn Thạch Hỏa Vũ;
+  - m_1 Tam Long Băng Phá · m_2 Băng Long Xuất Hải · m_3 Băng Long Hộ Thể (vẫn hồi máu) · m_4 Băng Tinh Vẫn Lạc (vẫn làm chậm);
+  - k_1 Xuyên Tâm Tiễn · k_2 Vạn Tiễn Tề Phát · k_3 Ảnh Bộ · k_4 Thiên Tiễn Giáng Thế.
+  - Màu chiêu: chien `#FF7A2A`, muu `#8FD3FF`, cung `#7EE07E`.
+  - m_1 hiện là `#FF7A2A` lửa → đổi sang băng.
+- [ ] Màu procedural dự phòng / phụ trong `fx.gd` đổi theo hệ mới:
+  - c_1 `_ring`/`whirl` (FX_PHYS) và aura c_3 (FX_BUFF) → lửa;
+  - bolt/talisman của muu → băng;
+  - `rain`/`arrow`/`spark` của cung → lục/vàng;
+  - `fx_hit` khi đạn cung/băng trúng đang màu Chém.
+- [ ] (Nên) Hiệu ứng ADD trên cỏ sáng bị bạc trắng, rồng lửa `fx_dot_kich`/`fx_thiet_bich` gần như thành vệt vàng-trắng. Cân nhắc vẽ 2 file này blend thường (thêm vào FX_MIX/NORMAL); ảnh đã có alpha.
+- [ ] (Nên) `fx_ba_vuong`, `fx_hoa_ke`, `fx_bat_tran` nằm ở lớp đất (FX_NORMAL), nên thiên thạch / rồng rơi bị nhân vật che. Có thể vẽ ở lớp trên nhân vật như FX_MIX.
+- [ ] (Tùy chọn) Trễ số sát thương cho khớp lúc chạm:
+  - `fx_loi_kich` rồng chạm ≈ 0,31 s;
+  - `fx_tien_vu` tên chạm 0,17–0,5 s;
+  - `fx_dot_kich` ngoạm ở frame 3/16 fps ≈ 0,19 s.
+- [ ] (Tùy chọn) Xoá `fx_loi_kich` khỏi `FX_CELL_W` trong sprite_sheet.gd (meta đã ưu tiên, để nguyên cũng chạy).
+- [ ] (Tùy chọn) `fx_slash` dùng chung cho đòn quái nên chưa đổi. Muốn chém lửa riêng cho chien thì thêm `fx_slash_chien` và map `c_basic`.

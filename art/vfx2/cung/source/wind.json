@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-11-06T15:45:39.450Z",
+  "endpoint": "text-to-image",
+  "task_id": "01a1b188-ed85-71d3-a50e-c010f162cee3",
+  "model_requested": "nano-banana-pro",
+  "model_used": "nano-banana-pro",
+  "aspect_ratio": "1:1",
+  "seed": null,
+  "seed_note": "Meshy image API không hỗ trợ seed",
+  "references": [],
+  "prompt": "Game VFX sprite: a circular swirling vortex of green wind seen from the front, crescent-shaped wind gust streaks of jade-green and pale mint light curling around an empty center in a ring, small bright green leaves and golden sparkles carried by the wind, motion-blur speed lines. Bright luminous glow, no dark outlines, center of the ring empty. Chibi pixel-art mobile game VFX style. On a pure solid black background. No character, no text, no ground, no border.",
+  "credits_spent": 72,
+  "files": [
+    "wind.png"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+ "fx_dot_kich": {
+  "cell": [
+   640,
+   256
+  ],
+  "frames": 10,
+  "fps": 16,
+  "sheet": [
+   6400,
+   256
+  ],
+  "alpha_mean_max": 0.123,
+  "edge_alpha_max": 0,
+  "colors": 10,
+  "purple_like": 0,
+  "loop_delta": 0.0112,
+  "step_delta": 0.0498
+ },
+ "fx_hoanh_tao": {
+  "cell": [
+   384,
+   384
+  ],
+  "frames": 12,
+  "fps": 16,
+  "sheet": [
+   4608,
+   384
+  ],
+  "alpha_mean_max": 0.189,
+  "edge_alpha_max": 0,
+  "colors": 16,
+  "purple_like": 0,
+  "loop_delta": 0.0744,
+  "step_delta": 0.1066
+ },
+ "fx_thiet_bich": {
+  "cell": [
+   256,
+   256
+  ],
+  "frames": 12,
+  "fps": 12,
+  "sheet": [
+   3072,
+   256
+  ],
+  "alpha_mean_max": 0.096,
+  "edge_alpha_max": 0,
+  "colors": 10,
+  "purple_like": 0,
+  "loop_delta": 0.0468,
+  "step_delta": 0.0477
+ },
+ "fx_ba_vuong": {
+  "cell": [
+   576,
+   576
+  ],
+  "frames": 14,
+  "fps": 14,
+  "sheet": [
+   8064,
+   576
+  ],
+  "alpha_mean_max": 0.121,
+  "edge_alpha_max": 0,
+  "colors": 17,
+  "purple_like": 0,
+  "loop_delta": 0.0231,
+  "step_delta": 0.046
+ }
+}

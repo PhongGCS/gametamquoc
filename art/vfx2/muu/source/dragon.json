@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-11-06T15:45:17.178Z",
+  "endpoint": "text-to-image",
+  "task_id": "01a1b188-c933-75df-9723-d6e4b5ba046d",
+  "model_requested": "nano-banana-pro",
+  "model_used": "nano-banana-pro",
+  "aspect_ratio": "16:9",
+  "seed": null,
+  "seed_note": "Meshy image API không hỗ trợ seed",
+  "references": [],
+  "prompt": "Game VFX sprite: a single long serpentine Chinese ice dragon made of glowing translucent blue ice and frost energy, full body seen from the side, flying horizontally from left to right, head on the RIGHT side with open roaring jaws, long horns, flowing whiskers and a spiky crystal mane, sinuous S-curved body with crystalline scales, small clawed legs, tail on the LEFT dissolving into ice shards and frost mist. Colors only white, pale ice blue #8FD3FF and deep blue #3A6EA5, self-luminous glow, bright white highlights along the spine. Chibi pixel-art game style, crisp details, entire dragon fully inside the frame with margin, on a pure solid black background, no character, no rider, no text, no ground, no frame.",
+  "credits_spent": 90,
+  "files": [
+    "dragon.png"
+  ]
+}

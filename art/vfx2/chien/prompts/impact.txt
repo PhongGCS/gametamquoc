@@ -1,0 +1,3 @@
+Game VFX sprite, chibi pixel-art game style, on pure black background, no character, no text.
+A fire explosion impact on the ground seen from a 3/4 top-down view: a burst of upward flame spikes and sharp rays, bright pale-yellow white-hot center (#FFF1B0), orange flames (#FF7A2A), deep red edges (#B8321A), flying brown rock debris chunks and embers, a cracked glowing scorched patch of ground underneath.
+Centered, generous black margin, nothing else in the image.

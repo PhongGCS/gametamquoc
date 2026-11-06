@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-11-06T15:45:20.299Z",
+  "endpoint": "text-to-image",
+  "task_id": "01a1b188-c92e-7729-bc72-eea3823a2a18",
+  "model_requested": "nano-banana-pro",
+  "model_used": "nano-banana-pro",
+  "aspect_ratio": "1:1",
+  "seed": null,
+  "seed_note": "Meshy image API không hỗ trợ seed",
+  "references": [],
+  "prompt": "Game VFX sprite: an eruption of jagged ice spikes bursting up from the ground, a cluster of sharp glowing blue ice crystals pointing upward and outward, seen from a slight top-down 3/4 game angle, with shattered ice fragments flying and frost mist at the base. Colors only white, pale ice blue #8FD3FF and deep blue #3A6EA5, self-luminous. Chibi pixel-art game style, centered, fully inside the frame, on a pure solid black background, no character, no text.",
+  "credits_spent": 90,
+  "files": [
+    "spikes.png"
+  ]
+}

@@ -1,0 +1,3 @@
+Game VFX sprite, chibi pixel-art game style, on pure black background, no character, no text.
+A single flaming meteor falling diagonally from the upper-left to the lower-right: a dark brown cracked rock with glowing molten orange cracks at the lower-right front, wrapped in fire, with a long tapering fire trail streaming behind it toward the upper-left, bright pale-yellow core (#FFF1B0), orange flames (#FF7A2A), deep red edges (#B8321A), small embers.
+Centered, generous black margin, nothing else in the image.

@@ -1,0 +1,42 @@
+{
+ "fx_loi_kich": {
+  "cell": [
+   384,
+   512
+  ],
+  "frames": 12,
+  "fps": 16
+ },
+ "fx_hoa_ke": {
+  "cell": [
+   448,
+   448
+  ],
+  "frames": 14,
+  "fps": 16
+ },
+ "fx_hoi_xuan": {
+  "cell": [
+   256,
+   256
+  ],
+  "frames": 12,
+  "fps": 14
+ },
+ "fx_bat_tran": {
+  "cell": [
+   560,
+   560
+  ],
+  "frames": 14,
+  "fps": 14
+ },
+ "fx_phu_chu": {
+  "cell": [
+   96,
+   48
+  ],
+  "frames": 4,
+  "fps": 12
+ }
+}
