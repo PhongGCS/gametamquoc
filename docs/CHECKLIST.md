@@ -185,7 +185,8 @@ Tài liệu liên quan: `COT_TRUYEN.md` · `STYLE_GUIDE.md` · `YEU_CAU_SPRITE.m
 - [ ] M4 — Vùng 7 Ích Châu / Hán Trung
 - [ ] M5 — Cân bằng 1→180, test tải, đánh bóng
 - [x] Ảnh GĐ2 đợt A — vùng 1 bổ sung + vùng 2 + vùng 3 (25 quái/tinh anh/boss × 3 hướng: 5 vùng 1, 10 vùng 2, 10 vùng 3 — 6 tinh anh có hàng skill, 2 kỵ HR 160×128, 2 boss 256²; 8 NPC + xe tù; 10 biome: terrain + decal + prop; 26 icon/fx; sprites.json 703 → 738; credit 624) — 2026-11-06; ảnh duyệt art/gd2/tonghop/
-- [ ] Ảnh GĐ2 đợt A tồn: fx_boss_loi_kich + fx_boss_quet_kich (skill Trương Giác / Lã Bố), tường ải Hổ Lao dọc (`_v`), Godot IoU kỵ binh khăn vàng
+- [x] Ảnh GĐ2 đợt A tồn — 2026-11-06: tường Hổ Lao dọc + fx_boss_* không cần (code dùng tường ngang, fx_mon_set / fx_hoanh_tao); IoU Godot/Python kỵ binh Khăn Vàng đạt (≥ 0,9991); sửa Lữ Bố (lông trĩ mảnh, lộ ngựa down/up, 0 credit)
+- [x] Ảnh GĐ2 đợt B — vùng 4 + vùng 5 (20 quái/tinh anh/boss × 3 hướng: mỗi vùng 6 thường + 2 tinh anh có hàng skill + 1 kỵ HR 160×128 + 1 boss 256²; 6 NPC; 10 biome: terrain + 4 decal + prop, tường/cổng skin `xuzhou` và `ye`; 3 fx + 4 icon; 203 file mới; sprites.json 749 → 972; credit 432) — 2026-11-06; ảnh duyệt art/gd2/tonghop_b/
 - Phần lập trình đưa ảnh GĐ2 vào game: xem `art/gd2/GODOT_TASKS.md`
 
 - [x] Admin web chỉ local (`ADMIN_TOKEN` ≥ 12 ký tự, http://127.0.0.1:7780): tặng đồ/nguyên liệu/vàng/bộ đồ, cấp/EXP/kỹ năng, bất tử/một đòn/tốc độ, dịch chuyển, gọi/giết quái, hồi boss, thông báo, cấu hình runtime (EXP/vàng/rơi/khai thác/hồi quái ×, cường hóa 100%, thời gian PK) — 2026-11-06: bot 104/104 PASS (+3 kiểm admin), kiểm admin tắt khi không có token; xem `server/README.md`

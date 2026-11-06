@@ -1,0 +1,416 @@
+{
+ "decal_huai_bank_driftwood": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_huai_bank_fish_bones": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_huai_bank_footprints": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_huai_bank_pebbles": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_mangdang_ash_ring": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_mangdang_bones": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_mangdang_dry_grass": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_mangdang_scree": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_xuzhou_broken_pots": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_xuzhou_coins": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_xuzhou_puddle": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_xuzhou_vegetable_litter": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "prop_gate_xuzhou": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   504
+  ]
+ },
+ "prop_huai_boat": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_huai_boat_anim": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ],
+  "frames": 6,
+  "fps": 6
+ },
+ "prop_huai_fish_rack": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_huai_fish_store": {
+  "cell": [
+   384,
+   384
+  ],
+  "pivot": [
+   192,
+   376
+  ]
+ },
+ "prop_huai_fish_traps": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_huai_hut": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_huai_jetty": {
+  "cell": [
+   384,
+   384
+  ],
+  "pivot": [
+   192,
+   376
+  ]
+ },
+ "prop_huai_mooring_post": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_huai_reeds": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_mangdang_cave": {
+  "cell": [
+   384,
+   384
+  ],
+  "pivot": [
+   192,
+   376
+  ]
+ },
+ "prop_mangdang_flag": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_mangdang_flag_anim": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ],
+  "frames": 4,
+  "fps": 8
+ },
+ "prop_mangdang_loot": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_mangdang_palisade": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_mangdang_rocks": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_mangdang_spire": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_mangdang_tent": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_wall_xuzhou": {
+  "cell": [
+   384,
+   384
+  ],
+  "pivot": [
+   192,
+   376
+  ]
+ },
+ "prop_wall_xuzhou_corner": {
+  "cell": [
+   384,
+   384
+  ],
+  "pivot": [
+   192,
+   376
+  ]
+ },
+ "prop_wall_xuzhou_v": {
+  "cell": [
+   128,
+   384
+  ],
+  "pivot": [
+   64,
+   376
+  ]
+ },
+ "prop_xuzhou_house": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_xuzhou_shop": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_xuzhou_stall_blue": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_xuzhou_stall_brown": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_xuzhou_well": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "terrain_huai_bank": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ]
+ },
+ "terrain_mangdang": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ]
+ },
+ "terrain_xuzhou": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ]
+ }
+}

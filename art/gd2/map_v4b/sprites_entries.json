@@ -1,0 +1,248 @@
+{
+ "decal_hapi_flood_debris": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_hapi_flood_drowned_rice": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_hapi_flood_planks": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_hapi_flood_ripples": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_shouchun_palace_coins": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_shouchun_palace_petals": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_shouchun_palace_rug": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_shouchun_palace_wine": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "prop_hapi_boat_wreck": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_hapi_boat_wreck_anim": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ],
+  "frames": 6,
+  "fps": 8
+ },
+ "prop_hapi_dead_tree": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_hapi_flooded_house": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_hapi_flooded_house_anim": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ],
+  "frames": 6,
+  "fps": 8
+ },
+ "prop_hapi_sandbags": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_hapi_wall_ruin": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   504
+  ]
+ },
+ "prop_shouchun_censer": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_shouchun_chests": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_shouchun_lantern": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_shouchun_pillar": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_shouchun_screen": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_shouchun_throne": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   504
+  ]
+ },
+ "prop_shouchun_treasure": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "terrain_hapi_flood": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ],
+  "tile": true
+ },
+ "terrain_shouchun_palace": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ],
+  "tile": true
+ }
+}

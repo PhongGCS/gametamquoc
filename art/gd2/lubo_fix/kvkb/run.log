@@ -1,0 +1,12 @@
+LOCK chờ (/Users/phongdo/Downloads/pagoda/server-hero-tam-quoc/art/gd2/quai_v4/godot mon_thuy_tac_hoai_ha) 0s
+animation đã render: 30
+animation đã render: 18
+{'down': (79, 178), 'up': (79, 143), 'side': (69, 150)} đỉnh (4x, ô 512) min/max
+mon_khan_vang_ky_binh_up.png  (1280, 768)  (6 hàng × 8 cột, ô 160×128)
+mon_khan_vang_ky_binh_side.png  (1280, 768)  (6 hàng × 8 cột, ô 160×128)
+OK: không frame nào lòi đáy / chạm mép ô.
+{'down': (79, 178), 'up': (79, 143), 'side': (69, 150)} đỉnh (4x, ô 512) min/max
+mon_khan_vang_ky_binh_up.png  (1280, 768)  (6 hàng × 8 cột, ô 160×128)
+mon_khan_vang_ky_binh_side.png  (1280, 768)  (6 hàng × 8 cột, ô 160×128)
+OK: không frame nào lòi đáy / chạm mép ô.
+sh $K/run.sh  30.97s user 5.19s system 64% cpu 56.264 total

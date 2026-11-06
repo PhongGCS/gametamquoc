@@ -1,0 +1,366 @@
+{
+ "decal_baima_arrows": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_baima_shield": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_baima_stones": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_baima_trampled": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_guandu_campfire": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_guandu_grain_spill": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_guandu_hoofprints": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_guandu_straw": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_yanjin_cracked_mud": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_yanjin_footprints": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_yanjin_puddle": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_yanjin_rope_coil": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "prop_baima_chariot_wreck": {
+  "cell": [
+   384,
+   384
+  ],
+  "pivot": [
+   192,
+   376
+  ]
+ },
+ "prop_baima_dry_grass": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_baima_rocks": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_baima_spears": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_baima_torn_banner": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_guandu_banner": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_guandu_banner_anim": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ],
+  "frames": 4,
+  "fps": 8
+ },
+ "prop_guandu_catapult": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_guandu_command_tent": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   504
+  ]
+ },
+ "prop_guandu_palisade": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_guandu_rampart": {
+  "cell": [
+   384,
+   384
+  ],
+  "pivot": [
+   192,
+   376
+  ]
+ },
+ "prop_guandu_supply_cart": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_guandu_tent": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_guandu_weapon_rack": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_yanjin_cargo": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_yanjin_ferry": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_yanjin_ferry_anim": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ],
+  "frames": 6,
+  "fps": 6
+ },
+ "prop_yanjin_hut": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_yanjin_mooring_post": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_yanjin_pier": {
+  "cell": [
+   384,
+   384
+  ],
+  "pivot": [
+   192,
+   376
+  ]
+ },
+ "terrain_baima": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ]
+ },
+ "terrain_guandu": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ]
+ },
+ "terrain_yanjin": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ]
+ },
+ "terrain_yanjin_river": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ]
+ }
+}

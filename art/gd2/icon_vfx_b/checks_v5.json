@@ -1,0 +1,42 @@
+{
+ "fx_mon_hoi_mau": {
+  "size": [
+   1536,
+   128
+  ],
+  "expect": [
+   1536,
+   128
+  ],
+  "off_palette": 0,
+  "edge_alpha_max": 8,
+  "loop_last_to_first_dalpha": 7.86,
+  "loop_step_dalpha": 8.26
+ },
+ "icon_binh_thu_vien_gia": {
+  "size": [
+   64,
+   64
+  ],
+  "expect": [
+   64,
+   64
+  ],
+  "off_palette": 0,
+  "edge_alpha_max": 0,
+  "pieces": 1
+ },
+ "icon_long_gau_tuyet": {
+  "size": [
+   64,
+   64
+  ],
+  "expect": [
+   64,
+   64
+  ],
+  "off_palette": 0,
+  "edge_alpha_max": 0,
+  "pieces": 1
+ }
+}

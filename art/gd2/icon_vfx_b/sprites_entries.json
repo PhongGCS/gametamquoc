@@ -1,0 +1,79 @@
+{
+ "fx_mon_lao_moc": {
+  "cell": [
+   96,
+   24
+  ],
+  "pivot": [
+   48,
+   12
+  ],
+  "frames": 4,
+  "fps": 12
+ },
+ "fx_mon_kim_phu_no": {
+  "cell": [
+   192,
+   192
+  ],
+  "pivot": [
+   96,
+   96
+  ],
+  "frames": 12,
+  "fps": 12
+ },
+ "icon_rang_ca_sau": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ },
+ "icon_vo_ruou": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ },
+ "fx_mon_hoi_mau": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   64
+  ],
+  "frames": 12,
+  "fps": 12,
+  "loop": true
+ },
+ "icon_binh_thu_vien_gia": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ },
+ "icon_long_gau_tuyet": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ }
+}

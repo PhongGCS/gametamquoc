@@ -1,0 +1,56 @@
+{
+ "fx_mon_lao_moc": {
+  "size": [
+   384,
+   24
+  ],
+  "expect": [
+   384,
+   24
+  ],
+  "off_palette": 0,
+  "edge_alpha_max": 0,
+  "colors": 40
+ },
+ "fx_mon_kim_phu_no": {
+  "size": [
+   2304,
+   192
+  ],
+  "expect": [
+   2304,
+   192
+  ],
+  "off_palette": 0,
+  "edge_alpha_max": 0,
+  "colors": 6
+ },
+ "icon_rang_ca_sau": {
+  "size": [
+   64,
+   64
+  ],
+  "expect": [
+   64,
+   64
+  ],
+  "off_palette": 0,
+  "edge_alpha_max": 0,
+  "colors": 43,
+  "pieces": 1
+ },
+ "icon_vo_ruou": {
+  "size": [
+   64,
+   64
+  ],
+  "expect": [
+   64,
+   64
+  ],
+  "off_palette": 0,
+  "edge_alpha_max": 0,
+  "colors": 52,
+  "pieces": 1
+ }
+}

@@ -1,0 +1,248 @@
+{
+ "mon_cao_thuan_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "rows": {
+   "idle": [
+    0,
+    4
+   ],
+   "walk": [
+    1,
+    6
+   ],
+   "atk": [
+    2,
+    6
+   ],
+   "hurt": [
+    3,
+    2
+   ],
+   "dead": [
+    4,
+    6
+   ],
+   "skill": [
+    5,
+    8
+   ]
+  }
+ },
+ "mon_cao_thuan_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "rows": {
+   "idle": [
+    0,
+    4
+   ],
+   "walk": [
+    1,
+    6
+   ],
+   "atk": [
+    2,
+    6
+   ],
+   "hurt": [
+    3,
+    2
+   ],
+   "dead": [
+    4,
+    6
+   ],
+   "skill": [
+    5,
+    8
+   ]
+  }
+ },
+ "mon_cao_thuan_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "rows": {
+   "idle": [
+    0,
+    4
+   ],
+   "walk": [
+    1,
+    6
+   ],
+   "atk": [
+    2,
+    6
+   ],
+   "hurt": [
+    3,
+    2
+   ],
+   "dead": [
+    4,
+    6
+   ],
+   "skill": [
+    5,
+    8
+   ]
+  }
+ },
+ "mon_tran_cung_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "rows": {
+   "idle": [
+    0,
+    4
+   ],
+   "walk": [
+    1,
+    6
+   ],
+   "atk": [
+    2,
+    6
+   ],
+   "hurt": [
+    3,
+    2
+   ],
+   "dead": [
+    4,
+    6
+   ],
+   "skill": [
+    5,
+    8
+   ]
+  }
+ },
+ "mon_tran_cung_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "rows": {
+   "idle": [
+    0,
+    4
+   ],
+   "walk": [
+    1,
+    6
+   ],
+   "atk": [
+    2,
+    6
+   ],
+   "hurt": [
+    3,
+    2
+   ],
+   "dead": [
+    4,
+    6
+   ],
+   "skill": [
+    5,
+    8
+   ]
+  }
+ },
+ "mon_tran_cung_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "rows": {
+   "idle": [
+    0,
+    4
+   ],
+   "walk": [
+    1,
+    6
+   ],
+   "atk": [
+    2,
+    6
+   ],
+   "hurt": [
+    3,
+    2
+   ],
+   "dead": [
+    4,
+    6
+   ],
+   "skill": [
+    5,
+    8
+   ]
+  }
+ },
+ "mon_tinh_chau_lang_ky_down": {
+  "cell": [
+   160,
+   128
+  ],
+  "pivot": [
+   80,
+   120
+  ]
+ },
+ "mon_tinh_chau_lang_ky_up": {
+  "cell": [
+   160,
+   128
+  ],
+  "pivot": [
+   80,
+   120
+  ]
+ },
+ "mon_tinh_chau_lang_ky_side": {
+  "cell": [
+   160,
+   128
+  ],
+  "pivot": [
+   80,
+   120
+  ]
+ }
+}

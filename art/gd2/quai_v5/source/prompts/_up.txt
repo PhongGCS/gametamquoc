@@ -1,0 +1,2 @@
+The reference image is the approved character (this exact monster). Draw the SAME character (same headwear, hair, clothes, armor, colors, outline thickness, proportions and size).
+Back view: 3/4 top-down view (camera above, looking down about 35 degrees), character faces AWAY from the viewer, we see the back of the head and the back of the clothes, no face visible. Rig pose: empty hands (nothing held), arms hanging down slightly away from the body with a clear gap between arms and torso, legs slightly apart with a gap between them, symmetrical, whole body visible.

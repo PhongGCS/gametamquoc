@@ -123,6 +123,7 @@ Hạn chế thêm màu mới. Nếu cần thì ghi lại để cập nhật bả
 | Tên, gió (Thần Xạ) | `#E8FFFF` | `#6FE3FF` | `#2A8FA8` |
 | Trận pháp (Bát Trận Đồ) | `#F4E6FF` | `#B36BFF` | `#5A2E8F` |
 | Chém, va chạm vật lý | `#FFFFFF` | `#FFE2B0` | `#C9873A` |
+| Độc (đạn / đám độc / trúng độc của quái) | `#F0FFE0` | `#7EE07E` | `#5A2E8F` (tím) |
 | Đất (boss đập đất) | `#F3DFA8` | `#C9A35A` | `#6B4A22` |
 
 ### Độ hiếm vật phẩm (viền icon và tên item)

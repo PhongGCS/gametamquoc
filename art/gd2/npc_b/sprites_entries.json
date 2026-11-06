@@ -1,0 +1,8 @@
+{
+ "npc_dao_khiem_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_mi_truc_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_tran_dang_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_truong_lieu_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_hua_du_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_tuan_du_down": {"cell": [128, 128], "pivot": [64, 120]}
+}
