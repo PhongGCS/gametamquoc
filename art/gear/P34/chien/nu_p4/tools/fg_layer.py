@@ -58,7 +58,9 @@ def main():
     S = A / "gear/P34/chien/nu_p4/sprites"
     for d in DIRS:
         dd = data["classes"][KLASS]["dirs"][d]
-        sheets = {k: np.asarray(Image.open(S / f"hero_{HERO}_{TIER}_{d}{k}.png").convert("RGBA")) for k in ("", "@2x")}
+        # lấy điểm từ sheet render Godot GỐC (chưa cấy tóc dưới mũ — tools/layers34.py), để fg không mang tóc cấy đè lên mũ
+        GB = A / f"gear/P34/chien/nu_p4/work/godot/hero_{HERO}_{TIER}"
+        sheets = {k: np.asarray(Image.open(GB / f"hero_{HERO}_{TIER}_{d}{k}.png").convert("RGBA")) for k in ("", "@2x")}
         outs = {k: np.zeros_like(v) for k, v in sheets.items()}
         n_px = 0
         for r, an in enumerate(rows):

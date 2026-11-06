@@ -1,0 +1,536 @@
+{
+ "hero_cung_nam_p3_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 3,
+  "klass": "cung",
+  "gender": "nam",
+  "note": "đầu = mặt + tóc gáy/tai/mép tóc gốc (đường cắt như P1): luôn chồng helm_cung_p3 (có mũ) HOẶC hair_cung_nam (không mũ, lớp tóc chung). Ống tên thuộc sheet giáp."
+ },
+ "helm_cung_p3_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 3,
+  "klass": "cung",
+  "draw": "over armor (mũ trụ sắt P3, tua xanh lá)"
+ },
+ "hero_cung_nam_p3_fg_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 3,
+  "klass": "cung",
+  "gender": "nam",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; cung/nỏ)"
+ },
+ "hero_cung_nam_p3_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 3,
+  "klass": "cung",
+  "gender": "nam",
+  "note": "đầu = mặt + tóc gáy/tai/mép tóc gốc (đường cắt như P1): luôn chồng helm_cung_p3 (có mũ) HOẶC hair_cung_nam (không mũ, lớp tóc chung). Ống tên thuộc sheet giáp."
+ },
+ "helm_cung_p3_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 3,
+  "klass": "cung",
+  "draw": "over armor (mũ trụ sắt P3, tua xanh lá)"
+ },
+ "hero_cung_nam_p3_fg_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 3,
+  "klass": "cung",
+  "gender": "nam",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; cung/nỏ)"
+ },
+ "hero_cung_nam_p3_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 3,
+  "klass": "cung",
+  "gender": "nam",
+  "note": "đầu = mặt + tóc gáy/tai/mép tóc gốc (đường cắt như P1): luôn chồng helm_cung_p3 (có mũ) HOẶC hair_cung_nam (không mũ, lớp tóc chung). Ống tên thuộc sheet giáp."
+ },
+ "helm_cung_p3_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 3,
+  "klass": "cung",
+  "draw": "over armor (mũ trụ sắt P3, tua xanh lá)"
+ },
+ "hero_cung_nam_p3_fg_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 3,
+  "klass": "cung",
+  "gender": "nam",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; cung/nỏ)"
+ },
+ "hero_cung_nu_p3_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 3,
+  "klass": "cung",
+  "gender": "nu",
+  "note": "đầu = mặt + tóc gáy/tai/mép tóc gốc (đường cắt như P1): luôn chồng helm_cung_p3_nu (có mũ) HOẶC hair_cung_nu (không mũ, lớp tóc chung). Ống tên thuộc sheet giáp."
+ },
+ "helm_cung_p3_nu_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 3,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "over armor (mũ trụ sắt P3, tua xanh lá; bản nữ, nam dùng helm_cung_p3)"
+ },
+ "hero_cung_nu_p3_fg_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 3,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; cung/nỏ)"
+ },
+ "hero_cung_nu_p3_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 3,
+  "klass": "cung",
+  "gender": "nu",
+  "note": "đầu = mặt + tóc gáy/tai/mép tóc gốc (đường cắt như P1): luôn chồng helm_cung_p3_nu (có mũ) HOẶC hair_cung_nu (không mũ, lớp tóc chung). Ống tên thuộc sheet giáp."
+ },
+ "helm_cung_p3_nu_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 3,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "over armor (mũ trụ sắt P3, tua xanh lá; bản nữ, nam dùng helm_cung_p3)"
+ },
+ "hero_cung_nu_p3_fg_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 3,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; cung/nỏ)"
+ },
+ "hero_cung_nu_p3_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 3,
+  "klass": "cung",
+  "gender": "nu",
+  "note": "đầu = mặt + tóc gáy/tai/mép tóc gốc (đường cắt như P1): luôn chồng helm_cung_p3_nu (có mũ) HOẶC hair_cung_nu (không mũ, lớp tóc chung). Ống tên thuộc sheet giáp."
+ },
+ "helm_cung_p3_nu_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 3,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "over armor (mũ trụ sắt P3, tua xanh lá; bản nữ, nam dùng helm_cung_p3)"
+ },
+ "hero_cung_nu_p3_fg_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 3,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; cung/nỏ)"
+ },
+ "hero_cung_nam_p4_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 4,
+  "klass": "cung",
+  "gender": "nam",
+  "note": "đầu = mặt + tóc gáy/tai/mép tóc gốc (đường cắt như P1): luôn chồng helm_cung_p4 (có mũ) HOẶC hair_cung_nam (không mũ, lớp tóc chung). Ống tên thuộc sheet giáp."
+ },
+ "helm_cung_p4_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 4,
+  "klass": "cung",
+  "draw": "over armor (mũ trụ thép bóng viền đồng P4, chùm lông xanh lá)"
+ },
+ "hero_cung_nam_p4_fg_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 4,
+  "klass": "cung",
+  "gender": "nam",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; cung/nỏ)"
+ },
+ "hero_cung_nam_p4_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 4,
+  "klass": "cung",
+  "gender": "nam",
+  "note": "đầu = mặt + tóc gáy/tai/mép tóc gốc (đường cắt như P1): luôn chồng helm_cung_p4 (có mũ) HOẶC hair_cung_nam (không mũ, lớp tóc chung). Ống tên thuộc sheet giáp."
+ },
+ "helm_cung_p4_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 4,
+  "klass": "cung",
+  "draw": "over armor (mũ trụ thép bóng viền đồng P4, chùm lông xanh lá)"
+ },
+ "hero_cung_nam_p4_fg_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 4,
+  "klass": "cung",
+  "gender": "nam",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; cung/nỏ)"
+ },
+ "hero_cung_nam_p4_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 4,
+  "klass": "cung",
+  "gender": "nam",
+  "note": "đầu = mặt + tóc gáy/tai/mép tóc gốc (đường cắt như P1): luôn chồng helm_cung_p4 (có mũ) HOẶC hair_cung_nam (không mũ, lớp tóc chung). Ống tên thuộc sheet giáp."
+ },
+ "helm_cung_p4_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 4,
+  "klass": "cung",
+  "draw": "over armor (mũ trụ thép bóng viền đồng P4, chùm lông xanh lá)"
+ },
+ "hero_cung_nam_p4_fg_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 4,
+  "klass": "cung",
+  "gender": "nam",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; cung/nỏ)"
+ },
+ "hero_cung_nu_p4_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 4,
+  "klass": "cung",
+  "gender": "nu",
+  "note": "đầu = mặt + tóc gáy/tai/mép tóc gốc (đường cắt như P1): luôn chồng helm_cung_p4_nu (có mũ) HOẶC hair_cung_nu (không mũ, lớp tóc chung). Ống tên thuộc sheet giáp."
+ },
+ "helm_cung_p4_nu_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 4,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "over armor (mũ trụ thép bóng viền đồng P4, chùm lông xanh lá; bản nữ, nam dùng helm_cung_p4)"
+ },
+ "hero_cung_nu_p4_fg_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 4,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; cung/nỏ)"
+ },
+ "hero_cung_nu_p4_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 4,
+  "klass": "cung",
+  "gender": "nu",
+  "note": "đầu = mặt + tóc gáy/tai/mép tóc gốc (đường cắt như P1): luôn chồng helm_cung_p4_nu (có mũ) HOẶC hair_cung_nu (không mũ, lớp tóc chung). Ống tên thuộc sheet giáp."
+ },
+ "helm_cung_p4_nu_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 4,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "over armor (mũ trụ thép bóng viền đồng P4, chùm lông xanh lá; bản nữ, nam dùng helm_cung_p4)"
+ },
+ "hero_cung_nu_p4_fg_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 4,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; cung/nỏ)"
+ },
+ "hero_cung_nu_p4_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "armor",
+  "tier": 4,
+  "klass": "cung",
+  "gender": "nu",
+  "note": "đầu = mặt + tóc gáy/tai/mép tóc gốc (đường cắt như P1): luôn chồng helm_cung_p4_nu (có mũ) HOẶC hair_cung_nu (không mũ, lớp tóc chung). Ống tên thuộc sheet giáp."
+ },
+ "helm_cung_p4_nu_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "helm",
+  "tier": 4,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "over armor (mũ trụ thép bóng viền đồng P4, chùm lông xanh lá; bản nữ, nam dùng helm_cung_p4)"
+ },
+ "hero_cung_nu_p4_fg_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "layer": "fg",
+  "tier": 4,
+  "klass": "cung",
+  "gender": "nu",
+  "draw": "sau vũ khí (bộ phận đè lên vũ khí; cung/nỏ)"
+ }
+}

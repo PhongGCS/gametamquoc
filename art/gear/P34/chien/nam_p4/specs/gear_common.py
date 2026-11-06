@@ -35,9 +35,9 @@ def make(hero, tier, variant, weapon=None):
         D["fig_h"], D["feet_y"] = REF[hero][d]
         for p in D["parts"]:
             # P4 hướng ngang: vùng thân sau tay gần có dây lưng + viền gấu đỏ cắt ngang -> inpaint loang đỏ;
-            # tô phẳng màu vải nâu lấy mẫu thay vì inpaint (lộ ra khi tay vung)
+            # tô phẳng màu thép trung (365,870) — (580,930) sáng quá thành mảng phẳng nổi; lấy mẫu (điểm cũ 540,860 rơi vào da tay -> mảng da trên thân) thay vì inpaint (lộ ra khi tay vung)
             if tier == "p4" and d == "side" and p["name"] == "torso":
-                p["fills"] = [{"poly": f["poly"], "sample": (540, 860)} for f in p["fills"]]
+                p["fills"] = [{"poly": f["poly"], "sample": (365, 870)} for f in p["fills"]]
             if p["name"] == "weapon":
                 if weapon:
                     p["image"] = str(A / weapon)

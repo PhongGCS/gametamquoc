@@ -28,7 +28,7 @@ RI = {n: i for i, (n, _) in enumerate(ROWS)}
 DIRS = ("down", "side", "up")
 GRASS = (0x7D, 0xB3, 0x5A, 255)
 S = A / "gear/P34/chien/nu_p4/sprites"
-SH = A / "gear/P34/chien/nu_p4/sprites"   # lớp tóc nữ (xuất mới)
+SH = ROOT / "client/assets/sprites"   # lớp tóc DÙNG CHUNG hair_chien_nu (không xuất riêng)
 G = A / "gear/P34/chien/nu_p4/work/godot"
 NECK_Y = 70          # 1x: dưới đường này = thân (bỏ đầu / mũ)
 

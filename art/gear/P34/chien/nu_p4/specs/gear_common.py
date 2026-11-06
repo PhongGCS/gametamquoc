@@ -37,8 +37,9 @@ def make(hero, tier, variant, weapon=None):
         for p in D["parts"]:
             # P4 hướng ngang: vùng thân sau tay gần có dây lưng + viền gấu đỏ cắt ngang -> inpaint loang đỏ;
             # tô phẳng màu vải nâu lấy mẫu thay vì inpaint (lộ ra khi tay vung)
-            if False and tier == "p4" and d == "side" and p["name"] == "torso":   # (bản nam) — nữ: kiểm lại
-                p["fills"] = [{"poly": f["poly"], "sample": (540, 860)} for f in p["fills"]]
+            # nữ P4 side: inpaint loang đỏ/nâu thành mảng đỏ trên thân khi tay vung (attack/cast) -> tô phẳng thép trung (520,880) — (560,930) sáng quá thành mảng phẳng nổi
+            if tier == "p4" and d == "side" and p["name"] == "torso":
+                p["fills"] = [{"poly": f["poly"], "sample": (520, 880)} if f.get("inpaint") else f for f in p["fills"]]
             if p["name"] == "weapon":
                 if weapon:
                     p["image"] = str(A / weapon)

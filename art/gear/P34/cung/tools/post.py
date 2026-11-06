@@ -33,7 +33,7 @@ HERO, TIER = sys.argv[1], sys.argv[2]
 CODE = f"hero_{HERO}_{TIER}"
 HELM = f"helm_cung_{TIER}" + ("_nu" if HERO.endswith("_nu") else "")
 HAIR_SHARED = ROOT / "client/assets/sprites" / f"hair_{HERO}"
-HAIR = HERE / "sprites" / f"hair_{HERO}_{TIER}"          # lớp tóc RIÊNG theo giáp (hiệu ảnh bản 'hair' vs sheet giáp)
+HAIR = HERE.parents[1] / {"cung_nam": "B/cung", "cung_nu": "D/cung_nu"}[HERO] / "sprites" / f"hair_{HERO}"  # tóc CHUNG (sheet đã sửa đường cắt bằng fixcut.py)
 F4P = HERE / "godot/frames_py"
 _s = importlib.util.spec_from_file_location("s", A / f"rig/specs/hero_{HERO}.py")
 _m = importlib.util.module_from_spec(_s)
@@ -105,7 +105,7 @@ def layers():
             hl, hr = diff_layer(base, full), diff_layer(base, hairv)
             Image.fromarray(base).save(S / f"{CODE}_{d}{suf}.png")
             Image.fromarray(hl).save(S / f"{HELM}_{d}{suf}.png")
-            Image.fromarray(hr).save(Path(f"{HAIR}_{d}{suf}.png"))
+            pass  # không xuất tóc riêng (dùng tóc chung)
             e1 = np.any(over(base, hl) != full, -1).sum()
             e2 = np.any(over(base, hr) != hairv, -1).sum()
             print(f"{d}{suf:4s}: ghép lại lệch {e1}/{e2} px (mũ/tóc), màu ngoài §6 {offpal(base) + offpal(hl) + offpal(hr)}"
@@ -164,7 +164,15 @@ def clean_frags():
 
 def fg():
     for d in DIRS:
-        sheets = {k: load(S / f"{CODE}_{d}{k}.png") for k in ("", "@2x")}
+        # fg lấy từ sheet render gốc (TRƯỚC fixcut): tóc cấy không được lọt vào fg (fg vẽ sau sheet, đè lên mũ).
+        # Bỏ cả vụn mũ fixremnant đã chuyển khỏi sheet (gốc có, sheet giao không có).
+        sheets = {}
+        for k in ("", "@2x"):
+            cur = load(S / f"{CODE}_{d}{k}.png")
+            orig = HERE / "work/orig_sheets" / f"{CODE}_{d}{k}.png"
+            src = load(orig).copy() if orig.exists() else cur.copy()
+            src[(cur[..., 3] == 0) & (src[..., 3] > 0)] = 0
+            sheets[k] = src
         outs = {k: np.zeros_like(v) for k, v in sheets.items()}
         n = 0
         for r, (an, nf, _) in enumerate(ROWS):
@@ -219,7 +227,7 @@ def previews():
             out.paste(tile(cell(bow, idx[a], f)), (256 * (j + 1), 16 + 256 * i))
         dr.text((4, 18 + 256 * i), d, fill=(0, 0, 0))
     y = 16 + 256 * 3
-    dr.text((4, y), "lớp (down idle#0): giáp | giáp+mũ | giáp+tóc riêng | mũ | tóc riêng | fg (attack#4)", fill=(0, 0, 0))
+    dr.text((4, y), "lớp (down idle#0): giáp | giáp+mũ | giáp+tóc chung | mũ | tóc chung | fg (attack#4)", fill=(0, 0, 0))
     base = load(S / f"{CODE}_down.png")
     hl = load(S / f"{HELM}_down.png")
     hr = load(Path(f"{HAIR}_down.png"))
@@ -281,6 +289,7 @@ def previews():
 
 
 if __name__ == "__main__":
-    layers()
+    if "--nolayers" not in sys.argv:    # sau fixcut.py: KHÔNG chạy lại layers() (ghi đè sheet đã sửa)
+        layers()
     fg()
     previews()
