@@ -18,7 +18,8 @@ from pathlib import Path
 B = Path(__file__).resolve().parents[1]          # art/gd2/boss_c/
 RGBA = B / "work/rgba"
 VAR = os.environ.get("TT_VARIANT", "")
-SFX = f"_{VAR}" if VAR else "_v1"
+SRCV = {"down": "v1", "up": "v1", "side": "v3"}   # ảnh gốc chọn (side v3: mũ quan + đầu chibi, vẽ lại cho vùng 7)
+SFX = {d: (f"_{VAR}" if VAR else f"_{v}") for d, v in SRCV.items()}
 SWORD = str(RGBA / "tt_sword_v1.png")
 CODE = "boss_tao_thao" + (f"_{VAR}" if VAR else "")
 SW_H, SW_GRIP = 0.42, 0.755
@@ -26,7 +27,7 @@ TILT = 150
 SIDE_TILT = 110
 
 DOWN = {
-    "src": str(RGBA / f"tt_down{SFX}.png"),
+    "src": str(RGBA / f"tt_down{SFX['down']}.png"),
     "feet_x": 450,
     "leg_squeeze": 0,
     "bones": {
@@ -66,7 +67,7 @@ DOWN = {
 }
 
 UP = {
-    "src": str(RGBA / f"tt_up{SFX}.png"),
+    "src": str(RGBA / f"tt_up{SFX['up']}.png"),
     "feet_x": 450,
     "leg_squeeze": 0,
     "bones": {
@@ -104,33 +105,35 @@ UP = {
 }
 
 SIDE = {
-    "src": str(RGBA / f"tt_side{SFX}.png"),
-    "feet_x": 490,
+    "src": str(RGBA / f"tt_side{SFX['side']}.png"),
+    "feet_x": 480,
     "leg_squeeze": 0.15,
     "bones": {
-        "root": (None, (490, 1160)),
-        "body": ("root", (480, 980)),
-        "head": ("body", (480, 440)),
-        "arm_f": ("body", (430, 630)),     # tay xa (sau thân)
-        "arm_n": ("body", (425, 625)),     # tay gần, cầm kiếm
-        "weapon": ("arm_n", (447, 868)),
-        "leg_b": ("root", (400, 1050)),
-        "leg_f": ("root", (560, 1050)),
+        "root": (None, (480, 1145)),
+        "body": ("root", (470, 980)),
+        "head": ("body", (470, 560)),
+        "arm_f": ("body", (370, 735)),     # tay xa (sau thân)
+        "arm_n": ("body", (360, 730)),     # tay gần, cầm kiếm
+        "weapon": ("arm_n", (385, 910)),
+        "leg_b": ("root", (365, 1060)),
+        "leg_f": ("root", (580, 1060)),
     },
     "parts": [
         {"name": "head", "bone": "head", "z": 8,
-         "poly": [(318, 28), (662, 28), (662, 532), (600, 532), (575, 500), (540, 478), (470, 440), (400, 430),
-                  (330, 422)]},
+         "poly": [(230, 40), (690, 40), (690, 625), (590, 625), (560, 585), (500, 575), (430, 556), (370, 560),
+                  (300, 546), (230, 530)]},
         {"name": "arm_n", "bone": "arm_n", "z": 6,
-         "poly": [(368, 605), (482, 598), (478, 700), (472, 790), (502, 858), (500, 922), (398, 922), (380, 800),
-                  (368, 700)]},
+         "poly": [(295, 715), (410, 715), (405, 800), (405, 860), (437, 905), (432, 957), (338, 957), (313, 880),
+                  (298, 800)]},
         {"name": "leg_b", "bone": "leg_b", "z": 1,
-         "poly": [(332, 1045), (476, 1045), (476, 1150), (332, 1150)]},
+         "poly": [(300, 1055), (470, 1055), (470, 1152), (300, 1152)]},
         {"name": "leg_f", "bone": "leg_f", "z": 2,
-         "poly": [(478, 1045), (652, 1045), (652, 1174), (478, 1174)]},
+         "poly": [(500, 1055), (658, 1055), (658, 1152), (500, 1152)]},
         {"name": "torso", "bone": "body", "z": 3, "poly": None,
-         "fills": [{"poly": [(360, 600), (485, 600), (485, 928), (360, 928)], "sample": (520, 780)},
-                   {"poly": [(420, 420), (625, 420), (625, 540), (420, 540)], "inpaint": True}]},
+         "fills": [{"poly": [(295, 715), (410, 715), (410, 960), (295, 960)], "sample": (460, 900)},
+                   {"poly": [(350, 540), (600, 540), (600, 612), (350, 612)], "inpaint": True},
+                   {"poly": [(320, 1040), (460, 1040), (460, 1070), (320, 1070)], "inpaint": True},
+                   {"poly": [(520, 1040), (640, 1040), (640, 1070), (520, 1070)], "inpaint": True}]},
         {"name": "arm_f", "bone": "arm_f", "z": 0, "copy_of": "arm_n", "darken": 0.72},
         {"name": "weapon", "bone": "weapon", "z": 4, "image": SWORD, "height_frac": SW_H, "grip_frac": SW_GRIP,
          "bake_rot": SIDE_TILT},

@@ -148,5 +148,35 @@
    64,
    120
   ]
+ },
+ "mon_hoa_thuyen_cam_tu_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_hoa_thuyen_cam_tu_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_hoa_thuyen_cam_tu_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
  }
 }

@@ -38,3 +38,25 @@ không chạm mép, không mảnh rời · IoU Godot/Python min: gia_cat_luong 0
 - Thương Triệu Vân có 2 mũi (trên vai + dưới hông trái) — Meshy vẽ vậy, đọc như thương vác chéo.
 - Mã quest dùng `trieu_van_truong_ban` (q6_06) còn file là `npc_trieu_van_down` theo brief — luồng chính map tên.
 - Sao trên cờ là đĩa tròn kem (kiểu tinh đồ cổ), không phải sao 5 cánh.
+
+---
+# Vùng 7 — doanh trại Gia Manh Quan / Ích Châu (cùng nhánh) + sửa 2 món vùng 6
+
+| File | Ai | Cầm (tay TRÁI màn hình) | Ghi chú |
+|---|---|---|---|
+| `npc_hoang_trung_down.png` | Hoàng Trung, lão tướng | cung lớn dựng đứng | râu dài + mày bạc, mũ đồng chùm đỏ, giáp xanh ngọc `#2E8B57`/`#236830` viền đồng, ống tên sau lưng |
+| `npc_phap_chinh_down.png` | Pháp Chính | quạt xếp gập | áo văn quan lục đậm viền vàng đất, mũ văn quan đen, ria nhọn + chòm râu, mặt sắc |
+| `npc_su_gia_luu_chuong_down.png` | Sứ giả Lưu Chương | hộp lễ vật sơn đỏ buộc dây vàng | áo quan nâu viền + đai vàng đất, mũ đen |
+| `npc_gia_cat_luong_down.png` (ĐÈ) | Gia Cát Lượng | quạt lông | **đổi mũ búi → khăn lượn (luân cân) xanh đen 2 dải buông sau vai** |
+| `npc_trieu_van_down.png` (ĐÈ) | Triệu Vân | A Đẩu | **thương còn 1 mũi** (trên vai) |
+
+Cách làm: 3 nano (ref Lưu Bị) ra đúng bên ngay lần 1, không lật. Gia Cát Lượng: 1 nano sửa ảnh (ref = ảnh gốc v1, prompt
+`npc_gia_cat_luong_fix.txt`, chỉ đổi mũ) → `raw/npc_gia_cat_luong_v2.png`, thân trùng v1 (IoU mask phần dưới cổ 0,99) nên giữ
+params, chỉ nới đa giác đầu tới y 648 cho 2 dải khăn. Bản cũ: `work/rgba/npc_gia_cat_luong_v1.hat.png`.
+Triệu Vân: `tools/spear_one_tip.py` xoá mũi thương dưới ngoài mép áo choàng + kẻ lại viền 6 px (bản cũ `work/rgba/npc_trieu_van_v1.2tips.png`).
+Hoàng Trung: giáp xanh ngọc Meshy hơi xám bị flatten ép ra xám → `tools/fix_jade.py` tô lại 2 tông xanh ngọc §6.
+§10: 0 px ngoài §6 (1x, @2x), cao 96, đáy 119, không chạm mép / mảnh rời; IoU min hoang_trung 0,9997 · phap_chinh 0,9999 ·
+su_gia 0,9998 · gia_cat_luong 0,9998 · trieu_van 0,9999. Tím #5A2E8F: 0 px cả 5 (trước/sau 0/0; hộp lễ đỏ không bị đẩy sang tím).
+Ảnh duyệt `preview_npc_v7.png` (hàng 1: 3 NPC mới; hàng 2: Gia Cát Lượng + Triệu Vân trước | sau). sprites_entries.json: 10 mục.
+Credit vùng 7: 12 (4 nano). **Cả nhánh: 39 / 50.** Không vẽ lại lần nào.
+AD xem: hộp lễ vật có nơ kiểu quà hiện đại (nhỏ, khó thấy ở 1x); Pháp Chính và sứ giả cùng kiểu mũ đen (phân biệt bằng màu áo).

@@ -7,3 +7,10 @@ GIAO fx_mon_hoa_thuyen_no.png
 GIAO icon_mui_ten_tao.png
 - đã chép 1x vào client/assets/sprites/ (3 tên mới, không trùng, chưa có trong sprites.json). Ảnh duyệt preview_icon_vfx_v6.png + 2 gif.
 V6 XONG
+- 17:01 nhận VÙNG 7: icon_da_tran_gam + ui_title_anh_hung_tam_quoc, tools/v7.py (0 credit)
+- icon_da_tran_gam: lần 1 dải to + vằn chấm nhỏ → giống quả dưa; lần 2–4 dải mảnh hơn, đuôi thon, yên ngựa vàng to viền nâu sẫm + mảng nâu sườn, lưới vảy vẽ dưới vằn. Chấp nhận lần 4.
+- ui_title_anh_hung_tam_quoc 132×26 (1x) + @2x: chữ 三國英雄 LXGW WenKai TC. Tím sau ép: #5A2E8F 0 px, tím bất kỳ 0 px (cả 2 file, trước/sau đều 0, không cần sửa). §10: 0 px ngoài §6, mép alpha 0, 1 mảnh (checks_v7.json).
+GIAO icon_da_tran_gam.png
+GIAO ui_title_anh_hung_tam_quoc.png
+- đã chép 1x client (2 tên mới, không trùng). Ảnh duyệt preview_icon_vfx_v7.png (icon 1x/2x; khung dưới tên mẫu trên cỏ/tuyết/đêm; @2x phóng).
+V7 XONG

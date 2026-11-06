@@ -54,20 +54,47 @@ Tím: trước 0, sau 0 (1x và @2x). Không cần chạy fix_purple.
 ### Credit (`K2:gd2-boss_c`, sổ `gear/credit_ledger.md`)
 3 pro (down, up, side) = **27/50** cho cả đợt C. Vùng 7 dự kiến 0.
 
-### Vùng 7 (CHƯA làm): `boss_tao_thao_han_trung` = đổi màu, 0 credit
-- Màu là tham số trong `tools/recolor_variant.py`; tool tô lại ẢNH NGUỒN rgba rồi render lại:
-  - **Lớp áo choàng**: điểm đen #2B2A30 (lum < 75, độ bão hoà < 25) nằm trong đa giác `CAPE[dir]`, trừ đa giác tay/chân của spec.
-    Tô sang `--cape` (mặc định tím Ngụy `5A2E8F`, tím có chủ đích), giữ độ sáng tối theo ảnh gốc. Viền vàng áo choàng giữ nguyên.
-  - **Lớp giáp**: thân giáp vẫn đen. Viền vàng (ngoài đầu) nhân với `--gold` (mặc định 0.7) cho tối hơn.
-  - Áo đỏ son, da, tóc, mũ giữ nguyên.
-- Các bước:
-  1. `uv run ... python art/gd2/boss_c/tools/recolor_variant.py [--cape 5A2E8F --gold 0.7]`, ra `work/rgba/tt_<dir>_han_trung.png`.
-     Đã chạy thử và soi ảnh nguồn: không lem sang bao tay hay ủng.
-  2. `sh art/gd2/boss_c/run.sh boss_tao_thao_han_trung godot`. Spec bọc `specs/boss_tao_thao_han_trung.py` đặt `TT_VARIANT`.
-  3. `tools/check.py boss_tao_thao_han_trung`, rồi `count_purple.py`. Ở bản này tím là có chủ đích, ghi số px.
-
 ### AD cần xem
-1. Side: Meshy vẽ búi tóc có trang sức đen thay cho mũ quan nhỏ (down/up đều có mũ). Đầu side cũng nhỏ hơn, ít chibi hơn (giống các boss side trước).
-   Nếu cần sửa thì vẽ lại 1 pro (9).
+1. Side đã thay bằng v3 khi giao vùng 7 (xem bên dưới); bản v1 có búi tóc trang sức và đầu nhỏ, nay bỏ.
 2. Skill f5 down/up: kiếm chĩa chéo xuống ra trước, không chĩa ngang, để khỏi chạm mép.
 3. Kiếm dùng chung hình với Viên Thuật/Viên Thiệu, chỉ đổi chuôi sang đen.
+
+## Vùng 7
+
+### 1. Sửa side `boss_tao_thao`
+Side v1 bị lệch: Meshy vẽ búi tóc có trang sức thay cho mũ quan, đầu nhỏ ít chibi. Vẽ lại bằng pro, CHỈ dùng ref ảnh side.
+- **v2** (ref tt_side_v1 + tvc_side_v3; prompt `tt_side_pro_v2.txt`): mũ và đầu đã đúng, nhưng mặt và thân xoay 3/4, thấy 2 mắt. Không dùng.
+- **v3** (ref tt_side_v1 lấy tư thế profile + tt_side_v2 lấy đầu/mũ; prompt `tt_side_pro_v3.txt`): CHỌN.
+  Profile quay phải, 1 mắt, mũ quan đen nhỏ có trâm ngang, đầu cỡ chibi như down/up.
+- Spec: `SRCV` chọn ảnh gốc (down/up v1, side v3); SIDE có toạ độ mới; vùng tô bù sau tay tô phẳng màu giáp đen.
+- Render Godot xong, chép đè `client/.../boss_tao_thao_side.png`; down/up không đổi.
+- §10 side: 0 màu lạ, cao idle 200–204, rộng 97, đáy 247, 0 chạm mép, 0 mảnh rời, IoU min 0.9997.
+- Tím: 1x 0 → 0; @2x 2 → 0 (sửa bằng `fix_purple.py`).
+
+### 2. `boss_tao_thao_han_trung` (Tào Tháo ở Hán Trung, đổi màu, 0 credit)
+- Lệnh: `tools/recolor_variant.py [--cape 5A2E8F --gold 0.7]` → `work/rgba/tt_<dir>_han_trung.png` → `sh run.sh boss_tao_thao_han_trung [godot]`.
+  Spec bọc `specs/boss_tao_thao_han_trung.py` đặt `TT_VARIANT`.
+- **Lớp áo choàng**:
+  - Lấy điểm đen #2B2A30 (lum < 75, độ bão hoà < 25) trong đa giác `CAPE[dir]`.
+  - Trừ đa giác tay/chân của spec, và mép trên ủng ở hướng up.
+  - Tô sang tím Ngụy #5A2E8F (tím có chủ đích), giữ sáng tối theo ảnh gốc. Viền vàng áo choàng giữ nguyên.
+- **Lớp giáp**: thân giáp vẫn đen; viền vàng (ngoài đầu) ×0.7 cho tối hơn.
+- Áo đỏ son, da, tóc, mũ không đổi.
+- Điểm tô bù sau tay ở down/up lấy mẫu màu nằm trong áo choàng, nên cũng thành tím.
+- File:
+  - Client 1x: `boss_tao_thao_han_trung_{down,up,side}.png`.
+  - Nhánh: `sprites/` (+ @2x, 18 GIF), 3 mục thêm vào `sprites_entries.json`.
+  - Ảnh duyệt `preview_boss_tao_thao_han_trung.png` (+ `_50pct`): cạnh hero P1, `npc_tao_thao` và idle của boss_tao_thao gốc.
+
+| | Màu ngoài §6 | Cao idle | Rộng | Đáy idle | Chạm mép | Mảnh rời | IoU min | Tím #5A2E8F (1x, cả sheet) |
+|---|---|---|---|---|---|---|---|---|
+| down | 0 | 200–203 | 180 | 247 | 0 | 0 | 0.9998 | 4659 (chỉ ở áo choàng) |
+| up | 0 | 200–204 | 178 | 247 | 0 | 0 | 0.9998 | 119122 (áo choàng phủ lưng) |
+| side | 0 | 200–204 | 97 | 247 | 0 | 0 | 0.9997 | 9023 (chỉ ở áo choàng) |
+
+### Credit vùng 7
+2 pro (side v2 không dùng, side v3 dùng) = 18. Tổng nhánh boss_c: 27 + 18 = **45/50**.
+
+### AD cần xem (vùng 7)
+1. Side v3: thân hơi xoay 3/4 nhẹ, nhưng mặt là profile 1 mắt.
+2. Han_trung: áo choàng tím phẳng 2 tông; viền vàng giáp tối hơn bản gốc. Ở hướng down, áo choàng chỉ lộ 2 mép nên tím ít.

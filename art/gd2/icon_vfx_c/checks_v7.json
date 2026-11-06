@@ -1,0 +1,46 @@
+{
+ "icon_da_tran_gam": {
+  "size": [
+   64,
+   64
+  ],
+  "off_palette": 0,
+  "purple_5A2E8F": 0,
+  "purple_any": 0,
+  "edge_alpha_max": 0,
+  "pieces": 1
+ },
+ "icon_da_tran_gam@2x": {
+  "size": [
+   128,
+   128
+  ],
+  "off_palette": 0,
+  "purple_5A2E8F": 0,
+  "purple_any": 0,
+  "edge_alpha_max": 0,
+  "pieces": 1
+ },
+ "ui_title_anh_hung_tam_quoc": {
+  "size": [
+   132,
+   26
+  ],
+  "off_palette": 0,
+  "purple_5A2E8F": 0,
+  "purple_any": 0,
+  "edge_alpha_max": 0,
+  "pieces": 1
+ },
+ "ui_title_anh_hung_tam_quoc@2x": {
+  "size": [
+   264,
+   52
+  ],
+  "off_palette": 0,
+  "purple_5A2E8F": 0,
+  "purple_any": 0,
+  "edge_alpha_max": 0,
+  "pieces": 1
+ }
+}

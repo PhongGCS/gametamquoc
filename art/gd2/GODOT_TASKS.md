@@ -1,103 +1,104 @@
-# Việc lập trình còn lại để dùng ảnh GĐ2 (cập nhật 2026-11-06, sau đợt B vùng 4 + 5)
+# Việc lập trình còn lại để dùng ảnh GĐ2 (cập nhật 2026-11-06, sau đợt C vùng 6 + 7)
 
 Người đọc: agent lập trình (Godot client + server Rust).
-- Ảnh 1x đã nằm ở `client/assets/sprites/`. Meta đã gộp vào `sprites.json` (972 mục).
-- Danh sách 203 file mới của đợt B: `art/gd2/tonghop_b/files_moi.txt`.
-- Ảnh duyệt: `art/gd2/tonghop_b/preview_vung{4,5}.png`.
-- Bảng biome / prop chi tiết nằm trong `art/gd2/map_v4{,b}/notes.md` và `art/gd2/map_v5{,b}/notes.md`.
-
-Vùng 1–3 đã nối xong (commit 30fc367, a6e90d3). Các mục dưới đây chỉ là việc còn lại.
+- Ảnh 1x đã ở `client/assets/sprites/`. Meta đã gộp vào `sprites.json` (1212 mục).
+- Danh sách 220 file đợt C: `art/gd2/tonghop_c/files_moi.txt`.
+- Ảnh duyệt: `art/gd2/tonghop_c/preview_vung{6,7}.png`.
+- Bảng biome/prop chi tiết: `art/gd2/map_v6{,b}/notes.md`, `art/gd2/map_v7{,b}/notes.md`.
+- Vùng 1–5 đã nối xong (commit 4ad5e6bc). Dưới đây chỉ là phần còn lại.
 
 ## 0. Commit ảnh
-- Commit 203 PNG mới chưa track, `sprites.json` và 3 file sửa `boss_lu_bo_{down,side,up}.png`.
-- Ảnh Lữ Bố mới (lông trĩ mảnh, ngựa lộ rõ ở down/up) giữ nguyên tên, ô, 6 hàng và pivot, nên code không đổi.
+- Phần lớn ảnh vùng 6 đã lọt vào commit `ff1036da` ("Đạo tràng nginx").
+- Còn phải commit:
+  - 110 PNG chưa track (vùng 6 hỏa thuyền + toàn bộ vùng 7);
+  - 5 PNG đã sửa: `boss_tao_thao_side`, `mon_cung_thu_chien_thuyen_{down,up}`, `npc_gia_cat_luong_down` (khăn lượn), `npc_trieu_van_down` (thương 1 mũi);
+  - `sprites.json`.
 
-## 1. Hiệu ứng (fx.gd)
-- [ ] `fx_mon_lao_moc` (96×24, 4 frame, đạn vật thể đặc, ảnh hướng phải → xoay theo hướng bay) phải vẽ blend thường. Thêm vào `FX_NORMAL` hoặc lớp `ground`; nếu vẽ ADD thì cây lao thành bóng ma vàng.
-- [ ] `fx_mon_kim_phu_no` (ô 192, 12 frame, neo tại chân điểm đích): nổ vùng của phương sĩ Viên Thuật, attack frame 4. Vẽ ADD được, MIX đẹp hơn vì giữ viền tối.
-- [ ] `fx_mon_hoi_mau` (ô 128, 12 frame, `loop: true`, tâm ô = chân mục tiêu): mưu sĩ Viên gia hồi máu đồng minh ở attack frame 4.
-- [ ] `fx_mon_lua_nem`: có ảnh từ đợt A nhưng chưa dùng ở đâu. Gán cho `hoa_cong_o_sao`, ném ở frame 4.
-- [ ] `fx_mon_khoi`: có ảnh từ đợt A nhưng chưa dùng. Dùng cho thích khách ẩn/hiện ở vùng 3.
+## 1. Hiệu ứng (fx.gd / server)
+- [ ] `fx_mon_hoa_thuyen_no`: thêm vào `FX_MIX`. Vẽ ADD trên nền nước bị bạc trắng.
+  - Ô 192, 12 frame, neo thân thuyền.
+  - Hỏa thuyền cảm tử tự nổ: phát khi chết (die frame 1); attack frame 4 là lao tới châm lửa.
+- [ ] `fx_mon_thuy_long_cot`: phép nước vùng của giao long, attack frame 4, tại điểm đích.
+  - Ô 192, 12 frame, không lặp, neo chân điểm đích. ADD hay MIX đều được.
+- [ ] `fx_mon_khoi`: vẫn chưa dùng ở đâu. Gán cho phục binh Định Quân Sơn `phuc_binh_dinh_quan` ẩn/hiện (và thích khách vùng 3 nếu chưa có).
 
-## 2. Vùng 4 — Từ Châu, Hạ Phì (cấp 60–90): làm toàn bộ
-Theo `docs/KICH_BAN_NHIEM_VU.md`, mục Vùng 4.
-
-### Quái (`data/gd2.rs`)
-
-| Mã | Ghi chú |
-|---|---|
-| `thuy_tac_hoai_ha` | Tầm xa, đạn `fx_mon_lao_moc`. |
-| `ca_sau_song_hoai` | Thú Q2. Hướng down/up khi chết chỉ nằm bẹp. Chưa có tư thế nằm phục: nếu cần "phục dưới nước" thì game làm ẩn/hiện. |
-| `dao_tac_mang_dang` | Nhanh. |
-| `quan_vien_thuat` | Cận chiến. |
-| `ham_tran_doanh` | Giáp nặng. |
-| `phuong_si_vien_thuat` | Phép vùng `fx_mon_kim_phu_no`. |
-| `tinh_chau_lang_ky` | Kỵ binh HR 160×128, rơi `vo_ruou`. |
-| `cao_thuan` | Tinh anh, skill xung phong khiên: frame 6 là lúc húc. |
-| `tran_cung` | Tinh anh, skill phép: giơ quạt rồi phẩy xuống. |
-
-`ca_sau_song_hoai` rơi `rang_ca_sau`.
-
-### Boss `boss_vien_thuat`
-- Ô 256, 6 hàng.
-- Skill "gọi cấm vệ": frame 5 = spawn lính cấm vệ. Có thể dùng `quan_vien_thuat` tô màu hoặc phóng to, chưa có sprite riêng.
-- Attack trúng ở frame 4.
-
-### NPC (ô 128, idle 4 + talk 4)
-`npc_dao_khiem`, `npc_mi_truc`, `npc_tran_dang`. Lưu Bị, Trương Phi, Quan Vũ và Trạm dịch đã có.
-
-### Map: mapgen cho 5 biome
-- **`xuzhou`**: thành chính, `wall_skin = "xuzhou"`. Bộ tường ghép như `guangzong`: `prop_wall_xuzhou` / `_v` / `_corner` + `prop_gate_xuzhou`. Prop phố: `prop_xuzhou_{house,shop,stall_blue,stall_brown,well}`.
-- **`huai_bank`**: `prop_huai_{jetty,boat(+_anim),fish_rack,fish_store,hut,reeds,fish_traps,mooring_post}`.
-- **`mangdang`**: `prop_mangdang_{rocks,cave,spire,tent,palisade,loot,flag(+_anim)}`.
-- **`hapi_flood`**: `prop_hapi_{sandbags,flooded_house(+_anim),dead_tree,boat_wreck(+_anim),wall_ruin}`.
-  - Bao cát đặt nối ngang được, không liền mép.
-  - `_anim` có 6 frame (1536×256), gợi ý 8 fps.
-- **`shouchun_palace`**: `prop_shouchun_{throne (512),pillar,censer,screen,lantern,treasure,chests}`.
-- Decal: mỗi biome có 4 cái `decal_<biome>_*`, tự nhận theo tiền tố khi biome có trong danh sách.
-
-### Vật phẩm
-`rang_ca_sau`, `vo_ruou`: icon đã có.
-
-## 3. Vùng 5 — Quan Độ, Hà Bắc (cấp 90–120): làm toàn bộ
-Theo `docs/KICH_BAN_NHIEM_VU.md`, mục Vùng 5.
+## 2. Vùng 6 — Kinh Châu, Xích Bích (cấp 120–150)
+Theo `docs/KICH_BAN_NHIEM_VU.md`, mục Vùng 6.
 
 ### Quái
 
 | Mã | Ghi chú |
 |---|---|
-| `ha_bac_kich_binh` | Cận chiến. |
-| `tien_dang_no_thu` | Tầm xa, bắn loạt, đạn `fx_mon_no` (có sẵn). |
-| `dai_kich_si` | Quét rộng. |
-| `o_hoan_ky` | Kỵ binh HR 160×128, cung trên ngựa, đạn `fx_mon_mui_ten`. |
-| `hoa_cong_o_sao` | Ném lửa `fx_mon_lua_nem`. |
-| `muu_si_vien_gia` | Gọi quân + hồi máu `fx_mon_hoi_mau`. Rơi `binh_thu_vien_gia`. |
-| `gau_tuyet` | Thú Q2. Rơi `long_gau_tuyet`. |
-| `nhan_luong` | Tinh anh, skill chém xoáy. |
-| `van_su` | Tinh anh, skill đâm xung phong. |
+| `thanh_chau_binh` | |
+| `thuy_quan_kinh_chau` | |
+| `thiet_lien_binh` | |
+| `cung_thu_chien_thuyen` | Tầm xa, bắn frame 4 → `fx_mon_mui_ten`. Rơi `mui_ten_tao`. |
+| `giao_long` | Rig S phóng to. Phép nước vùng `fx_mon_thuy_long_cot`. |
+| `hoa_thuyen_cam_tu` | Tự nổ, xem mục 1. |
+| `ho_bao_ky` | HR 160×128. |
+| `ha_hau_don` | Tinh anh, skill xung phong. |
+| `hua_chu` | Tinh anh, skill đập đất trúng frame 4. |
 
-### Boss `boss_vien_thieu`
-- Ô 256, 6 hàng, cùng thiết kế `npc_vien_thieu`.
+### Boss `boss_tao_thao`
+- Ô 256, 6 hàng.
 - Skill "phát lệnh": frame 5.
-- Attack trúng ở frame 4.
+- Attack trúng frame 4.
 
-### NPC
-`npc_truong_lieu`, `npc_hua_du`, `npc_tuan_du`. Tào Tháo và Quan Vũ đã có.
+### NPC (ô 128, idle 4 + talk 4)
+- `npc_gia_cat_luong`, `npc_trieu_van`, `npc_tu_thu`, `npc_dong_tu_long_trung`, `npc_bang_thong` (dùng lại ở vùng 7).
+  - `npc_trieu_van` là Triệu Vân bế A Đẩu. Quest q6_06 gọi mã `trieu_van_truong_ban` → nối sang sprite `npc_trieu_van`.
+- `prop_that_tinh_dan` (512, pivot 256,504) + `_anim` (4 frame, 6 fps): dùng như NPC ở Xích Bích.
 
 ### Map: 5 biome
-- **`guandu`**: doanh trại Tào, khu NPC. `prop_guandu_{command_tent (512),tent,weapon_rack,palisade,rampart (384),supply_cart,catapult,banner(+_anim)}`.
-- **`baima`**: `prop_baima_{chariot_wreck (384),torn_banner,spears,rocks,dry_grass}`.
-- **`yanjin`**: terrain bờ `terrain_yanjin` + nước sông Hoàng Hà `terrain_yanjin_river`. Prop `prop_yanjin_{pier (384),ferry(+_anim),mooring_post,hut,cargo}`.
-- **`wuchao`**: `prop_wuchao_{granary,grain_stack,grain_stack_burning(+_anim),grain_stack_burnt,sacks,shelter,fence,smoke(+_anim)}`.
-  - Gợi ý: đụn đang cháy chuyển sang `_burnt` sau nhiệm vụ q5_08.
-  - Terrain có vết cháy dễ lộ chỗ lặp, nên rải decal dày hơn.
-- **`ye_snow`**: thành Nghiệp, `wall_skin = "ye"`. Bộ tường `prop_wall_ye` / `_v` / `_corner` + `prop_gate_ye`. Prop `prop_ye_{pine,house,firewood,snow_rock,banner_vien_frozen}`.
+- **`xinye`**: thành chính, `wall_skin = "xinye"`. Tường + cổng 新野. Prop `prop_xinye_{house,well,stall,jars,haystack,fence}`.
+- **`bowang`**: `prop_bowang_{reeds,reeds_small,tree_burnt,rocks,cliff (512, nối ngang)}`, `prop_bowang_reeds_burning` + `_anim` (6 frame, 8 fps).
+- **`changban`**: `prop_changban_{bridge (512),willow,mound,cart,bundles,basket}`.
+  - `prop_changban_bridge_broken`: cùng ô/pivot với cầu nguyên → thay tại chỗ sau q6_07 (Trương Phi phá cầu).
+- **`jiangling`**: terrain bờ + `terrain_jiangling_river`. Prop `prop_jiangling_{watergate,stakes,warship(+_anim),boat(+_anim),store,tower,banner(+_anim)}`.
+- **`chibi`**: terrain bờ đá + `terrain_chibi_river`. Prop:
+  - `prop_chibi_{cliff (512, 赤壁),chained_ships,chained_ships_burning(+_anim),fire_boat,fire_boat_burning(+_anim),smoke(+_anim),wreck,debris,chain}`.
+  - Gợi ý: đổi thuyền nguyên → bản cháy theo tiến độ nhiệm vụ gió Đông.
 
 ### Vật phẩm
-`binh_thu_vien_gia`, `long_gau_tuyet`: icon đã có.
+`mui_ten_tao`: icon đã có.
 
-## 4. Còn từ trước
-- [ ] `icon_manh_than_binh`: chưa có item và nguồn rơi. Phần thưởng q4_11 / q5_11 "Mảnh Gia Cát Liên Nỏ / Bá Vương Cung" có thể dùng icon này, modulate theo độ hiếm.
+## 3. Vùng 7 — Ích Châu, Hán Trung (cấp 150–180)
+Theo `docs/KICH_BAN_NHIEM_VU.md`, mục Vùng 7.
 
-## 5. Ghi chú kỹ thuật
-- Tường `xuzhou` / `ye` giữ hình học bộ tường GĐ1. Đáy ở y=376 và tường dọc kín cả chiều cao, đúng như `guangzong`.
+### Quái
+
+| Mã | Ghi chú |
+|---|---|
+| `ich_chau_binh` | |
+| `no_thu_lac_thanh` | Tầm xa → `fx_mon_no`. |
+| `bao_den_ba_thuc` | Q2. |
+| `tran_gam_thuc_son` | Rig S. Rơi `da_tran_gam`. |
+| `nguy_binh_han_trung` | |
+| `phuc_binh_dinh_quan` | Ẩn thân `fx_mon_khoi`. |
+| `ho_ve_quan` | |
+| `truong_nhiem` | Tinh anh cung. Skill mưa tên bắn frame 4 và 6. |
+| `ha_hau_uyen` | **Kỵ binh HR TINH ANH đầu tiên:** sheet 1280×768, ô 160×128, `rows` có skill [5,8] (xung phong chém, trúng frame 6). Kiểm client: mon_* có cell 160 vẫn phát hàng skill và phóng 1,2×. |
+
+### Boss `boss_tao_thao_han_trung`
+- Đổi màu từ `boss_tao_thao`: áo choàng tím Ngụy, giáp tối.
+- Cùng frame chiêu, cùng ô/pivot.
+
+### NPC
+`npc_hoang_trung`, `npc_phap_chinh`, `npc_su_gia_luu_chuong`. Bàng Thống và Gia Cát Lượng dùng lại.
+
+### Map: 5 biome
+- **`jiameng`**: doanh trại trên đèo, khu NPC. `prop_jiameng_{gate (512, 葭萌關),command_tent (384),tent,weapon_rack,palisade,drum,supplies,cliff (512),banner(+_anim)}`.
+- **`luofeng`**: `prop_luofeng_{tree,rocks,bush,white_horse (256, ngựa trắng ngã),torn_banner}`.
+- **`bashu`**: `prop_bashu_{ancient_tree (256),bamboo,vines,stream,boulders,fern,cliff (512),mist(+_anim, 6 frame)}`.
+- **`dingjun`**: `prop_dingjun_{peak (512),tent,drum,boulders,rampart,pine,rock,banner_wei(+_anim),banner_xiahou(+_anim)}`.
+- **`hanzhong`**: thành Ngụy, `wall_skin = "hanzhong"`. Tường + cổng 漢中. Prop `prop_hanzhong_{yamen (384),granary (384),weapon_rack,censer,cart,crates,banner_wei(+_anim)}`.
+
+### Vật phẩm
+`da_tran_gam`: icon đã có.
+
+### Danh hiệu (tùy chọn)
+`ui_title_anh_hung_tam_quoc`: 132×26, pivot (66,13), chữ 三國英雄. Hiện dưới tên người chơi sau khi xong vùng 7, vẽ blend thường.
+
+## 4. Ghi chú kỹ thuật
+- Bộ tường `xinye` / `hanzhong` giữ hình học GĐ1, đáy ở y=376, giống `guangzong` / `xuzhou` / `ye`.
+- Cờ có `_anim`: 4 frame 1024×256, 8 fps; khói/sương/lửa: 6–8 frame.

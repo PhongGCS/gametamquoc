@@ -32,5 +32,25 @@
    32,
    32
   ]
+ },
+ "icon_da_tran_gam": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ },
+ "ui_title_anh_hung_tam_quoc": {
+  "cell": [
+   132,
+   26
+  ],
+  "pivot": [
+   66,
+   13
+  ]
  }
 }

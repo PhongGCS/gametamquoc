@@ -53,7 +53,7 @@ def charge(f, n, role):
     near = role["dir"] == "down"                     # down: lao về phía người xem (to ra); up: ra xa
     sc = [1, 0.98, 0.97, 1.05, 1.08, 1.01][f] if near else [1, 1.01, 1.02, 0.95, 0.93, 0.99][f]
     arm = [0, -20, -35, -45, -50, -10][f]
-    b = {"root": {"y": [0, -1, -1.5, 2, 3, 0.5][f] * (1 if near else -1), "sx": sc, "sy": sc},
+    b = {"root": {"y": [0, -1, -1.5, 1, 1.5, 0.5][f] * (1 if near else -1), "sx": sc, "sy": sc},
          "body": {"sy": [1, 0.96, 0.94, 1, 1.01, 1][f], "y": [0, 1.5, 2.5, 0.5, 0, 0][f]},
          role["hold"]: {"r": arm * o, "sy": [1, 0.9, 0.82, 0.75, 0.72, 0.95][f]},
          "weapon": {"r": _n(-arm * 0.6) * o},
@@ -78,6 +78,8 @@ UP = front("up", S("up"), {
     "sl": (290, 640), "sr": (585, 640), "hand": (640, 860),
     "hip_y": 905, "crotch_x": 440, "lx": (285, 600)}, H, WPN, W_H, W_GRIP, DT, wflip=False)
 
+for _D in (DOWN, UP):
+    _D["role"]["die_lift"] = 36             # nằm ngang: nhấc lên để không tràn đáy ô
 DIRS = {"down": DOWN, "up": UP, "side": SIDE}
 ANIM_LIST = anim_list(charge)
 ANIM_LIST["die"] = (6, 10, False, boom)

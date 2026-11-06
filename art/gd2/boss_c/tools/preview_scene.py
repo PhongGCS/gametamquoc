@@ -12,7 +12,8 @@ grass = Image.open(A / "map/sprites/terrain_grass.png").convert("RGBA")
 KEYS = [("idle", 0, 0), ("walk", 1, 1), ("attack", 2, 2), ("attack", 2, 4), ("hurt", 3, 0), ("die", 4, 5),
         ("skill", 5, 1), ("skill", 5, 3), ("skill", 5, 5)]
 NPC = os.environ.get("NPC")                 # vd npc_vien_thieu: đặt NPC (frame idle 0, ô 128) cạnh hero ở hàng down
-L0 = 140 + (130 if NPC else 0)
+BESIDE = os.environ.get("BESIDE")           # vd boss_tao_thao: đặt idle#0 boss gốc cùng hướng cạnh hero để so màu
+L0 = 140 + (130 if NPC else 0) + (C - 40 if BESIDE else 0)
 step = C - 40
 W, H = L0 + step * len(KEYS) + 40, 3 * C + 24
 bg = Image.new("RGBA", (W, H))
@@ -28,6 +29,11 @@ for r, dn in enumerate(("down", "up", "side")):
     bg.alpha_composite(hero, (10, ground - 120)); bg.alpha_composite(hair, (10, ground - 120))
     if NPC and dn == "down":
         bg.alpha_composite(Image.open(CL / f"{NPC}_down.png").convert("RGBA").crop((0, 0, 128, 128)), (140, ground - 120))
+    if BESIDE:
+        bs = Image.open(A / f"gd2/boss_c/sprites/{BESIDE}_{dn}.png").convert("RGBA").crop((0, 0, C, C))
+        bg.alpha_composite(bs, (L0 - step - (C // 2 - px) - 20, ground - py))
+        if r == 0:
+            d.text((L0 - step + C // 2 - 60, 4), f"{BESIDE} (gốc)", fill=(255, 255, 0, 255))
     for i, (name, row, col) in enumerate(KEYS):
         bg.alpha_composite(sh.crop((col * C, row * C, col * C + C, row * C + C)), (L0 + i * step - (C // 2 - px) - 20, ground - py))
         if r == 0:

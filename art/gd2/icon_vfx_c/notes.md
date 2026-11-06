@@ -27,3 +27,15 @@ Dựng lại:
 cd server-hero-tam-quoc
 uv run -q --python 3.12 --with pillow --with numpy --with scipy python art/gd2/icon_vfx_c/tools/v6.py
 ```
+
+# VÙNG 7 (2026-11-06) — 0 credit, `tools/v7.py`
+
+| file | cỡ | pivot | ghi chú |
+|---|---|---|---|
+| `icon_da_tran_gam` | 64 | 32,32 | tấm da trăn gấm: đầu trái cuộn tròn buộc thừng, phần trải ra uốn S sang phải, thon về đuôi. Nền ô liu `#5F7838/#546B34/#708A40`, 7 yên ngựa vàng `#E0B23A` viền nâu sẫm `#5A4632` + mảng nâu sườn `#7A5230`, mép bụng ngà `#D8C3A0`. Không tím |
+| `ui_title_anh_hung_tam_quoc` | 132×26 (1x), @2x 264×52 | 66,13 | khung danh hiệu dưới tên người chơi: dải lụa đỏ son `#B8322A` (ánh `#D9433A`, bóng `#8E3B32`), viền vàng kim `#D4A537/#E8C547/#A87B2E`, đuôi xẻ én 2 bên, chữ 三國英雄 (LXGW WenKai TC, OFL) `#FFF6C8` viền tối, viền ngoài `#2A1A12` → đọc được trên cỏ/tuyết/đêm |
+
+Kiểm (`checks_v7.json`): 0 px ngoài §6, tím #5A2E8F = 0 và tím bất kỳ = 0 (đỏ son không bị đẩy), mép alpha 0, 1 mảnh.
+Cho luồng code: đặt khung giữa theo pivot, ngay dưới tên (preview: tên y=70, khung trên cùng y=82). Có bản @2x nếu UI scale 2.
+
+Dựng lại: `uv run -q --python 3.12 --with pillow --with numpy --with scipy python art/gd2/icon_vfx_c/tools/v7.py`
