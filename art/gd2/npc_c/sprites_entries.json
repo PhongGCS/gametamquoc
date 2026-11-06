@@ -1,0 +1,9 @@
+{
+ "npc_gia_cat_luong_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_trieu_van_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_tu_thu_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_dong_tu_long_trung_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_bang_thong_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "prop_that_tinh_dan": {"cell": [512, 512], "pivot": [256, 504]},
+ "prop_that_tinh_dan_anim": {"cell": [512, 512], "pivot": [256, 504], "frames": 4, "fps": 6}
+}

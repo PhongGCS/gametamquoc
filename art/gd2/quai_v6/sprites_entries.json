@@ -1,0 +1,152 @@
+{
+ "mon_giao_long_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_giao_long_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_giao_long_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_thanh_chau_binh_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_thanh_chau_binh_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_thanh_chau_binh_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_thuy_quan_kinh_chau_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_thuy_quan_kinh_chau_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_thuy_quan_kinh_chau_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_thiet_lien_binh_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_thiet_lien_binh_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_thiet_lien_binh_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_cung_thu_chien_thuyen_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_cung_thu_chien_thuyen_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_cung_thu_chien_thuyen_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ }
+}

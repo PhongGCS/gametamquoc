@@ -1,0 +1,394 @@
+{
+ "decal_bowang_ash": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_bowang_fallen_reeds": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_bowang_rocks": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_bowang_scorch": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_changban_dropped_cloth": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_changban_footprints": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_changban_pebbles": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_changban_skid": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_xinye_cobbles": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_xinye_footprints": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_xinye_puddle": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_xinye_straw": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "prop_bowang_cliff": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   504
+  ]
+ },
+ "prop_bowang_reeds": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_bowang_reeds_burning": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_bowang_reeds_burning_anim": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ],
+  "frames": 6,
+  "fps": 8
+ },
+ "prop_bowang_reeds_small": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_bowang_rocks": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_bowang_tree_burnt": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_changban_basket": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_changban_bridge": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   504
+  ]
+ },
+ "prop_changban_bridge_broken": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   504
+  ]
+ },
+ "prop_changban_bundles": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_changban_cart": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_changban_mound": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_changban_willow": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_gate_xinye": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   504
+  ]
+ },
+ "prop_wall_xinye": {
+  "cell": [
+   384,
+   384
+  ],
+  "pivot": [
+   192,
+   376
+  ]
+ },
+ "prop_wall_xinye_corner": {
+  "cell": [
+   384,
+   384
+  ],
+  "pivot": [
+   192,
+   376
+  ]
+ },
+ "prop_wall_xinye_v": {
+  "cell": [
+   128,
+   384
+  ],
+  "pivot": [
+   64,
+   376
+  ]
+ },
+ "prop_xinye_fence": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_xinye_haystack": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_xinye_house": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_xinye_jars": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_xinye_stall": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_xinye_well": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "terrain_bowang": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ]
+ },
+ "terrain_changban": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ]
+ },
+ "terrain_xinye": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ]
+ }
+}

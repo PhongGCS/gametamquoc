@@ -1,0 +1,42 @@
+{
+ "fx_mon_thuy_long_cot": {
+  "size": [
+   2304,
+   192
+  ],
+  "expect": [
+   2304,
+   192
+  ],
+  "off_palette": 0,
+  "edge_alpha_max": 15,
+  "purple_5A2E8F": 0
+ },
+ "fx_mon_hoa_thuyen_no": {
+  "size": [
+   2304,
+   192
+  ],
+  "expect": [
+   2304,
+   192
+  ],
+  "off_palette": 0,
+  "edge_alpha_max": 0,
+  "purple_5A2E8F": 0
+ },
+ "icon_mui_ten_tao": {
+  "size": [
+   64,
+   64
+  ],
+  "expect": [
+   64,
+   64
+  ],
+  "off_palette": 0,
+  "edge_alpha_max": 0,
+  "purple_5A2E8F": 0,
+  "pieces": 1
+ }
+}

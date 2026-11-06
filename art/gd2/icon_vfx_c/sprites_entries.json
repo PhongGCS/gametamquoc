@@ -1,0 +1,36 @@
+{
+ "fx_mon_thuy_long_cot": {
+  "cell": [
+   192,
+   192
+  ],
+  "pivot": [
+   96,
+   96
+  ],
+  "frames": 12,
+  "fps": 12
+ },
+ "fx_mon_hoa_thuyen_no": {
+  "cell": [
+   192,
+   192
+  ],
+  "pivot": [
+   96,
+   96
+  ],
+  "frames": 12,
+  "fps": 12
+ },
+ "icon_mui_ten_tao": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ }
+}
