@@ -488,6 +488,7 @@ impl World {
             "drop" => self.drop_item(eid, v),
             "ride" => self.ride(eid),
             "respawn" => self.respawn(eid),
+            "travel" => self.travel(eid, v),
             "gather" => self.gather(eid, v),
             "npc" => self.npc_open(eid, v),
             "quest_accept" => self.quest_accept(eid, v),
@@ -855,6 +856,14 @@ impl World {
         }
         for (eid, mi, pi) in gates {
             let pt = &data.maps[mi].portals[pi];
+            if let Some(p) = self.players.get_mut(&eid) {
+                let need_q = pt.need_quest.as_ref().filter(|q| !p.s.quests_done.contains(*q));
+                if p.s.lv < pt.min_lv || need_q.is_some() {
+                    p.portal_cd = now + 3000;
+                    p.toast(&format!("{} chưa mở (cần cấp {})", pt.label, pt.min_lv), "bad");
+                    continue;
+                }
+            }
             if let Some(to) = data.map_idx(&pt.to) {
                 self.transfer(eid, to, pt.to_pos.0, pt.to_pos.1);
             }

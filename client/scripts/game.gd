@@ -5,6 +5,8 @@ signal me_changed
 signal market_changed
 signal guild_changed
 signal chat_received(msg: Dictionary)
+## NPC nói câu kết khi trả nhiệm vụ: {quest, npc, name, text}
+signal quest_story(d: Dictionary)
 signal toast(msg: String, kind: String)
 signal npc_opened(npc_id: String)
 signal channels_changed
@@ -147,6 +149,9 @@ func _on_message(t: String, d: Dictionary) -> void:
 			me_changed.emit()
 		"toast":
 			toast.emit(str(d.get("msg", "")), str(d.get("kind", "info")))
+		"quest_story":
+			quest_story.emit(d)
+			chat_received.emit({"ch": "near", "from": str(d.get("name", "")), "text": str(d.get("text", ""))})
 		"loot":
 			var parts: Array = []
 			var items = d.get("items", [])

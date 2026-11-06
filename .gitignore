@@ -13,7 +13,7 @@ art/**/godot/frames_py/
 **/.godot/
 
 # Trên VPS: dữ liệu người chơi, Godot tải về, env riêng
-data/
+/data/
 .tools/
 # deploy/tamquoc.env: đã commit theo yêu cầu (chỉ chứa key admin production)
 client/scripts/build_info.gd

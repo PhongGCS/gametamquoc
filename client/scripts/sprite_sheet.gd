@@ -140,7 +140,7 @@ static func anim_fps(code: String, anim: String, fallback: float) -> float:
 
 ## Vẽ 1 frame lên `ci` tại gốc (chân), lật ngang nếu flip. Trả false nếu không có sprite.
 static func draw_frame(ci: CanvasItem, code: String, dir: String, anim: String, t: float, flip: bool,
-		loop := true, fps := 10.0, modulate := Color.WHITE, offset := Vector2.ZERO) -> bool:
+		loop := true, fps := 10.0, modulate := Color.WHITE, offset := Vector2.ZERO, mul := 1.0) -> bool:
 	var tx := tex("%s_%s" % [code, dir])
 	if tx == null and dir != "down":
 		tx = tex("%s_down" % code)
@@ -154,7 +154,7 @@ static func draw_frame(ci: CanvasItem, code: String, dir: String, anim: String, 
 	var f := int(t * anim_fps(code, anim, fps))
 	f = (f % frames) if loop else min(f, frames - 1)
 	var src := Rect2(f * cell.x, row * cell.y, cell.x, cell.y)
-	var scale := world_scale(code, cell)
+	var scale := world_scale(code, cell) * mul
 	var pv := pivot(code, cell)
 	ci.draw_set_transform(offset, 0.0, Vector2(-scale if flip else scale, scale))
 	ci.draw_texture_rect_region(tx, Rect2(-pv, cell), src, modulate)

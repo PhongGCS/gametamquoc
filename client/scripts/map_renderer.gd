@@ -23,6 +23,10 @@ const DECALS := {
 	"town": ["decal_town_leaves", "decal_town_moss", "decal_town_puddle", "decal_town_wheel_marks"],
 }
 const DECALS_PER_CHUNK := 7
+## Màu nền tạm (khi chưa có terrain_<loại>.png) cho các biome giai đoạn 2.
+const GROUND_FALLBACK := {"han_camp": "C9A66B", "rice_field": "C8A866", "swamp": "7A5230", "talisman_forest": "374C5A",
+	"guangzong": "C8A866", "allied_camp": "B9A27E", "sishui_road": "B7AFA0", "luoyang_burning": "5E5048", "ruined_palace": "B7AFA0",
+	"hulao": "8C8579"}
 
 var map: Dictionary = {}
 var map_id := "trac_quan"
@@ -40,7 +44,7 @@ var legacy_ground: Texture2D = null
 
 # bản sao hằng số cho lớp con GroundChunk
 var img_chunk := IMG_CHUNK
-var decals := DECALS
+var decals := DECALS.duplicate()
 var decals_per_chunk := DECALS_PER_CHUNK
 
 var _water_layer: Node2D
@@ -67,14 +71,25 @@ func setup(m: Dictionary) -> void:
 	water = _lines(m.get("water"))
 	for b in _arr(m.get("bridges")):
 		bridges.append(_r(b))
-	for g in GROUNDS:
+	var grounds: Array = GROUNDS.duplicate()
+	for z in zones:
+		if not (z.ground in grounds):
+			grounds.append(z.ground)
+	for g in grounds:
 		var t := SpriteSheets.tex("terrain_" + g)
 		if t != null:
 			terrain[g] = t
+		# biome mới: decal_<biome>_*.png lấy theo danh sách trong sprites.json
+		if not decals.has(g):
+			var names: Array = []
+			for k in SpriteSheets.manifest():
+				if str(k).begins_with("decal_%s_" % g):
+					names.append(str(k))
+			decals[g] = names
 	road_tex = SpriteSheets.tex("terrain_road")
 	water_frames = _water_textures()
-	for g in DECALS:
-		for n in DECALS[g]:
+	for g in decals:
+		for n in decals[g]:
 			if not decal_tex.has(n):
 				var dt := SpriteSheets.tex(n)
 				if dt != null:
@@ -169,6 +184,8 @@ static func ground_color(g: String) -> Color:
 			return Pal.PAVING
 		"water":
 			return Pal.WATER
+	if GROUND_FALLBACK.has(g):
+		return Color(GROUND_FALLBACK[g])
 	return Pal.GRASS[0]
 
 

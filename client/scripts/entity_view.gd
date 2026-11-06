@@ -282,10 +282,14 @@ func _draw_monster() -> float:
 	var md := G.monster_def(mt)
 	var boss: bool = md.get("boss", false)
 	var sm := _size_mul()
-	var code := "boss_trinh_vien_chi" if boss else "mon_" + mt
+	var code := ("boss_" if boss else "mon_") + mt
+	if boss and not _has_sprite(code):
+		code = "boss_trinh_vien_chi"
 	if _has_sprite(code):
-		SpriteSheets.draw_frame(self, code, dir, anim, t, facing < 0 and dir == "side", not (anim in ["dead", "skill"]), 10.0, Color(1, 1, 1, _a))
-		return (200.0 if boss else 96.0)
+		# tinh anh: cùng ô 128 với quái thường, game phóng 1,2×
+		var mul := 1.2 if md.get("elite", false) else 1.0
+		SpriteSheets.draw_frame(self, code, dir, anim, t, facing < 0 and dir == "side", not (anim in ["dead", "skill"]), 10.0, Color(1, 1, 1, _a), Vector2.ZERO, mul)
+		return (200.0 if boss else 96.0 * mul)
 	if mt.contains("tho"):
 		_draw_rabbit(sm)
 		return H_RABBIT * sm
@@ -296,9 +300,30 @@ func _draw_monster() -> float:
 	return H_HUMAN * sm
 
 
+## NPC là một vật (xe tù Lư Thực): prop_<x>_anim (dải ngang, ô vuông = chiều cao) hoặc prop_<x>.
+func _draw_prop_npc(code: String) -> float:
+	var anim_tx := SpriteSheets.tex(code + "_anim")
+	var tx := anim_tx if anim_tx != null else SpriteSheets.tex(code)
+	if tx == null:
+		return H_HUMAN
+	var cell := Vector2(tx.get_height(), tx.get_height())
+	var frames := maxi(1, int(tx.get_width() / tx.get_height())) if anim_tx != null else 1
+	if anim_tx == null:
+		cell = Vector2(tx.get_width(), tx.get_height())
+	var f := int(t * 4.0) % frames
+	var pv := SpriteSheets.pivot(code, cell)
+	draw_texture_rect_region(tx, Rect2(-pv, cell), Rect2(f * cell.x, 0, cell.x, cell.y), Color(1, 1, 1, _a))
+	return pv.y - 20.0
+
+
 func _draw_npc() -> float:
 	var nid := str(info.get("id_str", ""))
-	var code := "npc_" + nid
+	var spr := str(info.get("sprite", nid))
+	if spr.begins_with("prop:"):
+		return _draw_prop_npc("prop_" + spr.substr(5))
+	var code := "npc_" + (spr if spr != "" else nid)
+	if SpriteSheets.tex(code + "_down") == null:
+		code = "npc_" + nid
 	if SpriteSheets.tex(code + "_down") != null:
 		SpriteSheets.draw_frame(self, code, "down", "idle", t, false)
 		return H_HUMAN
@@ -825,14 +850,14 @@ func _ellipse_line(c: Vector2, rx: float, ry: float, col: Color, w: float) -> vo
 # ------------------------------------------------------------------ bong bóng chat
 
 ## Hiện `text` trong bong bóng trên đầu ~5s (tối đa 60 ký tự, tự xuống dòng; tin mới thay tin cũ).
-func say(text: String) -> void:
+func say(text: String, max_len := BUBBLE_MAX, secs := BUBBLE_SECS) -> void:
 	text = text.strip_edges()
 	if text == "":
 		return
-	if text.length() > BUBBLE_MAX:
-		text = text.substr(0, BUBBLE_MAX - 1) + "…"
+	if text.length() > max_len:
+		text = text.substr(0, max_len - 1) + "…"
 	bubble_text = text
-	bubble_t = BUBBLE_SECS
+	bubble_t = secs
 	_bubble_lines = _wrap(text, BUBBLE_W - 20)
 	if _bubble == null:
 		_bubble = Node2D.new()

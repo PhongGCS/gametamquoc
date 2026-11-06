@@ -305,7 +305,7 @@ impl World {
                         let dmg = mon_dmg(rng, m.def.atk, 1.0, 0.0); // def applied later
                         hits.push((t, dmg, c, i));
                     }
-                    if m.def.boss && m.slam_at == 0 && now >= m.next_slam {
+                    if (m.def.boss || m.def.elite) && m.slam_at == 0 && now >= m.next_slam {
                         if m.next_slam == 0 {
                             m.next_slam = now + BOSS_SLAM_CD / 2;
                         } else {
@@ -348,23 +348,32 @@ impl World {
             separate(ch, map, &awake, &mut near, &pinfo);
         }
         for (pid, raw, c, mi) in hits {
-            let (mx, my, eid) = {
+            let (mx, my, eid, proj) = {
                 let m = &self.chans[c].monsters[mi];
-                (m.x, m.y, m.eid)
+                (m.x, m.y, m.eid, m.def.proj.as_str())
             };
             let info = self.players.get(&pid).map(|p| (p.st.def, p.s.x, p.s.y));
             if let Some((def, px, py)) = info {
                 let dmg = (raw * 100.0 / (100.0 + def)).max(1.0).round();
-                self.push_fx(c, mx, my, json!({"t": "fx", "k": "skill", "src": eid, "skill": "mon_atk", "x": px.round(), "y": py.round(), "tid": pid}));
+                let mut fx = json!({"t": "fx", "k": "skill", "src": eid, "skill": "mon_atk", "x": px.round(), "y": py.round(), "tid": pid});
+                if !proj.is_empty() {
+                    fx["proj"] = json!(proj);
+                }
+                self.push_fx(c, mx, my, fx);
                 self.damage_player(pid, dmg);
             }
         }
         for (c, mi) in slams {
-            let (mx, my, atk, eid) = {
+            let (mx, my, atk, eid, sfx, elite) = {
                 let m = &self.chans[c].monsters[mi];
-                (m.x, m.y, m.def.atk, m.eid)
+                (m.x, m.y, m.def.atk, m.eid, m.def.skill_fx.clone(), m.def.elite)
             };
-            self.push_fx(c, mx, my, json!({"t": "fx", "k": "skill", "src": eid, "skill": "boss_slam", "x": mx.round(), "y": my.round(), "tid": null}));
+            let mut fx = json!({"t": "fx", "k": "skill", "src": eid, "skill": "boss_slam", "x": mx.round(), "y": my.round(), "tid": null});
+            if !sfx.is_empty() {
+                fx["fx"] = json!(sfx);
+            }
+            self.push_fx(c, mx, my, fx);
+            let atk = if elite { atk * 0.8 } else { atk };
             let map = &data.maps[self.chans[c].map];
             let mut ids = Vec::new();
             self.chans[c].pgrid.query(mx, my, BOSS_SLAM_R, &mut ids);

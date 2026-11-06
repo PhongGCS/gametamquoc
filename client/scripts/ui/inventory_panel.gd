@@ -117,6 +117,8 @@ func _refresh_detail() -> void:
 		var slot := int(sel_key)
 		if kind == "consumable":
 			actions.add_child(UI.btn("Dùng", func(): Net.send("use", {"slot": slot}), 140))
+		elif kind == "box":
+			actions.add_child(UI.btn("Mở rương", func(): Net.send("use", {"slot": slot}), 140))
 		elif G.is_equip_kind(kind):
 			actions.add_child(UI.btn("Trang bị", func(): Net.send("use", {"slot": slot}), 140))
 		actions.add_child(UI.spacer())

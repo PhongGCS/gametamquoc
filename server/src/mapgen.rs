@@ -14,6 +14,9 @@ use crate::data::{MapDef, NodeDef, NpcPos, Portal, Rect, Road, SpawnDef, Zone};
 use rand::{rngs::StdRng, Rng, SeedableRng};
 use std::f32::consts::TAU;
 
+mod v2;
+pub use v2::{HUB_ID as V2_HUB, NPCS as V2_NPCS};
+
 pub const W: f32 = 4800.0;
 pub const H: f32 = 3600.0;
 pub const TOWN_ID: &str = "trac_quan";
@@ -81,7 +84,7 @@ fn portal(edge: Edge, to: &str, label: &str) -> Portal {
         Edge::East => Edge::West,
         Edge::West => Edge::East,
     };
-    Portal { id: format!("to_{to}"), rect: gate_rect(edge), to: to.into(), to_pos: arrival(opposite), label: label.into() }
+    Portal { id: format!("to_{to}"), rect: gate_rect(edge), to: to.into(), to_pos: arrival(opposite), label: label.into(), min_lv: 0, need_quest: None }
 }
 
 /// Ground covered by the gate art above a portal trigger (kept clear of scattered props / nodes).
@@ -235,6 +238,8 @@ struct Spec {
     name: &'static str,
     seed: u64,
     grid: (i32, i32),
+    region: u32,
+    wall_skin: &'static str,
     spawn: (f32, f32),
     safe: Rect,
     zones: Vec<Zone>,
@@ -257,6 +262,8 @@ impl Spec {
             name,
             seed,
             grid,
+            region: 1,
+            wall_skin: "",
             spawn: (W / 2.0, H / 2.0),
             safe: [0.0, 0.0, 0.0, 0.0],
             zones: vec![],
@@ -279,7 +286,7 @@ impl Spec {
     }
 
     fn finish(self) -> MapDef {
-        let Spec { id, name, seed, grid, spawn, safe, zones, walls, roads, water, bridges, spawns, portals, nodes: node_rules, scatter: scatter_rules, furniture } = self;
+        let Spec { id, name, seed, grid, region, wall_skin, spawn, safe, zones, walls, roads, water, bridges, spawns, portals, nodes: node_rules, scatter: scatter_rules, furniture } = self;
         let mut rng = StdRng::seed_from_u64(seed);
         // "free" = inside the map, not on walls, water, roads (with pad), the safe zone or a portal gate
         let free = |x: f32, y: f32, pad: f32| -> bool {
@@ -397,10 +404,12 @@ impl Spec {
             portals,
             lv_range: (0, 0),
             grid,
+            region,
+            wall_skin: wall_skin.into(),
             col: Default::default(),
             nav: Default::default(),
         };
-        let npcs: Vec<(f32, f32)> = if id == TOWN_ID { npc_positions().iter().map(|n| (n.1, n.2)).collect() } else { vec![] };
+        let npcs = npc_points(id);
         m.build_nav(&npcs);
         let removed = fix_reach(&mut m, &npcs);
         if removed > 0 {
@@ -513,7 +522,15 @@ pub fn npc_positions() -> Vec<NpcPos> {
         ("thu_kho", 1600.0, 2260.0),
         ("thuong_nhan", 2790.0, 1330.0),
         ("bang_hoi", 2010.0, 1330.0),
+        ("tram_dich", 2700.0, 1960.0),
     ]
+}
+
+/// NPC standing points on map `id` (solid for collision / reach checks).
+pub fn npc_points(id: &str) -> Vec<(f32, f32)> {
+    let mut v: Vec<(f32, f32)> = if id == TOWN_ID { npc_positions().iter().map(|n| (n.1, n.2)).collect() } else { vec![] };
+    v.extend(v2::NPCS.iter().filter(|n| n.map == id).map(|n| (n.x, n.y)));
+    v
 }
 
 /// Width of the doorway of `prop_gate` (112 px in the image) at the N/S gate scale 1.25 (client deco "gate").
@@ -673,6 +690,7 @@ fn trac_quan() -> MapDef {
     ];
     // town furniture: well + notice board on the plaza, lanterns along the streets, the 4 gate props
     s.furniture.push(("well".into(), 2620.0, 1620.0));
+    s.furniture.push(("tram_dich".into(), 2840.0, 1990.0));
     s.furniture.push(("notice_board".into(), 2170.0, 1650.0));
     for (x, y) in [
         (2245.0, 1520.0), (2555.0, 1520.0), (2245.0, 2080.0), (2555.0, 2080.0),
@@ -731,6 +749,10 @@ fn rung_dong() -> MapDef {
         // a few rabbits at the forest edge, wolves deeper — denser on the far side of the river
         sp("tho_rung", 420.0, 1200.0, 200.0, 4),
         sp("tho_rung", 450.0, 2400.0, 200.0, 4),
+        sp("lon_rung", 700.0, 600.0, 220.0, 5),
+        sp("lon_rung", 700.0, 3000.0, 220.0, 5),
+        sp("gau_nau", 4300.0, 600.0, 260.0, 3),
+        sp("gau_nau", 4300.0, 3000.0, 260.0, 3),
         sp("soi_xam", 1050.0, 950.0, 300.0, 8),
         sp("soi_xam", 1050.0, 2650.0, 300.0, 8),
         sp("soi_xam", 2700.0, 1050.0, 320.0, 9),
@@ -811,6 +833,7 @@ fn doi_bac() -> MapDef {
         sp("son_tac", 1500.0, 850.0, 320.0, 9),
         sp("son_tac", 3300.0, 850.0, 320.0, 9),
         sp("son_tac", 2400.0, 430.0, 240.0, 12),
+        sp("son_tac_dau_muc", 2400.0, 330.0, 0.0, 1),
     ];
     let upper = [150.0, 150.0, 4500.0, 2350.0];
     s.nodes = vec![
@@ -957,6 +980,10 @@ fn trai_khan_vang() -> MapDef {
         sp("khan_vang", 1500.0, 1650.0, 320.0, 12),
         sp("khan_vang", 600.0, 1500.0, 300.0, 12),
         sp("khan_vang", 1700.0, 3150.0, 300.0, 12),
+        sp("khan_vang_phu_thuy", 2300.0, 1000.0, 300.0, 4),
+        sp("khan_vang_phu_thuy", 2300.0, 2700.0, 300.0, 4),
+        sp("khan_vang_phu_thuy", 1500.0, 1650.0, 250.0, 4),
+        sp("khan_vang_ky_binh", 2700.0, 1830.0, 0.0, 1),
         // boss inside the command tent area
         sp("trinh_vien_chi", 600.0, 2950.0, 0.0, 1),
     ];
@@ -983,7 +1010,9 @@ fn trai_khan_vang() -> MapDef {
 
 /// All maps; index 0 is the town (login / respawn map).
 pub fn build_all() -> Vec<MapDef> {
-    vec![trac_quan(), rung_dong(), doi_bac(), mo_da_nam(), trai_khan_vang()]
+    let mut v = vec![trac_quan(), rung_dong(), doi_bac(), mo_da_nam(), trai_khan_vang()];
+    v.extend(v2::maps());
+    v
 }
 
 #[cfg(test)]
@@ -996,7 +1025,7 @@ mod tests {
         let maps = build_all();
         println!("build_all (with nav) {:?}", t0.elapsed());
         for m in &maps {
-            let npcs: Vec<(f32, f32)> = if m.id == TOWN_ID { npc_positions().iter().map(|n| (n.1, n.2)).collect() } else { vec![] };
+            let npcs = npc_points(&m.id);
             assert!(!m.blocked(m.spawn.0, m.spawn.1, 14.0), "{}: spawn blocked", m.id);
             let reach = m.nav.flood(m.nav.cell_of(m.spawn.0, m.spawn.1));
             let walk = m.nav.cost.iter().filter(|c| **c > 0).count();

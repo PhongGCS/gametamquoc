@@ -6,7 +6,7 @@ var view: Control
 
 func build() -> void:
 	set_title("Bản đồ thế giới")
-	body.add_child(UI.label("Đi vào cổng sáng ở mép bản đồ để sang vùng kế bên. Càng xa thành, quái càng mạnh.", 16, Pal.UI_TEXT_DIM))
+	body.add_child(UI.label("Đi vào cổng sáng ở mép bản đồ để sang vùng kế bên. Càng xa thành, quái càng mạnh. Sang vùng khác: Trạm dịch trong thành.", 16, Pal.UI_TEXT_DIM))
 	view = WorldView.new()
 	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -20,8 +20,9 @@ class WorldView extends Control:
 
 	func _maps() -> Array:
 		var out: Array = []
+		var reg := int(G.map.get("region", 1))
 		for m in G.maps:
-			if m is Dictionary:
+			if m is Dictionary and int(m.get("region", 1)) == reg:
 				out.append(m)
 		if out.is_empty() and not G.map.is_empty():
 			out.append({"id": G.map_id(), "name": G.map.get("name", ""), "lv_range": G.map.get("lv_range", [0, 0]), "gx": 0, "gy": 0, "links": [], "ground": "grass"})

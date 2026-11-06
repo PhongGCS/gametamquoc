@@ -65,6 +65,30 @@ impl World {
                 p.recalc(data);
                 p.toast(&format!("Đã trang bị {}", def.name), "good");
             }
+            "box" => {
+                // Rương phẩm N: 1 món trang bị phẩm N đúng hệ, cấp cao nhất ≤ cấp người chơi (thấp nhất của phẩm nếu chưa tới)
+                let pham: u32 = def.id.trim_start_matches("ruong_p").parse().unwrap_or(1);
+                let cands: Vec<&(u32, String)> = data
+                    .gear_list
+                    .iter()
+                    .filter(|(lv, id)| crate::gear::pham_of(*lv) == pham && data.items[id].cls.as_deref().map(|c| c == p.s.cls).unwrap_or(true))
+                    .collect();
+                let best_lv = cands.iter().map(|c| c.0).filter(|l| *l <= p.s.lv.max(10)).max().or_else(|| cands.iter().map(|c| c.0).min());
+                let pool: Vec<&String> = cands.iter().filter(|c| Some(c.0) == best_lv).map(|c| &c.1).collect();
+                if pool.is_empty() {
+                    return p.toast("Rương rỗng", "info");
+                }
+                let pick = pool[(self.now as usize ^ (eid as usize * 2654435761)) % pool.len()].clone();
+                let mut bag = p.s.bag.clone();
+                items::take_slot(&mut bag, slot, 1);
+                if !items::add_all(&mut bag, data, &[(pick.clone(), 1, 0)]) {
+                    return p.toast("Túi đồ đầy", "bad");
+                }
+                p.s.bag = bag;
+                p.dirty = true;
+                p.toast(&format!("Mở rương được {}", data.items[&pick].name), "good");
+                p.send(&json!({"t": "loot", "items": [[pick, 1]], "gold": 0}));
+            }
             "quest" => p.toast("Vật phẩm nhiệm vụ", "info"),
             _ => p.toast("Vật phẩm này không dùng trực tiếp được", "info"),
         }
@@ -134,13 +158,16 @@ impl World {
         p.combat_until = 0;
         p.killed_by = None;
         p.dirty = true;
-        p.toast("Đã hồi sinh tại thành Trác Quận", "info");
-        let town = &data.maps[0];
+        // hồi sinh ở map trung tâm (an toàn) của vùng đang đứng
+        let region = data.map_idx(&p.s.map).map(|i| data.maps[i].region).unwrap_or(1);
+        let hub = data.maps.iter().position(|m| m.region == region && m.safe[2] > 0.0).unwrap_or(0);
+        let town = &data.maps[hub];
+        p.toast(&format!("Đã hồi sinh tại {}", town.name), "info");
         if p.s.map == town.id {
             p.s.x = town.spawn.0;
             p.s.y = town.spawn.1;
         } else {
-            self.transfer(eid, 0, town.spawn.0, town.spawn.1);
+            self.transfer(eid, hub, town.spawn.0, town.spawn.1);
         }
     }
 
@@ -318,11 +345,43 @@ impl World {
         p.s.gold += def.gold;
         p.dirty = true;
         p.toast(&format!("Hoàn thành: {} (+{} EXP, +{} vàng)", def.name, def.exp, def.gold), "good");
+        if !def.done.is_empty() {
+            let who = if def.kind == "talk" && self_near_target(data, p, def) { def.target.clone() } else { def.npc.clone() };
+            let name = data.npc(&who).map(|n| n.name.clone()).unwrap_or_default();
+            p.send(&json!({"t": "quest_story", "quest": qid, "npc": who, "name": name, "text": def.done}));
+        }
         if !rewards.is_empty() {
             let it: Vec<Value> = def.items.iter().map(|(i, q)| json!([i, q])).collect();
             p.send(&json!({"t": "loot", "items": it, "gold": 0}));
         }
         self.give_exp(eid, def.exp);
+    }
+
+    /// Trạm dịch: đi tới map trung tâm của vùng khác (đã mở).
+    pub fn travel(&mut self, eid: u32, v: &Value) {
+        let data = self.data;
+        let to = vs(v, "to").to_string();
+        let Some(p) = self.players.get(&eid) else { return };
+        let Some(n) = data.npcs.iter().find(|n| n.services.iter().any(|s| s == "travel") && n.map == p.s.map) else { return };
+        if !self.near_npc(p, &n.id) {
+            return p.toast("Hãy đến gần Trạm dịch", "info");
+        }
+        let Some((_, name, lv, q)) = data.travel.iter().find(|t| t.0 == to) else { return };
+        if p.s.lv < *lv {
+            return p.toast(&format!("Cần đạt cấp {lv} để đi {name}"), "bad");
+        }
+        if let Some(q) = q {
+            if !p.s.quests_done.contains(q) {
+                let qn = data.quests.get(q).map(|d| d.name.as_str()).unwrap_or(q);
+                return p.toast(&format!("Cần hoàn thành nhiệm vụ \"{qn}\" trước"), "bad");
+            }
+        }
+        if p.s.map == to {
+            return p.toast("Đang ở đây rồi", "info");
+        }
+        let Some(mi) = data.map_idx(&to) else { return };
+        let sp = data.maps[mi].spawn;
+        self.transfer(eid, mi, sp.0, sp.1);
     }
 
     pub fn quest_abandon(&mut self, eid: u32, v: &Value) {
@@ -544,4 +603,9 @@ impl World {
         }
         p.dirty = true;
     }
+}
+
+/// Talk quest turned in at its target NPC (the story line is spoken by the target).
+fn self_near_target(data: &crate::data::Data, p: &crate::player::Player, def: &crate::data::QuestDef) -> bool {
+    data.npc(&def.target).map(|n| n.map == p.s.map && crate::world::dist(n.x, n.y, p.s.x, p.s.y) <= crate::world::NPC_RANGE).unwrap_or(false)
 }

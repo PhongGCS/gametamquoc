@@ -5,6 +5,9 @@ use std::collections::HashMap;
 
 pub type Rect = [f32; 4];
 
+mod gd2;
+
+
 pub fn in_rect(r: &Rect, x: f32, y: f32) -> bool {
     x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]
 }
@@ -125,6 +128,12 @@ pub struct MonDef {
     pub size: f32,
     pub gold: (u64, u64),
     pub drops: Vec<DropDef>,
+    /// Elite (tinh anh): own "skill" row, drawn 1.2× by the client.
+    pub elite: bool,
+    /// Ranged attacker: fx sheet flown from the monster to its target (empty = melee).
+    pub proj: String,
+    /// Boss slam / elite skill fx (empty = `fx_boss_slam`).
+    pub skill_fx: String,
 }
 
 pub struct SpawnDef {
@@ -144,8 +153,10 @@ pub struct NpcDef {
     pub color: String,
     pub services: Vec<String>,
     pub line: String,
-    /// Map id the NPC stands in (all NPCs live in the town map).
+    /// Map id the NPC stands in.
     pub map: String,
+    /// Sprite code `npc_<sprite>` (same person in several regions: luu_bi_qt → luu_bi). Empty = id.
+    pub sprite: String,
 }
 
 pub struct QuestDef {
@@ -162,6 +173,8 @@ pub struct QuestDef {
     pub exp: u64,
     pub gold: u64,
     pub items: Vec<(String, u32)>,
+    /// What the NPC says when the quest is turned in (story beat). Empty = none.
+    pub done: String,
 }
 
 pub struct Recipe {
@@ -208,6 +221,10 @@ pub struct Portal {
     pub to: String,
     pub to_pos: (f32, f32),
     pub label: String,
+    /// Locked until the player reaches this level…
+    pub min_lv: u32,
+    /// …and has finished this quest.
+    pub need_quest: Option<String>,
 }
 
 pub struct Road {
@@ -237,8 +254,12 @@ pub struct MapDef {
     pub portals: Vec<Portal>,
     /// (min, max) monster level, filled by Data::new.
     pub lv_range: (u32, u32),
-    /// Cell in the world-map cross (column, row).
+    /// Cell in the world-map cross (column, row) — inside its region.
     pub grid: (i32, i32),
+    /// Region (vùng) 1..7; the world map shows one region, death respawns at the region's hub (safe map).
+    pub region: u32,
+    /// Town-wall art: "" = prop_wall_town*, "guangzong" = prop_wall_guangzong* …
+    pub wall_skin: String,
     /// Static collision shapes (walls + deco footprints + NPCs), see nav.rs / assets/collision.json.
     pub col: crate::nav::Collision,
     /// Navigation grid (built from `col`, water, roads, bridges, forbidden zones).
@@ -322,7 +343,7 @@ impl MapDef {
     }
 }
 
-pub const MAX_LV: u32 = 30;
+pub const MAX_LV: u32 = 180;
 pub const ENH_MAX: u32 = 10;
 pub const ENH_RATES: [u32; 10] = [100, 95, 90, 80, 70, 60, 50, 40, 30, 20];
 pub const ENH_GOLD: [u64; 10] = [50, 200, 450, 800, 1250, 1800, 2450, 3200, 4050, 5000];
@@ -361,6 +382,8 @@ pub struct Data {
     pub map_json: Vec<Value>,
     /// `welcome.maps` — world map index.
     pub maps_index: Value,
+    /// Trạm dịch destinations: (hub map id, label, min level, quest that must be done).
+    pub travel: Vec<(String, String, u32, Option<String>)>,
 }
 
 /// Base stats of a class at a level (before equipment).
@@ -403,13 +426,18 @@ impl Data {
             defs_json: Value::Null,
             map_json: vec![],
             maps_index: Value::Null,
+            travel: vec![],
         };
         d.items_init();
+        d.gd2_items();
         crate::gear::gear_init(&mut d);
         d.skills_init();
         d.monsters_init();
+        d.gd2_monsters();
         d.npcs_init();
+        d.gd2_npcs();
         d.quests_init();
+        d.gd2_quests();
         d.recipes_init();
         d.shops = vec![
             (
@@ -422,6 +450,7 @@ impl Data {
             ("ma_phu".into(), vec!["ngua_nau".into()]),
             ("tho_ren".into(), crate::gear::shop_list(&d, 10)),
         ];
+        d.gd2_shops();
         let nk: [(&str, &str, &str, &str, bool, &[(&str, f32)]); 8] = [
             ("quang_sat", "Mỏ Sắt", "quang_sat", "#8C8579", false, &[("da_cuong_hoa", 0.10), ("huyen_thiet", 0.03)]),
             ("quang_dong", "Mỏ Đồng", "quang_dong", "#C9873A", false, &[("ngoc_bich", 0.04)]),
@@ -464,7 +493,7 @@ impl Data {
                     // dominant ground (town for the safe map) — colour of the box on the world map
                     let ground = if m.safe[2] > 0.0 { "town" } else { m.zones.first().map(|z| z.ground.as_str()).unwrap_or("grass") };
                     json!({"id": m.id, "name": m.name, "lv_range": [m.lv_range.0, m.lv_range.1],
-                           "gx": m.grid.0, "gy": m.grid.1, "links": links, "ground": ground})
+                           "gx": m.grid.0, "gy": m.grid.1, "links": links, "ground": ground, "region": m.region})
                 })
                 .collect(),
         );
@@ -687,12 +716,14 @@ impl Data {
                 aggro: 0.0, speed: 90.0, range: 40.0, atk_cd: 1500, respawn: 8000, boss: false,
                 color: "#B98A5E".into(), size: 0.7, gold: (2, 6),
                 drops: drops(&[("da_thu", 0.5, 1, 1), ("thao_duoc", 0.1, 1, 1)]),
+                elite: false, proj: String::new(), skill_fx: String::new(),
             },
             MonDef {
                 id: "soi_xam".into(), name: "Sói Xám".into(), lv: 3, hp: 140.0, atk: 14.0, def: 4.0, exp: 30,
                 aggro: 150.0, speed: 140.0, range: 50.0, atk_cd: 1200, respawn: 12000, boss: false,
                 color: "#7F8287".into(), size: 0.9, gold: (5, 12),
                 drops: drops(&[("da_thu", 0.6, 1, 2), ("nanh_soi", 0.4, 1, 1), ("binh_hp", 0.1, 1, 1), ("giay_vai", 0.02, 1, 1)]),
+                elite: false, proj: String::new(), skill_fx: String::new(),
             },
             MonDef {
                 id: "son_tac".into(), name: "Sơn Tặc".into(), lv: 5, hp: 260.0, atk: 24.0, def: 8.0, exp: 55,
@@ -703,6 +734,7 @@ impl Data {
                     ("dao_sat", 0.03, 1, 1), ("quat_long", 0.03, 1, 1), ("cung_go", 0.03, 1, 1),
                     ("nhan_dong", 0.02, 1, 1), ("da_cuong_hoa", 0.05, 1, 1), ("da_cuong_hoa_cao", 0.02, 1, 1),
                 ]),
+                elite: false, proj: String::new(), skill_fx: String::new(),
             },
             MonDef {
                 id: "khan_vang".into(), name: "Lính Khăn Vàng".into(), lv: 8, hp: 480.0, atk: 38.0, def: 14.0, exp: 95,
@@ -713,6 +745,7 @@ impl Data {
                     ("nanh_soi", 0.1, 1, 1), ("giay_da", 0.02, 1, 1), ("mu_sat", 0.02, 1, 1),
                     ("da_cuong_hoa_cao", 0.02, 1, 1),
                 ]),
+                elite: false, proj: String::new(), skill_fx: String::new(),
             },
             MonDef {
                 id: "trinh_vien_chi".into(), name: "Trình Viễn Chí".into(), lv: 12, hp: 6000.0, atk: 70.0, def: 25.0,
@@ -723,6 +756,7 @@ impl Data {
                     ("ban_vuong_cung", 0.15, 1, 1), ("giap_sat", 0.3, 1, 1), ("nhan_ngoc", 0.2, 1, 1), ("xich_tho", 0.03, 1, 1),
                     ("huyen_thiet", 1.0, 2, 4), ("da_cuong_hoa_cao", 1.0, 1, 2), ("huyet_ngoc", 0.25, 1, 1),
                 ]),
+                elite: false, proj: String::new(), skill_fx: String::new(),
             },
         ];
         for m in mons {
@@ -741,6 +775,7 @@ impl Data {
             services: sv.iter().map(|s| s.to_string()).collect(),
             line: line.into(),
             map: crate::mapgen::TOWN_ID.into(),
+            sprite: String::new(),
         };
         self.npcs = vec![
             n("luu_bi", "Lưu Bị", "Nhiệm vụ", 1560.0, 1180.0, "#2E8B57", &["quest"], "Thiên hạ đại loạn, kẻ có chí há ngồi yên? Ngươi muốn theo ta dẹp giặc chăng?"),
@@ -751,6 +786,7 @@ impl Data {
             n("ma_phu", "Mã phu Tô Song", "Thú cưỡi", 1830.0, 1430.0, "#2E8B57", &["mount", "shop"], "Ngựa Tây Lương, chạy ngày ngàn dặm!"),
             n("thu_kho", "Thủ kho Lý", "Kho đồ", 1370.0, 1430.0, "#1F4E5F", &["storage"], "Đồ quý gửi ta, mất một đền mười."),
             n("thuong_nhan", "Thương nhân Chân", "Chợ", 1520.0, 1420.0, "#D4A537", &["market"], "Mua bán công bằng, chợ lấy 5% thuế."),
+            n("tram_dich", "Dịch thừa", "Trạm dịch", 2700.0, 1960.0, "#D4A537", &["travel"], "Ngựa trạm sẵn sàng. Khách quan muốn đi đâu?"),
             n("bang_hoi", "Quan bang hội", "Bang hội", 1700.0, 1420.0, "#2E8B57", &["guild"], "Một cây làm chẳng nên non. Lập bang, tụ nghĩa!"),
         ];
         for (id, x, y) in crate::mapgen::npc_positions() {
@@ -794,6 +830,7 @@ impl Data {
                 exp,
                 gold,
                 items: items.iter().map(|(a, b)| (a.to_string(), *b)).collect(),
+                done: String::new(),
             },
         );
     }
@@ -887,7 +924,8 @@ impl Data {
         for m in self.monsters.values() {
             monsters.insert(
                 m.id.clone(),
-                json!({"name": m.name, "lv": m.lv, "hp": m.hp as i64, "boss": m.boss, "color": m.color, "size": m.size}),
+                json!({"name": m.name, "lv": m.lv, "hp": m.hp as i64, "boss": m.boss, "elite": m.elite, "color": m.color,
+                       "size": m.size, "proj": m.proj, "skill_fx": m.skill_fx}),
             );
         }
         let npcs: Vec<Value> = self
@@ -895,7 +933,8 @@ impl Data {
             .iter()
             .map(|n| {
                 json!({"id": n.id, "name": n.name, "title": n.title, "x": n.x, "y": n.y,
-                       "color": n.color, "services": n.services, "line": n.line, "map": n.map})
+                       "color": n.color, "services": n.services, "line": n.line, "map": n.map,
+                       "sprite": if n.sprite.is_empty() { &n.id } else { &n.sprite }})
             })
             .collect();
         let mut quests = Map::new();
@@ -905,7 +944,7 @@ impl Data {
                 q.id.clone(),
                 json!({
                     "name": q.name, "npc": q.npc, "desc": q.desc, "kind": q.kind, "target": q.target,
-                    "count": q.count, "lv": q.lv, "repeat": q.repeat, "prereq": q.prereq, "prev": q.prereq,
+                    "count": q.count, "lv": q.lv, "repeat": q.repeat, "prereq": q.prereq, "prev": q.prereq, "done": q.done,
                     "rewards": {"exp": q.exp, "gold": q.gold, "items": items},
                 }),
             );
@@ -946,6 +985,8 @@ impl Data {
                       "exp": GUILD_EXP, "buff_pct": GUILD_BUFF_PCT},
             "market_tax_pct": MARKET_TAX_PCT,
             "exp_table": self.exp_table,
+            "max_lv": MAX_LV,
+            "travel": self.travel.iter().map(|(m, n, lv, q)| json!({"map": m, "name": n, "min_lv": lv, "need_quest": q})).collect::<Vec<_>>(),
         })
     }
 }
@@ -972,11 +1013,13 @@ pub fn build_map_json(m: &MapDef) -> Value {
     let portals: Vec<Value> = m
         .portals
         .iter()
-        .map(|p| json!({"id": p.id, "rect": p.rect, "to": p.to, "to_pos": [p.to_pos.0, p.to_pos.1], "label": p.label}))
+        .map(|p| json!({"id": p.id, "rect": p.rect, "to": p.to, "to_pos": [p.to_pos.0, p.to_pos.1], "label": p.label,
+                       "min_lv": p.min_lv, "need_quest": p.need_quest}))
         .collect();
     json!({
         "id": m.id, "name": m.name, "w": m.w, "h": m.h,
         "spawn": [m.spawn.0, m.spawn.1], "safe": m.safe, "lv_range": [m.lv_range.0, m.lv_range.1],
+        "region": m.region, "wall_skin": m.wall_skin,
         "zones": zones, "walls": m.walls, "wall_kinds": m.wall_kinds, "deco": deco, "nodes": nodes,
         "roads": roads, "water": water, "bridges": m.bridges, "portals": portals,
         "obstacles": m.col.json(), "nav": m.nav.json(),

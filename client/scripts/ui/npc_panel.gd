@@ -7,6 +7,7 @@ const StorageTab := preload("res://scripts/ui/storage_tab.gd")
 const MarketTab := preload("res://scripts/ui/market_tab.gd")
 const GuildTab := preload("res://scripts/ui/guild_tab.gd")
 const QuestTab := preload("res://scripts/ui/quest_tab.gd")
+const TravelTab := preload("res://scripts/ui/travel_tab.gd")
 
 var npc_id := ""
 var tabs: TabContainer
@@ -40,6 +41,8 @@ func build() -> void:
 		_add(MarketTab.new(), "Chợ")
 	if "guild" in services:
 		_add(GuildTab.new(), "Bang hội")
+	if "travel" in services:
+		_add(TravelTab.new(), "Trạm dịch")
 	if tabs.get_tab_count() == 0:
 		_add(UI.label("…", 18), "Trò chuyện")
 	G.me_changed.connect(refresh)

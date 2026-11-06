@@ -118,6 +118,27 @@ func skill(d: Dictionary) -> void:
 	if sp == null:
 		sp = at
 	var sid := str(d.get("skill", ""))
+	# quái đánh xa: đạn fx_mon_* bay từ quái tới mục tiêu (ô / số frame / fps đọc từ sprites.json)
+	if sid == "mon_atk" and str(d.get("proj", "")) != "":
+		var pinfo := SpriteSheets.fx_info(str(d.proj))
+		if not pinfo.is_empty():
+			var life: float = clamp(sp.distance_to(at) / 700.0, 0.12, 0.5)
+			fx.append({"type": "sheetproj", "info": pinfo, "from": sp + Vector2(0, -50), "to": at + Vector2(0, -40), "t": 0.0,
+				"life": life, "tid": int(tid) if tid != null else -1,
+				"then": {"type": "spark", "pos": at + Vector2(0, -40), "t": 0.0, "life": 0.22, "el": Pal.FX_PHYS}})
+			return
+	# chiêu riêng của boss / tinh anh (sét Trương Giác, gió cát Trương Bảo…)
+	if sid == "boss_slam" and str(d.get("fx", "")) != "" and str(d.fx) != "fx_boss_slam":
+		var nm := str(d.fx)
+		if nm == "fx_mon_set":
+			# vài tia sét đánh xuống quanh boss trong vùng chiêu
+			for i in 5:
+				var a := randf() * TAU
+				var r := randf_range(40.0, 200.0)
+				_sheet(nm, sp + Vector2(cos(a), sin(a)) * r - Vector2(0, 100))
+			return
+		if _sheet(nm, sp):
+			return
 	if _skill_sheet(sid, sp, at, tid, src_id):
 		return
 	var sd := G.skill_def(sid)

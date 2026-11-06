@@ -90,6 +90,7 @@ func setup() -> void:
 	G.me_changed.connect(_refresh_npc_markers)
 	G.settings_changed.connect(_apply_visibility)
 	G.chat_received.connect(_on_chat_bubble)
+	G.quest_story.connect(_on_quest_story)
 	_refresh_npc_markers()
 	_show_title(str(G.map.get("name", "")), 0.0)
 
@@ -97,6 +98,7 @@ func setup() -> void:
 ## Dựng mọi thứ của 1 bản đồ: nền, cổng, tường/vật thể, node, NPC. Gọi lại khi `map_change`.
 func _build_map(m: Dictionary) -> void:
 	map_size = Vector2(float(m.get("w", 3200)), float(m.get("h", 2400)))
+	DecoView.wall_skin = str(m.get("wall_skin", ""))
 	ground = MapRenderer.new()
 	add_child(ground)
 	move_child(ground, 0)
@@ -1073,6 +1075,12 @@ func _after_cast(skill_id: String, sd: Dictionary, at) -> void:
 # ------------------------------------------------------------------ npc
 
 ## Bong bóng chat trên đầu nhân vật đang thấy (kênh Gần / Thế giới; tin riêng, bang thì không).
+func _on_quest_story(d: Dictionary) -> void:
+	var ev = npc_views.get(str(d.get("npc", "")))
+	if ev:
+		ev.say(str(d.get("text", "")), 200, 10.0)
+
+
 func _on_chat_bubble(m: Dictionary) -> void:
 	var c := str(m.get("ch", ""))
 	if c != "near" and c != "world":
