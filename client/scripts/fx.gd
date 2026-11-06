@@ -23,14 +23,14 @@ const FX_MIX := ["fx_mon_lao_moc", "fx_mon_kim_phu_no", "fx_mon_hoa_thuyen_no",
 	"fx_hoanh_tao", "fx_dot_kich", "fx_thiet_bich", "fx_ba_vuong",
 	"fx_phu_chu", "fx_hoa_ke", "fx_loi_kich", "fx_hoi_xuan", "fx_bat_tran",
 	"fx_arrow", "fx_lien_tien", "fx_tien_vu", "fx_ung_nhan", "fx_xuyen_van",
-	"fx_hoa_long_tu", "fx_hoa_long_bay", "fx_hoa_long_no", "fx_thien_tien_tu", "fx_thien_tien_no"]
+	"fx_tram_kich_tu", "fx_tram_kich_bay", "fx_tram_kich_no", "fx_thien_tien_tu", "fx_thien_tien_no"]
 const FX_NORMAL := ["fx_boss_slam"]
 ## Chiêu nhiều pha (bộ skill v3): tụ lực tại thân → đạn bay vòng cung (xoay theo hướng bay, có bóng mờ) → nổ tại chân mục tiêu.
 ## charge_t: giây chờ sau ảnh tụ lực; arc: độ vồng (px); speed: px/giây, kẹp trong [tmin, tmax];
 ## lead: mũi đạn nằm trước tâm ô bao nhiêu px (vẽ lùi lại để mũi/mõm chạm đúng mục tiêu).
 const FX_CHAIN := {
-	"c_2": {"charge": "fx_hoa_long_tu", "charge_t": 0.2, "proj": "fx_hoa_long_bay", "impact": "fx_hoa_long_no",
-		"arc": 110.0, "speed": 620.0, "tmin": 0.38, "tmax": 0.6, "lead": 92.0},
+	"c_2": {"charge": "fx_tram_kich_tu", "charge_t": 0.12, "proj": "fx_tram_kich_bay", "impact": "fx_tram_kich_no",
+		"arc": 0.0, "speed": 900.0, "tmin": 0.18, "tmax": 0.36, "lead": 42.0},
 	"k_4": {"charge": "fx_thien_tien_tu", "charge_t": 0.35, "proj": "fx_xuyen_van", "impact": "fx_thien_tien_no",
 		"arc": 0.0, "speed": 1100.0, "tmin": 0.16, "tmax": 0.3},
 }

@@ -1,0 +1,42 @@
+{
+ "fx_hoanh_tao": {
+  "cell": [
+   384,
+   384
+  ],
+  "frames": 16,
+  "fps": 16
+ },
+ "fx_tram_kich_bay": {
+  "cell": [
+   256,
+   192
+  ],
+  "frames": 6,
+  "fps": 16
+ },
+ "fx_tram_kich_no": {
+  "cell": [
+   256,
+   256
+  ],
+  "frames": 10,
+  "fps": 16
+ },
+ "fx_tram_kich_tu": {
+  "cell": [
+   192,
+   192
+  ],
+  "frames": 4,
+  "fps": 16
+ },
+ "fx_thiet_bich": {
+  "cell": [
+   256,
+   256
+  ],
+  "frames": 12,
+  "fps": 16
+ }
+}

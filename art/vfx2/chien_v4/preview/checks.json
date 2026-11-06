@@ -1,0 +1,92 @@
+{
+ "fx_hoanh_tao": {
+  "cell": [
+   384,
+   384
+  ],
+  "frames": 16,
+  "fps": 16,
+  "sheet": [
+   6144,
+   384
+  ],
+  "alpha_mean_max": 0.086,
+  "edge_alpha_max": 0,
+  "colors": 13,
+  "purple_like": 0,
+  "loop_delta": 0.0086,
+  "step_delta": 0.0567
+ },
+ "fx_tram_kich_bay": {
+  "cell": [
+   256,
+   192
+  ],
+  "frames": 6,
+  "fps": 16,
+  "sheet": [
+   1536,
+   192
+  ],
+  "alpha_mean_max": 0.107,
+  "edge_alpha_max": 0,
+  "colors": 13,
+  "purple_like": 0,
+  "loop_delta": 0.0336,
+  "step_delta": 0.0341
+ },
+ "fx_tram_kich_no": {
+  "cell": [
+   256,
+   256
+  ],
+  "frames": 10,
+  "fps": 16,
+  "sheet": [
+   2560,
+   256
+  ],
+  "alpha_mean_max": 0.047,
+  "edge_alpha_max": 0,
+  "colors": 13,
+  "purple_like": 0,
+  "loop_delta": 0.0066,
+  "step_delta": 0.024
+ },
+ "fx_tram_kich_tu": {
+  "cell": [
+   192,
+   192
+  ],
+  "frames": 4,
+  "fps": 16,
+  "sheet": [
+   768,
+   192
+  ],
+  "alpha_mean_max": 0.039,
+  "edge_alpha_max": 0,
+  "colors": 13,
+  "purple_like": 0,
+  "loop_delta": 0.0441,
+  "step_delta": 0.0389
+ },
+ "fx_thiet_bich": {
+  "cell": [
+   256,
+   256
+  ],
+  "frames": 12,
+  "fps": 16,
+  "sheet": [
+   3072,
+   256
+  ],
+  "alpha_mean_max": 0.173,
+  "edge_alpha_max": 0,
+  "colors": 11,
+  "purple_like": 0,
+  "loop_delta": 0.0289,
+  "step_delta": 0.032
+ }
+}

@@ -123,3 +123,4 @@ Theo `docs/KICH_BAN_NHIEM_VU.md`, mục Vùng 7.
   - Client `fx.gd` có `FX_CHAIN`: tụ lực → đạn bay vòng cung (`arcproj`, xoay theo hướng, 2 bóng mờ, `lead` để mõm chạm đích) → nổ tại chân mục tiêu.
   - Ảnh: `fx_hoa_long_{tu,bay,no}`, `fx_thien_tien_{tu,no}`, `fx_xuyen_van` mới (`art/vfx2/{chien,cung}_v3/`). `fx_dot_kich` không còn dùng.
 - [ ] (Tùy chọn) Số sát thương của c_2 / k_4 hiện ra ngay khi bấm, trước lúc rồng/tên chạm đích khoảng 0,4–0,7 s. Nên trễ cho khớp.
+- [x] (v4) Mãnh Tướng bỏ rồng: c_1 Cuồng Phong Trảm (`fx_hoanh_tao`), c_2 Trảm Kích (đao khí lửa bay thẳng: `fx_tram_kich_{tu,bay,no}`), c_3 Chiến Thần Giáng Lâm (`fx_thiet_bich`), icon `skill_c_1..3` mới. Ảnh `fx_hoa_long_*` không còn dùng.

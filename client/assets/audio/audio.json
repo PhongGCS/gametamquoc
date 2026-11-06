@@ -58,19 +58,19 @@
     "whirlwind": {
       "file": "res://assets/audio/sfx/whirlwind.ogg",
       "volume_db": 0,
-      "desc": "Tam Long Phá Thiên (c_1)",
+      "desc": "Cuồng Phong Trảm (c_1)",
       "duration": 1.0
     },
     "dash": {
       "file": "res://assets/audio/sfx/dash.ogg",
       "volume_db": 0,
-      "desc": "Hỏa Long Xuất Hải (c_2)",
+      "desc": "Trảm Kích (c_2)",
       "duration": 0.6
     },
     "shield_up": {
       "file": "res://assets/audio/sfx/shield_up.ogg",
       "volume_db": 0,
-      "desc": "Long Viêm Hộ Thể (c_3)",
+      "desc": "Chiến Thần Giáng Lâm (c_3)",
       "duration": 1.0
     },
     "ground_quake": {
