@@ -17,6 +17,14 @@ const BOSS_SLAM_R: f32 = 200.0;
 /// Boss slam wind-up: the "skill" row (8 frames @10 fps) hits the ground on frame 5 → damage + fx 500 ms after it starts.
 const BOSS_SLAM_WINDUP: u64 = 500;
 const BOSS_SLAM_ANIM: u64 = 800;
+/// Phép vùng của quái: tầm tung, chu kỳ, bán kính, thời gian báo trước.
+const CAST_RANGE: f32 = 340.0;
+const CAST_CD: u64 = 7000;
+const CAST_R: f32 = 110.0;
+const CAST_WARN: u64 = 1000;
+/// Gọi quân: chu kỳ, số quân tối đa còn sống quanh người gọi.
+const SUMMON_CD: u64 = 15000;
+const SUMMON_MAX: usize = 4;
 
 pub struct Monster {
     pub eid: u32,
@@ -50,8 +58,11 @@ pub struct Monster {
     /// Target position the path was planned for, and when.
     pub path_goal: (f32, f32),
     pub path_at: u64,
-    /// Spawned by the admin web: never respawns after death.
+    /// Spawned by the admin web / summoned: never respawns after death.
     pub temp: bool,
+    /// Next area spell (MonDef.cast) / summon (MonDef.summon); 0 = not started.
+    pub next_cast: u64,
+    pub next_summon: u64,
 }
 
 impl Monster {
@@ -97,6 +108,10 @@ fn calc_dmg(rng: &mut impl Rng, atk: f32, mult: f32, slv: u32, crit: f32, def: f
 }
 
 /// Monster → player damage uses percentage mitigation so armor never zeroes damage.
+fn now_past(t: u64, now: u64, ms: u64) -> bool {
+    now >= t + ms
+}
+
 fn mon_dmg(rng: &mut impl Rng, atk: f32, mult: f32, def: f32) -> f32 {
     (atk * mult * rng.gen_range(0.85..1.15) * 100.0 / (100.0 + def)).max(1.0).round()
 }
@@ -142,6 +157,8 @@ impl World {
                     path_goal: (0.0, 0.0),
                     path_at: 0,
                     temp: false,
+                    next_cast: 0,
+                    next_summon: 0,
                 });
             }
         }
@@ -150,6 +167,16 @@ impl World {
 
     /// Admin: spawn one extra monster of `def` near (x,y) in instance `ch` (never respawns). Returns its eid.
     pub fn spawn_temp_monster(&mut self, ch: usize, def: &'static MonDef, x: f32, y: f32) -> Option<u32> {
+        // dùng lại chỗ của quái tạm đã chết (quân gọi ra chết không hồi sinh)
+        if let Some(i) = self.chans[ch].monsters.iter().position(|m| m.temp && m.dead && now_past(m.died_at, self.now, 3000)) {
+            let map = &self.data.maps[self.chans[ch].map];
+            let (x, y) = random_point(&mut self.rng, map, x, y, 60.0);
+            let eid = self.chans[ch].monsters[i].eid;
+            let mut m = self.new_monsters_one(def, eid, x, y);
+            m.temp = true;
+            self.chans[ch].monsters[i] = m;
+            return Some(eid);
+        }
         let i = self.chans[ch].monsters.len();
         if i as u32 >= MON_STRIDE {
             return None;
@@ -168,7 +195,7 @@ impl World {
             eid, def, x, y, hx: x, hy: y, spawn_r: 0.0, hp: def.hp, dead: false, died_at: 0, respawn_at: 0, target: None,
             atk_ready: 0, wander: None, next_wander: 0, slow_until: 0, facing: 1, dir: "down", anim: "idle", anim_until: 0,
             moving: false, returning: false, dmg: HashMap::new(), next_slam: 0, slam_at: 0, path: vec![], path_goal: (0.0, 0.0), path_at: 0,
-            temp: false,
+            temp: false, next_cast: 0, next_summon: 0,
         }
     }
 
@@ -228,6 +255,8 @@ impl World {
             .collect();
         let mut hits: Vec<(u32, f32, usize, usize)> = vec![]; // (player, dmg, ch, monster idx)
         let mut slams: Vec<(usize, usize)> = vec![];
+        let mut casts: Vec<(usize, usize, f32, f32)> = vec![]; // (ch, monster idx, target x, y)
+        let mut summons: Vec<(usize, usize)> = vec![];
         let mut near: Vec<u32> = Vec::new();
         for c in 0..self.chans.len() {
             let empty = self.chans[c].players.is_empty();
@@ -294,6 +323,26 @@ impl World {
                     let p = pinfo[&t];
                     let d = dist(m.x, m.y, p.0, p.1);
                     m.face(p.0, p.1);
+                    // boss dưới 50% máu: giai đoạn 2 (chiêu nhanh gấp đôi)
+                    let phase2 = m.def.boss && m.hp < m.def.hp * 0.5;
+                    if !m.def.cast.is_empty() && m.slam_at == 0 && d <= CAST_RANGE {
+                        if m.next_cast == 0 {
+                            m.next_cast = now + 2000;
+                        } else if now >= m.next_cast {
+                            m.next_cast = now + if phase2 { CAST_CD / 2 } else { CAST_CD };
+                            m.anim = if m.def.elite || m.def.boss { "skill" } else { "atk" };
+                            m.anim_until = now + 600;
+                            casts.push((c, i, p.0, p.1));
+                        }
+                    }
+                    if !m.def.summon.is_empty() {
+                        if m.next_summon == 0 {
+                            m.next_summon = now + 3000;
+                        } else if now >= m.next_summon {
+                            m.next_summon = now + SUMMON_CD;
+                            summons.push((c, i));
+                        }
+                    }
                     if m.slam_at != 0 {
                         // winding up the ground slam: stand still, no basic attack
                     } else if d > m.def.range {
@@ -310,7 +359,8 @@ impl World {
                             m.next_slam = now + BOSS_SLAM_CD / 2;
                         } else {
                             // "skill" row starts now; impact (fx + damage) lands on frame 5
-                            m.next_slam = now + BOSS_SLAM_CD;
+                            let phase2 = m.def.boss && m.hp < m.def.hp * 0.5;
+                            m.next_slam = now + if phase2 { BOSS_SLAM_CD / 2 } else { BOSS_SLAM_CD };
                             m.anim = "skill";
                             m.anim_until = now + BOSS_SLAM_ANIM;
                             m.slam_at = now + BOSS_SLAM_WINDUP;
@@ -360,6 +410,11 @@ impl World {
                     fx["proj"] = json!(proj);
                 }
                 self.push_fx(c, mx, my, fx);
+                if self.chans[c].monsters[mi].def.poison {
+                    self.push_fx(c, px, py, json!({"t": "fx", "k": "skill", "src": eid, "skill": "mon_fx", "fx": "fx_mon_doc_hit", "x": px.round(), "y": py.round(), "tid": pid}));
+                    self.dots.retain(|d| d.0 != pid);
+                    self.dots.push((pid, (dmg * 0.2).max(1.0), self.now + 1000, 4));
+                }
                 self.damage_player(pid, dmg);
             }
         }
@@ -386,6 +441,78 @@ impl World {
             for (pid, def) in targets {
                 let dmg = mon_dmg(&mut self.rng, atk, 1.5, def);
                 self.damage_player(pid, dmg);
+            }
+        }
+        // phép vùng: vòng báo trước ở chỗ mục tiêu đứng, CAST_WARN ms sau mới nổ
+        for (c, mi, tx, ty) in casts {
+            let (eid, atk, fxn, boss) = {
+                let m = &self.chans[c].monsters[mi];
+                (m.eid, m.def.atk, m.def.cast.clone(), m.def.boss)
+            };
+            let r = if boss { CAST_R * 1.3 } else { CAST_R };
+            self.push_fx(c, tx, ty, json!({"t": "fx", "k": "warn", "src": eid, "x": tx.round(), "y": ty.round(), "r": r, "ms": CAST_WARN}));
+            self.aoes.push((c, tx, ty, r, atk * 1.3, now + CAST_WARN, fxn));
+        }
+        // gọi quân: tối đa SUMMON_MAX quân còn sống quanh người gọi
+        for (c, mi) in summons {
+            let (mx, my, eid, sid) = {
+                let m = &self.chans[c].monsters[mi];
+                (m.x, m.y, m.eid, m.def.summon.clone())
+            };
+            let Some(def) = data.monsters.get(&sid) else { continue };
+            let alive = self.chans[c].monsters.iter().filter(|o| o.temp && !o.dead && o.def.id == sid && dist(o.x, o.y, mx, my) < 600.0).count();
+            if alive >= SUMMON_MAX {
+                continue;
+            }
+            self.push_fx(c, mx, my, json!({"t": "fx", "k": "skill", "src": eid, "skill": "mon_fx", "fx": "fx_mon_trieu_hoi", "x": mx.round(), "y": my.round(), "tid": null}));
+            for _ in 0..(SUMMON_MAX - alive).min(2) {
+                self.spawn_temp_monster(c, def, mx, my);
+            }
+        }
+        self.tick_aoes_dots();
+    }
+
+    /// Nổ phép vùng đã tới giờ, trừ máu độc theo nhịp.
+    fn tick_aoes_dots(&mut self) {
+        let now = self.now;
+        let data = self.data;
+        let due: Vec<(usize, f32, f32, f32, f32, u64, String)> = {
+            let (d, keep): (Vec<_>, Vec<_>) = std::mem::take(&mut self.aoes).into_iter().partition(|a| now >= a.5);
+            self.aoes = keep;
+            d
+        };
+        for (c, x, y, r, raw, _, fxn) in due {
+            if c >= self.chans.len() {
+                continue;
+            }
+            self.push_fx(c, x, y, json!({"t": "fx", "k": "skill", "src": null, "skill": "mon_fx", "fx": fxn, "x": x.round(), "y": y.round(), "tid": null}));
+            let map = &data.maps[self.chans[c].map];
+            let mut ids = Vec::new();
+            self.chans[c].pgrid.query(x, y, r, &mut ids);
+            let targets: Vec<(u32, f32)> = ids
+                .into_iter()
+                .filter_map(|pid| self.players.get(&pid))
+                .filter(|p| p.ch == c && !p.dead && !map.in_safe(p.s.x, p.s.y) && dist(x, y, p.s.x, p.s.y) <= r)
+                .map(|p| (p.eid, p.st.def))
+                .collect();
+            for (pid, def) in targets {
+                let dmg = mon_dmg(&mut self.rng, raw, 1.0, def);
+                self.damage_player(pid, dmg);
+            }
+        }
+        let mut ticks: Vec<(u32, f32)> = vec![];
+        for d in self.dots.iter_mut() {
+            if now >= d.2 && d.3 > 0 {
+                ticks.push((d.0, d.1));
+                d.2 = now + 1000;
+                d.3 -= 1;
+            }
+        }
+        self.dots.retain(|d| d.3 > 0);
+        for (pid, dmg) in ticks {
+            let alive = self.players.get(&pid).map(|p| !p.dead).unwrap_or(false);
+            if alive {
+                self.damage_player(pid, dmg.round());
             }
         }
     }
@@ -941,6 +1068,7 @@ mod tests {
             eid: 1, def, x, y, hx: x, hy: y, spawn_r: 0.0, hp: def.hp, dead: false, died_at: 0, respawn_at: 0, target: None,
             atk_ready: 0, wander: None, next_wander: 0, slow_until: 0, facing: 1, dir: "down", anim: "idle", anim_until: 0,
             moving: false, returning: false, dmg: HashMap::new(), next_slam: 0, slam_at: 0, path: vec![], path_goal: (0.0, 0.0), path_at: 0, temp: false,
+            next_cast: 0, next_summon: 0,
         }
     }
 

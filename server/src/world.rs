@@ -104,6 +104,10 @@ pub struct World {
     start: Instant,
     tick_n: u64,
     pub rng: StdRng,
+    /// Phép vùng của quái đang chờ nổ: (instance, x, y, bán kính, sát thương thô, lúc nổ, fx).
+    pub aoes: Vec<(usize, f32, f32, f32, f32, u64, String)>,
+    /// Độc trên người chơi: (player, sát thương mỗi nhịp, nhịp kế, số nhịp còn).
+    pub dots: Vec<(u32, f32, u64, u32)>,
     pub perf: Perf,
     perf_t: Instant,
     /// Runtime gameplay multipliers (admin web). Defaults = normal behaviour; only changed when admin is enabled.
@@ -185,6 +189,8 @@ impl World {
             start: Instant::now(),
             tick_n: 0,
             rng: StdRng::from_entropy(),
+            aoes: vec![],
+            dots: vec![],
             perf: Perf::default(),
             perf_t: Instant::now(),
             cfg: Default::default(),

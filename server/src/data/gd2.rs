@@ -60,6 +60,9 @@ fn mon(id: &str, name: &str, lv: u32, rank: Rank, color: &str, speed: f32, range
         elite: rank == Rank::Elite,
         proj: ranged.into(),
         skill_fx: String::new(),
+        cast: String::new(),
+        summon: String::new(),
+        poison: false,
     }
 }
 
@@ -74,6 +77,8 @@ impl Data {
         self.item("huyet_hac_ho", "Huyết Hắc Hổ", "quest", None, 1, 0, z, C_COMMON, "Máu hổ đen — tẩm vào tên và cờ để phá yêu thuật.");
         self.item("thuoc_giai_doc", "Thuốc Giải Độc", "consumable", None, 1, 60, z, C_GREEN, "Giải độc rắn đầm lầy, hồi 400 máu.");
         self.items.get_mut("thuoc_giai_doc").unwrap().heal_hp = 400.0;
+        self.item("the_ho_tich", "Thẻ Hộ Tịch", "quest", None, 1, 0, z, C_COMMON, "Thẻ hộ tịch của dân Lạc Dương bị kỵ binh Tây Lương lùa đi.");
+        self.item("manh_than_binh", "Mảnh Thần Binh", "material", None, 1, 5000, z, C_GOLD, "Mảnh binh khí huyền thoại rơi từ boss — dùng đúc thần binh (sắp có).");
         for p in 1..=6u32 {
             let name = ["", "Sơ Luyện", "Tinh Thiết", "Huyền Giáp", "Tinh Cương", "Long Văn", "Thiên Tướng"][p as usize];
             let color = [C_COMMON, C_COMMON, C_GREEN, C_BLUE, C_BLUE, C_PURPLE, C_GOLD][p as usize];
@@ -85,6 +90,7 @@ impl Data {
     pub(super) fn gd2_monsters(&mut self) {
         use Rank::*;
         let box1 = |c: f32| ("ruong_p1", c, 1u32, 1u32);
+        let box2 = |c: f32| ("ruong_p2", c, 1u32, 1u32);
         let mons = vec![
             // ---- vùng 1 bổ sung
             mon("lon_rung", "Lợn Rừng", 2, Normal, "#6E4A2E", 150.0, "", 1.0, 1.0, dr(&[("da_thu", 0.6, 1, 2), ("binh_hp", 0.08, 1, 1)])),
@@ -116,22 +122,61 @@ impl Data {
                 dr(&[("da_cuong_hoa_cao", 1.0, 1, 2), ("huyen_thiet", 0.5, 1, 2), box1(0.5)])),
             mon("truong_giac", "Trương Giác — Thiên Công Tướng Quân", 30, Boss, "#E0B23A", 110.0, "", 1.0, 1.0,
                 dr(&[("ruong_p1", 1.0, 1, 2), ("ruong_p2", 0.3, 1, 1), ("huyet_ngoc", 0.3, 1, 1), ("huyen_thiet", 1.0, 2, 4),
-                     ("da_cuong_hoa_cao", 1.0, 2, 3), ("xich_tho", 0.02, 1, 1)])),
+                     ("da_cuong_hoa_cao", 1.0, 2, 3), ("manh_than_binh", 0.3, 1, 1)])),
+            // ---- vùng 3
+            mon("cho_san", "Chó Săn Tây Lương", 30, Normal, "#6E4A2E", 165.0, "", 0.9, 1.0,
+                dr(&[("da_thu", 0.6, 1, 2), ("binh_hp2", 0.08, 1, 1), ("da_cuong_hoa", 0.08, 1, 1), box2(0.01)])),
+            mon("tay_luong_binh", "Tây Lương Binh", 33, Normal, "#8C2F2F", 120.0, "", 1.0, 1.0,
+                dr(&[("quang_sat", 0.25, 1, 2), ("binh_hp2", 0.1, 1, 1), ("da_cuong_hoa", 0.1, 1, 1), box2(0.015)])),
+            mon("hoa_hung", "Hoa Hùng", 37, Elite, "#8C2F2F", 125.0, "", 1.0, 1.0,
+                dr(&[("da_cuong_hoa_cao", 1.0, 1, 2), ("huyen_thiet", 0.6, 1, 2), box2(0.5)])),
+            mon("no_thu_ho_lao", "Nỏ Thủ Hổ Lao", 39, Normal, "#6E6A62", 115.0, "fx_mon_no", 0.9, 1.0,
+                dr(&[("go", 0.3, 1, 2), ("binh_mp", 0.1, 1, 1), ("da_cuong_hoa", 0.1, 1, 1), box2(0.015)])),
+            mon("tay_luong_ky", "Tây Lương Kỵ", 42, Normal, "#8C2F2F", 170.0, "", 1.2, 1.1,
+                dr(&[("the_ho_tich", 0.5, 1, 1), ("da_thu", 0.4, 1, 2), ("da_cuong_hoa", 0.1, 1, 1), box2(0.015)])),
+            mon("thich_khach", "Thích Khách", 45, Normal, "#2B2A30", 150.0, "fx_mon_phi_tieu", 0.9, 1.1,
+                dr(&[("binh_hp2", 0.12, 1, 1), ("da_cuong_hoa_cao", 0.03, 1, 1), box2(0.015)])),
+            mon("hoan_quan", "Hoạn Quan Áo Tím", 47, Normal, "#5A2E8F", 105.0, "fx_mon_doc_binh", 1.0, 1.0,
+                dr(&[("binh_mp", 0.15, 1, 1), ("ngoc_bich", 0.05, 1, 1), ("da_cuong_hoa", 0.1, 1, 1), box2(0.015)])),
+            mon("thiet_ve_dong_gia", "Thiết Vệ Đổng Gia", 50, Normal, "#2B2A30", 100.0, "", 1.6, 1.1,
+                dr(&[("quang_sat", 0.4, 1, 3), ("huyen_thiet", 0.05, 1, 1), ("da_cuong_hoa_cao", 0.04, 1, 1), box2(0.02)])),
+            mon("ly_giac", "Lý Giác", 53, Elite, "#8C2F2F", 125.0, "", 1.0, 1.0,
+                dr(&[("da_cuong_hoa_cao", 1.0, 2, 3), ("huyen_thiet", 0.6, 1, 2), box2(0.5)])),
+            mon("lu_bo", "Lữ Bố — Phụng Tiên", 60, Boss, "#8C2F2F", 150.0, "", 1.0, 1.0,
+                dr(&[("ruong_p2", 1.0, 1, 2), ("ruong_p3", 0.3, 1, 1), ("xich_tho", 0.05, 1, 1), ("manh_than_binh", 0.5, 1, 1),
+                     ("huyen_thiet", 1.0, 3, 5), ("da_cuong_hoa_cao", 1.0, 3, 4)])),
         ];
         for mut m in mons {
             m.skill_fx = match m.id.as_str() {
                 "truong_giac" => "fx_mon_set",
                 "truong_bao" => "fx_mon_gio_cat",
-                "son_tac_dau_muc" | "truong_luong" | "khan_vang_ky_binh" => "fx_boss_slam",
+                "truong_luong" => "fx_mon_dap_dat",
+                "lu_bo" => "fx_hoanh_tao",
+                "son_tac_dau_muc" | "khan_vang_ky_binh" | "hoa_hung" | "ly_giac" => "fx_boss_slam",
                 _ => "",
             }
             .into();
+            m.cast = match m.id.as_str() {
+                "khan_vang_phu_thuy" => "fx_mon_bua_no",
+                "truong_giac" => "fx_mon_set",
+                "hoan_quan" => "fx_mon_doc",
+                "lu_bo" => "fx_mon_lua_no",
+                _ => "",
+            }
+            .into();
+            m.summon = match m.id.as_str() {
+                "dao_si_hoang_can" | "truong_bao" => "quy_binh_phu_chu",
+                "lu_bo" => "tay_luong_ky",
+                _ => "",
+            }
+            .into();
+            m.poison = matches!(m.id.as_str(), "ran_dam_lay" | "hoan_quan");
             self.monsters.insert(m.id.clone(), m);
         }
     }
 
     pub(super) fn gd2_npcs(&mut self) {
-        for n in crate::mapgen::V2_NPCS {
+        for n in crate::mapgen::V2_NPCS.iter().chain(crate::mapgen::V3_NPCS.iter()) {
             self.npcs.push(NpcDef {
                 id: n.id.into(),
                 name: n.name.into(),
@@ -153,10 +198,16 @@ impl Data {
         forge.extend(crate::gear::shop_list(self, 10));
         forge.push("da_cuong_hoa".into());
         self.shops.push(("tho_ren_qt".into(), forge));
+        let mut forge3 = crate::gear::shop_list(self, 30);
+        forge3.extend(crate::gear::shop_list(self, 40));
+        forge3.push("da_cuong_hoa".into());
+        self.shops.push(("tho_ren_tt".into(), forge3));
+        self.shops.push(("quan_nhu_tt".into(), ["binh_hp", "binh_hp2", "binh_mp", "thuoc_giai_doc"].iter().map(|s| s.to_string()).collect()));
         // Trạm dịch: (map trung tâm vùng, tên, cấp tối thiểu, nhiệm vụ phải xong)
         self.travel = vec![
             ("trac_quan".into(), "Thành Trác Quận".into(), 1, None),
             (crate::mapgen::V2_HUB.into(), "Quảng Tông — Doanh trại Lư Thực".into(), 12, Some("q8".into())),
+            (crate::mapgen::V3_HUB.into(), "Toan Táo — Doanh trại Liên quân".into(), 30, Some("q2_10".into())),
         ];
     }
 
@@ -220,6 +271,53 @@ impl Data {
             "Đạo sĩ Hoàng Cân gọi quỷ binh ra đánh. Giết người gọi thì quỷ tự tan.", "Không còn ai đọc bùa, quỷ binh cũng lặng.");
         self.q("qd2_1", "Diệt lực sĩ", "truong_phi_qt", "kill", "luc_si_khan_vang", 25, 15, None, "repeat", &[],
             "Ta đếm được hai mươi lăm thằng lực sĩ. Ai giết nhanh hơn, người đó mời rượu!", "Ha! Lần này ta mời!");
+        // ---- vùng 2 → vùng 3
+        self.q("q2_11", "Hịch chư hầu", "luu_bi_qt", "talk", "tao_thao", 1, 30, Some("q2_10"), "talk", &[],
+            "Tào Mạnh Đức phát hịch kêu gọi chư hầu đánh Đổng Trác. Ngươi qua Trạm dịch đến Toan Táo trước, ta theo Công Tôn Toản đến sau.",
+            "Lại một người của Lưu Huyền Đức? Tốt, liên quân đang cần người dám đánh.");
+        // ---- vùng 3 — tuyến chính
+        self.q("q3_01", "Chó săn Tây Lương", "tao_thao", "kill", "cho_san", 25, 30, Some("q2_11"), "kill", &[],
+            "Đổng Trác thả chó săn Tây Lương đánh hơi trại ta. Diệt sạch, đừng để chúng báo tin.",
+            "Mắt của Đổng Trác đã mù một bên.");
+        self.q("q3_02", "Thám đường Tị Thủy", "tao_thao", "kill", "tay_luong_binh", 30, 33, Some("q3_01"), "kill", &[],
+            "Hoa Hùng đóng quân ở Tị Thủy, đã chém Du Thiệp, Phan Phượng. Dò xem hắn có bao nhiêu binh.",
+            "Hắn tự cho là vô địch, binh lính kiêu căng. Kiêu binh tất bại.");
+        self.q("q3_03", "Rượu còn ấm", "quan_vu_tt", "kill", "hoa_hung", 1, 36, Some("q3_02"), "elite", &[("ruong_p2", 1)],
+            "Minh chủ chê ta chỉ là mã cung thủ. Ngươi theo ta ra trận, cho họ biết thế nào là tướng.",
+            "Tào Tháo: \"Chén rượu ta rót… vẫn còn ấm! Vân Trường quả là thần nhân.\"");
+        self.q("q3_04", "Lạc Dương bốc cháy", "luu_bi_tt", "kill", "no_thu_ho_lao", 30, 39, Some("q3_03"), "kill", &[],
+            "Đổng Trác đốt Lạc Dương rồi bỏ chạy! Nỏ thủ của hắn còn bắn tên lửa vào nhà dân. Dẹp chúng đi.",
+            "Lửa đã ngừng lan. Kinh đô bốn trăm năm… thành tro trong một đêm.");
+        self.q("q3_05", "Dân bị lùa đi", "luu_bi_tt", "collect", "the_ho_tich", 12, 42, Some("q3_04"), "kill", &[],
+            "Kỵ binh Tây Lương lùa dân về Trường An như lùa trâu. Lấy lại thẻ hộ tịch, để dân còn đường về.",
+            "Mấy trăm nhà được đoàn tụ. Đây mới là việc người làm tướng nên làm.");
+        self.q("q3_06", "Thích khách trong tro", "quan_vu_tt", "kill", "thich_khach", 30, 45, Some("q3_05"), "kill", &[],
+            "Đổng Trác để thích khách trốn trong đống tro, giết lính canh ban đêm. Đi tuần cẩn thận.",
+            "Thích khách đã tuyệt. Doanh trại ngủ yên được rồi.");
+        self.q("q3_07", "Hoạn quan áo tím", "luu_bi_tt", "kill", "hoan_quan", 30, 47, Some("q3_06"), "kill", &[],
+            "Bọn hoạn quan theo Đổng Trác giữ hoàng cung, rải độc khắp nơi. Vào cung dẹp chúng.",
+            "Thì ra Thập Thường Thị chưa chết hết… Thiên hạ hỏng từ bọn này.");
+        self.q("q3_08", "Giếng hoàng cung", "luu_bi_tt", "talk", "ton_kien", 1, 50, Some("q3_07"), "talk", &[],
+            "Nghe nói Tôn Văn Đài ở giếng trong cung, đêm qua có ánh sáng ngũ sắc. Đến hỏi xem.",
+            "Ánh sáng gì? Không có gì cả. … Ngươi chưa thấy gì, hiểu chứ?");
+        self.q("q3_09", "Thiết vệ Đổng gia", "quan_vu_tt", "kill", "thiet_ve_dong_gia", 30, 51, Some("q3_08"), "kill", &[],
+            "Thiết vệ của Đổng gia mặc giáp nặng, đao kiếm khó vào. Dùng chiêu đánh vùng mà phá.",
+            "Giáp dày mấy cũng có khe.");
+        self.q("q3_10", "Lý Giác chặn hậu", "luu_bi_tt", "kill", "ly_giac", 1, 53, Some("q3_09"), "elite", &[("ruong_p2", 1)],
+            "Lý Giác dẫn quân chặn đường ra khỏi cung. Hạ hắn, đường đến Hổ Lao sẽ mở.",
+            "Lý Giác bỏ chạy về Trường An. Phía trước là Hổ Lao Quan… và Lữ Bố.");
+        self.q("q3_11", "Tam anh chiến Lữ Bố", "luu_bi_tt", "kill", "lu_bo", 1, 58, Some("q3_10"), "boss", &[("ruong_p2", 2), ("manh_than_binh", 1)],
+            "Lữ Phụng Tiên cưỡi Xích Thố, cầm Phương Thiên Họa Kích, đánh một mình tám tướng. Ba anh em ta cùng ngươi, phải đánh cho hắn lui.",
+            "Trương Phi: \"Tam tính gia nô, chạy đâu!\" — Lưu Bị: \"Liên quân mỗi người một bụng, rồi sẽ tan. Ta về Bình Nguyên, chờ thời.\"");
+        // ---- vùng 3 — phụ / lặp lại
+        self.q("sp3_1", "Ngựa chiến cho liên quân", "cong_ton_toan", "kill", "tay_luong_ky", 25, 42, None, "side", &[],
+            "Ngựa Tây Lương tốt lắm. Hạ kỵ binh, ngựa của chúng về tay ta.", "Bạch Mã Nghĩa Tòng của ta lại thêm ngựa tốt.");
+        self.q("sp3_2", "Cổ vật trong tro", "tao_thao", "gather", "quang_dong", 20, 46, None, "side", &[],
+            "Đồ đồng trong cung chảy thành cục. Nhặt về, đúc lại thành binh khí.", "Đồ của Hán thất, giờ thành binh khí đánh giặc Hán. Cũng hay.");
+        self.q("qd3_1", "Tuần Tị Thủy", "truong_phi_tt", "kill", "tay_luong_binh", 30, 33, None, "repeat", &[],
+            "Bên Tị Thủy lại có giặc! Đi thôi, ta ngứa tay quá.", "Ha! Giặc gì mà yếu xìu!");
+        self.q("qd3_2", "Giữ cổng Hổ Lao", "quan_vu_tt", "kill", "thiet_ve_dong_gia", 30, 54, None, "repeat", &[],
+            "Tàn quân Đổng gia vẫn bám quanh Hổ Lao. Dọn tiếp.", "Tốt. Giữ được Hổ Lao là giữ được đường về.");
         self.q("qd2_2", "Giữ yên Rừng Phù Chú", "quan_vu_qt", "kill", "quy_binh_phu_chu", 25, 25, None, "repeat", &[],
             "Bùa của chúng chưa cháy hết, quỷ binh lại dậy. Đi dẹp tiếp.", "Tốt. Nghỉ một chút rồi đi tiếp.");
     }

@@ -141,6 +141,8 @@ func _build_map(m: Dictionary) -> void:
 			walls.append(rc)
 			var town := safe.size.x > 0 and safe.grow(10).has_point(rc.get_center())
 			var k := str(wk[i]) if wk is Array and i < wk.size() else ("house" if town else "cliff")
+			if k == "hidden":
+				continue  # chỉ để va chạm (hình là prop riêng, ví dụ tường ải Hổ Lao)
 			var fence_v: bool = k == "fence_v" or (k == "fence" and rc.size.y > rc.size.x * 2.0)
 			if fence_v:
 				k = "fence_v"
@@ -378,6 +380,8 @@ func _on_message(t: String, d: Dictionary) -> void:
 					fx.miss(int(d.get("id", -1)))
 				"lvup":
 					fx.level_up(int(d.get("id", -1)))
+				"warn":
+					fx.warn(Vector2(float(d.get("x", 0)), float(d.get("y", 0))), float(d.get("r", 100)), float(d.get("ms", 1000)))
 				"skill":
 					fx.skill(d)
 					var src = entities.get(int(d.get("src", -1)))

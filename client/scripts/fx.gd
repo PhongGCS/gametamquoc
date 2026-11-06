@@ -118,6 +118,16 @@ func skill(d: Dictionary) -> void:
 	if sp == null:
 		sp = at
 	var sid := str(d.get("skill", ""))
+	# hiệu ứng chiêu quái (nổ phép vùng, gọi quân, trúng độc…): ảnh fx_mon_* tại chỗ
+	if sid == "mon_fx":
+		var nm := str(d.get("fx", ""))
+		if nm == "fx_mon_set":
+			_sheet(nm, at + Vector2(0, -110))
+		elif nm == "fx_mon_doc_hit":
+			_sheet(nm, at + Vector2(0, -48))
+		elif nm != "":
+			_sheet(nm, at)
+		return
 	# quái đánh xa: đạn fx_mon_* bay từ quái tới mục tiêu (ô / số frame / fps đọc từ sprites.json)
 	if sid == "mon_atk" and str(d.get("proj", "")) != "":
 		var pinfo := SpriteSheets.fx_info(str(d.proj))
@@ -443,8 +453,20 @@ func _draw() -> void:
 
 
 ## Hiệu ứng ảnh mặt đất, blend thường.
+## Vòng báo trước phép vùng của quái: tâm (x,y), bán kính r, nổ sau ms.
+func warn(at: Vector2, r: float, ms: float) -> void:
+	fx.append({"type": "warn", "pos": at, "r": r, "t": 0.0, "life": maxf(0.2, ms / 1000.0)})
+
+
 func _draw_ground() -> void:
 	for e in fx:
+		if e.type == "warn" and e.t >= 0:
+			var k: float = clamp(e.t / e.life, 0.0, 1.0)
+			var c := Color(Pal.FX_FIRE[1], 0.22 + 0.18 * k)
+			ground.draw_set_transform(e.pos, 0.0, Vector2(1.0, 0.6))
+			ground.draw_circle(Vector2.ZERO, e.r * k, c)
+			ground.draw_arc(Vector2.ZERO, e.r, 0, TAU, 48, Color(Pal.FX_FIRE[2], 0.9), 4.0)
+			ground.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if e.t < 0 or e.type != "sheet" or not (e.get("name", "") in FX_NORMAL):
 			continue
 		var k: float = clamp(e.t / e.life, 0.0, 1.0)
