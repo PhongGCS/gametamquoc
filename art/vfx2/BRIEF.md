@@ -90,3 +90,8 @@ Hiệu ứng mặt đất blend THƯỜNG được phép có phần đặc (đá
 - `STATUS.md`:
   - dòng cuối `XONG` + bảng file / ô / frame / fps / credit;
   - ghi những gì cần lập trình (vd đổi tên chiêu, màu procedural, muốn chuyển `fx_loi_kich` thành đạn bay).
+
+## Giới hạn kích thước (bổ sung 2026-11-07)
+- **Mỗi chiều ảnh ≤ 4096 px.** Điện thoại / WebGL không nhận ảnh lớn hơn, vẽ ra ô đen. Desktop thì vẫn chạy nên dễ không phát hiện.
+- Sheet nhiều frame xếp thành LƯỚI: số cột = rộng ảnh / `cell.x`, frame f nằm ở cột f % cols, hàng f / cols. Client đã đọc lưới.
+- Chạy `art/vfx2/tools/grid_pack.py` sau khi chép vào client để tự xếp lại các file quá cỡ.

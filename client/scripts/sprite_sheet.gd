@@ -170,7 +170,9 @@ static func fx_info(name: String) -> Dictionary:
 	var mt := meta(name)
 	var cell := _v2(mt.get("cell"), Vector2(FX_CELL_W.get(name, tx.get_height()), tx.get_height()))
 	var frames := int(mt.get("frames", max(1, int(tx.get_width() / max(1.0, cell.x)))))
-	return {"tex": tx, "cell": cell, "frames": frames, "fps": float(mt.get("fps", 12))}
+	# sheet rộng > 4096 px xếp thành lưới nhiều hàng (GPU điện thoại/WebGL chỉ nhận ảnh ≤ 4096): số cột = rộng ảnh / ô
+	var cols := maxi(1, int(tx.get_width() / max(1.0, cell.x)))
+	return {"tex": tx, "cell": cell, "frames": frames, "fps": float(mt.get("fps", 12)), "cols": cols}
 
 
 ## Vẽ frame VFX tâm tại `pos` (đã xoay `ang`).
@@ -179,7 +181,8 @@ static func draw_fx(ci: CanvasItem, info: Dictionary, pos: Vector2, k: float, an
 	var f: int = (int(t * float(info.fps)) % frames) if loop else mini(frames - 1, int(k * frames))
 	var cell: Vector2 = info.cell
 	ci.draw_set_transform(pos, ang, Vector2(scl, scl))
-	ci.draw_texture_rect_region(info.tex, Rect2(-cell / 2, cell), Rect2(f * cell.x, 0, cell.x, cell.y), modulate)
+	var cols: int = info.get("cols", frames)
+	ci.draw_texture_rect_region(info.tex, Rect2(-cell / 2, cell), Rect2((f % cols) * cell.x, (f / cols) * cell.y, cell.x, cell.y), modulate)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
