@@ -1,0 +1,5 @@
+{
+  "mon_ran_dam_lay_down": {"cell": [128, 128], "pivot": [64, 120]},
+  "mon_ran_dam_lay_side": {"cell": [128, 128], "pivot": [64, 120]},
+  "mon_ran_dam_lay_up": {"cell": [128, 128], "pivot": [64, 120]}
+}

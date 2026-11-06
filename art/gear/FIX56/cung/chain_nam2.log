@@ -1,0 +1,47 @@
+## post.py cung_nam p5
+down    : ghép lại lệch 142/236 px (mũ/tóc), màu ngoài §6 0, chạm mép 0/0/0, mảnh rời full [] hair []
+down@2x : ghép lại lệch 6/8 px (mũ/tóc), màu ngoài §6 0
+   down: (tham khảo) ghép với lớp tóc CHUNG lệch bản hair 9453 px, mảnh rời 0 frame
+down: idle#0 cao 98px có mũ / 96px giáp+tóc chung, đáy idle [119], IoU Godot/Python min 0.9992 (nguồn sheet: godot)
+side    : ghép lại lệch 263/180 px (mũ/tóc), màu ngoài §6 0, chạm mép 0/0/0, mảnh rời full [] hair []
+side@2x : ghép lại lệch 33/51 px (mũ/tóc), màu ngoài §6 0
+   side: (tham khảo) ghép với lớp tóc CHUNG lệch bản hair 11344 px, mảnh rời 0 frame
+side: idle#0 cao 93px có mũ / 96px giáp+tóc chung, đáy idle [119], IoU Godot/Python min 0.9992 (nguồn sheet: godot)
+up    : ghép lại lệch 129/140 px (mũ/tóc), màu ngoài §6 0, chạm mép 0/0/0, mảnh rời full [] hair []
+up@2x : ghép lại lệch 2/7 px (mũ/tóc), màu ngoài §6 0
+   up: (tham khảo) ghép với lớp tóc CHUNG lệch bản hair 15308 px, mảnh rời 44 frame
+up: idle#0 cao 91px có mũ / 96px giáp+tóc chung, đáy idle [119], IoU Godot/Python min 0.9992 (nguồn sheet: godot)
+down: fg 32904 px (1x), màu ngoài §6 0
+side: fg 7105 px (1x), màu ngoài §6 0
+up: fg 32511 px (1x), màu ngoài §6 0
+down: cũ/mới thân — lệch tâm TB 1.23 max 2.13 px, IoU TB 0.907 min 0.834
+side: cũ/mới thân — lệch tâm TB 1.28 max 1.79 px, IoU TB 0.886 min 0.833
+up: cũ/mới thân — lệch tâm TB 1.30 max 3.61 px, IoU TB 0.906 min 0.850
+## fixcut.py cung_nam p5
+down    : cấy 6715 px (bỏ 0 px vụn ngoài mũ); giáp+tóc chung vs bản hair lệch 9453 -> 2738 px, thủng 315 -> 4; giáp+mũ vs bản full lệch 139 px (lộ thêm dưới mũ)
+down@2x : cấy 25471 px (bỏ 0 px vụn ngoài mũ); giáp+tóc chung vs bản hair lệch 30499 -> 5028 px, thủng 1759 -> 6; giáp+mũ vs bản full lệch 6 px (lộ thêm dưới mũ)
+side    : cấy 9892 px (bỏ 0 px vụn ngoài mũ); giáp+tóc chung vs bản hair lệch 11344 -> 1452 px, thủng 2959 -> 11; giáp+mũ vs bản full lệch 539 px (lộ thêm dưới mũ)
+side@2x : cấy 38193 px (bỏ 297 px vụn ngoài mũ); giáp+tóc chung vs bản hair lệch 41536 -> 3343 px, thủng 13297 -> 305; giáp+mũ vs bản full lệch 784 px (lộ thêm dưới mũ)
+up    : cấy 14461 px (bỏ 0 px vụn ngoài mũ); giáp+tóc chung vs bản hair lệch 15308 -> 847 px, thủng 10818 -> 2; giáp+mũ vs bản full lệch 2942 px (lộ thêm dưới mũ)
+up@2x : cấy 61200 px (bỏ 0 px vụn ngoài mũ); giáp+tóc chung vs bản hair lệch 62389 -> 1189 px, thủng 48505 -> 0; giáp+mũ vs bản full lệch 10688 px (lộ thêm dưới mũ)
+## fixremnant.py cung_nam p5
+down    : chuyển 0 px sang lớp mũ; giáp+mũ đổi 0 px
+down@2x : chuyển 2 px sang lớp mũ; giáp+mũ đổi 0 px
+side    : chuyển 0 px sang lớp mũ; giáp+mũ đổi 0 px
+side@2x : chuyển 0 px sang lớp mũ; giáp+mũ đổi 0 px
+up    : chuyển 0 px sang lớp mũ; giáp+mũ đổi 0 px
+up@2x : chuyển 0 px sang lớp mũ; giáp+mũ đổi 0 px
+## fixspeck.py cung_nam p5
+down    : vụn 0 px (sang mũ 0); giáp+mũ đổi 0 px
+down@2x : vụn 0 px (sang mũ 0); giáp+mũ đổi 0 px
+side    : vụn 0 px (sang mũ 0); giáp+mũ đổi 0 px
+side@2x : vụn 0 px (sang mũ 0); giáp+mũ đổi 0 px
+up    : vụn 0 px (sang mũ 0); giáp+mũ đổi 0 px
+up@2x : vụn 0 px (sang mũ 0); giáp+mũ đổi 0 px
+## post.py cung_nam p5 --nolayers
+down: fg 32904 px (1x), màu ngoài §6 0
+side: fg 7105 px (1x), màu ngoài §6 0
+up: fg 32511 px (1x), màu ngoài §6 0
+down: cũ/mới thân — lệch tâm TB 1.23 max 2.13 px, IoU TB 0.907 min 0.834
+side: cũ/mới thân — lệch tâm TB 1.28 max 1.79 px, IoU TB 0.886 min 0.833
+up: cũ/mới thân — lệch tâm TB 1.30 max 3.61 px, IoU TB 0.906 min 0.850

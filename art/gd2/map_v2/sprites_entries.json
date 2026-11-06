@@ -1,0 +1,480 @@
+{
+ "decal_guangzong_cracks": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_guangzong_rubble": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_guangzong_yellow_scarves": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_han_camp_hoofprints": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_han_camp_ruts": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_han_camp_straw": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_han_camp_weapons_dropped": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_rice_field_burnt_stubble": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_rice_field_cracked_mud": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_rice_field_sheaf": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_swamp_branches": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_swamp_duckweed": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_swamp_mud_puddle": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_talisman_forest_ash": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_talisman_forest_mushrooms": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_talisman_forest_papers": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "decal_talisman_forest_rune_circle": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ]
+ },
+ "prop_altar_zhang_jue": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   504
+  ]
+ },
+ "prop_dead_tree_swamp": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_flag_han": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_flag_han_anim": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ],
+  "frames": 4,
+  "fps": 8
+ },
+ "prop_gate_guangzong": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   504
+  ]
+ },
+ "prop_han_tent": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_hut_burnt": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_hut_burnt_anim": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ],
+  "frames": 6,
+  "fps": 10
+ },
+ "prop_reeds": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_rice_bund": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_rune_pillar": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_scarecrow": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_stump_rotten": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_supply_cart": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_talisman_tree": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_tram_dich": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_wall_guangzong": {
+  "cell": [
+   384,
+   384
+  ],
+  "pivot": [
+   192,
+   376
+  ]
+ },
+ "prop_wall_guangzong_corner": {
+  "cell": [
+   384,
+   384
+  ],
+  "pivot": [
+   192,
+   376
+  ]
+ },
+ "prop_wall_guangzong_v": {
+  "cell": [
+   128,
+   384
+  ],
+  "pivot": [
+   64,
+   376
+  ]
+ },
+ "prop_watchtower": {
+  "cell": [
+   384,
+   384
+  ],
+  "pivot": [
+   192,
+   376
+  ]
+ },
+ "prop_water_wheel": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ]
+ },
+ "prop_water_wheel_anim": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   248
+  ],
+  "frames": 8,
+  "fps": 8
+ },
+ "prop_weapon_rack": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_wisp": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "prop_wisp_anim": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "frames": 6,
+  "fps": 10
+ },
+ "terrain_guangzong": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ]
+ },
+ "terrain_han_camp": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ]
+ },
+ "terrain_rice_field": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ]
+ },
+ "terrain_swamp": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ]
+ },
+ "terrain_talisman_forest": {
+  "cell": [
+   512,
+   512
+  ],
+  "pivot": [
+   256,
+   256
+  ]
+ }
+}

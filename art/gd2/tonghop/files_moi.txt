@@ -1,0 +1,43 @@
+# File PNG client mới GĐ2 đợt A (git status ?? client/assets/sprites) — 2026-11-06
+# tổng 35 file chưa track; ngoài ra 223 mục sprites_entries GĐ2 (phần còn lại đã có trong commit 30fc367)
+
+## boss (3)
+client/assets/sprites/boss_lu_bo_down.png
+client/assets/sprites/boss_lu_bo_side.png
+client/assets/sprites/boss_lu_bo_up.png
+
+## fx (2)
+client/assets/sprites/fx_mon_dap_dat.png
+client/assets/sprites/fx_mon_phi_tieu.png
+
+## quái (mon_) (30)
+client/assets/sprites/mon_gau_nau_down.png
+client/assets/sprites/mon_gau_nau_side.png
+client/assets/sprites/mon_gau_nau_up.png
+client/assets/sprites/mon_hoa_hung_down.png
+client/assets/sprites/mon_hoa_hung_side.png
+client/assets/sprites/mon_hoa_hung_up.png
+client/assets/sprites/mon_khan_vang_ky_binh_down.png
+client/assets/sprites/mon_khan_vang_ky_binh_side.png
+client/assets/sprites/mon_khan_vang_ky_binh_up.png
+client/assets/sprites/mon_khan_vang_phu_thuy_down.png
+client/assets/sprites/mon_khan_vang_phu_thuy_side.png
+client/assets/sprites/mon_khan_vang_phu_thuy_up.png
+client/assets/sprites/mon_lon_rung_down.png
+client/assets/sprites/mon_lon_rung_side.png
+client/assets/sprites/mon_lon_rung_up.png
+client/assets/sprites/mon_ly_giac_down.png
+client/assets/sprites/mon_ly_giac_side.png
+client/assets/sprites/mon_ly_giac_up.png
+client/assets/sprites/mon_son_tac_dau_muc_down.png
+client/assets/sprites/mon_son_tac_dau_muc_side.png
+client/assets/sprites/mon_son_tac_dau_muc_up.png
+client/assets/sprites/mon_tay_luong_ky_down.png
+client/assets/sprites/mon_tay_luong_ky_side.png
+client/assets/sprites/mon_tay_luong_ky_up.png
+client/assets/sprites/mon_truong_bao_down.png
+client/assets/sprites/mon_truong_bao_side.png
+client/assets/sprites/mon_truong_bao_up.png
+client/assets/sprites/mon_truong_luong_down.png
+client/assets/sprites/mon_truong_luong_side.png
+client/assets/sprites/mon_truong_luong_up.png

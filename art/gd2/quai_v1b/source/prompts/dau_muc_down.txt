@@ -1,0 +1,8 @@
+Edit the reference image. Keep EXACTLY the same character, same pose, same position in the image, same size, same framing, same camera angle, same outline thickness and flat 2-tone cel shading, same solid flat pure magenta #FF00FF background (no shadow, no floor). Do NOT move, resize or redraw the body, arms, legs or head shape. Keep empty hands (no weapon).
+Turn this mountain bandit into the BANDIT CHIEF (elite monster), only by recoloring and adding accessories:
+- tunic recolored to dark crimson red (#8E2A22) with darker red shadow, keep the torn edges and the brown leather cross strap;
+- wrap a black iron headband with a small bronze plate on the forehead around the head (hair bun stays);
+- a short dark red cape (#B03A2E) on the shoulders, fastened at the chest with a bronze ring;
+- a small black triangular war banner (#2A2A2A) with a yellow border on a thin wooden pole strapped to his back, the flag shows one simple yellow Chinese character 寨;
+- a brown fur collar on the shoulders.
+front view (faces the viewer): the red cape hangs behind him, visible only at both sides of the shoulders and between the legs, the small flag pole rises behind the right shoulder above the head. Flat colors, no texture, no text other than the one character.

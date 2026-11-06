@@ -1,0 +1,6 @@
+CLIENT_SAU nam down {'lam_ngoai_vien': 0.6, 'lam': 3.5, 'lam_mep': 1.8, 'vien3A6EA5': 1.8, 'c4A5A78': 3.5, 'c374C5A': 1.7, 'c1F4E5F': 0.0, 'den2B2A30': 16.4, 'c5E6670': 1.5, 'n': 2654.0}
+CLIENT_SAU nam side {'lam_ngoai_vien': 0.4, 'lam': 4.6, 'lam_mep': 1.2, 'vien3A6EA5': 2.7, 'c4A5A78': 4.2, 'c374C5A': 1.6, 'c1F4E5F': 0.0, 'den2B2A30': 18.4, 'c5E6670': 2.2, 'n': 2387.0}
+CLIENT_SAU nam up {'lam_ngoai_vien': 0.4, 'lam': 5.4, 'lam_mep': 1.2, 'vien3A6EA5': 3.6, 'c4A5A78': 5.3, 'c374C5A': 1.8, 'c1F4E5F': 0.1, 'den2B2A30': 26.0, 'c5E6670': 3.4, 'n': 2409.0}
+CLIENT_SAU nu down {'lam_ngoai_vien': 0.5, 'lam': 4.2, 'lam_mep': 0.7, 'vien3A6EA5': 4.4, 'c4A5A78': 4.1, 'c374C5A': 1.5, 'c1F4E5F': 0.1, 'den2B2A30': 19.1, 'c5E6670': 3.3, 'n': 2888.0}
+CLIENT_SAU nu side {'lam_ngoai_vien': 0.2, 'lam': 3.0, 'lam_mep': 0.9, 'vien3A6EA5': 2.4, 'c4A5A78': 3.0, 'c374C5A': 1.1, 'c1F4E5F': 0.0, 'den2B2A30': 14.0, 'c5E6670': 1.2, 'n': 2051.0}
+CLIENT_SAU nu up {'lam_ngoai_vien': 0.2, 'lam': 4.2, 'lam_mep': 0.9, 'vien3A6EA5': 3.8, 'c4A5A78': 4.0, 'c374C5A': 1.5, 'c1F4E5F': 0.0, 'den2B2A30': 22.4, 'c5E6670': 2.2, 'n': 2500.0}

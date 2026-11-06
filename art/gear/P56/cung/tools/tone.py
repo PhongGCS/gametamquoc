@@ -93,6 +93,10 @@ def tone_tier(rgba, tier, klass="cung", lo=55, hi=235, d=None):
 # P5 Long Văn: giáp ĐEN TUYỀN. Điểm giáp (lam-xám / xám trung tính, không da / vàng / xanh lá) xếp hạng theo độ sáng
 # TRONG ẢNH rồi gán bậc: 58 % tối nhất #2B2A30 (đen), tới 97 % #4A5A78 (mặt sáng bản giáp), 3 % sáng nhất #9AA3AD.
 P5_STEPS = [(0.58, "#2B2A30"), (0.97, "#4A5A78"), (1.01, "#9AA3AD")]
+# FIX56 (AD 2026-11-06, tông P5 mới): giáp / mũ ĐEN TRUNG TÍNH, bỏ lam #4A5A78 (và #374C5A do pha #2B2A30 + #4A5A78 khi ép
+# §6). Mặt sáng = xám đen trung tính #5E6670 (pha với đen ra #465054, sat 0,17 -> không lam), highlight 2 % #9AA3AD.
+# Bậc đen 0,68 cho mọi vùng (mũ + thân, mọi hướng) -> ≈ 65–70 % đen ở 1x.
+P5_STEPS = [(0.68, "#2B2A30"), (0.98, "#5E6670"), (1.01, "#9AA3AD")]
 # P6 Thiên Tướng: ngà #EFE8D8 (bóng #C6BDAB), xếp theo độ sáng lên dải ngà.
 IVORY_RAMP = [(0.00, "#8C8579"), (0.25, "#B7AFA0"), (0.45, "#C6BDAB"), (0.65, "#D8D2C4"), (0.85, "#EFE8D8"),
               (1.00, "#F5F0E6")]
@@ -129,6 +133,12 @@ def tone_tier(rgba, tier, klass="cung", lo=55, hi=235, d=None):
         den = ndimage.uniform_filter(m.astype(float), 11)
         sm = np.where(den > 0, num / np.maximum(den, 1e-6), lum)
         sm = 0.35 * lum + 0.65 * sm
+        # FIX56 lượt 2 (luồng chính): mặt sáng #5E6670 thành mảng xám phẳng ở vòm mũ -> xếp theo độ sáng TƯƠNG ĐỐI
+        # (lum − 0,75 × trung bình cục bộ Gauss σ=18 trong vùng giáp): mặt sáng chỉ còn gờ / ánh mảnh trong mảng đen.
+        gn = ndimage.gaussian_filter(np.nan_to_num(lm), 18)
+        gd = ndimage.gaussian_filter(m.astype(float), 18)
+        loc = np.where(gd > 1e-3, gn / np.maximum(gd, 1e-3), lum)
+        sm = (0.5 * lum + 0.5 * sm) - 0.75 * loc
         # xếp hạng RIÊNG vùng đầu (mũ, y < 560) và thân: mũ cũng phải ~58 % đen (AD: mũ không đọc thành lam)
         yy = np.nonzero(m)[0]
         rank = np.zeros(m.sum())
@@ -136,12 +146,17 @@ def tone_tier(rgba, tier, klass="cung", lo=55, hi=235, d=None):
             if part.any():
                 rank[part] = np.argsort(np.argsort(sm[m][part])) / max(part.sum() - 1, 1)
         # AD 2026-11-06 (QUYẾT 1): bậc đen 0,66 cho vùng MŨ (mọi hướng) và thân hướng UP; thân down/side giữ 0,58
-        blk = np.where(yy < 560, 0.66, 0.66 if d == "up" else 0.58)
+        # FIX56: bậc đen 0,68 mọi vùng / hướng (trước: mũ 0,66, thân up 0,66, thân down/side 0,58)
+        blk = np.where(yy < 560, 0.72, P5_STEPS[0][0])      # FIX56 lượt 2: mũ 0,72 (vòm mũ đen hơn), thân 0,68
         cols = np.zeros((m.sum(), 3))
         cols[:] = _hex(P5_STEPS[2][1])
         cols[rank < P5_STEPS[1][0]] = _hex(P5_STEPS[1][1])
         cols[rank < blk] = _hex(P5_STEPS[0][1])
         out[m, :3] = cols.astype(np.uint8)
+        # FIX56: điểm lam còn sót ngoài mặt nạ (lam bão hoà >= 0,5 ở mép / khe giáp) -> xám trung tính cùng độ sáng
+        hue = np.degrees(np.arctan2(np.sqrt(3) * (g - b), 2 * r - g - b)) % 360
+        left = op & ~m & ~skin & (hue >= 185) & (hue <= 255) & (sat > 0.15)
+        out[left, :3] = np.clip(np.stack([lum[left]] * 3, -1), 0, 255).astype(np.uint8)
     else:
         keep = ~op | skin | ((mn > 215 / 255) if tier != "p6" else np.zeros_like(op))
         if tier == "p6":

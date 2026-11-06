@@ -1,0 +1,9 @@
+down    : cấy 2821 px, nối 0, vụn mũ chuyển 0; giáp+mũ lệch 172; giáp+tóc chung lệch >40: 703, lỗ 27->4; màu ngoài §6 0; chạm mép False; mảnh rời (ô, px, lớn nhất) giáp+tóc (0, 0, 0) giáp+mũ (0, 0, 0)
+down@2x : cấy 8511 px, nối 0, vụn mũ chuyển 0; giáp+mũ lệch 3; giáp+tóc chung lệch >40: 3595, lỗ 348->0; màu ngoài §6 0; chạm mép False; mảnh rời (ô, px, lớn nhất) giáp+tóc (0, 0, 0) giáp+mũ (0, 0, 0)
+down: idle#0 cao 97px có mũ / 96px tóc, top y 23, đáy idle [119], IoU Godot/Python min {'face': 0.9992, 'full': 0.9997, 'hair': 0.9997, 'fan': 0.9997}
+side    : cấy 2805 px, nối 0, vụn mũ chuyển 0; giáp+mũ lệch 96; giáp+tóc chung lệch >40: 798, lỗ 129->12; màu ngoài §6 0; chạm mép False; mảnh rời (ô, px, lớn nhất) giáp+tóc (0, 0, 0) giáp+mũ (0, 0, 0)
+side@2x : cấy 8061 px, nối 0, vụn mũ chuyển 0; giáp+mũ lệch 7; giáp+tóc chung lệch >40: 2051, lỗ 965->106; màu ngoài §6 0; chạm mép False; mảnh rời (ô, px, lớn nhất) giáp+tóc (0, 0, 0) giáp+mũ (0, 0, 0)
+side: idle#0 cao 94px có mũ / 96px tóc, top y 26, đáy idle [119], IoU Godot/Python min {'face': 0.9992, 'full': 0.9993, 'hair': 0.9997, 'fan': 0.9994}
+up    : cấy 705 px, nối 0, vụn mũ chuyển 0; giáp+mũ lệch 175; giáp+tóc chung lệch >40: 462, lỗ 31->3; màu ngoài §6 0; chạm mép False; mảnh rời (ô, px, lớn nhất) giáp+tóc (0, 0, 0) giáp+mũ (0, 0, 0)
+up@2x : cấy 884 px, nối 0, vụn mũ chuyển 0; giáp+mũ lệch 22; giáp+tóc chung lệch >40: 1055, lỗ 468->0; màu ngoài §6 0; chạm mép False; mảnh rời (ô, px, lớn nhất) giáp+tóc (0, 0, 0) giáp+mũ (0, 0, 0)
+up: idle#0 cao 90px có mũ / 96px tóc, top y 30, đáy idle [119], IoU Godot/Python min {'face': 0.9989, 'full': 0.9994, 'hair': 0.9992, 'fan': 0.9991}

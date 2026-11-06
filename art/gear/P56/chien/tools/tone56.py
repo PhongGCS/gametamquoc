@@ -24,8 +24,13 @@ def ramp(t, stops):
 
 
 # bậc thang (hạng độ sáng -> màu), có dốc ngắn giữa các bậc để khử răng cưa
-BLACK = [(0.00, "#2B2A30"), (0.665, "#2B2A30"), (0.675, "#4A5A78"), (0.95, "#4A5A78"), (0.955, "#6E6A62"),
-         (0.985, "#6E6A62"), (0.99, "#9AA3AD"), (1.00, "#9AA3AD")]
+# FIX56 (2026-11-06): P5 = ĐEN TRUNG TÍNH — bỏ #4A5A78 (ánh lam); mặt sáng xám đen #5E6670 / #6E6A62, highlight rất ít
+BLACK = [(0.00, "#2B2A30"), (0.695, "#2B2A30"), (0.705, "#5E6670"), (0.85, "#5E6670"), (0.855, "#6E6A62"),
+         (0.965, "#6E6A62"), (0.97, "#8C8579"), (0.99, "#8C8579"), (0.993, "#9AA3AD"), (1.00, "#9AA3AD")]
+# FIX56 (luồng chính): vùng MŨ P5 xếp theo độ sáng TƯƠNG ĐỐI (lum − 0,75 × TB cục bộ σ18) -> mặt sáng chỉ là gờ / ánh
+# mảnh trong mảng đen (không thành mảng xám rời trên vòm); đen chiếm nhiều hơn thân
+HELM_BLACK = [(0.00, "#2B2A30"), (0.795, "#2B2A30"), (0.805, "#5E6670"), (0.92, "#5E6670"), (0.925, "#6E6A62"),
+              (0.975, "#6E6A62"), (0.98, "#8C8579"), (0.995, "#8C8579"), (0.997, "#9AA3AD"), (1.00, "#9AA3AD")]
 IVORY = [(0.00, "#B7AFA0"), (0.18, "#B7AFA0"), (0.24, "#D8D2C4"), (0.50, "#D8D2C4"), (0.58, "#EFE8D8"), (1.00, "#EFE8D8")]
 TRIM = {"hue": (345, 12), "sat_k": 1.35, "val_k": 1.18}
 
@@ -60,10 +65,24 @@ def tone(rgba, tier, protect=None, helm_y=None, skin_ref=None):
         lums[:helm_y] = ndimage.gaussian_filter(ndimage.median_filter(lum, size=15), 16)[:helm_y]
     if tier == "p5":
         keep |= mn > 215 / 255                                   # lòng trắng mắt
-        blue = (hue > 180) & (hue < 290) & (sat < 0.6)
+        blue = (hue > 180) & (hue < 290) & (sat < 0.85)           # FIX56: bắt cả lam bão hoà cao / sáng hơn
         grey = sat < 0.16
         m = ~keep & (blue | grey) & (lum > 38) & (lum < 150)     # < 38: nét viền #2A1A12
+        m |= ~keep & blue & (lum >= 150) & (lum < 200) & (sat > 0.2)
+        # lam rất tối (< 38, không phải nét viền nâu) -> đen trung tính
+        dk = ~keep & blue & (lum <= 38) & (sat > 0.2)
+        out[dk, :3] = (43, 42, 48)
         tq = ramp(rank(lums[m] + lum[m] * 1e-3), BLACK)
+        if helm_y is not None:
+            yy = np.arange(m.shape[0])[:, None] * np.ones((1, m.shape[1]))
+            hm = m & (yy < helm_y)
+            l0 = ndimage.median_filter(lum, size=5)
+            w = ndimage.gaussian_filter(hm.astype(float), 18)
+            mu = ndimage.gaussian_filter(np.where(hm, l0, 0), 18) / np.maximum(w, 1e-6)
+            rel = ndimage.gaussian_filter(l0 - 0.75 * mu, 2)
+            sub = hm[m]
+            if sub.any():
+                tq[sub] = ramp(rank(rel[hm] + lum[hm] * 1e-3), HELM_BLACK)
     else:
         warm = (hue >= 25) & (hue <= 65)
         m = ~keep & (lum > 150) & ((sat < 0.16) | (warm & (sat < 0.30)))   # trắng ngà / kem; vàng (sat cao) giữ

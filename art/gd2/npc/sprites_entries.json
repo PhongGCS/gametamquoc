@@ -1,0 +1,12 @@
+{
+ "npc_lu_thuc_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_dong_trac_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_quan_y_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_tram_dich_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_tao_thao_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_vien_thieu_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_cong_ton_toan_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "npc_ton_kien_down": {"cell": [128, 128], "pivot": [64, 120]},
+ "prop_xe_tu": {"cell": [256, 256], "pivot": [128, 247]},
+ "prop_xe_tu_anim": {"cell": [256, 256], "pivot": [128, 247]}
+}

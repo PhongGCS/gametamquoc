@@ -82,3 +82,6 @@ Ngày 2026-11-06. Theo `art/gear/BRIEF_DOT2.md` (+ BRIEF_DOT1), quy trình mẫu
 - **Tóc gốc lộ dưới mũ** như P34 (PA-A): up lộ tai / gáy. Side nữ lộ tóc gáy, giáp + mũ lệch bản full ~4 200 px.
 - **Nữ P6:** bím buộc cao (mọc từ mũ) là một phần của lớp mũ. Khi để tóc thì dùng bím gốc của tóc chung.
 - **Nữ:** mũ down cao 104 px (sừng P5 / cánh P6). Không chạm mép.
+
+## FIX56 (2026-11-06): tông P5 mới
+Tông P5 đã đổi sang đen trung tính: bỏ #4A5A78, mặt sáng #5E6670, xếp tông theo độ sáng tương đối. Chi tiết và số đo ở `art/gear/FIX56/cung/notes.md`. Số đo màu P5 ở mục Kiểm tra phía trên là của bản cũ.

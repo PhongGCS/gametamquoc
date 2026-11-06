@@ -21,6 +21,11 @@ REF = {"chien_nu": {"down": (1073, 1144), "side": (1069, 1140), "up": (1044, 112
 # hướng side: vùng thân sau tay tô phẳng màu chất liệu trung (inpaint loang đỏ viền / da khi tay vung); điểm lấy mẫu trong ảnh _face
 SIDE_TORSO = (395, 813)   # ngà bóng #B7AFA0 P6
 
+# FIX56: vùng tô thân sau tay có hoa văn (FIX56/chien/tools/rig_build_tex.py): dây lưng / viền nối ngang từ lưng
+# + đóng dấu vân mây vàng lấy từ ngực ảnh nam P6 side (khung 505,645–562,692). Chỉ có tác dụng khi render qua chain_tex.sh.
+SIDE_TEX = {"texture": (505, 645, 562, 692),
+            "texture_src": str(A / "gear/P56/chien/nam_p6/work/rgba/chien_nam_p6_side_face.png")}
+
 
 def load_hero(hero):
     s = importlib.util.spec_from_file_location(f"hero_{hero}", A / f"rig/specs/hero_{hero}.py")
@@ -43,7 +48,7 @@ def make(hero, tier, variant, weapon=None):
             # tô phẳng màu vải nâu lấy mẫu thay vì inpaint (lộ ra khi tay vung)
             # nữ P4 side: inpaint loang đỏ/nâu thành mảng đỏ trên thân khi tay vung (attack/cast) -> tô phẳng thép trung (520,880) — (560,930) sáng quá thành mảng phẳng nổi
             if SIDE_TORSO and d == "side" and p["name"] == "torso":
-                p["fills"] = [{"poly": f["poly"], "sample": SIDE_TORSO} if f.get("inpaint") else f for f in p["fills"]]
+                p["fills"] = [{"poly": f["poly"], "sample": SIDE_TORSO, **SIDE_TEX} if f.get("inpaint") else f for f in p["fills"]]
             if p["name"] == "weapon":
                 if weapon:
                     p["image"] = str(A / weapon)

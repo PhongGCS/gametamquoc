@@ -1,0 +1,308 @@
+{
+ "mon_lon_rung_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_lon_rung_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_lon_rung_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_son_tac_dau_muc_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "rows": {
+   "idle": [
+    0,
+    4
+   ],
+   "walk": [
+    1,
+    6
+   ],
+   "atk": [
+    2,
+    6
+   ],
+   "hurt": [
+    3,
+    2
+   ],
+   "dead": [
+    4,
+    6
+   ],
+   "skill": [
+    5,
+    8
+   ]
+  }
+ },
+ "mon_son_tac_dau_muc_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "rows": {
+   "idle": [
+    0,
+    4
+   ],
+   "walk": [
+    1,
+    6
+   ],
+   "atk": [
+    2,
+    6
+   ],
+   "hurt": [
+    3,
+    2
+   ],
+   "dead": [
+    4,
+    6
+   ],
+   "skill": [
+    5,
+    8
+   ]
+  }
+ },
+ "mon_son_tac_dau_muc_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ],
+  "rows": {
+   "idle": [
+    0,
+    4
+   ],
+   "walk": [
+    1,
+    6
+   ],
+   "atk": [
+    2,
+    6
+   ],
+   "hurt": [
+    3,
+    2
+   ],
+   "dead": [
+    4,
+    6
+   ],
+   "skill": [
+    5,
+    8
+   ]
+  }
+ },
+ "mon_gau_nau_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_gau_nau_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_gau_nau_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_khan_vang_phu_thuy_down": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_khan_vang_phu_thuy_up": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_khan_vang_phu_thuy_side": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   120
+  ]
+ },
+ "mon_khan_vang_ky_binh_down": {
+  "cell": [
+   160,
+   128
+  ],
+  "pivot": [
+   80,
+   120
+  ],
+  "rows": {
+   "idle": [
+    0,
+    4
+   ],
+   "walk": [
+    1,
+    6
+   ],
+   "atk": [
+    2,
+    6
+   ],
+   "hurt": [
+    3,
+    2
+   ],
+   "dead": [
+    4,
+    6
+   ],
+   "skill": [
+    5,
+    8
+   ]
+  }
+ },
+ "mon_khan_vang_ky_binh_up": {
+  "cell": [
+   160,
+   128
+  ],
+  "pivot": [
+   80,
+   120
+  ],
+  "rows": {
+   "idle": [
+    0,
+    4
+   ],
+   "walk": [
+    1,
+    6
+   ],
+   "atk": [
+    2,
+    6
+   ],
+   "hurt": [
+    3,
+    2
+   ],
+   "dead": [
+    4,
+    6
+   ],
+   "skill": [
+    5,
+    8
+   ]
+  }
+ },
+ "mon_khan_vang_ky_binh_side": {
+  "cell": [
+   160,
+   128
+  ],
+  "pivot": [
+   80,
+   120
+  ],
+  "rows": {
+   "idle": [
+    0,
+    4
+   ],
+   "walk": [
+    1,
+    6
+   ],
+   "atk": [
+    2,
+    6
+   ],
+   "hurt": [
+    3,
+    2
+   ],
+   "dead": [
+    4,
+    6
+   ],
+   "skill": [
+    5,
+    8
+   ]
+  }
+ }
+}

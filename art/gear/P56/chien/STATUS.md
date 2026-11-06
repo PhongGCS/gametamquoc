@@ -48,3 +48,14 @@
 12:09 | nu_p5 | render+layers+fg+preview xong: 4/6 biến thể OK, nguồn khung:    6 frames  | tiếp: soi preview
 12:10 | nu_p5 | render lại xong: bản giao 4/4 OK, đáy idle 119 cả 3 hướng (feet.py), §6 0, cao 96/95/94, IoU G/P ≥0.9988; giáp+tóc side 1x còn 1 điểm lẻ → nối tay 1 điểm viền (175,712) → 0 mảnh rời; chép 9 file 1x vào client | tiếp: ảnh duyệt p4p5p6 + notes
 12:10 | chung | XONG: 4 bộ (nam/nữ P5, P6), 36 file 1x trong client/assets/sprites; preview_chien_{nam,nu}_p4p5p6.png, notes.md, sprites_entries.json (36 mục, chưa gộp); credit sổ 159/169 | tiếp: báo cáo luồng chính
+12:36 | nam_p5 | render bắt đầu (chain) | tiếp: layers/fg/preview
+12:41 | nam_p5 | render+layers+fg+preview xong: 4/6 biến thể OK, nguồn khung:    6 frames  | tiếp: soi preview
+12:41 | nu_p5 | render bắt đầu (chain) | tiếp: layers/fg/preview
+12:47 | nu_p5 | render+layers+fg+preview xong: 4/6 biến thể OK, nguồn khung:    6 frames  | tiếp: soi preview
+12:48 | nam_p5 | render bắt đầu (chain) | tiếp: layers/fg/preview
+12:53 | nam_p5 | render+layers+fg+preview xong: 4/6 biến thể OK, nguồn khung:    6 frames  | tiếp: soi preview
+12:53 | nam_p6 | render bắt đầu (chain) | tiếp: layers/fg/preview
+12:57 | nam_p6 | render+layers+fg+preview xong: 4/6 biến thể OK, nguồn khung:    6 frames  | tiếp: soi preview
+12:57 | nu_p6 | render bắt đầu (chain) | tiếp: layers/fg/preview
+13:02 | nu_p6 | render+layers+fg+preview xong: 4/6 biến thể OK, nguồn khung:    6 frames  | tiếp: soi preview
+13:02 | nam_p5 | render bắt đầu (chain) | tiếp: layers/fg/preview

@@ -64,7 +64,7 @@ def main():
     for d in dirs:
         src = np.asarray(Image.open(B / f"work/rgba/{HERO}_{tier}_{d}_v1.png").convert("RGBA"))
         if tier == "p5":      # P5 Long Văn: đen tuyền (AD), viền lam hệ tách khỏi giáp
-            src, n_steel, n_trim, info = tone_p5(src, cuts=(0.66, 0.95))   # nữ: ảnh pro vải sáng hơn -> nâng tỉ lệ đen để 1x ~60 % đen
+            src, n_steel, n_trim, info = tone_p5(src)   # FIX56: cuts mặc định (0,68; 0,97) cho cả nam + nữ
             print(f"   tone P5: ngưỡng vải / tỉ lệ đen-#4A5A78-#9AA3AD {info}")
         else:                 # P6 Thiên Tướng: trắng ngà + vàng giữ nguyên, chỉ tăng viền lam hệ
             src, n_steel, n_trim = tone(src, KLASS, steel=False)

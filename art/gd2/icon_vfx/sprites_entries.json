@@ -1,0 +1,292 @@
+{
+ "icon_mat_ran": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ },
+ "icon_huyet_hac_ho": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ },
+ "icon_the_ho_tich": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ },
+ "icon_thuoc_giai_doc": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ },
+ "icon_ruong_p1": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ },
+ "icon_ruong_p2": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ },
+ "icon_ruong_p3": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ },
+ "icon_ruong_p4": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ },
+ "icon_ruong_p5": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ },
+ "icon_ruong_p6": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ },
+ "icon_manh_than_binh": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ]
+ },
+ "fx_mon_mui_ten": {
+  "cell": [
+   64,
+   16
+  ],
+  "pivot": [
+   32,
+   8
+  ],
+  "frames": 1,
+  "fps": 12
+ },
+ "fx_mon_no": {
+  "cell": [
+   64,
+   16
+  ],
+  "pivot": [
+   32,
+   8
+  ],
+  "frames": 1,
+  "fps": 12
+ },
+ "fx_mon_bua_bay": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ],
+  "frames": 4,
+  "fps": 12
+ },
+ "fx_mon_set": {
+  "cell": [
+   128,
+   256
+  ],
+  "pivot": [
+   64,
+   128
+  ],
+  "frames": 8,
+  "fps": 12
+ },
+ "fx_mon_doc_binh": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ],
+  "frames": 4,
+  "fps": 12
+ },
+ "fx_mon_doc": {
+  "cell": [
+   192,
+   192
+  ],
+  "pivot": [
+   96,
+   96
+  ],
+  "frames": 12,
+  "fps": 12
+ },
+ "fx_mon_lua_nem": {
+  "cell": [
+   64,
+   64
+  ],
+  "pivot": [
+   32,
+   32
+  ],
+  "frames": 4,
+  "fps": 12
+ },
+ "fx_mon_lua_no": {
+  "cell": [
+   192,
+   192
+  ],
+  "pivot": [
+   96,
+   96
+  ],
+  "frames": 8,
+  "fps": 12
+ },
+ "fx_mon_trieu_hoi": {
+  "cell": [
+   192,
+   192
+  ],
+  "pivot": [
+   96,
+   96
+  ],
+  "frames": 10,
+  "fps": 12
+ },
+ "fx_mon_gio_cat": {
+  "cell": [
+   256,
+   256
+  ],
+  "pivot": [
+   128,
+   128
+  ],
+  "frames": 8,
+  "fps": 12
+ },
+ "fx_mon_bua_no": {
+  "cell": [
+   192,
+   192
+  ],
+  "pivot": [
+   96,
+   96
+  ],
+  "frames": 8,
+  "fps": 12
+ },
+ "fx_mon_doc_hit": {
+  "cell": [
+   96,
+   96
+  ],
+  "pivot": [
+   48,
+   48
+  ],
+  "frames": 4,
+  "fps": 12
+ },
+ "fx_mon_khoi": {
+  "cell": [
+   128,
+   128
+  ],
+  "pivot": [
+   64,
+   64
+  ],
+  "frames": 8,
+  "fps": 12
+ },
+ "fx_mon_dap_dat": {
+  "cell": [
+   192,
+   192
+  ],
+  "pivot": [
+   96,
+   96
+  ],
+  "frames": 8,
+  "fps": 12
+ },
+ "fx_mon_phi_tieu": {
+  "cell": [
+   64,
+   16
+  ],
+  "pivot": [
+   32,
+   8
+  ],
+  "frames": 1,
+  "fps": 12
+ }
+}

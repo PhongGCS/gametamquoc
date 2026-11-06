@@ -1,0 +1,2 @@
+(eval):13: no such file or directory: uv run -q --python 3.12 python gear/tools/gen.py gd2-npc
+exit 127

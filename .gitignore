@@ -28,3 +28,15 @@ art/gear/**/sprites/
 art/gear/**/preview/
 **/__pycache__/
 art/gear/.credit_ledger.lock
+# GĐ2 (art/gd2): cùng luật với art/gear
+art/gd2/**/godot/
+art/gd2/**/work/
+art/gd2/**/raw/
+art/gd2/**/out/
+art/gd2/**/sprites/
+art/gd2/**/preview/
+art/gd2/**/__pycache__/
+art/gd2/**/godot_*/
+art/**/sprites_py/
+art/**/source_raw/
+art/gear/FIX56/**/before/

@@ -64,10 +64,14 @@ def tone(rgba, klass="chien", steel=True, lo=55, hi=235, protect=None, gamma=0.4
 
 # ---- P5 Long Văn (đợt 2, chỉ đạo AD 2026-11-06): ĐEN TUYỀN. ~58 % giáp #2B2A30, #4A5A78 chỉ làm mặt sáng (~35 %),
 # highlight #9AA3AD rất ít (~5 %); vàng / ngọc giữ; viền lam hệ (sat ≥ 0,45) tách khỏi giáp (sat < 0,45) và đẩy về #3A6EA5.
-P5_STOPS = ((0.58, "#2B2A30"), (0.95, "#4A5A78"), (1.01, "#9AA3AD"))
+# FIX56 (BRIEF_FIX56 mục 1, 2026-11-06): ĐEN TRUNG TÍNH, không ánh lam. Giáp / vải / mũ (cả vòm): ~68 % #2B2A30, mặt sáng xám đen
+# trung tính (sơn mài #5E6670, vải #6E6A62) ~28 %, highlight rất ít (sơn mài #9AA3AD, vải #8C8579). BỎ #4A5A78 / #1F4E5F / #374C5A.
+# Viền hệ muu (cổ tay, viền vạt, cổ, đai — lam sat ≥ 0,45) -> CHỈ #3A6EA5 (cả phần tối, không còn #1F4E5F).
+P5_STOPS = ((0.68, "#2B2A30"), (0.97, "#5E6670"), (1.01, "#9AA3AD"))
+P5_CLOTH = ("#2B2A30", "#6E6A62", "#8C8579")
 
 
-def tone_p5(rgba, protect=None, cuts=(0.58, 0.95)):
+def tone_p5(rgba, protect=None, cuts=(0.68, 0.97)):
     out = rgba.copy()
     rgb = rgba[..., :3].astype(float) / 255
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
@@ -84,25 +88,30 @@ def tone_p5(rgba, protect=None, cuts=(0.58, 0.95)):
     cool = (hue >= 180) & (hue <= 265)
     armor = ~keep & (sat < 0.45) & (cool | (sat < 0.12)) & (lum > 42) & (lum < 215)
     trim = ~keep & cool & (sat >= 0.45) & (mx > 0.25)
-    # vải áo lam (sat ≥ 0,25): 70 % tối nhất -> đen, phần sáng -> #4A5A78; giáp sơn mài (sat < 0,25): < 95 đen,
-    # 95–175 #4A5A78, > 175 #9AA3AD. Mục tiêu ~55–60 % đen (in ra để kiểm).
+    # vải áo lam (sat ≥ 0,25) và giáp sơn mài (sat < 0,25): mỗi nhóm xếp theo độ sáng, cuts[0] tối nhất -> đen,
+    # tới cuts[1] -> mặt sáng xám trung tính, phần còn lại -> highlight.
     cloth = armor & (sat >= 0.25)
     lac = armor & ~cloth
-    t2 = 175
-    lac_black = int((lac & (lum < 85)).sum())
-    need = cuts[0] * armor.sum() - lac_black            # số điểm vải còn phải thành đen để tổng đen = 58 %
-    frac = float(np.clip(need / max(cloth.sum(), 1), 0.35, 0.85))
-    t1 = np.quantile(lum[cloth], frac) if cloth.any() else 255
+    # FIX56 lượt 2: xếp theo độ sáng TƯƠNG ĐỐI (lum trừ 0,75 × trung bình cục bộ σ 18 px trên vùng giáp) để mặt sáng nằm ở
+    # chỗ sáng trong từng mảng (gờ, nếp) chứ không biến cả mảng sáng (vòm mũ nữ, tay áo, vạt sau) thành xám phẳng.
+    from scipy import ndimage as _nd
+    am = armor.astype(float)
+    loc = _nd.gaussian_filter(lum * am, 18) / np.maximum(_nd.gaussian_filter(am, 18), 1e-3)
+    score = lum - 0.75 * loc
     a = np.zeros(lum.shape, int)
-    a[cloth & (lum >= t1)] = 1
-    a[lac & (lum >= 85)] = 1
-    a[lac & (lum >= t2)] = 2
-    cols = [_hex(h) for _, h in P5_STOPS]
+    ts = []
+    for grp in (lac, cloth):
+        if not grp.any():
+            continue
+        t1, t2 = np.quantile(score[grp], cuts[0]), np.quantile(score[grp], cuts[1])
+        a[grp & (score >= t1)] = 1
+        a[grp & (score >= t2)] = 2
+        ts.append((round(float(t1)), round(float(t2))))
     for k in range(3):
-        out[armor & (a == k), :3] = cols[k].astype(np.uint8)
-    # viền lam: sáng -> #3A6EA5, tối -> #1F4E5F (bóng của lam hệ), giữ 2 tông
-    tl = trim & (lum >= 70)
-    out[tl, :3] = _hex("#3A6EA5").astype(np.uint8)
-    out[trim & ~tl, :3] = _hex("#1F4E5F").astype(np.uint8)
+        out[lac & (a == k), :3] = _hex(P5_STOPS[k][1]).astype(np.uint8)
+        out[cloth & (a == k), :3] = _hex(P5_CLOTH[k]).astype(np.uint8)
+    out[trim, :3] = _hex("#3A6EA5").astype(np.uint8)
+    deep = ~keep & ~armor & ~trim & cool & (sat > 0.2) & (lum <= 60)      # lam rất tối (khe) -> đen trung tính
+    out[deep, :3] = _hex("#2B2A30").astype(np.uint8)
     fr = tuple(round(float((armor & (a == k)).sum()) / max(armor.sum(), 1), 2) for k in range(3))
-    return out, int(armor.sum()), int(trim.sum()), (round(float(t1)), fr)
+    return out, int(armor.sum()), int(trim.sum()), (ts, fr)

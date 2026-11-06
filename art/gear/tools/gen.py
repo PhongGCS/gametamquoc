@@ -48,14 +48,19 @@ def locked(fn):
         return fn()
 
 
-CAP2 = 1352          # key 2: 12 (thương) + ngân sách đợt hoàn thiện 1.100 (AD 2026-11-06; số dư luôn ≥ 300)          # MESHY_API_KEY2 (tài khoản thứ 2, AD cho dùng từ 2026-11-05); agent ghi dạng "K2:<agent>"
+CAP2 = 2232          # key 2: 12 (thương) + ngân sách đợt hoàn thiện 1.100 (AD 2026-11-06; số dư luôn ≥ 300)          # MESHY_API_KEY2 (tài khoản thứ 2, AD cho dùng từ 2026-11-05); agent ghi dạng "K2:<agent>"
 BUDGET2 = {"K2:thuong": 21,
            "K2:P2-chien": 79, "K2:P2-muu": 70, "K2:P2-cung": 70,
            "K2:P34-chien": 100, "K2:P34-muu": 135, "K2:P34-cung": 135,
            "K2:cape": 150, "K2:icon": 20,
            # đợt 2 P5/P6 (AD 2026-11-06): ngân sách 800, nhánh 440, dự phòng 360 (luồng chính cấp khi làm lại)
            "K2:P56-chien": 169, "K2:P56-muu": 115, "K2:P56-cung": 115,
-           "K2:P56-weapon": 40, "K2:P56-cape": 25, "K2:P56-icon": 30}
+           "K2:P56-weapon": 40, "K2:P56-cape": 25, "K2:P56-icon": 30,
+           # sửa sau đợt 2 (AD 2026-11-06): ngân sách cứng 50 (trần K2 = 996 đã tiêu + 50)
+           "K2:FIX-chien": 32, "K2:FIX-icon": 18,
+           # GĐ2 hình ảnh đợt A (AD 2026-11-06): 1.200 (v1+v2 700, v3 500); trần = 1.032 đã tiêu + 1.200; số dư luôn ≥ 300
+           "K2:gd2-quai_v1v2": 330, "K2:gd2-quai_v3": 265, "K2:gd2-quai_v1b": 45, "K2:gd2-quai_v3b": 30, "K2:gd2-ran_S": 45, "K2:gd2-boss": 90,
+           "K2:gd2-npc": 85, "K2:gd2-map_v2": 130, "K2:gd2-map_v3": 110, "K2:gd2-icon_vfx": 25}
 
 
 def key_from_env(name):
