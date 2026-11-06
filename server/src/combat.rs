@@ -25,6 +25,10 @@ const CAST_WARN: u64 = 1000;
 /// Gọi quân: chu kỳ, số quân tối đa còn sống quanh người gọi.
 const SUMMON_CD: u64 = 15000;
 const SUMMON_MAX: usize = 4;
+/// Hồi máu đồng đội (mưu sĩ): chu kỳ, bán kính, % máu tối đa.
+const HEAL_CD: u64 = 9000;
+const HEAL_R: f32 = 300.0;
+const HEAL_PCT: f32 = 0.15;
 
 pub struct Monster {
     pub eid: u32,
@@ -257,6 +261,7 @@ impl World {
         let mut slams: Vec<(usize, usize)> = vec![];
         let mut casts: Vec<(usize, usize, f32, f32)> = vec![]; // (ch, monster idx, target x, y)
         let mut summons: Vec<(usize, usize)> = vec![];
+        let mut heals: Vec<(usize, usize)> = vec![];
         let mut near: Vec<u32> = Vec::new();
         for c in 0..self.chans.len() {
             let empty = self.chans[c].players.is_empty();
@@ -333,6 +338,15 @@ impl World {
                             m.anim = if m.def.elite || m.def.boss { "skill" } else { "atk" };
                             m.anim_until = now + 600;
                             casts.push((c, i, p.0, p.1));
+                        }
+                    } else if m.def.heal {
+                        if m.next_cast == 0 {
+                            m.next_cast = now + 3000;
+                        } else if now >= m.next_cast {
+                            m.next_cast = now + HEAL_CD;
+                            m.anim = "atk";
+                            m.anim_until = now + 600;
+                            heals.push((c, i));
                         }
                     }
                     if !m.def.summon.is_empty() {
@@ -468,6 +482,24 @@ impl World {
             for _ in 0..(SUMMON_MAX - alive).min(2) {
                 self.spawn_temp_monster(c, def, mx, my);
             }
+        }
+        // mưu sĩ: hồi HEAL_PCT máu cho quái còn sống quanh mình (kể cả chính nó)
+        for (c, mi) in heals {
+            let (mx, my, eid) = {
+                let m = &self.chans[c].monsters[mi];
+                (m.x, m.y, m.eid)
+            };
+            let ids = self.monsters_in(c, mx, my, HEAL_R);
+            for j in ids {
+                let o = &mut self.chans[c].monsters[j];
+                let amt = (o.def.hp * HEAL_PCT).round();
+                if o.hp < o.def.hp {
+                    o.hp = (o.hp + amt).min(o.def.hp);
+                    let (ox, oy, oe) = (o.x, o.y, o.eid);
+                    self.chans[c].fx.push((ox, oy, json!({"t": "fx", "k": "dmg", "id": oe, "v": amt as i64, "crit": false, "heal": true}).to_string()));
+                }
+            }
+            self.push_fx(c, mx, my, json!({"t": "fx", "k": "skill", "src": eid, "skill": "mon_fx", "fx": "fx_mon_hoi_mau", "x": mx.round(), "y": my.round(), "tid": null}));
         }
         self.tick_aoes_dots();
     }

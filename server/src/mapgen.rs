@@ -16,8 +16,12 @@ use std::f32::consts::TAU;
 
 mod v2;
 mod v3;
+mod v4;
+mod v5;
 pub use v2::{HUB_ID as V2_HUB, NPCS as V2_NPCS};
 pub use v3::{HUB_ID as V3_HUB, NPCS as V3_NPCS};
+pub use v4::{HUB_ID as V4_HUB, NPCS as V4_NPCS};
+pub use v5::{HUB_ID as V5_HUB, NPCS as V5_NPCS};
 
 pub const W: f32 = 4800.0;
 pub const H: f32 = 3600.0;
@@ -533,6 +537,8 @@ pub fn npc_points(id: &str) -> Vec<(f32, f32)> {
     let mut v: Vec<(f32, f32)> = if id == TOWN_ID { npc_positions().iter().map(|n| (n.1, n.2)).collect() } else { vec![] };
     v.extend(v2::NPCS.iter().filter(|n| n.map == id).map(|n| (n.x, n.y)));
     v.extend(v3::NPCS.iter().filter(|n| n.map == id).map(|n| (n.x, n.y)));
+    v.extend(v4::NPCS.iter().filter(|n| n.map == id).map(|n| (n.x, n.y)));
+    v.extend(v5::NPCS.iter().filter(|n| n.map == id).map(|n| (n.x, n.y)));
     v
 }
 
@@ -1016,6 +1022,8 @@ pub fn build_all() -> Vec<MapDef> {
     let mut v = vec![trac_quan(), rung_dong(), doi_bac(), mo_da_nam(), trai_khan_vang()];
     v.extend(v2::maps());
     v.extend(v3::maps());
+    v.extend(v4::maps());
+    v.extend(v5::maps());
     v
 }
 

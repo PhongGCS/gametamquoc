@@ -140,6 +140,8 @@ pub struct MonDef {
     pub summon: String,
     /// Đòn thường gây độc (mất máu theo thời gian).
     pub poison: bool,
+    /// Hồi máu đồng đội quanh mình theo chu kỳ (mưu sĩ).
+    pub heal: bool,
 }
 
 pub struct SpawnDef {
@@ -722,14 +724,14 @@ impl Data {
                 aggro: 0.0, speed: 90.0, range: 40.0, atk_cd: 1500, respawn: 8000, boss: false,
                 color: "#B98A5E".into(), size: 0.7, gold: (2, 6),
                 drops: drops(&[("da_thu", 0.5, 1, 1), ("thao_duoc", 0.1, 1, 1)]),
-                elite: false, proj: String::new(), skill_fx: String::new(), cast: String::new(), summon: String::new(), poison: false,
+                elite: false, proj: String::new(), skill_fx: String::new(), cast: String::new(), summon: String::new(), poison: false, heal: false,
             },
             MonDef {
                 id: "soi_xam".into(), name: "Sói Xám".into(), lv: 3, hp: 140.0, atk: 14.0, def: 4.0, exp: 30,
                 aggro: 150.0, speed: 140.0, range: 50.0, atk_cd: 1200, respawn: 12000, boss: false,
                 color: "#7F8287".into(), size: 0.9, gold: (5, 12),
                 drops: drops(&[("da_thu", 0.6, 1, 2), ("nanh_soi", 0.4, 1, 1), ("binh_hp", 0.1, 1, 1), ("giay_vai", 0.02, 1, 1)]),
-                elite: false, proj: String::new(), skill_fx: String::new(), cast: String::new(), summon: String::new(), poison: false,
+                elite: false, proj: String::new(), skill_fx: String::new(), cast: String::new(), summon: String::new(), poison: false, heal: false,
             },
             MonDef {
                 id: "son_tac".into(), name: "Sơn Tặc".into(), lv: 5, hp: 260.0, atk: 24.0, def: 8.0, exp: 55,
@@ -740,7 +742,7 @@ impl Data {
                     ("dao_sat", 0.03, 1, 1), ("quat_long", 0.03, 1, 1), ("cung_go", 0.03, 1, 1),
                     ("nhan_dong", 0.02, 1, 1), ("da_cuong_hoa", 0.05, 1, 1), ("da_cuong_hoa_cao", 0.02, 1, 1),
                 ]),
-                elite: false, proj: String::new(), skill_fx: String::new(), cast: String::new(), summon: String::new(), poison: false,
+                elite: false, proj: String::new(), skill_fx: String::new(), cast: String::new(), summon: String::new(), poison: false, heal: false,
             },
             MonDef {
                 id: "khan_vang".into(), name: "Lính Khăn Vàng".into(), lv: 8, hp: 480.0, atk: 38.0, def: 14.0, exp: 95,
@@ -751,7 +753,7 @@ impl Data {
                     ("nanh_soi", 0.1, 1, 1), ("giay_da", 0.02, 1, 1), ("mu_sat", 0.02, 1, 1),
                     ("da_cuong_hoa_cao", 0.02, 1, 1),
                 ]),
-                elite: false, proj: String::new(), skill_fx: String::new(), cast: String::new(), summon: String::new(), poison: false,
+                elite: false, proj: String::new(), skill_fx: String::new(), cast: String::new(), summon: String::new(), poison: false, heal: false,
             },
             MonDef {
                 id: "trinh_vien_chi".into(), name: "Trình Viễn Chí".into(), lv: 12, hp: 6000.0, atk: 70.0, def: 25.0,
@@ -762,7 +764,7 @@ impl Data {
                     ("ban_vuong_cung", 0.15, 1, 1), ("giap_sat", 0.3, 1, 1), ("nhan_ngoc", 0.2, 1, 1), ("ngua_o", 0.05, 1, 1),
                     ("huyen_thiet", 1.0, 2, 4), ("da_cuong_hoa_cao", 1.0, 1, 2), ("huyet_ngoc", 0.25, 1, 1),
                 ]),
-                elite: false, proj: String::new(), skill_fx: String::new(), cast: String::new(), summon: String::new(), poison: false,
+                elite: false, proj: String::new(), skill_fx: String::new(), cast: String::new(), summon: String::new(), poison: false, heal: false,
             },
         ];
         for m in mons {

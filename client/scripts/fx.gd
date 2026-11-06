@@ -16,6 +16,8 @@ const FX_BODY := ["fx_thiet_bich", "fx_ung_nhan", "fx_hoi_xuan", "fx_levelup", "
 const FX_LOOP := ["fx_thiet_bich", "fx_ung_nhan"]
 ## Hiệu ứng mặt đất / vùng: trộn alpha thường (cộng sáng trên cỏ làm đỏ / tím ngả vàng trắng — art/vfx/notes.md).
 ## Còn lại (sét, lên cấp, trúng đòn, hào quang, đạn) giữ cộng sáng.
+## Vật thể đặc có viền tối (lao móc, nổ kim phù…): vẽ blend thường ở lớp `texts` (trên nhân vật), không cộng sáng.
+const FX_MIX := ["fx_mon_lao_moc", "fx_mon_kim_phu_no"]
 const FX_NORMAL := ["fx_ba_vuong", "fx_hoa_ke", "fx_bat_tran", "fx_tien_vu", "fx_boss_slam", "fx_hoanh_tao"]
 
 var world = null
@@ -133,7 +135,7 @@ func skill(d: Dictionary) -> void:
 		var pinfo := SpriteSheets.fx_info(str(d.proj))
 		if not pinfo.is_empty():
 			var life: float = clamp(sp.distance_to(at) / 700.0, 0.12, 0.5)
-			fx.append({"type": "sheetproj", "info": pinfo, "from": sp + Vector2(0, -50), "to": at + Vector2(0, -40), "t": 0.0,
+			fx.append({"type": "sheetproj", "name": str(d.proj), "info": pinfo, "from": sp + Vector2(0, -50), "to": at + Vector2(0, -40), "t": 0.0,
 				"life": life, "tid": int(tid) if tid != null else -1,
 				"then": {"type": "spark", "pos": at + Vector2(0, -40), "t": 0.0, "life": 0.22, "el": Pal.FX_PHYS}})
 			return
@@ -312,10 +314,12 @@ func _draw() -> void:
 		var fade := 1.0 - k
 		match e.type:
 			"sheet":
-				if e.get("name", "") in FX_NORMAL:
+				if e.get("name", "") in FX_NORMAL or e.get("name", "") in FX_MIX:
 					continue
 				SpriteSheets.draw_fx(self, e.info, e.pos, k, e.get("ang", 0.0), Color(1, 1, 1, 1.0 if not e.loop else min(1.0, fade * 3.0)), e.loop, e.t)
 			"sheetproj":
+				if e.get("name", "") in FX_MIX:
+					continue
 				var pp: Vector2 = e.from.lerp(e.to, k)
 				SpriteSheets.draw_fx(self, e.info, pp, 0.0, (e.to - e.from).angle(), Color.WHITE, true, e.t)
 			"slash":
@@ -475,6 +479,13 @@ func _draw_ground() -> void:
 
 func _draw_texts() -> void:
 	for e in fx:
+		if e.t >= 0 and e.get("name", "") in FX_MIX and (e.type == "sheet" or e.type == "sheetproj"):
+			var km: float = clamp(e.t / e.life, 0.0, 1.0)
+			if e.type == "sheet":
+				SpriteSheets.draw_fx(texts, e.info, e.pos, km, e.get("ang", 0.0), Color.WHITE, e.loop, e.t)
+			else:
+				SpriteSheets.draw_fx(texts, e.info, e.from.lerp(e.to, km), 0.0, (e.to - e.from).angle(), Color.WHITE, true, e.t)
+			continue
 		if e.type != "text" or e.t < 0:
 			continue
 		var k: float = clamp(e.t / e.life, 0.0, 1.0)

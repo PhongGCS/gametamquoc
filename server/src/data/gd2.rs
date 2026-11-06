@@ -63,6 +63,7 @@ fn mon(id: &str, name: &str, lv: u32, rank: Rank, color: &str, speed: f32, range
         cast: String::new(),
         summon: String::new(),
         poison: false,
+        heal: false,
     }
 }
 
@@ -78,6 +79,10 @@ impl Data {
         self.item("thuoc_giai_doc", "Thuốc Giải Độc", "consumable", None, 1, 60, z, C_GREEN, "Giải độc rắn đầm lầy, hồi 400 máu.");
         self.items.get_mut("thuoc_giai_doc").unwrap().heal_hp = 400.0;
         self.item("the_ho_tich", "Thẻ Hộ Tịch", "quest", None, 1, 0, z, C_COMMON, "Thẻ hộ tịch của dân Lạc Dương bị kỵ binh Tây Lương lùa đi.");
+        self.item("rang_ca_sau", "Răng Cá Sấu", "quest", None, 1, 0, z, C_COMMON, "Răng cá sấu sông Hoài — nhà họ Mi trả hậu.");
+        self.item("vo_ruou", "Vò Rượu Tào Báo", "quest", None, 1, 0, z, C_COMMON, "Rượu Tào Báo chở theo kỵ binh Tịnh Châu.");
+        self.item("binh_thu_vien_gia", "Binh Thư Viên Gia", "quest", None, 1, 0, z, C_COMMON, "Binh thư của mưu sĩ Viên gia — kế hay mà chủ không dùng.");
+        self.item("long_gau_tuyet", "Lông Gấu Tuyết", "quest", None, 1, 0, z, C_COMMON, "Lông gấu tuyết Bắc địa, may áo rét cho quân.");
         self.item("manh_than_binh", "Mảnh Thần Binh", "material", None, 1, 5000, z, C_GOLD, "Mảnh binh khí huyền thoại rơi từ boss — dùng đúc thần binh (sắp có).");
         for p in 1..=6u32 {
             let name = ["", "Sơ Luyện", "Tinh Thiết", "Huyền Giáp", "Tinh Cương", "Long Văn", "Thiên Tướng"][p as usize];
@@ -91,6 +96,8 @@ impl Data {
         use Rank::*;
         let box1 = |c: f32| ("ruong_p1", c, 1u32, 1u32);
         let box2 = |c: f32| ("ruong_p2", c, 1u32, 1u32);
+        let box3 = |c: f32| ("ruong_p3", c, 1u32, 1u32);
+        let box4 = |c: f32| ("ruong_p4", c, 1u32, 1u32);
         let mons = vec![
             // ---- vùng 1 bổ sung
             mon("lon_rung", "Lợn Rừng", 2, Normal, "#6E4A2E", 150.0, "", 1.0, 1.0, dr(&[("da_thu", 0.6, 1, 2), ("binh_hp", 0.08, 1, 1)])),
@@ -142,6 +149,50 @@ impl Data {
                 dr(&[("quang_sat", 0.4, 1, 3), ("huyen_thiet", 0.05, 1, 1), ("da_cuong_hoa_cao", 0.04, 1, 1), box2(0.02)])),
             mon("ly_giac", "Lý Giác", 53, Elite, "#8C2F2F", 125.0, "", 1.0, 1.0,
                 dr(&[("da_cuong_hoa_cao", 1.0, 2, 3), ("huyen_thiet", 0.6, 1, 2), box2(0.5)])),
+            // ---- vùng 4
+            mon("thuy_tac_hoai_ha", "Thủy Tặc Hoài Hà", 60, Normal, "#4F6B7A", 120.0, "fx_mon_lao_moc", 0.9, 1.0,
+                dr(&[("binh_hp2", 0.1, 1, 1), ("da_cuong_hoa", 0.1, 1, 1), ("da_cuong_hoa_cao", 0.03, 1, 1), box3(0.012)])),
+            mon("ca_sau_song_hoai", "Cá Sấu Sông Hoài", 64, Normal, "#6B6B3A", 115.0, "", 1.3, 1.1,
+                dr(&[("rang_ca_sau", 0.5, 1, 1), ("da_thu", 0.6, 1, 2), box3(0.012)])),
+            mon("dao_tac_mang_dang", "Đạo Tặc Mang Đãng", 68, Normal, "#6E6A62", 160.0, "", 0.9, 1.05,
+                dr(&[("quang_sat", 0.3, 1, 2), ("binh_hp2", 0.1, 1, 1), ("da_cuong_hoa_cao", 0.03, 1, 1), box3(0.012)])),
+            mon("tinh_chau_lang_ky", "Tịnh Châu Lang Kỵ", 71, Normal, "#2B2A30", 170.0, "", 1.2, 1.1,
+                dr(&[("vo_ruou", 0.5, 1, 1), ("da_thu", 0.4, 1, 2), ("da_cuong_hoa_cao", 0.03, 1, 1), box3(0.015)])),
+            mon("quan_vien_thuat", "Quân Viên Thuật", 74, Normal, "#E0B23A", 120.0, "", 1.0, 1.0,
+                dr(&[("binh_hp2", 0.12, 1, 1), ("ngoc_bich", 0.04, 1, 1), ("da_cuong_hoa_cao", 0.03, 1, 1), box3(0.015)])),
+            mon("ham_tran_doanh", "Hãm Trận Doanh", 77, Normal, "#2B2A30", 105.0, "", 1.6, 1.15,
+                dr(&[("quang_sat", 0.4, 1, 3), ("huyen_thiet", 0.06, 1, 1), ("da_cuong_hoa_cao", 0.04, 1, 1), box3(0.02)])),
+            mon("cao_thuan", "Cao Thuận", 80, Elite, "#2B2A30", 125.0, "", 1.1, 1.0,
+                dr(&[("da_cuong_hoa_cao", 1.0, 2, 3), ("huyen_thiet", 0.6, 1, 2), box3(0.5)])),
+            mon("tran_cung", "Trần Cung", 83, Elite, "#1F4E5F", 115.0, "fx_mon_bua_bay", 1.0, 1.0,
+                dr(&[("da_cuong_hoa_cao", 1.0, 2, 3), ("huyen_thiet", 0.6, 1, 2), box3(0.5)])),
+            mon("phuong_si_vien_thuat", "Phương Sĩ Viên Thuật", 85, Normal, "#E0B23A", 110.0, "fx_mon_bua_bay", 1.0, 1.0,
+                dr(&[("binh_mp", 0.15, 1, 1), ("linh_chi", 0.04, 1, 1), ("da_cuong_hoa_cao", 0.04, 1, 1), box3(0.015)])),
+            mon("vien_thuat", "Ngụy Đế Viên Thuật", 90, Boss, "#E0B23A", 110.0, "", 1.0, 1.0,
+                dr(&[("ruong_p3", 1.0, 1, 2), ("ruong_p4", 0.3, 1, 1), ("manh_than_binh", 0.5, 1, 1), ("huyen_thiet", 1.0, 3, 5),
+                     ("da_cuong_hoa_cao", 1.0, 3, 4)])),
+            // ---- vùng 5
+            mon("ha_bac_kich_binh", "Hà Bắc Kích Binh", 90, Normal, "#C9873A", 120.0, "", 1.0, 1.0,
+                dr(&[("binh_hp2", 0.12, 1, 1), ("quang_sat", 0.3, 1, 2), ("da_cuong_hoa_cao", 0.04, 1, 1), box4(0.012)])),
+            mon("tien_dang_no_thu", "Tiên Đăng Nỏ Thủ", 93, Normal, "#C9873A", 115.0, "fx_mon_no", 0.9, 1.05,
+                dr(&[("go", 0.3, 1, 2), ("binh_mp", 0.12, 1, 1), ("da_cuong_hoa_cao", 0.04, 1, 1), box4(0.012)])),
+            mon("nhan_luong", "Nhan Lương", 97, Elite, "#C9873A", 125.0, "", 1.0, 1.0,
+                dr(&[("da_cuong_hoa_cao", 1.0, 2, 3), ("huyen_thiet", 0.7, 1, 2), box4(0.5)])),
+            mon("dai_kich_si", "Đại Kích Sĩ", 99, Normal, "#6E6A62", 110.0, "", 1.4, 1.2,
+                dr(&[("quang_sat", 0.4, 1, 3), ("huyen_thiet", 0.06, 1, 1), ("da_cuong_hoa_cao", 0.05, 1, 1), box4(0.015)])),
+            mon("o_hoan_ky", "Ô Hoàn Kỵ", 102, Normal, "#6B4A22", 170.0, "fx_mon_mui_ten", 1.0, 1.0,
+                dr(&[("da_thu", 0.5, 1, 2), ("binh_hp2", 0.12, 1, 1), ("da_cuong_hoa_cao", 0.05, 1, 1), box4(0.015)])),
+            mon("van_su", "Văn Sửu", 105, Elite, "#C9873A", 135.0, "", 1.0, 1.0,
+                dr(&[("da_cuong_hoa_cao", 1.0, 2, 3), ("huyen_thiet", 0.7, 1, 2), box4(0.5)])),
+            mon("hoa_cong_o_sao", "Lính Hỏa Công Ô Sào", 107, Normal, "#B8321A", 115.0, "fx_mon_lua_nem", 1.0, 1.0,
+                dr(&[("binh_hp2", 0.12, 1, 1), ("go", 0.3, 1, 2), ("da_cuong_hoa_cao", 0.05, 1, 1), box4(0.015)])),
+            mon("muu_si_vien_gia", "Mưu Sĩ Viên Gia", 110, Normal, "#1F4E5F", 110.0, "fx_mon_bua_bay", 1.0, 0.9,
+                dr(&[("binh_thu_vien_gia", 0.5, 1, 1), ("binh_mp", 0.15, 1, 1), ("linh_chi", 0.05, 1, 1), box4(0.015)])),
+            mon("gau_tuyet", "Gấu Tuyết Bắc Địa", 114, Normal, "#E8E4D8", 115.0, "", 1.8, 1.2,
+                dr(&[("long_gau_tuyet", 0.5, 1, 1), ("da_thu", 0.7, 1, 3), ("da_cuong_hoa_cao", 0.06, 1, 1), box4(0.02)])),
+            mon("vien_thieu", "Viên Thiệu — Bản Sơ", 120, Boss, "#C9873A", 115.0, "", 1.0, 1.0,
+                dr(&[("ruong_p4", 1.0, 1, 2), ("ruong_p5", 0.3, 1, 1), ("manh_than_binh", 0.5, 1, 1), ("huyen_thiet", 1.0, 3, 6),
+                     ("da_cuong_hoa_cao", 1.0, 3, 5)])),
             mon("lu_bo", "Lữ Bố — Phụng Tiên", 60, Boss, "#8C2F2F", 150.0, "", 1.0, 1.0,
                 dr(&[("ruong_p2", 1.0, 1, 2), ("ruong_p3", 0.3, 1, 1), ("xich_tho", 0.05, 1, 1), ("manh_than_binh", 0.5, 1, 1),
                      ("huyen_thiet", 1.0, 3, 5), ("da_cuong_hoa_cao", 1.0, 3, 4)])),
@@ -151,8 +202,9 @@ impl Data {
                 "truong_giac" => "fx_mon_set",
                 "truong_bao" => "fx_mon_gio_cat",
                 "truong_luong" => "fx_mon_dap_dat",
-                "lu_bo" => "fx_hoanh_tao",
-                "son_tac_dau_muc" | "khan_vang_ky_binh" | "hoa_hung" | "ly_giac" => "fx_boss_slam",
+                "lu_bo" | "nhan_luong" => "fx_hoanh_tao",
+                "tran_cung" => "fx_mon_gio_cat",
+                "son_tac_dau_muc" | "khan_vang_ky_binh" | "hoa_hung" | "ly_giac" | "cao_thuan" | "van_su" | "vien_thuat" | "vien_thieu" => "fx_boss_slam",
                 _ => "",
             }
             .into();
@@ -160,23 +212,29 @@ impl Data {
                 "khan_vang_phu_thuy" => "fx_mon_bua_no",
                 "truong_giac" => "fx_mon_set",
                 "hoan_quan" => "fx_mon_doc",
-                "lu_bo" => "fx_mon_lua_no",
+                "lu_bo" | "hoa_cong_o_sao" | "vien_thieu" => "fx_mon_lua_no",
+                "phuong_si_vien_thuat" | "tran_cung" => "fx_mon_kim_phu_no",
                 _ => "",
             }
             .into();
             m.summon = match m.id.as_str() {
                 "dao_si_hoang_can" | "truong_bao" => "quy_binh_phu_chu",
                 "lu_bo" => "tay_luong_ky",
+                "vien_thuat" => "quan_vien_thuat",
+                "muu_si_vien_gia" => "ha_bac_kich_binh",
+                "vien_thieu" => "tien_dang_no_thu",
                 _ => "",
             }
             .into();
+            m.heal = m.id == "muu_si_vien_gia";
             m.poison = matches!(m.id.as_str(), "ran_dam_lay" | "hoan_quan");
             self.monsters.insert(m.id.clone(), m);
         }
     }
 
     pub(super) fn gd2_npcs(&mut self) {
-        for n in crate::mapgen::V2_NPCS.iter().chain(crate::mapgen::V3_NPCS.iter()) {
+        let all = crate::mapgen::V2_NPCS.iter().chain(crate::mapgen::V3_NPCS).chain(crate::mapgen::V4_NPCS).chain(crate::mapgen::V5_NPCS);
+        for n in all {
             self.npcs.push(NpcDef {
                 id: n.id.into(),
                 name: n.name.into(),
@@ -202,12 +260,24 @@ impl Data {
         forge3.extend(crate::gear::shop_list(self, 40));
         forge3.push("da_cuong_hoa".into());
         self.shops.push(("tho_ren_tt".into(), forge3));
+        for (id, lv) in [("tho_ren_tc", 60u32), ("tho_ren_qd", 90)] {
+            let mut f = crate::gear::shop_list(self, lv);
+            f.extend(crate::gear::shop_list(self, lv + 10));
+            f.push("da_cuong_hoa".into());
+            f.push("da_cuong_hoa_cao".into());
+            self.shops.push((id.into(), f));
+        }
+        for id in ["quan_nhu_tc", "quan_nhu_qd"] {
+            self.shops.push((id.into(), ["binh_hp", "binh_hp2", "binh_mp", "thuoc_giai_doc"].iter().map(|s| s.to_string()).collect()));
+        }
         self.shops.push(("quan_nhu_tt".into(), ["binh_hp", "binh_hp2", "binh_mp", "thuoc_giai_doc"].iter().map(|s| s.to_string()).collect()));
         // Trạm dịch: (map trung tâm vùng, tên, cấp tối thiểu, nhiệm vụ phải xong)
         self.travel = vec![
             ("trac_quan".into(), "Thành Trác Quận".into(), 1, None),
             (crate::mapgen::V2_HUB.into(), "Quảng Tông — Doanh trại Lư Thực".into(), 12, Some("q8".into())),
             (crate::mapgen::V3_HUB.into(), "Toan Táo — Doanh trại Liên quân".into(), 30, Some("q2_10".into())),
+            (crate::mapgen::V4_HUB.into(), "Thành Từ Châu".into(), 60, Some("q3_11".into())),
+            (crate::mapgen::V5_HUB.into(), "Quan Độ — Doanh trại Tào".into(), 90, Some("q4_11".into())),
         ];
     }
 
@@ -318,6 +388,103 @@ impl Data {
             "Bên Tị Thủy lại có giặc! Đi thôi, ta ngứa tay quá.", "Ha! Giặc gì mà yếu xìu!");
         self.q("qd3_2", "Giữ cổng Hổ Lao", "quan_vu_tt", "kill", "thiet_ve_dong_gia", 30, 54, None, "repeat", &[],
             "Tàn quân Đổng gia vẫn bám quanh Hổ Lao. Dọn tiếp.", "Tốt. Giữ được Hổ Lao là giữ được đường về.");
+        // ---- vùng 3 → 4, vùng 4, vùng 5 (sinh từ docs/KICH_BAN_NHIEM_VU.md)
+        self.q("q3_12", "Từ Châu cầu viện", "luu_bi_tt", "talk", "dao_khiem", 1, 60, Some("q3_11"), "talk", &[],
+            "Tào Tháo kéo quân đánh Từ Châu báo thù cha, giết dân như ngả rạ. Đào Cung Tổ cầu cứu. Ngươi đi trước.",
+            "Đào Khiêm: \"Lưu sứ quân đến rồi sao? Trời chưa bỏ dân Từ Châu.\"");
+        self.q("q4_01", "Thủy tặc sông Hoài", "dao_khiem", "kill", "thuy_tac_hoai_ha", 30, 60, Some("q3_12"), "kill", &[],
+            "Nhân lúc Tào binh tràn vào, thủy tặc sông Hoài cướp thuyền lương. Dân Từ Châu sắp chết đói.",
+            "Thuyền lương đã cập bến. Lão phu đội ơn.");
+        self.q("q4_02", "Ba lần nhường Từ Châu", "dao_khiem", "talk", "luu_bi_tc", 1, 63, Some("q4_01"), "talk", &[("ngua_o", 1)],
+            "Lão phu già yếu, con cái bất tài. Ngươi nói giúp với Huyền Đức: Từ Châu này, xin người nhận cho.",
+            "Lưu Bị: \"Ta nhận Từ Châu là bất nghĩa… Nhưng nếu không nhận, dân Từ Châu ai che chở? Thôi, ta nhận.\"");
+        self.q("q4_03", "Cá sấu ăn người", "mi_truc", "collect", "rang_ca_sau", 12, 65, Some("q4_02"), "kill", &[("ruong_p3", 1)],
+            "Bến Hoài có cá sấu kéo người xuống nước. Nhà họ Mi trả hậu cho mỗi chiếc răng.",
+            "Bến sông yên rồi, thương thuyền lại qua lại. Ngươi là ân nhân của nhà họ Mi.");
+        self.q("q4_04", "Đạo tặc Mang Đãng", "luu_bi_tc", "kill", "dao_tac_mang_dang", 30, 68, Some("q4_03"), "kill", &[],
+            "Núi Mang Đãng là đất cũ của Hán Cao Tổ, giờ thành ổ đạo tặc. Dẹp đi, để thương lộ thông suốt.",
+            "Đường núi đã an. Nghe nói Lữ Bố đang đến xin nương nhờ…");
+        self.q("q4_05", "Rượu hỏng việc", "truong_phi_tc", "collect", "vo_ruou", 10, 71, Some("q4_04"), "kill", &[],
+            "Ta… ta say, đánh Tào Báo, hắn mở cổng cho Lữ Bố. Từ Châu mất là tại ta. Kỵ binh Tịnh Châu còn chở rượu của hắn đi khắp núi. Đập hết! Từ nay ta không uống nữa!",
+            "… Thôi, uống chén cuối, thề lần này là chén cuối.");
+        self.q("q4_06", "Bắn kích viên môn", "luu_bi_tc", "kill", "quan_vien_thuat", 30, 74, Some("q4_05"), "kill", &[],
+            "Viên Thuật sai Kỷ Linh đánh ta. Lữ Bố bắn một mũi tên trúng cán kích ngoài trăm bước để giảng hòa, nhưng quân Viên vẫn quấy phá. Đuổi chúng đi.",
+            "Lữ Bố mạnh thật, nhưng lòng hắn như gió. Không thể tin.");
+        self.q("q4_07", "Hãm Trận Doanh", "quan_vu_tc", "kill", "ham_tran_doanh", 30, 77, Some("q4_06"), "kill", &[],
+            "Hãm Trận Doanh của Cao Thuận chỉ bảy trăm người mà đánh đâu thắng đó. Đánh vỡ đội hình của chúng.",
+            "Đội hình đã loạn. Cao Thuận sẽ phải tự ra mặt.");
+        self.q("q4_08", "Cao Thuận", "quan_vu_tc", "kill", "cao_thuan", 1, 80, Some("q4_07"), "elite", &[("ruong_p3", 1)],
+            "Cao Thuận trung với Lữ Bố, không bao giờ uống rượu, không nhận quà. Kẻ như vậy đáng kính, nhưng phải đánh.",
+            "Hắn bị trói vẫn không cúi đầu. Tiếc thay.");
+        self.q("q4_09", "Nước ngập Hạ Phì", "luu_bi_tc", "kill", "tran_cung", 1, 83, Some("q4_08"), "elite", &[],
+            "Tào Tháo khơi sông Nghi, sông Tứ cho nước ngập Hạ Phì. Trần Cung vẫn giữ thành bày mưu. Phá mưu hắn, thành sẽ vỡ.",
+            "Lữ Bố bị chính thủ hạ trói nộp ở Bạch Môn Lâu. Vô địch thiên hạ… mà chết vì không ai tin.");
+        self.q("q4_10", "Phương sĩ Thọ Xuân", "tran_dang", "kill", "phuong_si_vien_thuat", 30, 86, Some("q4_09"), "kill", &[],
+            "Viên Thuật nuôi phương sĩ đoán điềm trời, nói hắn có mệnh làm vua. Phá đám phương sĩ trước, lòng quân hắn sẽ lung lay.",
+            "Đến phương sĩ của hắn cũng bỏ chạy. Ngụy đế sắp hết thời.");
+        self.q("q4_11", "Ngụy Đế Thọ Xuân", "luu_bi_tc", "kill", "vien_thuat", 1, 88, Some("q4_10"), "boss", &[("ruong_p3", 2), ("manh_than_binh", 1)],
+            "Viên Công Lộ cầm Ngọc tỷ xưng đế, hoang dâm vô độ, dân Hoài Nam đói chết đầy đường. Ta chặn đường hắn, ngươi đánh thẳng vào cung.",
+            "Hắn chạy rồi, khát nước đòi mật ong cũng không có… Ngọc tỷ đã về triều.");
+        self.q("q4_12", "Ba anh em thất tán", "mi_truc", "talk", "quan_vu_qd", 1, 90, Some("q4_11"), "talk", &[],
+            "Tào Tháo phá Từ Châu, chúa công chạy sang Viên Thiệu, Dực Đức không rõ tung tích. Quan tướng quân đang ở doanh trại Quan Độ… bên phía Tào. Ngươi đến tìm ngài.",
+            "Quan Vũ: \"Ta hàng Hán, không hàng Tào. Khi biết tin đại ca, ta sẽ đi ngay.\"");
+        self.q("sp4_1", "Hàng của nhà họ Mi", "mi_truc", "gather", "quang_dong", 20, 66, None, "side", &[],
+            "Nhà ta cần đồng đúc tiền. Mỏ quanh sông Hoài còn nhiều.",
+            "");
+        self.q("sp4_2", "Lang kỵ Tịnh Châu", "tran_dang", "kill", "tinh_chau_lang_ky", 25, 72, None, "side", &[],
+            "Kỵ binh Tịnh Châu của Lữ Bố cướp làng. Ta với ngươi lập công, ngày sau dễ nói chuyện với Tào công.",
+            "");
+        self.q("qd4_1", "Giữ bến Hoài", "truong_phi_tc", "kill", "thuy_tac_hoai_ha", 30, 62, None, "repeat", &[],
+            "Thủy tặc lại đến! Lần này ta tỉnh, đi cùng ngươi!",
+            "");
+        self.q("qd4_2", "Tàn quân Hạ Bi", "quan_vu_tc", "kill", "ham_tran_doanh", 30, 78, None, "repeat", &[],
+            "Tàn binh Hãm Trận còn lẩn trong đồng ngập. Dẹp nốt.",
+            "");
+        self.q("q5_01", "Kích binh Hà Bắc", "quan_vu_qd", "kill", "ha_bac_kich_binh", 30, 90, Some("q4_12"), "kill", &[],
+            "Mười vạn quân Viên Thiệu đã vượt sông, vây Bạch Mã. Đẩy tiền quân của chúng lùi lại.",
+            "Quân Hà Bắc đông nhưng loạn. Nhan Lương là tướng giữ tiền quân.");
+        self.q("q5_02", "Nỏ Tiên Đăng", "quan_vu_qd", "kill", "tien_dang_no_thu", 30, 93, Some("q5_01"), "kill", &[],
+            "Nỏ thủ Tiên Đăng bắn một loạt che kín trời. Phá đội nỏ, ta mới xông vào được.",
+            "Đội nỏ tan rồi. Ta thấy cờ của Nhan Lương.");
+        self.q("q5_03", "Trảm Nhan Lương", "quan_vu_qd", "kill", "nhan_luong", 1, 96, Some("q5_02"), "elite", &[("ruong_p4", 1)],
+            "Ta phải trả ơn Tào công một lần, rồi mới đi được. Mở đường cho ta đến dưới cờ Nhan Lương.",
+            "Giữa muôn quân lấy đầu thượng tướng, dễ như lấy đồ trong túi. Ơn đã trả một phần.");
+        self.q("q5_04", "Kỵ binh Ô Hoàn", "quan_vu_qd", "kill", "o_hoan_ky", 30, 101, Some("q5_03"), "kill", &[],
+            "Viên Thiệu mượn kỵ binh Ô Hoàn, vừa chạy vừa bắn. Đánh chúng ở bến Diên Tân.",
+            "Kỵ Ô Hoàn rút về Bắc. Văn Sửu tự dẫn quân đến báo thù cho Nhan Lương.");
+        self.q("q5_05", "Văn Sửu", "quan_vu_qd", "kill", "van_su", 1, 104, Some("q5_04"), "elite", &[("ruong_p4", 1)],
+            "Văn Sửu ngang tài Nhan Lương. Lần này đánh xong, ơn Tào công ta trả đủ.",
+            "Ơn đã trả đủ… Ngươi nghe chưa? Có tin đại ca ở bên Viên Thiệu!");
+        self.q("q5_06", "Treo ấn gói vàng", "quan_vu_qd", "talk", "tao_thao_qd", 1, 106, Some("q5_05"), "talk", &[],
+            "Ta treo ấn, gói vàng, xin từ biệt Tào công. Ngươi mang thư này đến cho ngài. Còn trận Quan Độ… ngươi giúp Văn Viễn đánh đến cùng, rồi đến Tân Dã tìm ta.",
+            "Tào Tháo: \"Vân Trường đi thật sao… Người ta ai cũng có chủ của mình. Cho đi. Kẻ nào chặn đường, giết không tha.\"");
+        self.q("q5_07", "Hứa Du hiến kế", "truong_lieu", "talk", "hua_du", 1, 107, Some("q5_06"), "talk", &[],
+            "Có kẻ tự xưng là bạn cũ của Tào công, chân không giày chạy sang trại ta. Ngươi tiếp hắn xem sao.",
+            "Hứa Du: \"Lương thảo mười vạn quân Viên đều chứa ở Ô Sào. Đốt Ô Sào, quân Viên tự tan.\"");
+        self.q("q5_08", "Đốt Ô Sào", "truong_lieu", "kill", "hoa_cong_o_sao", 30, 108, Some("q5_07"), "kill", &[],
+            "Lính giữ kho Ô Sào mang dầu, ném lửa vào kẻ đến gần. Hạ chúng, ta sẽ đốt kho.",
+            "Lửa Ô Sào cháy đỏ cả trời! Quân Viên đói rồi.");
+        self.q("q5_09", "Binh thư Viên gia", "tuan_du", "collect", "binh_thu_vien_gia", 12, 111, Some("q5_08"), "kill", &[("ruong_p4", 1)],
+            "Mưu sĩ Viên gia có Điền Phong, Thư Thụ, kế nào cũng hay, chỉ tiếc chủ không nghe. Thu binh thư của chúng về đây.",
+            "Điền Phong bảo đừng đánh, Viên Thiệu bỏ tù. Có mưu sĩ giỏi mà không dùng, thua là phải.");
+        self.q("q5_10", "Gấu tuyết Bắc địa", "truong_lieu", "collect", "long_gau_tuyet", 12, 115, Some("q5_09"), "kill", &[],
+            "Lên Bắc trời rét cắt da. Lấy lông gấu tuyết may áo cho quân, rồi mới đánh thành Nghiệp.",
+            "Áo đủ ấm. Thành Nghiệp đã ở trước mặt.");
+        self.q("q5_11", "Bốn đời tam công", "truong_lieu", "kill", "vien_thieu", 1, 118, Some("q5_10"), "boss", &[("ruong_p4", 2), ("manh_than_binh", 1)],
+            "Viên Bản Sơ nhà bốn đời làm tam công, giờ chỉ còn thành Nghiệp. Hạ hắn, Hà Bắc yên.",
+            "Tào Tháo: \"Bản Sơ ơi, thuở nhỏ chúng ta cùng nhau trộm cô dâu…\" — Trương Liêu: \"Vân Trường có thư: ngài đã gặp lại Lưu sứ quân ở Nhữ Nam, nay về Tân Dã.\"");
+        self.q("sp5_1", "Đại kích sĩ", "truong_lieu", "kill", "dai_kich_si", 30, 100, None, "side", &[],
+            "Đại kích sĩ của Viên cầm kích dài, đánh một phát bay ba người. Học cách tránh rồi hạ chúng.",
+            "");
+        self.q("sp5_2", "Quá ngũ quan", "quan_vu_qd", "gather", "quang_sat", 25, 105, None, "side", &[],
+            "Đường qua năm cửa ải dài lắm. Đào sắt rèn thêm móng ngựa cho xe tẩu tẩu.",
+            "");
+        self.q("qd5_1", "Giữ Bạch Mã", "truong_lieu", "kill", "ha_bac_kich_binh", 30, 92, None, "repeat", &[],
+            "Quân Hà Bắc lại kéo đến Bạch Mã. Đi với ta.",
+            "");
+        self.q("qd5_2", "Lửa Ô Sào", "tuan_du", "kill", "hoa_cong_o_sao", 30, 108, None, "repeat", &[],
+            "Tàn quân Ô Sào còn giữ mấy kho nhỏ. Đốt nốt.",
+            "");
         self.q("qd2_2", "Giữ yên Rừng Phù Chú", "quan_vu_qt", "kill", "quy_binh_phu_chu", 25, 25, None, "repeat", &[],
             "Bùa của chúng chưa cháy hết, quỷ binh lại dậy. Đi dẹp tiếp.", "Tốt. Nghỉ một chút rồi đi tiếp.");
     }
