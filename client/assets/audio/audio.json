@@ -58,25 +58,25 @@
     "whirlwind": {
       "file": "res://assets/audio/sfx/whirlwind.ogg",
       "volume_db": 0,
-      "desc": "Hoành Tảo Thiên Quân (c_1)",
+      "desc": "Tam Long Phá Thiên (c_1)",
       "duration": 1.0
     },
     "dash": {
       "file": "res://assets/audio/sfx/dash.ogg",
       "volume_db": 0,
-      "desc": "Đột Kích (c_2)",
+      "desc": "Hỏa Long Xuất Hải (c_2)",
       "duration": 0.6
     },
     "shield_up": {
       "file": "res://assets/audio/sfx/shield_up.ogg",
       "volume_db": 0,
-      "desc": "Thiết Bích (c_3)",
+      "desc": "Long Viêm Hộ Thể (c_3)",
       "duration": 1.0
     },
     "ground_quake": {
       "file": "res://assets/audio/sfx/ground_quake.ogg",
       "volume_db": 0,
-      "desc": "Bá Vương Nộ (c_4)",
+      "desc": "Vẫn Thạch Hỏa Vũ (c_4)",
       "duration": 1.6
     },
     "talisman_throw": {
@@ -88,25 +88,25 @@
     "fire_burst": {
       "file": "res://assets/audio/sfx/fire_burst.ogg",
       "volume_db": 0,
-      "desc": "Hỏa Kế (m_1)",
+      "desc": "Tam Long Băng Phá (m_1)",
       "duration": 1.28
     },
     "lightning": {
       "file": "res://assets/audio/sfx/lightning.ogg",
       "volume_db": 0,
-      "desc": "Lôi Kích (m_2)",
+      "desc": "Băng Long Xuất Hải (m_2)",
       "duration": 1.0
     },
     "heal": {
       "file": "res://assets/audio/sfx/heal.ogg",
       "volume_db": 0,
-      "desc": "Hồi Xuân (m_3)",
+      "desc": "Băng Long Hộ Thể (m_3)",
       "duration": 0.85
     },
     "formation": {
       "file": "res://assets/audio/sfx/formation.ogg",
       "volume_db": 0,
-      "desc": "Bát Trận Đồ (m_4)",
+      "desc": "Băng Tinh Vẫn Lạc (m_4)",
       "duration": 1.76
     },
     "bow_shot": {
@@ -118,25 +118,25 @@
     "triple_shot": {
       "file": "res://assets/audio/sfx/triple_shot.ogg",
       "volume_db": 0,
-      "desc": "Liên Tiễn (k_1)",
+      "desc": "Xuyên Tâm Tiễn (k_1)",
       "duration": 0.46
     },
     "arrow_volley": {
       "file": "res://assets/audio/sfx/arrow_volley.ogg",
       "volume_db": 0,
-      "desc": "Tiễn Vũ (k_2)",
+      "desc": "Vạn Tiễn Tề Phát (k_2)",
       "duration": 1.1
     },
     "eagle_buff": {
       "file": "res://assets/audio/sfx/eagle_buff.ogg",
       "volume_db": 0,
-      "desc": "Ưng Nhãn (k_3)",
+      "desc": "Ảnh Bộ (k_3)",
       "duration": 1.2
     },
     "power_shot": {
       "file": "res://assets/audio/sfx/power_shot.ogg",
       "volume_db": 0,
-      "desc": "Xuyên Vân Tiễn (k_4)",
+      "desc": "Thiên Tiễn Giáng Thế (k_4)",
       "duration": 1.2
     },
     "hit_flesh": {

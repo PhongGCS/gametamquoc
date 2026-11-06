@@ -23,7 +23,7 @@ const HERO_HIP := Vector2(64, 106)
 const MOUNT_SADDLE := Vector2(80, 50)
 
 ## VFX 1 hàng: mặc định ô vuông = chiều cao ảnh; vài hiệu ứng có ô khác (YEU_CAU_SPRITE §5).
-const FX_CELL_W := {"fx_arrow": 64, "fx_loi_kich": 128}
+const FX_CELL_W := {"fx_arrow": 64}  # fx_loi_kich v2 có cell trong sprites.json
 
 static var _cache: Dictionary = {}
 static var _manifest = null

@@ -693,20 +693,20 @@ impl Data {
 
     fn skills_init(&mut self) {
         self.skill("c_basic", "Chém", "chien", 1, 0.0, 700, 70.0, "melee", 0.0, 1.0, "#FFE2B0", "Đòn chém thường.");
-        self.skill("c_1", "Hoành Tảo Thiên Quân", "chien", 1, 15.0, 5000, 0.0, "aoe_self", 120.0, 1.6, "#FFE2B0", "Quét đao một vòng, gây 160% công cho kẻ địch xung quanh.");
-        self.skill("c_2", "Đột Kích", "chien", 3, 20.0, 8000, 260.0, "dash", 0.0, 2.2, "#FFE2B0", "Lao tới mục tiêu, gây 220% công.");
-        self.skill("c_3", "Thiết Bích", "chien", 6, 25.0, 20000, 0.0, "buff", 0.0, 0.0, "#FFD34D", "Tăng 50% phòng thủ trong 8 giây.");
-        self.skill("c_4", "Bá Vương Nộ", "chien", 10, 40.0, 25000, 0.0, "aoe_self", 180.0, 3.5, "#FFE2B0", "Chấn động mặt đất, gây 350% công trong vùng lớn.");
-        self.skill("m_basic", "Phù Chú", "muu", 1, 0.0, 900, 260.0, "single", 0.0, 1.0, "#FFD34D", "Phóng lá bùa vàng.");
-        self.skill("m_1", "Hỏa Kế", "muu", 1, 20.0, 6000, 260.0, "aoe_target", 110.0, 1.8, "#FF7A2A", "Phóng lửa thiêu một vùng, gây 180% công.");
-        self.skill("m_2", "Lôi Kích", "muu", 3, 25.0, 7000, 260.0, "single", 0.0, 2.8, "#8FD3FF", "Gọi sét đánh một mục tiêu, gây 280% công.");
-        self.skill("m_3", "Hồi Xuân", "muu", 6, 30.0, 15000, 0.0, "heal", 0.0, 0.0, "#7EE07E", "Hồi 25% máu tối đa.");
-        self.skill("m_4", "Bát Trận Đồ", "muu", 10, 50.0, 25000, 260.0, "aoe_target", 200.0, 3.2, "#B36BFF", "Bày trận bát quái, gây 320% công và làm chậm.");
-        self.skill("k_basic", "Bắn Tên", "cung", 1, 0.0, 750, 300.0, "single", 0.0, 1.0, "#6FE3FF", "Bắn một mũi tên.");
-        self.skill("k_1", "Liên Tiễn", "cung", 1, 15.0, 5000, 300.0, "single", 0.0, 2.0, "#6FE3FF", "Bắn liên tiếp 3 mũi, tổng 200% công.");
-        self.skill("k_2", "Tiễn Vũ", "cung", 3, 22.0, 7000, 300.0, "aoe_target", 130.0, 1.6, "#6FE3FF", "Mưa tên trút xuống một vùng, gây 160% công.");
-        self.skill("k_3", "Ưng Nhãn", "cung", 6, 25.0, 22000, 0.0, "buff", 0.0, 0.0, "#6FE3FF", "Tăng 20% công và 25% chí mạng trong 10 giây.");
-        self.skill("k_4", "Xuyên Vân Tiễn", "cung", 10, 40.0, 22000, 300.0, "single", 0.0, 4.5, "#6FE3FF", "Mũi tên xuyên mây, gây 450% công.");
+        self.skill("c_1", "Tam Long Phá Thiên", "chien", 1, 15.0, 5000, 0.0, "aoe_self", 120.0, 1.6, "#FF7A2A", "Ba rồng lửa xoáy bung quanh thân, gây 160% công cho kẻ địch xung quanh.");
+        self.skill("c_2", "Hỏa Long Xuất Hải", "chien", 3, 20.0, 8000, 260.0, "dash", 0.0, 2.2, "#FF7A2A", "Cưỡi rồng lửa lao tới mục tiêu, gây 220% công.");
+        self.skill("c_3", "Long Viêm Hộ Thể", "chien", 6, 25.0, 20000, 0.0, "buff", 0.0, 0.0, "#FF7A2A", "Rồng lửa hộ thân, tăng 50% phòng thủ trong 8 giây.");
+        self.skill("c_4", "Vẫn Thạch Hỏa Vũ", "chien", 10, 40.0, 25000, 0.0, "aoe_self", 180.0, 3.5, "#FF7A2A", "Gọi mưa thiên thạch lửa quanh thân, gây 350% công trong vùng lớn.");
+        self.skill("m_basic", "Băng Châm", "muu", 1, 0.0, 900, 260.0, "single", 0.0, 1.0, "#8FD3FF", "Phóng mũi băng.");
+        self.skill("m_1", "Tam Long Băng Phá", "muu", 1, 20.0, 6000, 260.0, "aoe_target", 110.0, 1.8, "#8FD3FF", "Ba rồng băng bổ xuống, gai băng trồi lên một vùng, gây 180% công.");
+        self.skill("m_2", "Băng Long Xuất Hải", "muu", 3, 25.0, 7000, 260.0, "single", 0.0, 2.8, "#8FD3FF", "Gọi rồng băng bổ xuống một mục tiêu, gây 280% công.");
+        self.skill("m_3", "Băng Long Hộ Thể", "muu", 6, 30.0, 15000, 0.0, "heal", 0.0, 0.0, "#8FD3FF", "Cầu băng rồng hộ thân, hồi 25% máu tối đa.");
+        self.skill("m_4", "Băng Tinh Vẫn Lạc", "muu", 10, 50.0, 25000, 260.0, "aoe_target", 200.0, 3.2, "#8FD3FF", "Mưa tinh thể băng trút xuống một vùng, gây 320% công và làm chậm.");
+        self.skill("k_basic", "Bắn Tên", "cung", 1, 0.0, 750, 300.0, "single", 0.0, 1.0, "#7EE07E", "Bắn một mũi tên.");
+        self.skill("k_1", "Xuyên Tâm Tiễn", "cung", 1, 15.0, 5000, 300.0, "single", 0.0, 2.0, "#7EE07E", "Bắn 3 mũi tên ánh lục, tổng 200% công.");
+        self.skill("k_2", "Vạn Tiễn Tề Phát", "cung", 3, 22.0, 7000, 300.0, "aoe_target", 130.0, 1.6, "#7EE07E", "Vạn mũi tên trút xuống một vùng, gây 160% công.");
+        self.skill("k_3", "Ảnh Bộ", "cung", 6, 25.0, 22000, 0.0, "buff", 0.0, 0.0, "#7EE07E", "Thân pháp như bóng gió, tăng 20% công và 25% chí mạng trong 10 giây.");
+        self.skill("k_4", "Thiên Tiễn Giáng Thế", "cung", 10, 40.0, 22000, 300.0, "single", 0.0, 4.5, "#7EE07E", "Mũi tên trời giáng, gây 450% công.");
         let s = self.skills.get_mut("c_3").unwrap();
         s.dur = 8000;
         s.buff_def = 50.0;

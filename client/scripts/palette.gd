@@ -53,6 +53,8 @@ const EARTH_WALL := Color("D8C3A0")
 # --- VFX theo nguyên tố: [lõi, chính, viền tối]
 const FX_FIRE := [Color("FFF1B0"), Color("FF7A2A"), Color("B8321A")]
 const FX_LIGHTNING := [Color("FFFFFF"), Color("8FD3FF"), Color("3A6EA5")]
+const FX_ICE := [Color("FFFFFF"), Color("8FD3FF"), Color("3A6EA5")]  # Băng (Quân Sư, bộ skill v2)
+const FX_JADE := [Color("F0FFE0"), Color("7EE07E"), Color("3E8E4E")]  # tên lục ánh vàng (Cung Thủ, bộ skill v2)
 const FX_HEAL := [Color("F0FFE0"), Color("7EE07E"), Color("2E8B57")]
 const FX_BUFF := [Color("FFF6C8"), Color("FFD34D"), Color("C9873A")]
 const FX_WIND := [Color("E8FFFF"), Color("6FE3FF"), Color("2A8FA8")]

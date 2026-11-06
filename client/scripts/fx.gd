@@ -17,8 +17,15 @@ const FX_LOOP := ["fx_thiet_bich", "fx_ung_nhan"]
 ## Hiệu ứng mặt đất / vùng: trộn alpha thường (cộng sáng trên cỏ làm đỏ / tím ngả vàng trắng — art/vfx/notes.md).
 ## Còn lại (sét, lên cấp, trúng đòn, hào quang, đạn) giữ cộng sáng.
 ## Vật thể đặc có viền tối (lao móc, nổ kim phù…): vẽ blend thường ở lớp `texts` (trên nhân vật), không cộng sáng.
-const FX_MIX := ["fx_mon_lao_moc", "fx_mon_kim_phu_no", "fx_mon_hoa_thuyen_no"]
-const FX_NORMAL := ["fx_ba_vuong", "fx_hoa_ke", "fx_bat_tran", "fx_tien_vu", "fx_boss_slam", "fx_hoanh_tao"]
+## Bộ skill hero v2 (art/vfx2): ảnh vẽ có alpha thật, rồng/thiên thạch/tinh thể có hình khối — cộng sáng làm bạc trắng
+## trên cỏ, nên vẽ blend thường ở lớp trên nhân vật như FX_MIX.
+const FX_MIX := ["fx_mon_lao_moc", "fx_mon_kim_phu_no", "fx_mon_hoa_thuyen_no",
+	"fx_hoanh_tao", "fx_dot_kich", "fx_thiet_bich", "fx_ba_vuong",
+	"fx_phu_chu", "fx_hoa_ke", "fx_loi_kich", "fx_hoi_xuan", "fx_bat_tran",
+	"fx_arrow", "fx_lien_tien", "fx_tien_vu", "fx_ung_nhan", "fx_xuyen_van"]
+const FX_NORMAL := ["fx_boss_slam"]
+## Tia trúng đích của đạn hero theo hệ (thay fx_hit màu Chém).
+const HIT_EL_BY_CLS := {"muu": "ice", "cung": "jade"}
 
 var world = null
 var fx: Array = []
@@ -176,36 +183,36 @@ func skill(d: Dictionary) -> void:
 			_slash(sp, at, Pal.FX_PHYS)
 		"single":
 			if cls == "muu" and not basic:
-				fx.append({"type": "bolt", "pos": at, "t": 0.0, "life": 0.4, "el": Pal.FX_LIGHTNING, "seed": randi()})
-				_hit(at, Pal.FX_LIGHTNING)
+				fx.append({"type": "bolt", "pos": at, "t": 0.0, "life": 0.4, "el": Pal.FX_ICE, "seed": randi()})
+				_hit(at, Pal.FX_ICE)
 			elif cls == "muu":
-				_proj(sp, at, Pal.FX_BUFF, "talisman", tid_i, 1)
+				_proj(sp, at, Pal.FX_ICE, "talisman", tid_i, 1)
 			elif cls == "cung":
 				var big := float(sd.get("mult", 1.0)) >= 3.0
-				_proj(sp, at, Pal.FX_WIND, "arrow_big" if big else "arrow", tid_i, 1 if basic or big else 3)
+				_proj(sp, at, Pal.FX_JADE, "arrow_big" if big else "arrow", tid_i, 1 if basic or big else 3)
 			else:
 				_proj(sp, at, Pal.FX_PHYS, "arrow", tid_i, 1)
 		"aoe_self":
 			if radius >= 160:
 				_ring(sp, radius, Pal.FX_FIRE, 0.6, true)
 			else:
-				_ring(sp, radius, Pal.FX_PHYS, 0.45, false)
-				fx.append({"type": "whirl", "pos": sp, "t": 0.0, "life": 0.4, "r": radius, "el": Pal.FX_PHYS})
+				_ring(sp, radius, Pal.FX_FIRE, 0.45, false)
+				fx.append({"type": "whirl", "pos": sp, "t": 0.0, "life": 0.4, "r": radius, "el": Pal.FX_FIRE})
 		"aoe_target":
 			if cls == "cung":
-				fx.append({"type": "rain", "pos": at, "t": 0.0, "life": 0.8, "r": radius, "el": Pal.FX_WIND, "seed": randi()})
+				fx.append({"type": "rain", "pos": at, "t": 0.0, "life": 0.8, "r": radius, "el": Pal.FX_JADE, "seed": randi()})
 			elif radius >= 180:
-				fx.append({"type": "bagua", "pos": at, "t": 0.0, "life": 1.2, "r": radius, "el": Pal.FX_ARRAY})
+				fx.append({"type": "bagua", "pos": at, "t": 0.0, "life": 1.2, "r": radius, "el": Pal.FX_ICE})
 			else:
-				fx.append({"type": "fire", "pos": at, "t": 0.0, "life": 1.0, "r": radius, "el": Pal.FX_FIRE, "seed": randi()})
+				fx.append({"type": "fire", "pos": at, "t": 0.0, "life": 1.0, "r": radius, "el": Pal.FX_ICE, "seed": randi()})
 		"buff":
 			fx.append({"type": "aura", "id": int(src_id) if src_id != null else -1, "pos": sp, "t": 0.0, "life": 1.2,
-				"el": Pal.FX_BUFF if cls == "chien" else Pal.FX_WIND})
+				"el": Pal.FX_FIRE if cls == "chien" else Pal.FX_JADE})
 		"heal":
-			fx.append({"type": "leaves", "id": int(src_id) if src_id != null else -1, "pos": sp, "t": 0.0, "life": 1.1, "el": Pal.FX_HEAL, "seed": randi()})
+			fx.append({"type": "leaves", "id": int(src_id) if src_id != null else -1, "pos": sp, "t": 0.0, "life": 1.1, "el": Pal.FX_ICE, "seed": randi()})
 		"dash":
-			fx.append({"type": "trail", "pos": sp, "to": at, "t": 0.0, "life": 0.35, "el": Pal.FX_PHYS})
-			_hit(at, Pal.FX_PHYS)
+			fx.append({"type": "trail", "pos": sp, "to": at, "t": 0.0, "life": 0.35, "el": Pal.FX_FIRE})
+			_hit(at, Pal.FX_FIRE)
 		_:
 			_slash(sp, at, Pal.FX_PHYS)
 
@@ -235,6 +242,15 @@ func _proj(from: Vector2, to: Vector2, el: Array, style: String, tid: int, count
 			"el": el, "style": style, "tid": tid}
 		e["then"] = {"type": "spark", "pos": to + Vector2(0, -40), "t": 0.0, "life": 0.22, "el": el}
 		fx.append(e)
+
+
+func _cls_el(cls: String) -> Array:
+	match HIT_EL_BY_CLS.get(cls, ""):
+		"ice":
+			return Pal.FX_ICE
+		"jade":
+			return Pal.FX_JADE
+	return []
 
 
 # ------------------------------------------------------------------ VFX bằng ảnh (fx_<tên>.png)
@@ -268,10 +284,13 @@ func _skill_sheet(sid: String, sp: Vector2, at: Vector2, tid, src_id) -> bool:
 		var life: float = clamp(dist / 900.0, 0.08, 0.4)
 		# fx_lien_tien đã vẽ sẵn 3 mũi tên → 1 viên
 		for i in 1:
-			var e := {"type": "sheetproj", "info": info, "from": sp + Vector2(0, -50), "to": at + Vector2(0, -40),
+			var e := {"type": "sheetproj", "name": name, "info": info, "from": sp + Vector2(0, -50), "to": at + Vector2(0, -40),
 				"t": -0.07 * i, "life": life, "tid": int(tid) if tid != null else -1}
 			var hit := SpriteSheets.fx_info("fx_hit")
-			if not hit.is_empty():
+			var cls_el: Array = _cls_el(str(sd.get("cls", "")))
+			if not cls_el.is_empty():
+				e["then"] = {"type": "spark", "pos": at + Vector2(0, -40), "t": 0.0, "life": 0.25, "el": cls_el}
+			elif not hit.is_empty():
 				e["then"] = {"type": "sheet", "info": hit, "pos": at + Vector2(0, -48), "t": 0.0, "life": float(hit.frames) / float(hit.fps), "ang": 0.0, "loop": false}
 			else:
 				var el: Array = Pal.FX_WIND if str(sd.get("cls", "")) == "cung" else Pal.FX_BUFF
@@ -482,7 +501,7 @@ func _draw_texts() -> void:
 		if e.t >= 0 and e.get("name", "") in FX_MIX and (e.type == "sheet" or e.type == "sheetproj"):
 			var km: float = clamp(e.t / e.life, 0.0, 1.0)
 			if e.type == "sheet":
-				SpriteSheets.draw_fx(texts, e.info, e.pos, km, e.get("ang", 0.0), Color.WHITE, e.loop, e.t)
+				SpriteSheets.draw_fx(texts, e.info, e.pos, km, e.get("ang", 0.0), Color(1, 1, 1, 1.0 if not e.loop else min(1.0, (1.0 - km) * 3.0)), e.loop, e.t)
 			else:
 				SpriteSheets.draw_fx(texts, e.info, e.from.lerp(e.to, km), 0.0, (e.to - e.from).angle(), Color.WHITE, true, e.t)
 			continue

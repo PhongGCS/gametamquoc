@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-11-06T16:09:43.942Z",
+  "endpoint": "image-to-image",
+  "task_id": "01a1b19f-15b6-7342-a311-247556172221",
+  "model_requested": "nano-banana-pro",
+  "model_used": "nano-banana-pro",
+  "aspect_ratio": "4:3",
+  "seed": null,
+  "seed_note": "Meshy image API không hỗ trợ seed",
+  "references": [
+    "/Users/phongdo/Downloads/pagoda/server-hero-tam-quoc/art/icons/source/raw/skills_v1.png",
+    "/Users/phongdo/Downloads/pagoda/server-hero-tam-quoc/art/vfx2/ref_cung.png"
+  ],
+  "prompt": "2D hand-drawn game skill icon symbols for a chibi Three Kingdoms mobile RPG, EXACT art style of the FIRST reference image (an icon sheet): thick dark brown outline (#2A1A12) around every symbol and every inner shape, flat cel shading with 2 tones and small highlights, light from top-left, bold saturated colors, chunky simple shapes that stay readable when very small (48 px). The second reference image only shows the theme/mood of the skills; do NOT copy its painterly style, characters or text.\nLAYOUT: an icon sheet arranged as a strict grid, 3 columns x 2 rows (6 cells). Each cell contains exactly ONE separate bold symbol, centered in its cell, filling about 70% of the cell, with wide empty magenta gaps between symbols; symbols never touch each other and never cross cell borders. No grid lines, no frames, no circles or badges behind symbols, no text, no letters, no numbers, no Chinese characters, no people. Solid flat pure magenta #FF00FF background everywhere, no shadow, no glow spilling onto background.\nCOLOR THEME: jade-green energy archery with golden glow: pale #F0FFE0 core, bright green #7EE07E, deep green #3E8E4E edges, gold accents #E8C547; outlines #2A1A12. Strictly NO purple, no cyan, no blue.\nCells in reading order (left to right, top to bottom):\nRow 1: (1) three parallel glowing green energy arrows flying diagonally up-right with long green light trails; (2) a fan of many green arrows raining straight down with gold sparkle trails; (3) a dashing afterimage silhouette — three overlapping fading green ghost-shapes of a running stride (abstract, no face) with a green wind swirl and two leaves.\nRow 2: (4) one huge golden-green energy arrow with a gold arrowhead and radiant gold light rays, flying diagonally down-right from the sky; (5) one single arrow flying diagonally up-right, wooden shaft, glowing green arrowhead and green fletching, short green trail; (6) alternative of cell 3: a green whirlwind swirl with two motion-blur ghost afterimages of a boot/footstep and floating leaves.",
+  "credits_spent": 27,
+  "files": [
+    "cung_v1.png"
+  ]
+}

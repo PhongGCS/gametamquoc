@@ -48,7 +48,7 @@ def locked(fn):
         return fn()
 
 
-CAP2 = 2953          # key 2: 12 (thương) + ngân sách đợt hoàn thiện 1.100 (AD 2026-11-06; số dư luôn ≥ 300)          # MESHY_API_KEY2 (tài khoản thứ 2, AD cho dùng từ 2026-11-05); agent ghi dạng "K2:<agent>"
+CAP2 = 2993          # key 2: 12 (thương) + ngân sách đợt hoàn thiện 1.100 (AD 2026-11-06; số dư luôn ≥ 300)          # MESHY_API_KEY2 (tài khoản thứ 2, AD cho dùng từ 2026-11-05); agent ghi dạng "K2:<agent>"
 BUDGET2 = {"K2:thuong": 21,
            "K2:P2-chien": 79, "K2:P2-muu": 70, "K2:P2-cung": 70,
            "K2:P34-chien": 100, "K2:P34-muu": 135, "K2:P34-cung": 135,
@@ -66,7 +66,7 @@ BUDGET2 = {"K2:thuong": 21,
            "K2:gd2-boss_b": 90, "K2:gd2-npc_b": 70, "K2:gd2-map_v4": 65, "K2:gd2-map_v4b": 65, "K2:gd2-map_v5": 65, "K2:gd2-map_v5b": 65, "K2:gd2-icon_vfx_b": 25,
            # GĐ2 đợt C (vùng 6+7, AD 700); trần 2776 → số dư K2 ≥ 312
            "K2:gd2-quai_v6": 150, "K2:gd2-quai_v6b": 77, "K2:gd2-quai_v7": 150, "K2:gd2-quai_v7b": 40, "K2:gd2-boss_c": 50,
-           "K2:gd2-npc_c": 50, "K2:gd2-map_v6": 40, "K2:gd2-map_v6b": 40, "K2:gd2-map_v7": 40, "K2:gd2-map_v7b": 40, "K2:gd2-icon_vfx_c": 20, "K2:skill_v2-chien": 50, "K2:skill_v2-muu": 50, "K2:skill_v2-cung": 50}
+           "K2:gd2-npc_c": 50, "K2:gd2-map_v6": 40, "K2:gd2-map_v6b": 40, "K2:gd2-map_v7": 40, "K2:gd2-map_v7b": 40, "K2:gd2-icon_vfx_c": 20, "K2:skill_v2-chien": 50, "K2:skill_v2-muu": 50, "K2:skill_v2-cung": 50, "K2:skill_v2-icon": 40}
 
 
 def key_from_env(name):
