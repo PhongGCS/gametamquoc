@@ -1,4 +1,4 @@
-//! Generated equipment (docs/KE_HOACH_TRANG_BI.md, đợt 1: levels 10..100 = phẩm P1–P4).
+//! Generated equipment (docs/KE_HOACH_TRANG_BI.md): levels 10..180 = phẩm P1–P6 (P5/P6 hình đang làm; thiếu hình → lùi phẩm thấp hơn).
 //!
 //! - IDs: `eq_<slot>_<cls>_<lv>` (helmet, armor, boots, ring, gloves, belt), `eq_<weapontype>_<lv>` (weapons),
 //!   `eq_<slot>_<lv>` for class-free neck / jade / cape.
@@ -14,7 +14,7 @@ use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 
 /// Levels generated in this batch.
-pub const GEAR_LEVELS: [u32; 10] = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+pub const GEAR_LEVELS: [u32; 18] = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180];
 pub const CLASSES: [&str; 3] = ["chien", "muu", "cung"];
 pub const PHAM_NAMES: [&str; 7] = ["", "Bố Y", "Bì Giáp", "Thiết Giáp", "Tinh Cương", "Long Văn", "Thiên Tướng"];
 const ROMAN: [&str; 3] = ["I", "II", "III"];
