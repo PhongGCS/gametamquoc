@@ -11,6 +11,10 @@ use serde_json::{json, Value};
 const GATHER_RANGE: f32 = 80.0;
 const GATHER_MS: u64 = 2000;
 const MAX_ACTIVE_QUESTS: usize = 10;
+/// Hồi bình máu (ms): thường / khi đang PK (pvp_until). Bình nội lực.
+pub const POT_HP_CD: u64 = 2_000;
+pub const POT_HP_CD_PVP: u64 = 6_000;
+pub const POT_MP_CD: u64 = 2_000;
 
 impl World {
     // ------------------------------------------------------------ items
@@ -36,6 +40,24 @@ impl World {
                 }
                 if heal_mp > 0.0 && heal_hp <= 0.0 && p.s.mp >= p.st.mp {
                     return p.toast("Nội lực đã đầy", "info");
+                }
+                // hồi bình: không có thì ai bấm bình nhanh hơn là thắng PK bất kể đồ
+                let now = self.now;
+                let pvp = now < p.pvp_until;
+                if heal_hp > 0.0 && now < p.hp_pot_at {
+                    return p.toast(&format!("Bình máu đang hồi ({:.1} giây)", (p.hp_pot_at - now) as f32 / 1000.0), "info");
+                }
+                if heal_mp > 0.0 && now < p.mp_pot_at {
+                    return p.toast(&format!("Bình nội lực đang hồi ({:.1} giây)", (p.mp_pot_at - now) as f32 / 1000.0), "info");
+                }
+                if heal_hp > 0.0 {
+                    let cd = if pvp { POT_HP_CD_PVP } else { POT_HP_CD };
+                    p.hp_pot_at = now + cd;
+                    p.send(&json!({"t": "pot_cd", "k": "hp", "ms": cd}));
+                }
+                if heal_mp > 0.0 {
+                    p.mp_pot_at = now + POT_MP_CD;
+                    p.send(&json!({"t": "pot_cd", "k": "mp", "ms": POT_MP_CD}));
                 }
                 let gained = (p.s.hp + heal_hp).min(p.st.hp) - p.s.hp;
                 p.s.hp = (p.s.hp + heal_hp).min(p.st.hp);

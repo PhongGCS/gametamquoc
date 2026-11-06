@@ -402,10 +402,13 @@ func _process(delta: float) -> void:
 	_update_pk_btn()
 	var hp_slot := _potion_slot("hp")
 	var mp_slot := _potion_slot("mp")
-	hp_btn.sub = _potion_count(hp_slot)
-	mp_btn.sub = _potion_count(mp_slot)
-	hp_btn.dim = hp_slot < 0
-	mp_btn.dim = mp_slot < 0
+	var now := Time.get_ticks_msec()
+	var hp_wait := int(G.pot_ready.get("hp", 0)) - now
+	var mp_wait := int(G.pot_ready.get("mp", 0)) - now
+	hp_btn.sub = ("%.1fs" % (hp_wait / 1000.0)) if hp_wait > 0 and hp_slot >= 0 else _potion_count(hp_slot)
+	mp_btn.sub = ("%.1fs" % (mp_wait / 1000.0)) if mp_wait > 0 and mp_slot >= 0 else _potion_count(mp_slot)
+	hp_btn.dim = hp_slot < 0 or hp_wait > 0
+	mp_btn.dim = mp_slot < 0 or mp_wait > 0
 	hp_btn.queue_redraw()
 	mp_btn.queue_redraw()
 	atk_btn.queue_redraw()

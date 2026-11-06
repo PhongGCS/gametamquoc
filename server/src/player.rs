@@ -164,6 +164,9 @@ pub struct Player {
     pub pk_ready_at: u64,
     /// Last PvP damage dealt/received + PK_COMBAT_LOCK_MS (can't turn PK off before).
     pub pvp_until: u64,
+    /// Bình máu / nội lực dùng lại được sau mốc này (ms).
+    pub hp_pot_at: u64,
+    pub mp_pot_at: u64,
     /// Name of the player who killed us (cleared on respawn).
     pub killed_by: Option<String>,
     /// Admin test flags (admin web only; reset on relog): no damage taken, outgoing damage ×, move speed ×.
@@ -206,6 +209,8 @@ impl Player {
             cast_n: 0,
             pk_ready_at: 0,
             pvp_until: 0,
+            hp_pot_at: 0,
+            mp_pot_at: 0,
             killed_by: None,
             god: false,
             dmg_mul: 1.0,

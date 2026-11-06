@@ -48,6 +48,8 @@ func client_ver() -> String:
 ## Lớp debug tìm đường (F3, chat "/nav", hoặc chạy với `-- --nav-debug`).
 var nav_debug: bool = "--nav-debug" in OS.get_cmdline_user_args()
 var map: Dictionary = {}  # bản đồ hiện tại (welcome.map / map_change.map)
+## Bình dùng lại được lúc (Time.get_ticks_msec) — server gửi pot_cd sau mỗi lần uống.
+var pot_ready := {"hp": 0, "mp": 0}
 var maps: Array = []  # chỉ mục bản đồ thế giới: [{id, name, lv_range, gx, gy, links}]
 var my_id: int = -1
 var me: Dictionary = {}
@@ -149,6 +151,8 @@ func _on_message(t: String, d: Dictionary) -> void:
 			me_changed.emit()
 		"toast":
 			toast.emit(str(d.get("msg", "")), str(d.get("kind", "info")))
+		"pot_cd":
+			pot_ready[str(d.get("k", "hp"))] = Time.get_ticks_msec() + int(d.get("ms", 0))
 		"quest_story":
 			quest_story.emit(d)
 			chat_received.emit({"ch": "near", "from": str(d.get("name", "")), "text": str(d.get("text", ""))})
