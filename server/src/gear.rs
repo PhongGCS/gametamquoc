@@ -298,8 +298,10 @@ mod tests {
     #[test]
     fn gear_table() {
         let d = Data::new();
-        // 10 levels × (3 classes × 8 + 3)
-        assert_eq!(d.gear_list.len(), 10 * 27);
+        // mỗi bậc cấp × (3 hệ × 8 + 3 món dùng chung)
+        assert_eq!(d.gear_list.len(), GEAR_LEVELS.len() * 27);
+        assert_eq!(pham_of(180), 6);
+        assert_eq!(rarity_of(170), 3);
         assert_eq!(pham_of(10), 1);
         assert_eq!(pham_of(20), 1);
         assert_eq!(pham_of(30), 2);
