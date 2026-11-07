@@ -117,7 +117,12 @@ func _refresh_detail() -> void:
 		if G.equip().get("mount", null) is Dictionary:
 			actions.add_child(UI.btn("Xuống ngựa" if G.me.get("riding", false) else "Cưỡi ngựa", func(): Net.send("ride")))
 		return
-	detail.text = G.item_detail_text(stck).replace("#B9A27E", "#5A3A22").replace("#FFD34D", "#8A5A34")
+	var txt := G.item_detail_text(stck).replace("#B9A27E", "#5A3A22").replace("#FFD34D", "#8A5A34")
+	# nền giấy sáng: màu độ hiếm nhạt (Thường = trắng ngà) không đọc được → đổi tên sang nâu đậm
+	var nc := G.item_color(str(stck.get("item", "")))
+	if nc.get_luminance() > 0.7:
+		txt = txt.replace("[color=#%s]" % nc.to_html(false), "[color=#3A2A1A]")
+	detail.text = txt
 	var d := G.item_def(stck.get("item", ""))
 	var kind := str(d.get("kind", ""))
 	if sel_kind == "bag":
@@ -136,7 +141,10 @@ func _refresh_detail() -> void:
 	else:
 		var s := str(sel_key)
 		if s == "weapon":
-			actions.add_child(UI.label("Vũ khí chỉ đổi được bằng cách trang bị vũ khí khác", 13, Color("B9A27E")))
+			# nhãn tự xuống dòng trong HBox phải giãn ngang, nếu không bị bóp còn 1 ký tự / dòng
+			var note := UI.label("Vũ khí chỉ đổi được bằng cách trang bị vũ khí khác", 14, Color("5A3A22"))
+			note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			actions.add_child(note)
 		else:
 			actions.add_child(UI.btn("Tháo", func(): Net.send("unequip", {"slot": s}), 140))
 		if s == "mount":
