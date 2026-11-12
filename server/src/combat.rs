@@ -426,7 +426,11 @@ impl World {
                         if m_rng < 0.5 {
                             let a = m_rng * 4.0 * std::f32::consts::PI;
                             let r = m.spawn_r.min(140.0) * (0.3 + m_rng);
-                            m.wander = Some((m.hx + a.cos() * r, m.hy + a.sin() * r));
+                            let (wx, wy) = (m.hx + a.cos() * r, m.hy + a.sin() * r);
+                            // không lang thang vào chỗ bị cây / đá / nhà che (người chơi farm AUTO / đánh xa phải thấy quái)
+                            if !map.hidden(wx, wy) {
+                                m.wander = Some((wx, wy));
+                            }
                         }
                         m_rng = self_rand_reset(m_rng);
                         m.next_wander = now + 2000 + (m_rng * 3000.0) as u64;
@@ -1143,13 +1147,18 @@ fn separate(ch: &mut crate::world::Channel, map: &crate::data::MapDef, awake: &[
     }
 }
 
+/// Điểm mọc trong bãi: ưu tiên chỗ thoáng, nhìn thấy được (`MapDef::spawn_ok`: không bị cây / đá / nhà che,
+/// không sát NPC / điểm khai thác); bãi chật quá thì nới về "không chạm vật, ngoài thành".
 fn random_point(rng: &mut impl Rng, map: &crate::data::MapDef, cx: f32, cy: f32, r: f32) -> (f32, f32) {
-    for _ in 0..30 {
-        let a = rng.gen_range(0.0..std::f32::consts::TAU);
-        let d = if r > 0.0 { rng.gen_range(0.0..r) } else { 0.0 };
-        let (x, y) = (cx + a.cos() * d, cy + a.sin() * d);
-        if !map.blocked(x, y, MON_R) && !map.in_safe(x, y) {
-            return (x, y);
+    for strict in [true, false] {
+        for _ in 0..30 {
+            let a = rng.gen_range(0.0..std::f32::consts::TAU);
+            let d = if r > 0.0 { rng.gen_range(0.0..r) } else { 0.0 };
+            let (x, y) = (cx + a.cos() * d, cy + a.sin() * d);
+            let ok = if strict { map.spawn_ok(x, y, MON_R) } else { !map.blocked(x, y, MON_R) && !map.in_safe(x, y) };
+            if ok {
+                return (x, y);
+            }
         }
     }
     (cx, cy)

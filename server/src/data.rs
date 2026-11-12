@@ -382,6 +382,42 @@ impl MapDef {
     pub fn in_safe(&self, x: f32, y: f32) -> bool {
         self.safe[2] > 0.0 && in_rect(&self.safe, x, y)
     }
+
+    /// Chân quái tại (x,y) bị vật cao che (tán cây, sau đá, sau nhà / lều) hoặc sát gốc / sát tường —
+    /// vùng theo ảnh prop + khoảng chừa (assets/occlude.json, tools/gen_occlude.py). Tường / nhà: lên trên `h` ảnh cùng tên.
+    pub fn hidden(&self, x: f32, y: f32) -> bool {
+        let occ = occlude();
+        for (k, px, py) in &self.deco {
+            if let Some([w, h, pad]) = occ.get(k) {
+                if (x - px).abs() <= w / 2.0 + pad && y >= py - h + 30.0 - pad && y <= py + pad {
+                    return true;
+                }
+            }
+        }
+        for (i, r) in self.walls.iter().enumerate() {
+            let k = self.wall_kinds.get(i).map(String::as_str).unwrap_or("");
+            let up = occ.get(k).map(|o| o[1]).unwrap_or(120.0);
+            const PAD: f32 = 64.0;
+            if x >= r[0] - PAD && x <= r[0] + r[2] + PAD && y >= r[1] - up - PAD && y <= r[1] + r[3] + PAD {
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Vị trí mọc quái hợp lệ: (1) không chạm vật / nước, có khoảng trống để đi (bán kính + 12),
+    /// (2) không bị che khuất (`hidden`), (3) không trong thành / cổng, (4) cách NPC ≥ 250 và điểm khai thác ≥ 90.
+    /// Vùng farm hợp lệ (5) = trong bán kính bãi, do người gọi chọn điểm.
+    pub fn spawn_ok(&self, x: f32, y: f32, r: f32) -> bool {
+        if self.blocked(x, y, r + 12.0) || self.in_safe(x, y) || self.portal_at(x, y).is_some() || self.hidden(x, y) {
+            return false;
+        }
+        let near = |px: f32, py: f32, d: f32| (px - x).powi(2) + (py - y).powi(2) < d * d;
+        if self.nodes.iter().any(|n| near(n.x, n.y, 90.0)) {
+            return false;
+        }
+        !self.col.kind_near("npc", x, y, 250.0)
+    }
     /// Index of the portal whose gate contains (x,y).
     pub fn portal_at(&self, x: f32, y: f32) -> Option<usize> {
         self.portals.iter().position(|p| in_rect(&p.rect, x, y))
@@ -1108,4 +1144,24 @@ mod tests {
             assert!(all < 400_000);
         }
     }
+}
+
+/// Bảng vùng che của prop: kind → [w, h, pad] (assets/occlude.json).
+pub fn occlude() -> &'static HashMap<String, [f32; 3]> {
+    static O: std::sync::OnceLock<HashMap<String, [f32; 3]>> = std::sync::OnceLock::new();
+    O.get_or_init(|| {
+        let v: Value = serde_json::from_str(include_str!("../assets/occlude.json")).expect("assets/occlude.json");
+        v["props"]
+            .as_object()
+            .map(|o| {
+                o.iter()
+                    .filter_map(|(k, a)| {
+                        let a = a.as_array()?;
+                        let g = |i: usize| a.get(i).and_then(|x| x.as_f64()).unwrap_or(0.0) as f32;
+                        Some((k.clone(), [g(0), g(1), g(2)]))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    })
 }

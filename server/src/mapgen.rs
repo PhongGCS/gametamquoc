@@ -343,6 +343,8 @@ impl Spec {
         // ---------------- deco
         let mut deco: Vec<(String, f32, f32)> = vec![];
         for (k, area, n, pad, poly) in &scatter_rules {
+            // bớt cây: tán cây che quái / người chơi (farm AUTO, đánh xa cần nhìn thấy mục tiêu)
+            let n = &if is_tree(k) { ((*n as f32) * TREE_DENSITY).round() as usize } else { *n };
             let mut placed = 0;
             let mut tries = 0;
             while placed < *n && tries < n * 60 {
@@ -353,6 +355,10 @@ impl Spec {
                     continue;
                 }
                 if !free(x, y, *pad) || nodes.iter().any(|o| (o.x - x).abs() < 70.0 && (o.y - y).abs() < 70.0) {
+                    continue;
+                }
+                // lòng bãi quái là khoảng trống: cây / đá / bụi rải ngẫu nhiên không được che vào bãi (docs/SPAWN_ZONE.md)
+                if occludes_camp(k, x, y, &spawns) {
                     continue;
                 }
                 deco.push((k.to_string(), x.round(), y.round()));
@@ -368,19 +374,22 @@ impl Spec {
             }
         }
         deco.extend(furniture);
-        // camps: tents + fire + flag at each khan_vang / son_tac camp centre, boss command tents
+        // camps: tents + fire + flag at each khan_vang / son_tac camp, boss command tents.
+        // Lều + cờ dựng ở mép bắc bãi (vùng che của lều nằm phía sau = ngoài bãi), lửa trại nhỏ ở giữa —
+        // lòng bãi thoáng, quái không núp sau lều (docs/SPAWN_ZONE.md).
         for s in &spawns {
             let (x, y) = (s.x, s.y);
+            let rim = -(s.r * 0.85) - 24.0;
             let mut push = |k: &str, dx: f32, dy: f32| deco.push((k.to_string(), x + dx, y + dy));
             match s.mon.as_str() {
                 "khan_vang" => {
-                    push("tent", -110.0, -60.0);
-                    push("tent", 120.0, -40.0);
+                    push("tent", -s.r * 0.45, rim);
+                    push("tent", s.r * 0.5, rim + 10.0);
                     push("fire", 0.0, 40.0);
-                    push("flag", 30.0, -150.0);
+                    push("flag", 20.0, rim - 6.0);
                 }
                 "son_tac" => {
-                    push("bandit_tent", -100.0, -50.0);
+                    push("bandit_tent", -s.r * 0.4, rim);
                     push("fire", 40.0, 30.0);
                 }
                 "trinh_vien_chi" => {
@@ -1034,6 +1043,7 @@ pub fn build_all() -> Vec<MapDef> {
     v.extend(v7::maps());
     for m in v.iter_mut() {
         balance_spawns(m);
+        unhide_camps(m);
     }
     v
 }
@@ -1073,6 +1083,92 @@ pub fn role_total(r: Role) -> (u32, u32) {
         Role::Farm => (50, 100),
         Role::Special => (100, 125),
     }
+}
+
+/// Phần lòng bãi (lưới 40 px trong 85% bán kính) quái mọc được và nhìn thấy (`MapDef::spawn_ok`).
+pub fn visible_frac(m: &MapDef, x: f32, y: f32, r: f32) -> f32 {
+    let r = r * 0.85;
+    let (mut n, mut ok) = (0u32, 0u32);
+    let mut yy = y - r;
+    while yy <= y + r {
+        let mut xx = x - r;
+        while xx <= x + r {
+            if (xx - x).powi(2) + (yy - y).powi(2) <= r * r {
+                n += 1;
+                ok += m.spawn_ok(xx, yy, 12.0) as u32;
+            }
+            xx += 40.0;
+        }
+        yy += 40.0;
+    }
+    if n == 0 { 1.0 } else { ok as f32 / n as f32 }
+}
+
+pub const VISIBLE_MIN: f32 = 0.6;
+
+/// Bãi đứng cạnh công trình đặt tay (bến, kho lương, nhà…) hay điểm khai thác mà lòng bãi < 60% nhìn thấy được:
+/// dời tâm tối đa 320 px tới chỗ thoáng nhất, không đè bãi khác, đi bộ tới được.
+fn unhide_camps(m: &mut MapDef) {
+    let reach = m.nav.flood(m.nav.cell_of(m.spawn.0, m.spawn.1));
+    for i in 0..m.spawns.len() {
+        let s = &m.spawns[i];
+        if !is_pack(s) || visible_frac(m, s.x, s.y, s.r) >= VISIBLE_MIN {
+            continue;
+        }
+        let (ox, oy, r) = (s.x, s.y, s.r);
+        let mut best: Option<(f32, f32, f32)> = None;
+        for ring in 1..=8 {
+            let d = ring as f32 * 40.0;
+            for k in 0..(ring * 6) {
+                let a = k as f32 * TAU / (ring * 6) as f32;
+                let (x, y) = (ox + a.cos() * d, oy + a.sin() * d);
+                if x < r || y < r || x > m.w - r || y > m.h - r || m.blocked(x, y, 40.0) || m.in_safe(x, y) || !m.nav.reach_near(&reach, x, y, 60.0) {
+                    continue;
+                }
+                let clear = m.spawns.iter().enumerate().all(|(j, o)| {
+                    j == i || o.r <= 0.0 || (o.x - ox).abs() < 1.0 && (o.y - oy).abs() < 1.0 || ((o.x - x).powi(2) + (o.y - y).powi(2)).sqrt() >= o.r + r
+                });
+                if !clear {
+                    continue;
+                }
+                let v = visible_frac(m, x, y, r);
+                if best.map_or(true, |b| v > b.2 + 0.02) {
+                    best = Some((x, y, v));
+                }
+            }
+            if best.map_or(false, |b| b.2 >= VISIBLE_MIN + 0.1) {
+                break;
+            }
+        }
+        if let Some((x, y, v)) = best.filter(|b| b.2 > visible_frac(m, ox, oy, r)) {
+            // bãi trộn cùng tâm (Khăn Vàng + Phù Thủy) dời theo
+            for o in m.spawns.iter_mut().filter(|o| (o.x - ox).abs() < 1.0 && (o.y - oy).abs() < 1.0) {
+                o.x = x.round();
+                o.y = y.round();
+            }
+            if v < VISIBLE_MIN {
+                eprintln!("[mapgen] {}: bãi ({ox}, {oy}) chỉ nhìn thấy {:.0}% sau khi dời", m.id, v * 100.0);
+            }
+        }
+    }
+}
+
+/// Tỉ lệ giữ lại cây rải ngẫu nhiên (scatter) so với số khai báo trong từng map — chỉnh ở đây để thưa / dày rừng.
+pub const TREE_DENSITY: f32 = 0.6;
+
+/// Prop có tán cây (che nhân vật đứng phía sau).
+pub fn is_tree(k: &str) -> bool {
+    ["tree", "pine", "willow", "bamboo", "vines", "ancient"].iter().any(|t| k.contains(t))
+}
+
+/// Vùng che của prop `k` đặt tại (x,y) đè vào lòng (85% bán kính) một bãi quái.
+fn occludes_camp(k: &str, x: f32, y: f32, spawns: &[SpawnDef]) -> bool {
+    let Some([w, h, pad]) = crate::data::occlude().get(k) else { return false };
+    let (x0, x1, y0, y1) = (x - w / 2.0 - pad, x + w / 2.0 + pad, y - h + 30.0 - pad, y + pad);
+    spawns.iter().filter(|s| s.r > 0.0).any(|s| {
+        let (cx, cy) = (s.x.clamp(x0, x1), s.y.clamp(y0, y1));
+        (cx - s.x).powi(2) + (cy - s.y).powi(2) < (s.r * 0.85).powi(2)
+    })
 }
 
 /// Bãi thường (không phải boss / tinh anh đứng một mình ở tâm, r = 0).
@@ -1118,15 +1214,14 @@ fn balance_spawns(m: &mut MapDef) {
         while y <= m.h - 400.0 {
             let mut x = 400.0;
             while x <= m.w - 400.0 {
-                if camp_spot_ok(m, x, y, r, &npcs, &reach) {
-                    let gap = m
-                        .spawns
-                        .iter()
-                        .map(|s| ((s.x - x).powi(2) + (s.y - y).powi(2)).sqrt() - s.r.max(150.0) - r)
-                        .fold(f32::MAX, f32::min);
-                    if gap >= CAMP_GAP + 50.0 && best.map_or(true, |b| gap > b.2) {
-                        best = Some((x, y, gap));
-                    }
+                // khe hở trước (rẻ), kiểm tra chỗ đặt (đắt: chặn / che khuất) sau
+                let gap = m
+                    .spawns
+                    .iter()
+                    .map(|s| ((s.x - x).powi(2) + (s.y - y).powi(2)).sqrt() - s.r.max(150.0) - r)
+                    .fold(f32::MAX, f32::min);
+                if gap >= CAMP_GAP + 50.0 && best.map_or(true, |b| gap > b.2) && camp_spot_ok(m, x, y, r, &npcs, &reach) {
+                    best = Some((x, y, gap));
                 }
                 x += 100.0;
             }
@@ -1162,7 +1257,25 @@ fn camp_spot_ok(m: &MapDef, x: f32, y: f32, r: f32, npcs: &[(f32, f32)], reach: 
             !m.blocked(px, py, 16.0) && !m.in_safe(px, py) && m.portal_at(px, py).is_none()
         })
         .count();
-    free >= 12
+    if free < 12 {
+        return false;
+    }
+    // lòng bãi nhìn thấy được (không nằm giữa rừng / sau đá / sát nhà): ≥ 60% điểm lưới 64 px đạt spawn_ok
+    let rr = r * 0.85;
+    let (mut n, mut ok) = (0, 0);
+    let mut yy = y - rr;
+    while yy <= y + rr {
+        let mut xx = x - rr;
+        while xx <= x + rr {
+            if (xx - x).powi(2) + (yy - y).powi(2) <= rr * rr {
+                n += 1;
+                ok += m.spawn_ok(xx, yy, 12.0) as u32;
+            }
+            xx += 64.0;
+        }
+        yy += 64.0;
+    }
+    ok * 10 >= n * 6
 }
 
 #[cfg(test)]
@@ -1243,6 +1356,11 @@ mod spawn_rules {
                 }
             }
             for (i, a) in packs.iter().enumerate() {
+                // lòng bãi nhìn thấy được: không nằm giữa rừng, sau đá / nhà / lều (assets/occlude.json)
+                let vis = visible_frac(&m, a.x, a.y, a.r);
+                if vis < VISIBLE_MIN {
+                    bad.push(format!("{}: bãi {} ({}, {}) chỉ {:.0}% nhìn thấy được", m.id, a.mon, a.x, a.y, vis * 100.0));
+                }
                 // đủ chỗ cho AoE lớn nhất (bán kính 200) khi bãi đông
                 if role != Role::City && role != Role::Start && a.count >= CAMP_MIN && a.r < 220.0 {
                     bad.push(format!("{}: bãi {} ({}, {}) r {} < 220", m.id, a.mon, a.x, a.y, a.r));

@@ -217,6 +217,28 @@ impl Collision {
     }
 
     /// Index of the first obstacle a circle (x, y, r) overlaps.
+    /// Có vật loại `kind` (vd "npc") nằm trong bán kính `d` quanh (x, y) không — chỉ xét các ô lưới lân cận.
+    pub fn kind_near(&self, kind: &str, x: f32, y: f32, d: f32) -> bool {
+        if self.bw == 0 {
+            return false;
+        }
+        let x0 = (((x - d) / BUCKET).floor() as i32).clamp(0, self.bw - 1);
+        let x1 = (((x + d) / BUCKET).floor() as i32).clamp(0, self.bw - 1);
+        let y0 = (((y - d) / BUCKET).floor() as i32).clamp(0, self.bh - 1);
+        let y1 = (((y + d) / BUCKET).floor() as i32).clamp(0, self.bh - 1);
+        for by in y0..=y1 {
+            for bx in x0..=x1 {
+                for &i in &self.cells[(by * self.bw + bx) as usize] {
+                    let o = &self.obs[i as usize];
+                    if o.kind == kind && o.shape.hits(x, y, d) {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+
     pub fn first_hit(&self, x: f32, y: f32, r: f32) -> Option<usize> {
         if self.bw == 0 {
             return None;
