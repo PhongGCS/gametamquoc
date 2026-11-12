@@ -84,6 +84,42 @@ async fn main() {
         println!("đã ghi {}", out.display());
         return;
     }
+    // `--dump-maps <dir> [map…]`: dữ liệu map client nhận (+ NPC, điểm / hộ tống Sử Ký trên map) — art/tools/render_map.py vẽ ra PNG
+    if let Some(i) = args.iter().position(|a| a == "--dump-maps") {
+        let dir = args.get(i + 1).cloned().unwrap_or_else(|| "maps".into());
+        let only: Vec<&String> = args.iter().skip(i + 2).collect();
+        let d = data::Data::new();
+        let _ = std::fs::create_dir_all(&dir);
+        for (mi, m) in d.maps.iter().enumerate() {
+            if !only.is_empty() && !only.iter().any(|o| **o == m.id) {
+                continue;
+            }
+            let mut v = d.map_json[mi].clone();
+            v["npcs"] = serde_json::json!(d
+                .npcs
+                .iter()
+                .filter(|n| n.map == m.id)
+                .map(|n| serde_json::json!({"id": n.id, "name": n.name, "x": n.x, "y": n.y, "sprite": if n.sprite.is_empty() { &n.id } else { &n.sprite }}))
+                .collect::<Vec<_>>());
+            v["sk_points"] = serde_json::json!(d
+                .sk
+                .points
+                .values()
+                .filter(|p| p.map == m.id)
+                .map(|p| serde_json::json!({"id": p.id, "x": p.x, "y": p.y, "r": p.r}))
+                .collect::<Vec<_>>());
+            v["sk_escorts"] = serde_json::json!(d
+                .sk
+                .escorts
+                .values()
+                .filter(|e| e.map == m.id)
+                .map(|e| serde_json::json!({"id": e.id, "from": [e.from.0, e.from.1], "path": e.path.iter().map(|p| [p.0, p.1]).collect::<Vec<_>>()}))
+                .collect::<Vec<_>>());
+            let out = std::path::Path::new(&dir).join(format!("{}.json", m.id));
+            std::fs::write(&out, serde_json::to_string(&v).unwrap()).expect("ghi file");
+        }
+        return;
+    }
     let port: u16 = std::env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(7777);
     let data_dir = std::env::var("DATA_DIR").unwrap_or_else(|_| "data".into());
 

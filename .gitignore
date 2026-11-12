@@ -40,3 +40,13 @@ art/gd2/**/godot_*/
 art/**/sprites_py/
 art/**/source_raw/
 art/gear/FIX56/**/before/
+# Sử Ký (art/su_ky): bỏ ảnh lưới gốc / log nặng
+art/su_ky/**/raw/
+art/su_ky/**/sk/
+art/su_ky/mau184/*.png
+art/su_ky/mau184/*.json
+art/su_ky/mau184/log_*.txt
+art/su_ky/preview_maps/
+art/su_ky/test/
+art/su_ky/**/*.png
+art/su_ky/**/*.gif

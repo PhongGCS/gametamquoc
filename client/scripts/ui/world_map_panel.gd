@@ -79,11 +79,17 @@ class WorldView extends Control:
 		var maps := _maps()
 		if maps.is_empty():
 			return
+		# map Sử Ký gắn thêm ngoài chữ thập có thể có gx / gy âm (Lương Châu, Trường An) → dời gốc lưới
+		var gx0 := 0
+		var gy0 := 0
+		for m in maps:
+			gx0 = mini(gx0, int(m.get("gx", 0)))
+			gy0 = mini(gy0, int(m.get("gy", 0)))
 		var cols := 1
 		var rows := 1
 		for m in maps:
-			cols = maxi(cols, int(m.get("gx", 0)) + 1)
-			rows = maxi(rows, int(m.get("gy", 0)) + 1)
+			cols = maxi(cols, int(m.get("gx", 0)) - gx0 + 1)
+			rows = maxi(rows, int(m.get("gy", 0)) - gy0 + 1)
 		var gap := 26.0
 		var bw: float = min(220.0, (size.x - gap * (cols + 1)) / cols)
 		var bh: float = min(120.0, (size.y - gap * (rows + 1)) / rows)
@@ -91,7 +97,7 @@ class WorldView extends Control:
 		var origin := (size - total) / 2
 		var boxes: Dictionary = {}
 		for m in maps:
-			boxes[str(m.get("id", ""))] = Rect2(origin + Vector2(int(m.get("gx", 0)) * (bw + gap), int(m.get("gy", 0)) * (bh + gap)), Vector2(bw, bh))
+			boxes[str(m.get("id", ""))] = Rect2(origin + Vector2((int(m.get("gx", 0)) - gx0) * (bw + gap), (int(m.get("gy", 0)) - gy0) * (bh + gap)), Vector2(bw, bh))
 		# đường nối (cổng)
 		for m in maps:
 			var a: Rect2 = boxes[str(m.get("id", ""))]
