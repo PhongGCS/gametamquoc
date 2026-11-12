@@ -516,6 +516,8 @@ impl World {
             "craft" => self.craft(eid, v),
             "merge" => self.merge(eid, v),
             "refine" => self.refine(eid, v),
+            "socket" => self.socket(eid, v),
+            "gem" => self.gem(eid, v),
             "enhance" => self.enhance(eid, v),
             "skill_up" => self.skill_up(eid, v),
             "storage_put" => self.storage_move(eid, v, true),

@@ -36,6 +36,7 @@ func build() -> void:
 		_add(ForgeTab.new("craft"), "Chế đồ")
 		_add(ForgeTab.new("merge"), "Hợp thành")
 		_add(ForgeTab.new("refine"), "Nâng phẩm")
+		_add(ForgeTab.new("socket"), "Khảm")
 		_add(ForgeTab.new("enhance"), "Cường hóa")
 	if "storage" in services:
 		_add(StorageTab.new(), "Kho đồ")

@@ -492,7 +492,14 @@ impl World {
                 return p.toast(&format!("Thiếu nguyên liệu: {name}"), "bad");
             }
         }
-        if !items::add_all(&mut bag, data, &[(r.out.clone(), r.qty, 0)]) {
+        // đồ chế ra: Trắng + hành ngẫu nhiên (ngũ hành tương sinh, craft.rs)
+        let gear = data.items.get(&r.out).map(|d| d.is_gear() && d.tier > 0).unwrap_or(false);
+        let ok = if gear {
+            items::add_stack(&mut bag, data, &crate::craft::new_gear(&mut self.rng, &r.out)) == 0
+        } else {
+            items::add_all(&mut bag, data, &[(r.out.clone(), r.qty, 0)])
+        };
+        if !ok {
             return p.toast("Túi đồ đã đầy", "bad");
         }
         p.s.bag = bag;
@@ -537,14 +544,30 @@ impl World {
         } else {
             (ENH_STONE, "Đá Cường Hóa")
         };
+        let luck = v.get("luck").and_then(|x| x.as_bool()).unwrap_or(false);
+        // bảo hiểm chỉ có ý nghĩa khi thất bại bị tụt cấp (từ +6 trở lên)
+        let insure = v.get("insure").and_then(|x| x.as_bool()).unwrap_or(false) && stack.plus > 5;
+        if luck && items::count(&p.s.bag, crate::craft::LUCK_STONE) == 0 {
+            return p.toast("Thiếu Đá May Mắn", "bad");
+        }
+        if insure && items::count(&p.s.bag, crate::craft::INSURANCE) == 0 {
+            return p.toast("Thiếu Bảo Hiểm", "bad");
+        }
         if !items::remove(&mut p.s.bag, stone, 1) {
             return p.toast(&format!("Thiếu {stone_name}"), "bad");
         }
+        if luck {
+            items::remove(&mut p.s.bag, crate::craft::LUCK_STONE, 1);
+        }
+        if insure {
+            items::remove(&mut p.s.bag, crate::craft::INSURANCE, 1);
+        }
         p.s.gold -= cost;
-        let ok = force_ok || roll < ENH_RATES[stack.plus as usize];
+        let rate = ENH_RATES[stack.plus as usize] + if luck { crate::craft::LUCK_PCT } else { 0 };
+        let ok = force_ok || roll < rate;
         let new_plus = if ok {
             stack.plus + 1
-        } else if stack.plus > 5 {
+        } else if stack.plus > 5 && !insure {
             stack.plus - 1
         } else {
             stack.plus

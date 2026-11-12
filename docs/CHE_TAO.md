@@ -102,6 +102,51 @@ Mỗi món đồ sinh tự động (`gear.rs`) có một công thức: 486 công
 | Giảm sát thương phép | 3 % | 50 % | áp cho phép vùng của quái, và PK hệ mưu |
 | Cộng cấp kỹ năng | +1 | +3 | chỉ có từ Cam; tính như kỹ năng cao hơn khi ra đòn |
 
-## 5. Chưa làm (đợt sau)
-- Từ tài liệu tham khảo còn các vật phẩm: Bảo hiểm, Đá may mắn (hỗ trợ cường hoá), Ngọc Huyền Minh (khoá dòng phụ), Bảo thạch và Đục (khảm ngọc), ngũ hành.
-- Hình NPC Phú Ông: tạm dùng hình của Lão Trương (tạp hoá). Icon nguyên liệu và đá đã có (GPT Image, 2026-11-12).
+## 5. Cường hoá, khoá dòng, khảm, ngũ hành
+
+**Cường hoá (tab Cường hóa):**
+- **Đá May Mắn:** dùng kèm để +15 % tỉ lệ thành công. Mỗi lần dùng mất 1 viên.
+- **Bảo Hiểm:** dùng kèm khi đồ đang từ +6 trở lên. Thất bại thì đồ không bị tụt cấp. Mỗi lần dùng mất 1 cái.
+- Phú Ông bán cả hai thứ này.
+
+**Ngọc Huyền Minh (tab Nâng phẩm):**
+- Khi luyện lại, tick để khoá dòng phụ. Mỗi dòng khoá tốn 1 viên.
+- Dòng bị khoá giữ nguyên giá trị; các dòng còn lại và cấp phẩm thì tung lại.
+- Phải để ít nhất 1 dòng không khoá.
+- Có từ rương P3 trở lên (30 %).
+
+**Khảm (tab Khảm):**
+- Mỗi món đồ chế đục được tối đa 3 lỗ. Lỗ 1 cần Đục Cấp 4, lỗ 2 cần Đục Cấp 5, lỗ 3 cần Đục Cấp 6.
+- Đục có từ rương P3/P4/P5 trở lên.
+- Bảo Thạch cộng chỉ số = giá trị × phẩm của đồ:
+
+| Bảo Thạch | Chỉ số mỗi phẩm |
+|---|---|
+| Hồng | +8 Công |
+| Lam | +40 Nội lực |
+| Lục | +60 Máu |
+| Hoàng | +6 Thủ |
+| Tử | +0,5 % Chí mạng |
+
+- Khảm đè lên lỗ đã có ngọc thì ngọc cũ vỡ.
+- Bảo Thạch có từ Phú Ông, rương (40 %) và boss (30 %).
+
+**Ngũ hành:**
+- Đồ chế ra có một hành ngẫu nhiên: Kim, Mộc, Thủy, Hỏa hoặc Thổ.
+- Vòng tương sinh: Mộc → Hỏa → Thổ → Kim → Thủy → Mộc.
+- Với mỗi hành đang mặc mà hành sinh ra nó cũng đang mặc, nhân vật được +2 % công và +2 % thủ, tối đa 5 cặp = +10 %.
+- Túi đồ hiện số cặp tương sinh đang có.
+
+## 6. Cân bằng (ước tính ban đầu, cần chỉnh khi chơi thật)
+- Mỗi phẩm (30 cấp) cần khoảng 900 con quái để lên cấp.
+- **Vàng:** ở P3 kiếm được khoảng 300 nghìn vàng mỗi phẩm. Một bộ 11 món bậc I tốn khoảng 74 nghìn.
+- **Nguyên liệu:** quái thường rơi 35 %, tức khoảng 315 viên mỗi phẩm, chưa tính khai thác và boss. Một bộ bậc I cần khoảng 107 viên, bậc II khoảng 150 viên.
+- **Nguyên liệu cao cấp:** số lượng = bậc × (1 + phẩm/2), vũ khí và giáp nhân đôi. Giá cố định, nên phẩm cao tốn nhiều hơn.
+
+## 7. Người chơi cũ và NPC
+- **Đồ có từ trước hệ chế tạo:** chuyển đổi một lần khi đăng nhập (cờ `craft_mig`).
+  - Độ hiếm theo cấp cũ đổi sang phẩm chất: Hiếm → Xanh, Sử thi → Cam, Huyền thoại → Hoàn Mỹ.
+  - Đồ được tung cấp phẩm, dòng phụ và hành, nên người chơi cũ không mất vòng sáng.
+  - Đồ đang treo bán trên chợ không được đổi.
+- **Phú Ông:** hình riêng `npc_phu_ong_down.png` (GPT Image, 8 khung thở/nói dựng bằng script).
+  - Server tự tìm chỗ đứng: không vướng vật cản, cách NPC khác ít nhất 110 px.

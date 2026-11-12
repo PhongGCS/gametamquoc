@@ -25,6 +25,12 @@ pub struct Stack {
     /// Dòng thuộc tính phụ [(mã, giá trị)].
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub aff: Vec<(String, f32)>,
+    /// Ngũ hành của đồ chế: 0 không có, 1 Kim, 2 Mộc, 3 Thủy, 4 Hỏa, 5 Thổ (craft.rs ELEMENTS).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub el: u8,
+    /// Lỗ khảm đã đục: id Bảo Thạch hoặc "" (lỗ trống). Tối đa 3.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sock: Vec<String>,
 }
 
 fn is_zero(v: &u8) -> bool {
@@ -33,11 +39,11 @@ fn is_zero(v: &u8) -> bool {
 
 impl Stack {
     pub fn new(item: &str, qty: u32) -> Stack {
-        Stack { item: item.into(), qty, plus: 0, q: 0, g: 0, aff: vec![] }
+        Stack { item: item.into(), qty, plus: 0, q: 0, g: 0, aff: vec![], el: 0, sock: vec![] }
     }
     /// Đồ mang phẩm chất / dòng phụ: không gộp chồng, phải chuyển nguyên chiếc (items::add_stack).
     pub fn has_ext(&self) -> bool {
-        self.q > 0 || !self.aff.is_empty()
+        self.q > 0 || !self.aff.is_empty() || self.el > 0 || !self.sock.is_empty()
     }
     pub fn to_json(&self) -> Value {
         let mut v = json!({"item": self.item, "qty": self.qty, "plus": self.plus});
@@ -45,6 +51,12 @@ impl Stack {
             v["q"] = json!(self.q);
             v["g"] = json!(self.g);
             v["aff"] = json!(self.aff.iter().map(|(k, x)| json!([k, x])).collect::<Vec<_>>());
+            if self.el > 0 {
+                v["el"] = json!(self.el);
+            }
+            if !self.sock.is_empty() {
+                v["sock"] = json!(self.sock);
+            }
         }
         v
     }
@@ -94,6 +106,8 @@ pub struct PlayerSave {
     pub pk_online_ms: u64,
     /// Tắt tự lượm: đồ quái rớt nằm dưới đất (ground.rs), phải tự nhặt.
     pub no_auto_loot: bool,
+    /// 1 = đồ cũ đã đổi độ hiếm theo cấp sang phẩm chất chế tạo (craft::migrate_old_gear), chạy 1 lần.
+    pub craft_mig: u8,
 }
 
 impl PlayerSave {
@@ -120,6 +134,10 @@ impl PlayerSave {
         // id nguyên liệu cũ đã bỏ (quặng đồng → Ngọc cấp 1)
         crate::craft::migrate_slots(&mut self.bag);
         crate::craft::migrate_slots(&mut self.storage);
+        if self.craft_mig == 0 {
+            crate::craft::migrate_old_gear(self, data);
+            self.craft_mig = 1;
+        }
         // drop unknown items
         for s in self.bag.iter_mut().chain(self.storage.iter_mut()) {
             if let Some(st) = s {
@@ -265,6 +283,7 @@ impl Player {
     pub fn recalc(&mut self, data: &Data) {
         let mut st = class_base(&self.s.cls, self.s.lv);
         let mut mount_spd = 0.0;
+        let mut els: Vec<u8> = vec![];
         for slot in EQUIP_SLOTS {
             if let Some(stack) = self.s.equip.get(slot) {
                 if let Some(def) = data.items.get(&stack.item) {
@@ -278,6 +297,12 @@ impl Player {
                     for (c, x) in &stack.aff {
                         st.add_affix(c, *x);
                     }
+                    for gem in &stack.sock {
+                        crate::craft::add_gem(&mut st, gem, def.tier);
+                    }
+                    if stack.el > 0 {
+                        els.push(stack.el);
+                    }
                 }
             }
         }
@@ -289,6 +314,10 @@ impl Player {
             def_pct += b.def_pct / 100.0;
             st.crit += b.crit;
         }
+        // ngũ hành tương sinh: mỗi hành có hành sinh ra nó cũng đang mặc → +2 % công và thủ
+        st.wx = crate::craft::wuxing_links(&els) as f32;
+        atk_pct += st.wx * crate::craft::WX_PCT / 100.0;
+        def_pct += st.wx * crate::craft::WX_PCT / 100.0;
         // dòng phụ % công / % thủ; giảm sát thương, phản, xuyên giáp có trần để PK không bất tử
         atk_pct += st.atk_pct / 100.0;
         def_pct += st.def_pct / 100.0;

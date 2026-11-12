@@ -252,6 +252,15 @@ func stack_color(st) -> Color:
 	return item_color(st.get("item", "") if st is Dictionary else "")
 
 
+## "Bảo Thạch Hồng +24 Công" theo phẩm đồ.
+func gem_text(gem: String, tier: int) -> String:
+	for g in defs.get("craft", {}).get("gems", []):
+		if g is Array and g.size() >= 3 and str(g[0]) == gem:
+			var v := float(g[2]) * maxi(1, tier)
+			return "%s +%s %s" % [item_name(gem), str(int(v)) if v == floorf(v) else "%.1f" % v, str(STAT_NAMES.get(str(g[1]), str(g[1])))]
+	return item_name(gem)
+
+
 ## "Cam · Tam phẩm" (rỗng nếu đồ không có phẩm chất).
 func quality_label(st) -> String:
 	if not (st is Dictionary):
@@ -685,6 +694,18 @@ func item_detail_text(st) -> String:
 				lines.append(s)
 	for a in affix_lines(st):
 		lines.append("[color=#%s]◆ %s[/color]" % [stack_color(st).to_html(false), a])
+	var cr = defs.get("craft", {})
+	if cr is Dictionary:
+		var el := int(st.get("el", 0))
+		var els: Array = cr.get("elements", [])
+		if el > 0 and el < els.size():
+			lines.append("Hành: [b]%s[/b]" % str(els[el]))
+		var sock = st.get("sock", [])
+		if sock is Array and not sock.is_empty():
+			var parts: Array = []
+			for g in sock:
+				parts.append("[%s]" % (gem_text(str(g), int(d.get("tier", 1))) if str(g) != "" else "lỗ trống"))
+			lines.append("Khảm: " + " ".join(parts))
 	if int(d.get("heal_hp", 0)) > 0:
 		lines.append("Hồi %d máu" % int(d.get("heal_hp", 0)))
 	if float(d.get("heal_pct", 0)) > 0:

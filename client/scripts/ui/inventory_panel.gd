@@ -172,6 +172,9 @@ func refresh() -> void:
 	for k in ["atk", "def", "hp", "mp", "crit", "spd"]:
 		cells += "[cell]%s: %d    [/cell]" % [G.STAT_NAMES[k], int(st.get(k, 0))]
 	lines.append("[table=2]%s[/table]" % cells)
+	if int(st.get("wx", 0)) > 0:
+		var wp := float(G.defs.get("craft", {}).get("wx_pct", 2.0)) * int(st.wx)
+		lines.append("[color=#5FC95F]Ngũ hành tương sinh ×%d: +%d%% công, thủ[/color]" % [int(st.wx), int(wp)])
 	lines.append("[color=#FFD34D]Vàng: %d[/color]" % int(G.me.get("gold", 0)))
 	stats_box.text = "\n".join(lines)
 	_update_view()

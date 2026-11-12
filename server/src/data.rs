@@ -29,6 +29,8 @@ pub struct St {
     pub red_phys: f32,
     pub red_mag: f32,
     pub skill: f32,
+    /// Số cặp ngũ hành tương sinh đang kích hoạt (craft::wuxing_links).
+    pub wx: f32,
 }
 
 impl St {
@@ -62,7 +64,7 @@ impl St {
             "crit": self.crit.round() as i64, "spd": self.spd.round() as i64,
         });
         for (k, x) in [("atk_pct", self.atk_pct), ("def_pct", self.def_pct), ("crit_dmg", self.crit_dmg), ("pierce", self.pierce),
-            ("reflect", self.reflect), ("red_phys", self.red_phys), ("red_mag", self.red_mag), ("skill", self.skill)] {
+            ("reflect", self.reflect), ("red_phys", self.red_phys), ("red_mag", self.red_mag), ("skill", self.skill), ("wx", self.wx)] {
             if x != 0.0 {
                 v[k] = json!((x * 10.0).round() / 10.0);
             }

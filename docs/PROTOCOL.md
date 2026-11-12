@@ -52,7 +52,7 @@ Server: `ws://HOST:7777/` (env `PORT`, mặc định 7777). Server-authoritative
              "merge":[[3,50],[4,70],[5,100]], "qualities":["Trắng","Xanh","Cam","Hoàn Mỹ"], "quality_colors":[...],
              "grades":["","Nhất phẩm",...], "stones":["da_ngu_hop","da_ngu_hop_cao","da_ngu_hop_tk"], "refine_rates":[100,75,50],
              "affixes":[["atk_pct","Tấn công","%"], ...] },
-  // Ô đồ (bag/equip/storage/market): {"item","qty","plus"} + đồ chế có phẩm chất: "q" (0..3), "g" (cấp phẩm), "aff" [[mã, giá trị]]
+  // Ô đồ (bag/equip/storage/market): {"item","qty","plus"} + đồ chế có phẩm chất: "q" (0..3), "g" (cấp phẩm), "aff" [[mã, giá trị]], "el" (ngũ hành 1..5), "sock" [id Bảo Thạch | ""]
   "enhance": { "max":10, "rates":[100,95,90,80,70,60,50,40,30,20], "stone":"da_cuong_hoa", "stone_high":"da_cuong_hoa_cao", "high_from":5,  // plus>=high_from dùng stone_high
               
                "gold":[50,200,450,800,1250,1800,2450,3200,4050,5000], "pct_per_plus":8 },
@@ -136,9 +136,11 @@ Bố cục trực quan: `docs/map_layout_<map_id>.svg` / `.png` cho từng map (
 | `shop_buy` | `shop, item, qty` | |
 | `shop_sell` | `slot, qty` | Bán cho NPC (phải đứng gần NPC có shop) |
 | `craft` | `recipe` | Tại NPC forge |
-| `enhance` | `slot` | `slot` là index túi (số) hoặc tên ô trang bị (string). Tại NPC forge |
+| `enhance` | `slot`, `luck`?, `insure`? | `slot` là index túi (số) hoặc tên ô trang bị (string); `luck` dùng Đá May Mắn (+15 %), `insure` dùng Bảo Hiểm (từ +6 thất bại không tụt). Tại NPC forge |
 | `merge` | `item`, `n` | Hợp thành `n` (3/4/5) viên nguyên liệu sơ cấp cùng loại cùng cấp → 1 viên cấp trên (50/70/100 %). Tại NPC forge (docs/CHE_TAO.md) |
-| `refine` | `from` (`bag`\|`equip`), `slot`, `reroll` | Nâng phẩm chất đồ chế bằng đá Ngũ Hợp; `reroll: true` = luyện lại cấp phẩm + dòng phụ. Tại NPC forge |
+| `refine` | `from` (`bag`\|`equip`), `slot`, `reroll` | Nâng phẩm chất đồ chế bằng đá Ngũ Hợp; `reroll: true` = luyện lại cấp phẩm + dòng phụ. Tại NPC forge | `lock`: [chỉ số dòng] khoá khi luyện lại (mỗi dòng 1 Ngọc Huyền Minh)
+| `socket` | `from`, `slot` | Đục lỗ khảm tiếp theo (Đục cấp 4/5/6), tối đa 3. Tại NPC forge |
+| `gem` | `from`, `slot`, `idx`, `gem` | Khảm Bảo Thạch vào lỗ `idx` (ngọc cũ vỡ). Tại NPC forge |
 | `skill_up` | `skill` | Dùng 1 điểm kỹ năng |
 | `storage_put` | `slot, qty` | Túi → kho (tại NPC storage) |
 | `storage_take` | `slot, qty` | Kho → túi |

@@ -1,6 +1,7 @@
 extends VBoxContainer
 ## Lò rèn (docs/CHE_TAO.md): "craft" chế đồ theo công thức · "merge" hợp thành nguyên liệu lên cấp ·
-## "refine" nâng phẩm chất bằng đá Ngũ Hợp / luyện lại dòng phụ · "enhance" cường hóa +1..+max.
+## "refine" nâng phẩm chất bằng đá Ngũ Hợp / luyện lại dòng phụ (khoá dòng bằng Ngọc Huyền Minh) ·
+## "socket" đục lỗ + khảm Bảo Thạch · "enhance" cường hóa +1..+max (Đá May Mắn, Bảo Hiểm).
 
 const ItemSlot := preload("res://scripts/ui/item_slot.gd")
 
@@ -12,6 +13,11 @@ var alt_btn: Button  # refine: luyện lại
 var sel = null  # enhance / refine: int (ô túi) hoặc String (ô trang bị)
 var pham := 0  # craft: phẩm đang lọc (0 = theo cấp mình); 7 = đồ cũ / thuốc
 var filter_row: HBoxContainer
+var extra: VBoxContainer  # điều khiển phụ dưới mô tả (ô chọn, lỗ khảm)
+var use_luck := false
+var use_insure := false
+var locks := {}  # refine: chỉ số dòng phụ đang khoá
+var _sel_prev = null
 
 
 func _init(m := "craft") -> void:
@@ -39,10 +45,14 @@ func _ready() -> void:
 		right.custom_minimum_size = Vector2(360, 0)
 		h.add_child(right)
 		info = UI.rich("Chọn trang bị.")
-		right.add_child(info)
+		right.add_child(UI.scroll(info))
+		extra = UI.vbox(4)
+		right.add_child(extra)
 		var bh := UI.hbox(8)
 		right.add_child(bh)
-		go_btn = UI.btn("Cường hóa" if mode == "enhance" else "Nâng phẩm chất", _enhance if mode == "enhance" else _refine.bind(false), 190, 60)
+		var labels := {"enhance": "Cường hóa", "refine": "Nâng phẩm chất", "socket": "Đục lỗ"}
+		var acts := {"enhance": _enhance, "refine": _refine.bind(false), "socket": _socket}
+		go_btn = UI.btn(labels[mode], acts[mode], 190, 60)
 		bh.add_child(go_btn)
 		if mode == "refine":
 			alt_btn = UI.btn("Luyện lại", _refine.bind(true), 150, 60)
@@ -59,7 +69,7 @@ func refresh() -> void:
 			_refresh_craft()
 		"merge":
 			_refresh_merge()
-		"refine":
+		"refine", "socket":
 			_refresh_refine()
 		_:
 			_refresh_enhance()
@@ -196,7 +206,14 @@ func _refresh_refine() -> void:
 		list.add_child(p)
 	if list.get_child_count() == 0:
 		list.add_child(UI.label("Chưa có trang bị chế tạo nào.", 18, Pal.UI_TEXT_DIM))
-	_refine_info(sel_st)
+	if typeof(sel) != typeof(_sel_prev) or sel != _sel_prev:
+		locks.clear()
+		_sel_prev = sel
+	UI.clear(extra)
+	if mode == "socket":
+		_socket_info(sel_st)
+	else:
+		_refine_info(sel_st)
 
 
 func _refine_info(st) -> void:
@@ -211,7 +228,7 @@ func _refine_info(st) -> void:
 	var stones: Array = cr.get("stones", [])
 	var rates: Array = cr.get("refine_rates", [])
 	var qn: Array = cr.get("qualities", [])
-	var bb := G.item_detail_text(st)
+	var bb := ""  # phần hành động (tỉ lệ, chi phí) lên đầu, chi tiết đồ xuống dưới — khung hẹp vẫn thấy ngay
 	if q < 3 and q < stones.size():
 		var have := G.count_item(stones[q])
 		bb += "\n\n[b]%s → %s[/b] · thành công [color=#FFD34D]%d%%[/color]" % [qn[q], qn[q + 1], int(rates[q])]
@@ -221,19 +238,93 @@ func _refine_info(st) -> void:
 		bb += "\n\n[color=#FFD34D]Đã đạt phẩm chất cao nhất.[/color]"
 	if q >= 1:
 		var have2 := G.count_item(stones[q - 1])
+		var lg := str(cr.get("lock_gem", "ngoc_huyen_minh"))
+		var hl := G.count_item(lg)
 		bb += "\nLuyện lại (giữ %s, tung lại dòng phụ): [color=%s]%s %d/%d[/color]" % [
 			qn[q], "#5FC95F" if have2 >= tier else "#D9433A", G.item_name(stones[q - 1]), have2, tier]
-		alt_btn.disabled = have2 < tier
-	info.text = bb
+		var aff_l := G.affix_lines(st)
+		if not aff_l.is_empty():
+			extra.add_child(UI.label("Khoá dòng khi luyện lại (mỗi dòng 1 %s, có %d):" % [G.item_name(lg), hl], 15, Pal.UI_TEXT_DIM))
+			for i in aff_l.size():
+				var cb := CheckBox.new()
+				cb.text = aff_l[i]
+				cb.add_theme_font_size_override("font_size", 15)
+				cb.button_pressed = locks.has(i)
+				cb.disabled = not locks.has(i) and (locks.size() >= hl or locks.size() >= aff_l.size() - 1)
+				var li := i
+				cb.toggled.connect(func(on):
+					if on:
+						locks[li] = true
+					else:
+						locks.erase(li)
+					refresh())
+				extra.add_child(cb)
+		alt_btn.disabled = have2 < tier or locks.size() > hl
+	info.text = bb.strip_edges() + "\n\n" + G.item_detail_text(st)
+
+
+func _target() -> Dictionary:
+	return {"from": "equip", "slot": sel} if sel is String else {"from": "bag", "slot": int(sel)}
 
 
 func _refine(reroll: bool) -> void:
 	if sel == null:
 		return
-	if sel is String:
-		Net.send("refine", {"from": "equip", "slot": sel, "reroll": reroll})
+	var m := _target()
+	m["reroll"] = reroll
+	if reroll and not locks.is_empty():
+		m["lock"] = locks.keys()
+	Net.send("refine", m)
+
+
+# ------------------------------------------------------------------ khảm
+
+func _socket_info(st) -> void:
+	go_btn.disabled = true
+	if not (st is Dictionary):
+		info.text = "Chọn trang bị để đục lỗ và khảm Bảo Thạch.\n\nLỗ 1: Đục Cấp 4 · Lỗ 2: Đục Cấp 5 · Lỗ 3: Đục Cấp 6\nBảo Thạch cộng chỉ số × phẩm của đồ. Khảm đè lên lỗ có ngọc thì ngọc cũ vỡ."
+		return
+	var cr: Dictionary = G.defs.get("craft", {})
+	var sock: Array = st.get("sock", []) if st.get("sock", []) is Array else []
+	var chis: Array = cr.get("chisels", [])
+	var tier := int(G.item_def(st.get("item", "")).get("tier", 1))
+	var bb := ""  # phần hành động (tỉ lệ, chi phí) lên đầu, chi tiết đồ xuống dưới — khung hẹp vẫn thấy ngay
+	if sock.size() < chis.size():
+		var c := str(chis[sock.size()])
+		var have := G.count_item(c)
+		bb += "\n\nĐục lỗ thứ %d: [color=%s]%s %d/1[/color]" % [sock.size() + 1, "#5FC95F" if have >= 1 else "#D9433A", G.item_name(c), have]
+		go_btn.disabled = have < 1
 	else:
-		Net.send("refine", {"from": "bag", "slot": int(sel), "reroll": reroll})
+		bb += "\n\n[color=#FFD34D]Đã đủ 3 lỗ khảm.[/color]"
+	info.text = bb.strip_edges() + "\n\n" + G.item_detail_text(st)
+	var gems: Array = cr.get("gems", [])
+	for i in sock.size():
+		var row := UI.hbox(4)
+		row.add_child(UI.field_label("Lỗ %d:" % (i + 1), 15, 52))
+		var cur := str(sock[i])
+		row.add_child(UI.field_label(G.gem_text(cur, tier) if cur != "" else "trống", 15, 0, Pal.UI_TITLE if cur != "" else Pal.UI_TEXT_DIM))
+		extra.add_child(row)
+		var gr := UI.hbox(4)
+		for g in gems:
+			var gid := str(g[0])
+			var n := G.count_item(gid)
+			if n <= 0:
+				continue
+			var idx := i
+			var b := UI.btn("%s (%d)" % [G.item_name(gid).trim_prefix("Bảo Thạch "), n], func():
+				var m := _target()
+				m["idx"] = idx
+				m["gem"] = gid
+				Net.send("gem", m), 0, 36)
+			b.tooltip_text = G.gem_text(gid, tier)
+			gr.add_child(b)
+		if gr.get_child_count() > 0:
+			extra.add_child(gr)
+
+
+func _socket() -> void:
+	if sel != null:
+		Net.send("socket", _target())
 
 
 func _candidates() -> Array:
@@ -254,6 +345,7 @@ func _candidates() -> Array:
 
 func _refresh_enhance() -> void:
 	UI.clear(list)
+	UI.clear(extra)
 	var cands := _candidates()
 	var sel_st = null
 	for c in cands:
@@ -301,22 +393,46 @@ func _refresh_info(st) -> void:
 		stone = str(en.get("stone_high"))
 	var have := G.count_item(stone)
 	var gold := int(G.me.get("gold", 0))
-	var bb := G.item_detail_text(st)
+	var bb := ""  # phần hành động (tỉ lệ, chi phí) lên đầu, chi tiết đồ xuống dưới — khung hẹp vẫn thấy ngay
 	bb += "\n\n[b]+%d → +%d[/b]" % [plus, plus + 1]
 	bb += "\nTỉ lệ thành công: [color=#FFD34D]%d%%[/color]" % rate
 	bb += "\nCần: [color=%s]%s %d/1[/color] · [color=%s]%d vàng[/color]" % [
 		"#5FC95F" if have >= 1 else "#D9433A", G.item_name(stone), have,
 		"#5FC95F" if gold >= cost else "#D9433A", cost]
-	if plus >= 5:
+	var cr = G.defs.get("craft", {})
+	if cr is Dictionary and cr.has("luck"):
+		var ls := str(cr.luck[0])
+		var nl := G.count_item(ls)
+		var cb := CheckBox.new()
+		cb.text = "Dùng %s (+%d%%) · có %d" % [G.item_name(ls), int(cr.luck[1]), nl]
+		cb.button_pressed = use_luck and nl > 0
+		cb.disabled = nl <= 0
+		cb.toggled.connect(func(on): use_luck = on; refresh())
+		extra.add_child(cb)
+		if use_luck and nl > 0:
+			rate = mini(100, rate + int(cr.luck[1]))
+			bb = bb.replace("Tỉ lệ thành công: [color=#FFD34D]%d%%" % int(rates[plus]), "Tỉ lệ thành công: [color=#FFD34D]%d%%" % rate)
+		if plus >= 5:
+			var ins := str(cr.get("insurance", "bao_hiem"))
+			var ni := G.count_item(ins)
+			var cb2 := CheckBox.new()
+			cb2.text = "Dùng %s (thất bại không tụt cấp) · có %d" % [G.item_name(ins), ni]
+			cb2.button_pressed = use_insure and ni > 0
+			cb2.disabled = ni <= 0
+			cb2.toggled.connect(func(on): use_insure = on; refresh())
+			extra.add_child(cb2)
+	if plus >= 5 and not (use_insure and plus > 5):
 		bb += "\n[color=#D9433A]Thất bại sẽ bị giảm 1 cấp cường hóa.[/color]"
-	info.text = bb
+	info.text = bb.strip_edges() + "\n\n" + G.item_detail_text(st)
 	go_btn.disabled = have < 1 or gold < cost
 
 
 func _enhance() -> void:
 	if sel == null:
 		return
-	if sel is String:
-		Net.send("enhance", {"slot": sel})
-	else:
-		Net.send("enhance", {"slot": int(sel)})
+	var m := {"slot": sel if sel is String else int(sel)}
+	if use_luck:
+		m["luck"] = true
+	if use_insure:
+		m["insure"] = true
+	Net.send("enhance", m)
