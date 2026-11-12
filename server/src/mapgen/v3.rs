@@ -158,8 +158,8 @@ fn duong_ti_thuy() -> MapDef {
         sp("tay_luong_binh", 2000.0, 2350.0, 260.0, 7),
         sp("tay_luong_binh", 3300.0, 1150.0, 300.0, 8),
         sp("tay_luong_binh", 3300.0, 2450.0, 300.0, 8),
-        sp("tay_luong_binh", 3800.0, 900.0, 260.0, 7),
-        sp("tay_luong_binh", 3800.0, 2700.0, 260.0, 7),
+        sp("tay_luong_binh", 3950.0, 700.0, 260.0, 7),
+        sp("tay_luong_binh", 3950.0, 2900.0, 260.0, 7),
         sp("hoa_hung", 4250.0, 1800.0, 0.0, 1),
     ];
     let all = [0.0, 0.0, W, H];

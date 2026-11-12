@@ -76,6 +76,8 @@ static func map() -> Dictionary:
 		deco.append({"k": k, "x": 1300 + deco.size() * 60, "y": 1000})
 	return {
 		"id": "trac_quan", "name": "Trác Quận", "w": 3200, "h": 2400, "spawn": [1600, 1300],
+		"camps": [{"mon": "tho_rung", "x": 400, "y": 400, "r": 200, "n": 4}, {"mon": "tho_rung", "x": 2800, "y": 400, "r": 200, "n": 4},
+			{"mon": "tho_rung", "x": 400, "y": 2000, "r": 200, "n": 4}, {"mon": "soi_xam", "x": 2800, "y": 2000, "r": 260, "n": 6}],
 		"safe": [1200, 950, 800, 600],
 		"zones": [
 			{"name": "Thành", "rect": [1200, 950, 800, 600], "ground": "town"},

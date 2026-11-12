@@ -291,8 +291,10 @@ impl World {
                     if now >= m.respawn_at {
                         m.dead = false;
                         m.hp = m.def.hp;
-                        m.x = m.hx;
-                        m.y = m.hy;
+                        // hồi sinh rải trong bãi (không chồng hết lên tâm bãi sau khi bị farm sạch)
+                        let (x, y) = random_point(rng, map, m.hx, m.hy, m.spawn_r * 0.85);
+                        m.x = x;
+                        m.y = y;
                         m.target = None;
                         m.dmg.clear();
                         m.returning = false;

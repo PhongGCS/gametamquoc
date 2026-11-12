@@ -1083,6 +1083,21 @@ class Minimap extends Control:
 				var pr := _rc(p.get("rect"), sc).grow(2)
 				draw_rect(pr, Color(Pal.FX_WIND[1], pulse))
 				draw_rect(pr, Pal.FX_WIND[2], false, 1)
+		# bãi quái (spawn zone): vùng đỏ mờ theo bán kính bãi, quái quá cấp mình 5+ thì đậm hơn; boss = chấm tròn viền vàng
+		var my_lv := int(G.me.get("lv", 1))
+		for cp in m.get("camps", []):
+			if not (cp is Dictionary):
+				continue
+			var cc := Vector2(float(cp.get("x", 0)), float(cp.get("y", 0))) * sc
+			var md := G.monster_def(str(cp.get("mon", "")))
+			if float(cp.get("r", 0)) <= 0.0 or md.get("boss", false):
+				draw_circle(cc, 4.5, Pal.OUTLINE)
+				draw_circle(cc, 3.5, Pal.FX_FIRE[1])
+				continue
+			var hard: bool = int(md.get("lv", 1)) >= my_lv + 5
+			var cr := maxf(4.0, float(cp.get("r", 0)) * sc)
+			draw_circle(cc, cr, Color(Pal.UI_HP, 0.32 if hard else 0.18))
+			draw_arc(cc, cr, 0, TAU, 20, Color(Pal.UI_HP, 0.55), 1.0)
 		for n in G.npcs_here():
 			draw_circle(Vector2(float(n.get("x", 0)), float(n.get("y", 0))) * sc, 1.5, Pal.UI_TITLE)
 		if G.world:

@@ -554,6 +554,15 @@ impl Data {
     /// Sanity checks of the generated layout (printed, never fatal).
     fn validate(&self) {
         for m in &self.maps {
+            // spawn zone: bãi khác loại / khác vị trí không được đè nhau (bãi trộn cùng tâm như Khăn Vàng + Phù Thủy là cố ý)
+            for (i, a) in m.spawns.iter().enumerate() {
+                for b in &m.spawns[i + 1..] {
+                    let d = ((a.x - b.x).powi(2) + (a.y - b.y).powi(2)).sqrt();
+                    if a.r > 0.0 && b.r > 0.0 && d > 1.0 && d < a.r + b.r {
+                        eprintln!("[map] {}: bãi {} ({}, {}) đè bãi {} ({}, {}) — cách {:.0} < {:.0}", m.id, a.mon, a.x, a.y, b.mon, b.x, b.y, d, a.r + b.r);
+                    }
+                }
+            }
             for s in &m.spawns {
                 if m.blocked(s.x, s.y, 16.0) || m.in_safe(s.x, s.y) || m.portal_at(s.x, s.y).is_some() {
                     eprintln!("[map] {}: tâm trại {} ({}, {}) bị chặn", m.id, s.mon, s.x, s.y);
@@ -1064,8 +1073,14 @@ pub fn build_map_json(m: &MapDef) -> Value {
         .map(|p| json!({"id": p.id, "rect": p.rect, "to": p.to, "to_pos": [p.to_pos.0, p.to_pos.1], "label": p.label,
                        "min_lv": p.min_lv, "need_quest": p.need_quest}))
         .collect();
+    // bãi quái (spawn zone): tâm, bán kính, số con — bản đồ nhỏ / bản đồ lớn vẽ vùng để người chơi tìm chỗ farm
+    let camps: Vec<Value> = m
+        .spawns
+        .iter()
+        .map(|s| json!({"mon": s.mon, "x": s.x, "y": s.y, "r": s.r, "n": s.count}))
+        .collect();
     json!({
-        "id": m.id, "name": m.name, "w": m.w, "h": m.h,
+        "id": m.id, "name": m.name, "w": m.w, "h": m.h, "camps": camps,
         "spawn": [m.spawn.0, m.spawn.1], "safe": m.safe, "lv_range": [m.lv_range.0, m.lv_range.1],
         "region": m.region, "wall_skin": m.wall_skin,
         "zones": zones, "walls": m.walls, "wall_kinds": m.wall_kinds, "deco": deco, "nodes": nodes,

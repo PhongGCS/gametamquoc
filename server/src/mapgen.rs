@@ -764,10 +764,10 @@ fn rung_dong() -> MapDef {
         // a few rabbits at the forest edge, wolves deeper — denser on the far side of the river
         sp("tho_rung", 420.0, 1200.0, 200.0, 4),
         sp("tho_rung", 450.0, 2400.0, 200.0, 4),
-        sp("lon_rung", 700.0, 600.0, 220.0, 5),
-        sp("lon_rung", 700.0, 3000.0, 220.0, 5),
-        sp("gau_nau", 4300.0, 600.0, 260.0, 3),
-        sp("gau_nau", 4300.0, 3000.0, 260.0, 3),
+        sp("lon_rung", 550.0, 430.0, 220.0, 5),
+        sp("lon_rung", 550.0, 3170.0, 220.0, 5),
+        sp("gau_nau", 4420.0, 420.0, 260.0, 3),
+        sp("gau_nau", 4420.0, 3180.0, 260.0, 3),
         sp("soi_xam", 1050.0, 950.0, 300.0, 8),
         sp("soi_xam", 1050.0, 2650.0, 300.0, 8),
         sp("soi_xam", 2700.0, 1050.0, 320.0, 9),
@@ -1074,6 +1074,38 @@ mod tests {
         let above = (x, y - 70.0);
         if !m.col.obs.iter().any(|o| o.shape.hits(above.0, above.1, 14.0)) {
             assert!(!m.blocked(above.0, above.1, 14.0));
+        }
+    }
+}
+
+#[cfg(test)]
+mod spawn_audit {
+    #[test]
+    #[ignore]
+    fn spawn_audit() {
+        for m in super::build_all() {
+            let n = m.spawns.len();
+            let tot: u32 = m.spawns.iter().map(|s| s.count).sum();
+            let mut mind = f32::MAX;
+            let mut overl = 0;
+            for i in 0..n {
+                for j in i + 1..n {
+                    let (a, b) = (&m.spawns[i], &m.spawns[j]);
+                    let d = ((a.x - b.x).powi(2) + (a.y - b.y).powi(2)).sqrt();
+                    mind = mind.min(d);
+                    if d < a.r + b.r && a.r > 0.0 && b.r > 0.0 { overl += 1; println!("  OVERLAP {} {}({},{} r{}) {}({},{} r{}) d{:.0}", m.id, a.mon, a.x, a.y, a.r, b.mon, b.x, b.y, b.r, d); }
+                }
+            }
+            // coverage: fraction of 3x3 sectors of the map that contain a camp centre
+            let mut sec = [false; 9];
+            for s in &m.spawns {
+                let gx = ((s.x / m.w * 3.0) as usize).min(2);
+                let gy = ((s.y / m.h * 3.0) as usize).min(2);
+                sec[gy * 3 + gx] = true;
+            }
+            let dens: Vec<String> = m.spawns.iter().map(|s| format!("{}:{}/{:.0}", s.mon, s.count, s.r)).collect();
+            println!("{:<22} {:>4}x{:<4} camps {:>2} mons {:>3} minGap {:>5.0} overlap {:>2} sectors {}/9 | {}",
+                m.id, m.w, m.h, n, tot, if n > 1 { mind } else { 0.0 }, overl, sec.iter().filter(|x| **x).count(), dens.join(" "));
         }
     }
 }
