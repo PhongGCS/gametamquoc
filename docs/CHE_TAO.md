@@ -104,4 +104,4 @@ Mỗi món đồ sinh tự động (`gear.rs`) có một công thức: 486 công
 
 ## 5. Chưa làm (đợt sau)
 - Từ tài liệu tham khảo còn các vật phẩm: Bảo hiểm, Đá may mắn (hỗ trợ cường hoá), Ngọc Huyền Minh (khoá dòng phụ), Bảo thạch và Đục (khảm ngọc), ngũ hành.
-- Icon nguyên liệu mới, đá Ngũ Hợp và hình NPC Phú Ông. Phú Ông tạm dùng hình của Lão Trương (tạp hoá).
+- Hình NPC Phú Ông: tạm dùng hình của Lão Trương (tạp hoá). Icon nguyên liệu và đá đã có (GPT Image, 2026-11-12).
