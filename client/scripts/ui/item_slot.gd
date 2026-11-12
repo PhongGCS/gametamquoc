@@ -5,6 +5,7 @@ signal pressed
 
 var stack = null  # {item, qty, plus} | null
 var selected := false
+var hint := false  # viền xanh: ô đích của món đang chọn trong túi (mặc vào sẽ nằm ở đây)
 var caption := ""  # chữ mờ khi ô trống (vd "Vũ khí")
 
 
@@ -43,7 +44,12 @@ func _draw() -> void:
 	draw_rect(r.grow(-2), Color(Pal.UI_WOOD, 0.9))
 	if not (stack is Dictionary):
 		if caption != "":
-			draw_string(G.font, Vector2(0, size.y / 2 + 6), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 13, Pal.UI_LOCKED)
+			var cl := _caption_lines(13)
+			var y0 := size.y / 2 + 6 - 8.0 * (cl.size() - 1)
+			for i in cl.size():
+				draw_string(G.font, Vector2(0, y0 + 16.0 * i), cl[i], HORIZONTAL_ALIGNMENT_CENTER, size.x, 13, Pal.UI_LOCKED)
+		if hint:
+			draw_rect(r.grow(-2), Color(Pal.UI_GOOD, 0.9), false, 2)
 		if selected:
 			draw_rect(r.grow(-1), Pal.UI_TITLE, false, 3)
 		return
@@ -72,5 +78,21 @@ func _draw() -> void:
 	if q > 1:
 		draw_string_outline(G.font, Vector2(0, size.y - 6), str(q), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 6, 15, 3, Pal.OUTLINE)
 		draw_string(G.font, Vector2(0, size.y - 6), str(q), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 6, 15, Pal.UI_TEXT)
+	if hint and not selected:
+		draw_rect(r.grow(-1), Color(Pal.UI_GOOD, 0.9), false, 2)
 	if selected:
 		draw_rect(r.grow(-1), Pal.UI_TITLE, false, 3)
+
+
+## Chú thích ô trống: ô hẹp (hình nhân 56 px) mà chữ dài thì tách 2 dòng ở dấu cách gần giữa nhất.
+func _caption_lines(fs: int) -> Array:
+	if G.font == null or G.font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= size.x - 6:
+		return [caption]
+	var best := -1
+	var mid := caption.length() / 2.0
+	for i in caption.length():
+		if caption[i] == " " and (best < 0 or absf(i - mid) < absf(best - mid)):
+			best = i
+	if best < 0:
+		return [caption]
+	return [caption.left(best), caption.substr(best + 1)]

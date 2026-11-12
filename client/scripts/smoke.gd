@@ -149,6 +149,41 @@ func run(m) -> void:
 	ip._select("bag", 5)
 	assert(ip.detail.text.contains("30%"), "heal_pct not shown")
 	ip._select("equip", "weapon")
+	# hình nhân: mặc thử / xem bộ (thêm vài món phẩm vào defs giả)
+	G.defs.items["eq_armor_chien_60"] = {"name": "Chiến Giáp Thiết Giáp I", "kind": "armor", "cls": "chien", "lv": 60,
+		"tier": 3, "wtype": "", "color": "#E8E4D8", "stats": {"def": 137, "hp": 750}}
+	G.defs.items["eq_dao_60"] = {"name": "Đại Đao Thiết Giáp I", "kind": "weapon", "cls": "chien", "lv": 60,
+		"tier": 3, "wtype": "dao", "color": "#4AA3FF", "stats": {"atk": 250, "hp": 180}}
+	G.defs.items["eq_helmet_muu_10"] = {"name": "Mũ Nho Bố Y II", "kind": "helmet", "cls": "muu", "lv": 10,
+		"tier": 1, "wtype": "", "color": "#4AA3FF", "stats": {"def": 15}}
+	var tme := FakeData.me("chien")
+	tme.bag[10] = {"item": "eq_armor_chien_60", "qty": 1, "plus": 0}
+	tme.bag[11] = {"item": "eq_dao_60", "qty": 1, "plus": 0}
+	tme.bag[12] = {"item": "eq_helmet_muu_10", "qty": 1, "plus": 0}
+	_emit(tme)
+	ip._select("bag", 10)
+	assert(ip.view_title.text == "Mặc thử" and int(ip.preview.gear.get("a", 0)) == 3, "mặc thử giáp P3")
+	assert(ip.equip_slots["armor"].hint, "ô đích giáp")
+	assert(ip.detail.text.contains("Ô Giáp đang trống") and ip.detail.text.contains("Thủ +137"), "so chỉ số với ô trống")
+	ip._select("bag", 2)  # Đại Đao Sắt +6 so với Đại Đao Sắt +3 đang cầm
+	assert(ip.detail.text.contains("So với đang mặc: [color=#2E7D32]Công +"), "so chỉ số có cường hoá")
+	ip._select("bag", 11)
+	assert(ip.view_sub.text.contains("giáp phẩm") and ip.preview.gear.get("w", "") == "dao_p3", "vũ khí phẩm khi chưa có giáp")
+	ip._select("bag", 12)
+	assert(ip.view_sub.text.contains("Khác hệ"), "mũ khác hệ")
+	ip._cycle_view(1)
+	assert(ip.view_title.text == "Bộ Bố Y" and int(ip.preview.gear.get("a", 0)) == 1, "xem bộ P1")
+	ip._swap_set_weapon()
+	assert(ip.preview.gear.get("w", "") == "thuong_p1", "đổi loại vũ khí khi xem bộ")
+	ip._cycle_view(-2)
+	assert(ip.view_title.text == "Bộ Thiên Tướng", "◀ từ P1 về Đang mặc rồi P6")
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = false
+	ip.preview._gui_input(tap)
+	assert(ip.preview.dir_i == 1, "chạm hình để xoay")
+	await _wait(0.6)
+	print("SMOKE doll ok")
 	# guild khi không có bang
 	var me2 := FakeData.me("chien")
 	me2["guild"] = null

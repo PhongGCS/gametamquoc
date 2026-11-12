@@ -242,6 +242,68 @@ func item_color(id) -> Color:
 	return Pal.rarity_of(item_def(id).get("color", null))
 
 
+## Vũ khí 2 loại mỗi hệ (server gear::weapon_types) + tên hiển thị.
+const WEAPON_TYPES := {"chien": ["dao", "thuong"], "muu": ["quat", "truong"], "cung": ["cung", "no"]}
+const WEAPON_TYPE_NAMES := {"dao": "Đại Đao", "thuong": "Trường Thương", "quat": "Quạt", "truong": "Pháp Trượng",
+	"cung": "Cung", "no": "Nỏ"}
+## Cấp mặc đầu tiên / cuối của từng phẩm (server gear::pham_of: P1 = 10–29, P2 = 30–59, …, P6 = 150–180).
+const PHAM_LV := [[0, 0], [10, 29], [30, 59], [60, 89], [90, 119], [120, 149], [150, 180]]
+## Ô có hình trên người (server gear::visual).
+const VISUAL_SLOTS := ["weapon", "armor", "helmet", "cape"]
+const _RARITY_RANK := {"#FF9A2E": 4, "#B36BFF": 3, "#4AA3FF": 2, "#5FC95F": 1}
+
+
+## Trang bị nhìn thấy, giống hệt server gear::visual: {w: "<loại>_p<n>", a, h, c, r}; {} = dáng gốc.
+## Dùng để xem trước (mặc thử / xem bộ) mà không cần chờ server.
+func visual_gear(eq: Dictionary) -> Dictionary:
+	var o := {}
+	var best := 0
+	var best_c := ""
+	for slot in VISUAL_SLOTS:
+		var st = eq.get(slot, null)
+		if not (st is Dictionary):
+			continue
+		var d := item_def(st.get("item", ""))
+		var tier := int(d.get("tier", 0))
+		if tier <= 0:
+			continue
+		match slot:
+			"weapon":
+				if str(d.get("wtype", "")) != "":
+					o["w"] = "%s_p%d" % [str(d.wtype), tier]
+			"armor":
+				o["a"] = tier
+			"helmet":
+				o["h"] = tier
+			"cape":
+				o["c"] = tier
+		var col := str(d.get("color", "")).to_upper()
+		var rk := int(_RARITY_RANK.get(col, 0))
+		if rk > best:
+			best = rk
+			best_c = col
+	if best >= 2:
+		o["r"] = best_c
+	return o
+
+
+## Chỉ số thật của 1 chồng đồ (gốc + cường hoá, giống item_detail_text).
+func stack_stats(st) -> Dictionary:
+	var out := {}
+	if not (st is Dictionary):
+		return out
+	var stt = item_def(st.get("item", "")).get("stats", {})
+	if not (stt is Dictionary):
+		return out
+	var pct := float(defs.get("enhance", {}).get("pct_per_plus", 8))
+	var plus := int(st.get("plus", 0))
+	for k in STAT_NAMES:
+		var v := float(stt.get(k, 0))
+		if v != 0:
+			out[k] = v + round(v * pct * plus / 100.0)
+	return out
+
+
 func stack_label(st) -> String:
 	if not (st is Dictionary):
 		return ""
