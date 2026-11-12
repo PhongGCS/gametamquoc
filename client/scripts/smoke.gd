@@ -127,6 +127,28 @@ func run(m) -> void:
 	for p in ["inventory", "skills", "quests", "chat", "market", "guild", "channels", "worldmap"]:
 		hud.open_panel(p)
 		await _wait(0.15)
+	# Sử Ký: hội thoại nhiều người, câu hỏi, sách, hộ tống
+	G.defs["su_ky"] = {"points": {}, "escorts": {"esc_t": {"who": "dân chạy loạn", "map": G.map_id(), "from": [1500, 1400], "to": [1900, 1400]}},
+		"choices": {"ch_t": {"question": "Ba anh em thề gì?", "options": ["A", "B", "C"]}},
+		"codex": [{"id": "sk_184", "year": 184, "title": "Khăn Vàng"}, {"id": "sk_185", "year": 185, "title": "?"}]}
+	G.defs["quests"]["sk_t"] = {"name": "Thử", "npc": "luu_bi", "kind": "choose", "target": "ch_t", "count": 1, "year": 184, "qtype": "chinh_su"}
+	_emit({"t": "quest_story", "quest": "sk_t", "npc": "luu_bi", "name": "Lưu Bị", "text": "(Trương Phi) Đi thôi!", "portrait": "luu_bi",
+		"lines": [{"speaker": "chu_tuan", "name": "Chu Tuấn", "text": "Giặc đến!", "portrait": "chu_tuan"}, {"speaker": "x", "name": "X", "text": "…", "portrait": "x"}]})
+	await _wait(0.15)
+	hud.current_panel._next()
+	hud.open_panel("choose", {"quest": "sk_t"})
+	await _wait(0.1)
+	_emit({"t": "quest_choose_res", "quest": "sk_t", "ok": false, "explain": "Sai rồi"})
+	hud.open_panel("codex")
+	_emit({"t": "codex_list", "pages": [{"id": "sk_184", "year": 184, "title": "Khăn Vàng", "open": true}]})
+	_emit({"t": "codex_unlock", "id": "sk_185", "year": 185, "title": "Thử"})
+	_emit({"t": "codex_page", "id": "sk_184", "year": 184, "title": "Khăn Vàng", "text": "# Tiêu đề\n**Đậm** và *nghiêng*\n- dòng"})
+	_emit({"t": "quest_escort", "quest": "sk_e", "state": "run", "who": "dân chạy loạn", "x": 1500, "y": 1400, "hp": 80, "max": 100, "to": [1900, 1400]})
+	await _wait(0.2)
+	_emit({"t": "quest_escort", "quest": "sk_e", "state": "fail"})
+	hud.open_panel("quests")
+	await _wait(0.1)
+	print("SMOKE su_ky ok")
 	for n in G.npcs():
 		_emit({"t": "npc_open", "npc": n.id})
 		await _wait(0.15)

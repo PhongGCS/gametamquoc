@@ -1,0 +1,64 @@
+id	name	title	map	role	years	note
+tao_thao	Tào Tháo	Duyện Châu mục	boc_duong	giao_nv	194	NPC cũ, thêm vị trí (cảnh Quyên Thành / Bộc Dương)
+tao_thao	Tào Tháo	Duyện Châu mục	boc_duong@chay	giao_nv	194	NPC cũ, thêm vị trí; đứng ở trướng ngoài cổng đông
+tao_thao	Tào Tháo	Duyện Châu mục	dong_lua_hoang	giao_nv	195	NPC cũ, thêm vị trí (cảnh Cự Dã, sau đê)
+tao_thao	Tào Tháo	Tư không	lac_duong_chay	giao_nv	196	NPC cũ, thêm vị trí ngoài thành Lạc Dương
+tao_thao	Tào Tháo	Tư không	hua_xuong	giao_nv	196-199	NPC cũ, thêm vị trí ở phủ Tư không
+tao_thao	Tào Tháo	Tư không	uyen_thanh	giao_nv	197	NPC cũ, thêm vị trí ở trại Tào ngoài Uyển Thành
+tao_thao	Tào Tháo	Tư không	dong_ha_bi	giao_nv	198	NPC cũ, thêm vị trí ở lầu Bạch Môn
+luu_bi_tc	Lưu Bị	Dự Châu mục	hua_xuong	giao_nv	196-199	NPC cũ, thêm vị trí (vườn rau ở Hứa)
+luu_bi_tc	Lưu Bị	Dự Châu mục	dong_ha_bi	giao_nv	198	NPC cũ, thêm vị trí ở trại vây Hạ Bì
+quan_vu_tc	Quan Vũ	Nhiệm vụ	dong_ha_bi	giao_nv	198	NPC cũ (đã có vị trí ở thành Từ Châu), thêm vị trí ở trại vây Hạ Bì
+tuan_du	Tuân Du	Mưu sĩ	dong_ha_bi	giao_nv	198	NPC cũ (Quan Độ), thêm vị trí
+truong_lieu	Trương Liêu	Tướng Lữ Bố	dong_ha_bi	giao_nv	198	NPC cũ (Quan Độ), thêm vị trí; năm 198 còn là tướng Lữ Bố
+cong_ton_toan	Công Tôn Toản	Dịch Kinh	dich_kinh	giao_nv	199	NPC cũ (Toan Táo), thêm vị trí; bản già
+tuan_uc	Tuân Úc	Tư mã	boc_duong	giao_nv	194	Giữ Quyên Thành
+trinh_duc	Trình Dục	Mưu sĩ	boc_duong	giao_nv	194-195	Giữ huyện Phạm; năm 195 giao NV ở Cự Dã
+trinh_duc	Trình Dục	Mưu sĩ	dong_lua_hoang	giao_nv	195	Trại Cự Dã
+trinh_duc	Trình Dục	Mưu sĩ	hua_xuong	hoi_thoai	196-199	Chỉ nói trong lines
+dien_vi	Điển Vi	Hộ vệ Tào	boc_duong@chay	giao_nv	194	Tướng giao việc (thân binh)
+dien_vi	Điển Vi	Hộ vệ Tào	uyen_thanh	giao_nv	197	Đứng ở cổng trại; chết sau e197_03
+lu_bo	Lữ Bố	Ôn hầu	boc_duong@chay	hoi_thoai	194	Chỉ nói trong lines (Bộc Dương)
+lu_bo	Lữ Bố	Ôn hầu	thanh_tu_chau	giao_nv	195-197	Bản Từ Châu; cảnh Tiểu Bái (viên môn) năm 196
+lu_bo	Lữ Bố	Ôn hầu	dong_ha_bi	giao_nv	198	Trên lầu thành Hạ Bì, rồi lầu Bạch Môn
+lao_nong_duyen_chau	Lão nông Duyện Châu	Nông dân	boc_duong	nguoi_dan	194	Đầu làng, cạnh mương
+khong_dung	Khổng Dung	Bắc Hải tướng	thanh_tu_chau	hoi_thoai	194	Chỉ nói trong lines; có thể dùng chung NPC năm 193
+tao_bao	Tào Báo	Tướng Đan Dương	thanh_tu_chau	giao_nv	194-196	Tướng cũ của Đào Khiêm
+linh_gia_dan_duong	Lính già Đan Dương	Lính	thanh_tu_chau	nguoi_dan	194	
+hien_de	Hiến Đế	Thiên tử	truong_an	giao_nv	195	Bản thiếu niên
+hien_de	Hiến Đế	Thiên tử	hua_xuong	hoi_thoai	196	Chỉ nói trong lines
+dong_thua	Đổng Thừa	Quốc cữu	truong_an	giao_nv	195	
+dong_thua	Đổng Thừa	Quốc cữu	hua_xuong	giao_nv	199	Phủ Đổng Thừa
+duong_phung	Dương Phụng	Tướng hộ giá	truong_an	giao_nv	195	Cựu giặc Bạch Ba
+duong_phung	Dương Phụng	Tướng Bạch Ba	tho_xuan	giao_nv	197	Ngoài thành Thọ Xuân
+me_con_truong_an	Mẹ con dân Trường An	Dân đói	truong_an	nguoi_dan	195	Ngồi bên giếng cạn
+ton_sach	Tôn Sách	Chiết Xung hiệu úy	giang_dong	giao_nv	195-199	Bản 20–25 tuổi; tướng giao việc (thân binh)
+trinh_pho	Trình Phổ	Tướng Giang Đông	giang_dong	giao_nv	195	
+thai_su_tu	Thái Sử Từ	Tướng Lưu Do	giang_dong	giao_nv	195	Đứng ở trại Tôn Sách sau khi bị bắt
+chu_du	Chu Du	Công Cẩn	giang_dong	giao_nv	195-199	Bến Lịch Dương; năm 199 ở Hoàn Thành
+lao_nong_giang_dong	Lão nông Giang Đông	Nông dân	giang_dong	nguoi_dan	195	
+ton_tinh	Tôn Tĩnh	Chú Tôn Sách	giang_dong	giao_nv	196	Cảnh Cối Kê
+truong_hoanh	Trương Hoành	Mưu sĩ	giang_dong	giao_nv	197	
+kieu_cong	Kiều công	Lão trượng	giang_dong	giao_nv	199	Nhà họ Kiều trong Hoàn Thành
+dong_chieu	Đổng Chiêu	Nghị lang	lac_duong_chay	giao_nv	196	
+tao_chi	Tảo Chi	Quan đồn điền	hua_xuong	giao_nv	196	
+lao_nong_don_dien	Lão nông đồn điền	Nông dân	hua_xuong	nguoi_dan	196	
+gia_dinh_luu_dan	Gia đình lưu dân	Lưu dân	hua_xuong	nguoi_dan	196	Người cha đứng giao, vợ con đứng sau
+quach_gia	Quách Gia	Mưu sĩ	hua_xuong	hoi_thoai	196	Chỉ nói trong lines
+quach_gia	Quách Gia	Mưu sĩ	dong_ha_bi	hoi_thoai	198	Chỉ nói trong lines
+ky_linh	Kỷ Linh	Tướng Viên Thuật	thanh_tu_chau	giao_nv	196	Cảnh Tiểu Bái
+chu_quan_ruou_ha_bi	Chủ quán rượu	Quán cửa nam	thanh_tu_chau	nguoi_dan	196	
+truong_tu	Trương Tú	Tướng Uyển Thành	uyen_thanh	giao_nv	197-198	Năm 198 trong cảnh Nhương Thành
+tao_ngang	Tào Ngang	Con trưởng Tào Tháo	uyen_thanh	giao_nv	197	Chết sau e197_04
+gia_hu	Giả Hủ	Mưu sĩ Trương Tú	uyen_thanh	giao_nv	197-198	Tướng giao việc (thân binh) năm 197
+linh_gia_trai_tao	Lính già trại Tào	Lính	uyen_thanh	nguoi_dan	197	
+dan_tho_xuan	Dân Thọ Xuân	Dân đói	tho_xuan	nguoi_dan	197	
+ha_hau_don	Hạ Hầu Đôn	Tướng Tào	thanh_tu_chau	giao_nv	198	Cảnh Tiểu Bái
+cao_thuan	Cao Thuận	Hãm Trận doanh	dong_ha_bi	giao_nv	198	Tướng giao việc (thân binh); mã trùng tên quái tinh anh cao_thuan
+tran_cung	Trần Cung	Mưu sĩ Lữ Bố	dong_ha_bi	giao_nv	198	Mã trùng tên quái tinh anh tran_cung
+nghiem_thi	Nghiêm thị	Vợ Lữ Bố	dong_ha_bi	hoi_thoai	198	Chỉ nói trong lines
+dan_ha_bi	Dân Hạ Bì	Dân	dong_ha_bi	nguoi_dan	198	Làng phía đông bị ngập
+ma_phu_xich_tho	Mã phu	Tàu ngựa	dong_ha_bi	nguoi_dan	198	Đứng cạnh Xích Thố
+truong_yen	Trương Yên	Hắc Sơn	dich_kinh	giao_nv	199	Chân núi ngoài lũy
+linh_gia_bach_ma	Lính già Bạch Mã	Bạch Mã nghĩa tòng	dich_kinh	nguoi_dan	199	Cạnh con ngựa trắng què
+dan_hoai_nam	Dân Hoài Nam	Dân	tho_xuan	nguoi_dan	199	Bên giếng cạn

@@ -1,0 +1,26 @@
+id	name	desc	source	icon_lot
+ao_linh_thuc	Áo lính Thục	Áo lính Thục rách, nhặt ở Đoạn Cốc.	Rơi từ thuc_dao_binh ở Kỳ Sơn	I03
+chuong_ngai	Chướng ngại	Bó cọc gỗ nhọn chặn miệng cốc.	Craft ở lò rèn	I03
+ca_song	Cá sông	Hai con cá sông xâu dây rơm.	Node ca_song (bến Kiến Nghiệp)	I02
+lua_kho	Kho lương	Bao lương niêm dấu kho Thọ Xuân.	Rơi từ ho_ve_quan giữ kho Thọ Xuân	I03
+luy_vong_vay	Cọc lũy vòng vây	Bó cọc và móc sắt để đắp lũy vây Thọ Xuân.	Craft ở lò rèn	
+bao_ke_nguy	Bao kê Ngụy	Bao kê của lính Ngụy ngoài lũy vây.	Rơi từ nguy_thuong_binh ngoài lũy (tho_xuan@vay)	
+rau_dai	Rau dại	Nắm rau dại và rễ cây ăn được.	Node rau_dai (chân tường Thọ Xuân)	I03
+den_long	Đèn lồng	Đèn lồng giấy đỏ.	Node den_long (xưởng giấy Kiến Nghiệp)	I03
+don_luy	Đồn lũy	Khung đồn canh bằng gỗ.	Craft ở lò rèn	I03
+manh_kiem_vua	Mảnh kiếm vua	Mảnh kiếm chạm vàng của Tào Mao.	Rơi từ nguy_thuong_binh tuần quanh cung Lạc Dương	I03
+the_tre	Thẻ tre	Thẻ tre chẻ sẵn để chép sách.	Node the_tre (rừng trúc sau cung Kiến Nghiệp)	I03
+to_tam	Tơ tằm	Cuộn tơ tằm sống.	Node to_tam (nong tằm Thành Đô)	I01
+lua_dap_trung	Lúa mạch Đạp Trung	Bó lúa mạch gặt ở ruộng Đạp Trung.	Node lua_dap_trung (ky_son@dap_trung)	I01 (dùng icon lua_mach)
+kho_lua	Kho lúa	Khung kho lúa mái tranh.	Craft ở lò rèn	I03
+luoi_cuoc_lieu	Lưỡi cuốc dưới liễu	Lưỡi cuốc rèn ở lò cũ của Kê Khang.	Craft ở lò rèn	
+tho_dia_do	Bản đồ Hán Trung	Bản đồ núi sông Hán Trung của Thục.	Rơi từ thuc_dao_binh trong các đồn bỏ (han_trung)	I03
+thu_du_hang	Thư dụ hàng	Thư Chung Hội buộc tên bắn lên ải.	Rơi từ nguy_no_thu ở Kiếm Các	I03
+cau_san_dao	Ván sạn đạo	Tấm ván có đinh sắt để bắc vách.	Craft ở lò rèn	I03
+soi_gai	Sợi gai rừng	Bó sợi gai tước từ cây gai núi.	Node soi_gai (am_binh)	
+day_thung	Dây thừng vượt vực	Dây thừng to có móc sắt.	Craft ở lò rèn	I05
+gao_cuu_doi	Gạo cứu đói	Bao gạo lấy ở kho quan bỏ trống.	Node gao_cuu_doi (kho thóc Thành Đô)	I03
+dao_me	Đao mẻ	Thanh đao lính Thục chém đá mẻ lưỡi.	Nhặt trên bãi đá trước ải Kiếm Các (vật rơi trên đất)	I03
+go_san_dao	Gỗ sạn đạo	Bó ván gỗ vá sạn đạo.	Node go_san_dao (rừng sau ải Kiếm Các)	I03
+thu_dang_ngai	Thư Đặng Ngải	Thư Đặng Ngải gửi về kinh, có chữ bị sửa.	Rơi từ nguy_thuong_binh đưa thư ở Thành Đô (cảnh)	I03
+ngoc_khue	Ngọc khuê	Ngọc khuê dùng trong lễ phong Tấn vương.	Rơi từ son_tac chặn xe ngoài Lạc Dương	I04

@@ -1,0 +1,13 @@
+id	name	map	item
+lo_duc_tien	Lò đúc tiền	thanh_do	tien_truc_bach
+nong_tam	Nong kén vườn dâu	thanh_do	ken_tam
+rau_dai	Bụi rau dại	lac_phuong_pha	rau_dai
+bai_tre	Bãi tre	hua_xuong	the_tre
+thao_duoc	Bụi Thảo Dược (node cũ, đặt thêm)	hop_phi	thao_duoc
+thao_duoc	Bụi Thảo Dược (node cũ, đặt thêm)	hua_xuong	thao_duoc
+kho_luong_lang	Bao gạo đầu làng	gia_manh_quan	bao_gao
+leu_trai_nguy	Lều trại Ngụy	han_trung	hanh_trang
+hom_thuoc_luong_y	Hòm thuốc lương y	tuong_phan	dao_cao_xuong
+go_troi	Gỗ trôi	tuong_phan@lut	go_troi
+nha_dan_giang_lang	Nhà dân Giang Lăng	giang_lang	thu_nha
+to_ong	Tổ ong	giang_lang	sap_ong

@@ -1,0 +1,57 @@
+id	name	title	map	role	years	note
+truong_the_binh	Trương Thế Bình	Lái ngựa Trung Sơn	doi_bac	giao_nv	184	đứng cạnh đoàn ngựa ở chân đồi phía bắc
+lao_nong	Lão nông		trac_quan	giao_nv	184	đầu ruộng ngoài cổng thành
+tin_do_cu	Tín đồ Thái Bình		trac_quan	nguoi_dan	184	thanh niên đội khăn vàng, đứng cạnh lão nông
+cung_canh	Cung Cảnh	Thái thú Thanh Châu	doi_bac	giao_nv	184	cảnh Thanh Châu: đứng trên cổng thành bị vây
+dan_chay_loan	Dân chạy loạn		doanh_trai_lu_thuc	nguoi_dan	184	phụ nữ bế con, sau doanh trại
+tao_thao	Tào Tháo	Kỵ đô úy	dong_lua_hoang@lua	giao_nv	184	bản trẻ; đầu đường phía đông trại giặc
+hoang_phu_tung	Hoàng Phủ Tung	Tả Trung Lang Tướng	dong_lua_hoang@lua	giao_nv	184	trong doanh Trường Xã
+chu_tuan	Chu Tuấn	Hữu Trung Lang Tướng	dong_lua_hoang@lua	giao_nv	184	cạnh gò đầu gió
+chu_tuan	Chu Tuấn	Hữu Trung Lang Tướng	uyen_thanh	giao_nv	184	doanh trại ngoài thành, phía tây bắc
+ton_kien	Tôn Kiên	Tá quân tư mã	uyen_thanh	giao_nv	184	bản trẻ; trước cửa nam
+hoang_phu_tung	Hoàng Phủ Tung	Tả Xa Kỵ Tướng Quân	thanh_quang_tong	giao_nv	184	trong thành, gần cổng đã vỡ
+luu_bi	Lưu Bị	Huyện úy An Hỷ	trac_quan@an_hy	giao_nv	185	trước công đường huyện
+truong_phi	Trương Phi	Nhiệm vụ	trac_quan@an_hy	giao_nv	185	gần dịch quán
+quan_vu	Quan Vũ		trac_quan@an_hy	chi_thoai	185	chỉ nói trong hội thoại khi trả
+doc_buu	Đốc Bưu	Đốc bưu quận	trac_quan@an_hy	nguoi_dan	185	trong dịch quán
+dan_an_hy	Dân An Hỷ		trac_quan@an_hy	nguoi_dan	185	mấy cụ già ngoài cổng dịch quán
+su_gia_trieu_dinh	Sứ giả triều đình		mo_da_nam	giao_nv	185	cảnh Thái Hành: chân núi, cạnh xe lương
+truong_yen	Trương Yên	Đầu lĩnh Hắc Sơn	mo_da_nam	giao_nv	185	cảnh Thái Hành: trại trên sườn núi
+ton_kien	Tôn Kiên	Tham quân	luong_chau	giao_nv	185 187	doanh Mỹ Dương
+truong_on	Trương Ôn	Tư không	luong_chau	giao_nv	185	trướng chủ soái doanh Mỹ Dương
+linh_gia_luong_chau	Lính già Lương Châu		luong_chau	giao_nv	185	ngồi ngoài cửa doanh
+tao_thao	Tào Tháo	Tế Nam tướng	trac_quan@an_hy	giao_nv	186 189	186: phủ Tế Nam (đổi biển tên); 189: nhà ngục huyện Trung Mâu (đứng trong ngục)
+tao_thao	Tào Tháo	Tế Nam tướng	rung_phu_chu	giao_nv	186	cảnh miếu dâm từ: trước cửa miếu
+dan_te_nam	Dân Tế Nam		trac_quan@an_hy	nguoi_dan	186	cảnh phủ Tế Nam: giữa chợ
+chu_quan	Chủ quán	Quán rượu ven đường	dong_lua_hoang	giao_nv	186 189	cảnh đường quê: quán lá ven đường
+khach_buon	Khách buôn		dong_lua_hoang	giao_nv	186	ngồi trong quán rượu
+ton_kien	Tôn Kiên	Thái thú Trường Sa	truong_sa	giao_nv	187	trước phủ thái thú
+dan_truong_sa	Dân Trường Sa		truong_sa	nguoi_dan	187	đầu làng dưới đồi chè
+su_gia_u_chau	Sứ giả U Châu		dich_kinh	giao_nv	187	cổng doanh
+cong_ton_toan	Công Tôn Toản	Kỵ đô úy	dich_kinh	giao_nv	187 188	doanh U Châu, có ngựa trắng
+pho_can	Phó Cán	Con thái thú Hán Dương	luong_chau	giao_nv	187	cảnh thành Hán Dương: trên mặt thành
+linh_han_duong	Lính Hán Dương		luong_chau	giao_nv	187	cảnh thành Hán Dương: dưới cổng thành
+tao_thao	Tào Tháo	Điển quân hiệu úy	hoang_cung@nguyen	giao_nv	188 189	188: sân tập vườn Tây; 189: trong cung
+kien_thac	Kiển Thạc	Thượng quân hiệu úy	hoang_cung@nguyen	giao_nv	188	hoạn quan; sân tập vườn Tây
+vien_thieu	Viên Thiệu	Trung quân hiệu úy	hoang_cung@nguyen	giao_nv	188 189	bản trẻ
+dan_tay_ha	Dân làng Tây Hà		doi_bac	giao_nv	188	cảnh Bạch Ba: đầu làng
+ly_truong_tay_ha	Lý trưởng Tây Hà		doi_bac	giao_nv	188	cảnh Bạch Ba: trước đình làng
+luu_ngu	Lưu Ngu	U Châu mục	dich_kinh	giao_nv	188	phủ châu mục
+ha_tien	Hà Tiến	Đại tướng quân	hoang_cung@nguyen	giao_nv	189	phủ đại tướng quân
+tran_lam	Trần Lâm	Chủ bạ	hoang_cung@nguyen	nguoi_dan	189	cạnh Hà Tiến
+vien_thuat	Viên Thuật	Hổ bôn trung lang tướng	hoang_cung@nguyen	giao_nv	189	NPC, trùng mã với quái boss vien_thuat; trước cửa Nam cung
+lu_thuc	Lư Thực	Thượng thư	hoang_cung@nguyen	giao_nv	189	bản già, áo quan văn
+man_cong	Mẫn Cống	Thượng thư	doi_bac	giao_nv	189	cảnh Bắc Mang (đêm): cầm đèn lồng
+thieu_de	Thiếu Đế	Lưu Biện	doi_bac	chi_thoai	189	cảnh Bắc Mang; đứng theo đoàn hộ tống
+tran_luu_vuong	Trần Lưu vương	Lưu Hiệp	doi_bac	chi_thoai	189	cảnh Bắc Mang; đứng theo đoàn hộ tống
+dong_trac	Đổng Trác	Thứ sử Tây Lương	doi_bac	giao_nv	189	cảnh Bắc Mang: đầu đường lớn
+linh_tinh_chau	Lính Tịnh Châu		doanh_trai_toan_tao	giao_nv	189	cảnh trại Đinh Nguyên: cổng trại
+dinh_nguyen	Đinh Nguyên	Chấp kim ngô	doanh_trai_toan_tao	giao_nv	189	trướng chủ soái
+ly_tuc	Lý Túc	Hổ bôn trung lang tướng	doanh_trai_toan_tao	nguoi_dan	189	trướng Lữ Bố, cạnh ngựa Xích Thố
+lu_bo	Lữ Bố	Chủ bạ Tịnh Châu	doanh_trai_toan_tao	chi_thoai	189	NPC đứng nói chuyện, trùng mã với quái boss lu_bo
+vuong_doan	Vương Doãn	Tư đồ	hoang_cung@nguyen	nguoi_dan	189	phủ tư đồ
+ly_nho	Lý Nho	Mưu sĩ	hoang_cung@nguyen	chi_thoai	189	chỉ nói trong hội thoại khi trả
+tran_cung	Trần Cung	Huyện lệnh Trung Mâu	trac_quan@an_hy	giao_nv	189	cảnh huyện Trung Mâu: trước nhà ngục; trùng mã với quái tran_cung
+tran_cung	Trần Cung		dong_lua_hoang	giao_nv	189	cảnh Thành Cao: đầu đường làng
+la_ba_xa	Lã Bá Xa		dong_lua_hoang	chi_thoai	189	cảnh Thành Cao: trước nhà tranh
+dan_duong_thanh	Dân làng Dương Thành		dong_lua_hoang	giao_nv	189	sân đình làng

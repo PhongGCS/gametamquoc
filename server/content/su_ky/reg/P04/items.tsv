@@ -1,0 +1,17 @@
+id	name	desc	source	icon_lot
+an_han_tho_dinh_hau	Ấn Hán Thọ Đình Hầu	Ấn vàng dây xanh Quan Vũ treo lại khi từ biệt Tào Tháo.	Thưởng nhiệm vụ s200_05_3	L8 B (ô 6 trong 18 icon sau)
+thu_ho_hoa	Thư Hồ Hoa	Lá thư ông lão Hồ Hoa gửi con là Hồ Ban ở Huỳnh Dương.	NPC đưa (thưởng s200_06_1)	L8 B (ô 7)
+go_xe_da	Gỗ làm xe bắn đá	Xà gỗ cứng và cuộn dây Lưu Diệp chuẩn bị.	NPC đưa (thưởng s200_14_1, 5 cái)	L8 B (ô 8)
+xe_sam_set	Xe sấm sét	Khung xe bắn đá của Lưu Diệp; công thức lò rèn: 5 go_xe_da.	Đúc ở lò rèn từ go_xe_da (s200_14_2)	Chưa có trong L8 — cần thêm
+thu_thong_dong	Thư thông đồng	Chồng thư người phe Tào gửi Viên Thiệu, mép cháy sém.	Quái rơi: muu_si_vien_gia (o_sao)	L8 B (ô 9)
+thoc_vun	Thóc vụn	Thóc rơi vãi từ bao rách ở bãi xe Quan Độ.	Node bao_thoc_rach	Chưa có trong L8 — cần thêm
+thuoc_tri_thuong	Thuốc trị thương	Hũ cao thảo dược và vải băng.	Node thao_duoc_quan_do	L8 B (ô 10)
+bo_cui_kho	Bó củi khô	Bó củi khô phủ tuyết cho mùa đông Nghiệp.	Node cay_kho_nghiep	L8 B (ô 11)
+cuoc_dao_hao	Cuốc đào hào	Mỗi lượt cuốc một đoạn hào sông Chương.	Node doan_hao_nghiep	L8 B (ô 12)
+le_te_vien_thieu	Lễ tế Viên Thiệu	Mâm đồng có chén rượu và hương.	Node ke_le_vat	L8 B (ô 13)
+khoi_bang	Khối băng sông	Khối băng đập từ lòng sông Nam Bì.	Node bang_song_nam_bi	L8 B (ô 14)
+luoi_ca	Lưới cá rách	Lưới của làng chài Trường Quảng bị hải tặc cướp.	Quái rơi: hai_tac_quan_thua	L8 B (ô 15)
+luong_kho_nhe	Lương khô	Túi bánh khô và thịt khô cho mười ngày đường.	Node kho_luong_hua_xuong	L8 B (ô 16)
+tui_nuoc_gieng	Túi nước giếng sâu	Túi da đựng nước giếng ba mươi trượng.	Node gieng_sau_lu_long	L8 B (ô 17 — có thể ghép lô sau, file C)
+thuoc_quach_gia	Thuốc cho Quách Gia	Bát thuốc sắc đặt trên khay nhỏ.	Node thao_duoc_bac_dia	L8 B (ô 18 — có thể ghép lô sau, file C)
+bo_lua_long_trung	Bó lúa Long Trung	Bó lúa gặt trên ruộng Gia Cát Lượng tự cày.	Node ruong_long_trung	Chưa có trong L8 — cần thêm

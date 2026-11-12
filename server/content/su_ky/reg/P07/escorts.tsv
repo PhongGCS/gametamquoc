@@ -1,0 +1,9 @@
+id	who	map	from	to	note
+esc_linh_cuu_tao_thao	xe linh cữu Tào Tháo	lac_duong_nguy	cung điện	cổng tây (đường về Nghiệp)	đi chậm, có lính hộ tang
+esc_xa_gia_son_duong	xa giá vua Hán cũ (Sơn Dương công)	hua_xuong@thien_vi	chân đàn Thụ Thiện	cổng thành	chỉ hộ tống xe, không phải tướng
+esc_su_nguy_hinh_trinh	xe sứ Ngụy Hình Trinh	kien_nghiep@vu_xuong	pt_vu_xuong_ben_song	cổng cung Vũ Xương	lính Ngô đứng hai bên đường
+esc_linh_bi_bong	bốn lính Thục bị thương (không cầm vũ khí)	bach_de_thanh	cửa hẻm phía đông	cổng thành Bạch Đế	
+esc_linh_cuu_luu_bi	xe linh cữu Lưu Bị	bach_de_thanh	cung Vĩnh An	bến thuyền dưới thành	
+esc_manh_hoach_bi_troi	Mạnh Hoạch bị trói (tù binh, không chiến đấu)	dong_man_vuong	động Man Vương	trại Thục ngoài động	theo file nguồn: giải tù binh
+esc_ho_manh_ve_dong	gia quyến họ Mạnh (Mạnh Hoạch, Chúc Dung, Mạnh Ưu) đi bộ, không vũ khí	dong_man_vuong	trại Thục	cửa động Man Vương	
+esc_nguoi_dan_duong	người dẫn đường người Man	rung_nam_man	bản làng	trại Thục	vuon_nui ném đá dọc đường

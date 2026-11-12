@@ -1,0 +1,42 @@
+id	map	desc
+pt_lac_duong_nguy_gia_phuc	lac_duong_nguy	Trước điện Gia Phúc trong cung, giữa bậc thềm, có nội thị đứng gác
+pt_ben_song_hoai_thach_duong	ben_song_hoai@giang_ha	Đoạn tường cửa nam thành Thạch Dương, nhìn ra bến sông
+pt_ben_song_hoai_tram_ngua	ben_song_hoai@giang_ha	Trạm ngựa bờ bắc, góc trên bản đồ, có chuồng ngựa và cột cờ trạm
+pt_han_trung_mien_duong	han_trung	Bãi đất bằng bên sông Miện, giữa map, chỗ đặt đại doanh
+pt_thanh_nghiep_cong_thanh	thanh_nghiep	Cửa thành chính, tường có bảng dán cáo thị
+pt_han_trung_thuong_dung_khe_suoi	han_trung@thuong_dung	Khe suối trên đường núi phía tây thành
+pt_han_trung_thuong_dung_chan_thanh	han_trung@thuong_dung	Chân thành Tân Thành, bãi trống trước cổng đông, cạnh sông
+pt_ky_son_san_dao_co_coc	ky_son	Đầu sạn đạo Cơ Cốc, mép nam map, lối vào sạn đạo gỗ
+pt_thien_thuy_phu_thai_thu	thien_thuy	Phủ thái thú giữa thành, cửa mở toang
+pt_thien_thuy_cong_thuong_khue	thien_thuy	Cổng thành phía bắc (cổng về Thượng Khuê), đóng chặt
+pt_nhai_dinh_dinh_nui	nhai_dinh	Đỉnh núi trọc giữa map, chỗ Mã Tắc đóng trại
+pt_nhai_dinh_nguon_nuoc	nhai_dinh	Khe suối và giếng nước dưới chân núi, phía tây
+pt_thien_thuy_tay_thanh_cong	thien_thuy@tay_thanh	Cổng nam Tây Thành, mở toang, có lính giả dân cầm chổi
+pt_thach_dinh_go_phuc	thach_dinh	Gò rừng phía bắc đường Thạch Đình, chỗ nấp phục binh
+pt_tran_thuong_tuong_tay	tran_thuong	Đoạn tường thành phía tây, nơi quân Thục dựng thang mây
+pt_tran_thuong_cong_thanh	tran_thuong	Cổng chính Trần Thương, có cối đá treo trên vọng lâu
+pt_am_binh_thanh	am_binh	Thành nhỏ Âm Bình trên đèo, cột cờ trên tường
+pt_am_binh_kien_uy	am_binh	Đồi Kiến Uy, mép bắc map, nhìn xuống đường Quách Hoài kéo tới
+pt_vu_xuong_dan_te	kien_nghiep@vu_xuong	Đàn tế nam giao ngoài thành, bậc đá ba tầng
+pt_han_trung_thanh_co	han_trung	Thành Cố, đồn trên gò cạnh sông Hán đang lũ
+pt_han_trung_xich_phan	han_trung	Đầu đường Xích Phản, chân vách đá có sạn đạo
+pt_ky_son_duong_khe	ky_son	Khe Dương Khê, bãi sông phía tây map, hai bờ có trại
+pt_kien_nghiep_ben	kien_nghiep	Bến thuyền ngoài thành Kiến Nghiệp
+pt_ky_son_thanh	ky_son	Chân thành Kỳ Sơn trên núi, lối vòng quanh thành
+pt_ky_son_kho_luong	ky_son	Kho lương trong trại Thục, có trâu gỗ đứng cạnh
+pt_ky_son_thuong_khue	ky_son	Ruộng lúa mạch phía đông thành Thượng Khuê
+pt_ky_son_trai_nguy	ky_son	Cổng trại Ngụy, bờ bắc map
+pt_ky_son_trai_nam	ky_son	Rào phía tây trại nam của Vương Bình, trên gò thấp
+pt_han_trung_kho_luong	han_trung	Kho lương Hán Trung, mấy dãy kho gần trống
+pt_thach_dinh_moc_mon	thach_dinh	Hẻm Mộc Môn: đường hẹp giữa hai vách cao (dùng map Thạch Đình)
+pt_lac_duong_nguy_cong_dong	lac_duong_nguy	Cổng đông Lạc Dương, xe tang đứng chờ
+pt_tuong_binh_cong_thanh	tuong_binh	Cổng thành Tương Bình phủ tuyết
+pt_cao_cau_ly_deo_nui	cao_cau_ly	Đèo núi phủ tuyết giữa đất Liêu Đông và Câu Ly
+pt_hop_phi_tan_thanh_bai_ngo	hop_phi@tan_thanh	Bãi trước thành mới, nơi quân Ngô để thang mây, xe công thành
+pt_ngu_truong_nguyen_doanh_thuc	ngu_truong_nguyen	Đại doanh Thục trên cao nguyên, cột cờ lớn
+pt_ngu_truong_nguyen_bac_nguyen	ngu_truong_nguyen	Bắc Nguyên, bờ bắc sông Vị, lũy đất đắp dở
+pt_ngu_truong_nguyen_cua_doanh_nguy	ngu_truong_nguyen	Cửa doanh Ngụy bờ bắc sông Vị
+pt_ngu_truong_nguyen_trung_quan	ngu_truong_nguyen	Quanh trướng trung quân, có bốn mươi chín ngọn đèn bên trong
+pt_ngu_truong_nguyen_duong_lui	ngu_truong_nguyen	Khúc quanh bờ sông trên đường rút về cốc
+pt_han_trung_nam_coc_khau	han_trung	Nam Cốc Khẩu, đầu cốc phía bắc Hán Trung, sạn đạo cháy dở
+pt_dinh_quan_son_mo_thua_tuong	dinh_quan_son	Sườn núi Định Quân, nhìn ra Hán Trung, mộ đất nhỏ

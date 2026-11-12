@@ -1,0 +1,25 @@
+id	name	desc	source	icon_lot
+cao_thi_gia	Cáo thị giả	Tờ cáo thị có dấu đỏ, mạo lời Tư Mã Ý.	đúc ở lò rèn (giấy, mực)	D8-2
+cu_duong_quy	Củ đương quy	Rễ đương quy khô buộc dây đỏ, mẹ gửi con.	node bui_duong_quy	D8-2
+ong_nuoc_tre	Ống nước tre	Ống tre hứng nước rỉ từ khe đá.	node mach_nuoc_khe_da	D8-2
+thu_gia_hang	Thư giả hàng	Cuộn thư lụa buộc dải xanh của Chu Phường.	đúc ở lò rèn	D8-2
+cui_kho	Củi khô	Bó củi khô.	node dong_cui_kho	D8-2
+go_dong_thuyen	Gỗ đóng thuyền	Tấm ván gỗ dài cong.	node bai_go_thuyen	D8-3
+be_cho_do	Bè chở đồ cung	Bè gỗ lớn chở chuông, trống, rương sách xuôi sông.	đúc ở lò rèn (go_dong_thuyen)	
+canh_tung_bach	Cành tùng bách	Cành tùng xanh buộc dải trắng.	node cay_tung_bach	D8-3
+day_thung_san_dao	Dây thừng sạn đạo	Cuộn dây thừng to, ướt mưa.	node cuon_day_thung	D8-3
+trau_go	Trâu gỗ	Mộc ngưu chở lương theo bản vẽ của Gia Cát Lượng.	đúc ở lò rèn	D8-3 (dùng ảnh ban_ve_moc_nguu)
+bo_lua_mach	Bó lúa mạch	Bó lúa mạch vàng.	node lua_mach	D8-3
+nuoc_song_thuc	Bình nước sông Thục	Bình gốm đựng nước sông để tôi đao.	node ben_song_thuc	D8-3
+dao_bo_nguyen	Đao Bồ Nguyên	Thanh đao thép sáng, sống dày.	đúc ở lò rèn	D8-3
+no_lien_chau	Nỏ liên châu	Nỏ gỗ có hộp tên phía trên, bắn liền mười mũi.	đúc ở lò rèn	D8-3
+ban_thao_tho	Bản thảo thơ	Thẻ tre chép thơ của Tào Thực.	node hom_the_tre	D8-3
+dat_set	Đất sét	Nắm đất sét dẻo để nung gạch.	node dat_set_hop_phi	
+gach_dat_nung	Gạch đất nung	Viên gạch xây thành mới Hợp Phì.	đúc ở lò rèn (dat_set)	D8-3
+luu_ma_go	Lưu mã	Ngựa gỗ chở lương, nhẹ hơn trâu gỗ.	đúc ở lò rèn	D8-3 (dùng ảnh ban_ve_luu_ma)
+ong_moi_lua	Ống mồi lửa	Ống tre nhồi diêm tiêu, lưu huỳnh.	đúc ở lò rèn	
+hat_dau	Hạt đậu	Túi hạt đậu giống.	node ruong_dau	D8-3
+dau_den	Dầu đèn	Đĩa đèn dầu nhỏ.	node chum_dau_den	D8-3
+huong_tang	Nén hương tang	Bó hương trắng buộc dây gai.	node bo_huong	D8-1
+rom_lop_leu	Rơm lợp lều	Bó rơm ướt.	node dong_rom	D8-3
+thang_thuoc	Thang thuốc	Gói thuốc giấy, dùng với thao_duoc.	đúc ở lò rèn (thao_duoc)	D8-3

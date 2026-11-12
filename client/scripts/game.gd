@@ -8,6 +8,11 @@ signal chat_received(msg: Dictionary)
 ## NPC nói câu kết khi trả nhiệm vụ: {quest, npc, name, text}
 signal quest_story(d: Dictionary)
 signal toast(msg: String, kind: String)
+## Sử Ký (PROTOCOL §5b)
+signal quest_choose_res(d: Dictionary)
+signal quest_escort(d: Dictionary)
+signal codex_changed
+signal codex_page(d: Dictionary)
 signal npc_opened(npc_id: String)
 signal channels_changed
 signal map_changed
@@ -67,6 +72,9 @@ var guild_info = null
 var guild_list: Array = []
 var ents: Dictionary = {}  # id -> thông tin tĩnh từ `ent` (tên, cấp, hệ, giới tính, bang, ngựa, loại quái)
 var channels: Dictionary = {}  # {cur, list:[{id,count,cap}]}
+## Sử Ký: danh sách trang (codex_list.pages) và đoàn hộ tống đang chạy {quest: gói quest_escort mới nhất}.
+var codex_pages: Array = []
+var escorts: Dictionary = {}
 
 # Cài đặt người chơi (user://settings.cfg)
 const SETTINGS_PATH := "user://settings.cfg"
@@ -115,6 +123,8 @@ func reset() -> void:
 	guild_list = []
 	ents = {}
 	channels = {}
+	codex_pages = []
+	escorts = {}
 
 
 func _on_message(t: String, d: Dictionary) -> void:
@@ -162,6 +172,36 @@ func _on_message(t: String, d: Dictionary) -> void:
 		"quest_story":
 			quest_story.emit(d)
 			chat_received.emit({"ch": "near", "from": str(d.get("name", "")), "text": str(d.get("text", ""))})
+		"quest_choose_res":
+			quest_choose_res.emit(d)
+		"quest_escort":
+			var qid := str(d.get("quest", ""))
+			var st := str(d.get("state", ""))
+			if st == "run":
+				escorts[qid] = d
+			else:
+				escorts.erase(qid)
+				if st == "fail":
+					toast.emit("Hộ tống thất bại — quay lại điểm xuất phát để làm lại", "bad")
+				elif st == "done":
+					toast.emit("Hộ tống thành công!", "good")
+			quest_escort.emit(d)
+		"codex_list":
+			codex_pages = _arr(d.get("pages"))
+			codex_changed.emit()
+		"codex_page":
+			codex_page.emit(d)
+		"codex_unlock":
+			var cid := str(d.get("id", ""))
+			var cx = me.get("codex", [])
+			if cx is Array and not cx.has(cid):
+				cx.append(cid)
+				me["codex"] = cx
+			for pg in codex_pages:
+				if pg is Dictionary and str(pg.get("id", "")) == cid:
+					pg["open"] = true
+			toast.emit("Sử Ký mở trang mới: năm %d — %s" % [int(d.get("year", 0)), str(d.get("title", ""))], "good")
+			codex_changed.emit()
 		"loot":
 			var parts: Array = []
 			var items = d.get("items", [])
@@ -586,6 +626,22 @@ func quest_progress_text(qid) -> String:
 			return "Đúc %s: %d/%d" % [item_name(target), prog, cnt]
 		"collect":
 			return "Thu thập %s: %d/%d" % [item_name(target), count_item(target), cnt]
+		"duel":
+			tname = str(monster_def(target).get("name", target))
+			return "Đấu tướng %s" % tname + (" ✔" if a.get("done", false) else "")
+		"reach":
+			return "Đến %s" % sk_target_desc(q) + (" ✔" if a.get("done", false) else "")
+		"defend":
+			return "Giữ %s: %d/%d giây" % [sk_target_desc(q), mini(prog, cnt), cnt]
+		"escort":
+			var es := sk_escort_def(target)
+			var run: Dictionary = escorts.get(str(qid), {})
+			var hp := ""
+			if not run.is_empty():
+				hp = " — máu %d/%d" % [int(run.get("hp", 0)), int(run.get("max", 1))]
+			return "Hộ tống %s%s" % [str(es.get("who", target)), hp] + (" ✔" if a.get("done", false) else "")
+		"choose":
+			return "Trả lời: %s" % str(sk_choice(target).get("question", "")) + (" ✔" if a.get("done", false) else "")
 	return "%d/%d" % [prog, cnt]
 
 
@@ -603,7 +659,94 @@ func quest_goal_text(q: Dictionary) -> String:
 			return "Đúc %d %s" % [cnt, item_name(target)]
 		"collect":
 			return "Thu thập %d %s" % [cnt, item_name(target)]
+		"duel":
+			return "Đấu tướng %s" % str(monster_def(target).get("name", target))
+		"reach":
+			return "Đến %s" % sk_target_desc(q)
+		"defend":
+			return "Giữ %s trong %d giây" % [sk_target_desc(q), cnt]
+		"escort":
+			return "Hộ tống %s" % str(sk_escort_def(target).get("who", target))
+		"choose":
+			return "Trả lời câu hỏi"
 	return ""
+
+
+# ---------------- Sử Ký ----------------
+
+const QTYPE_NAMES := {"chinh_su": "Chính sử", "than_binh": "Thân binh", "da_su": "Dã sử"}
+const QTYPE_COLORS := {"chinh_su": "#FFD34D", "than_binh": "#8FD3FF", "da_su": "#C9A0FF"}
+
+
+func su_ky() -> Dictionary:
+	var s = defs.get("su_ky", {})
+	return s if s is Dictionary else {}
+
+
+func sk_point(id: String) -> Dictionary:
+	var p = su_ky().get("points", {})
+	return p.get(id, {}) if p is Dictionary and p.get(id) is Dictionary else {}
+
+
+func sk_escort_def(id: String) -> Dictionary:
+	var p = su_ky().get("escorts", {})
+	return p.get(id, {}) if p is Dictionary and p.get(id) is Dictionary else {}
+
+
+func sk_choice(id: String) -> Dictionary:
+	var p = su_ky().get("choices", {})
+	return p.get(id, {}) if p is Dictionary and p.get(id) is Dictionary else {}
+
+
+## Mô tả đích của reach / defend (desc của điểm, hoặc tên bản đồ).
+func sk_target_desc(q: Dictionary) -> String:
+	var pt := sk_point(str(q.get("target", "")))
+	if not pt.is_empty():
+		var d := str(pt.get("desc", ""))
+		return d if d != "" else map_name(str(pt.get("map", "")))
+	return str(q.get("target", ""))
+
+
+## Vị trí đích của nhiệm vụ Sử Ký: {map, pos} (reach/defend: điểm; escort: đoàn đang đi, chưa đi thì điểm xuất phát). {} nếu không có.
+func sk_goal(qid: String) -> Dictionary:
+	var q := quest_def(qid)
+	var t := str(q.get("target", ""))
+	match str(q.get("kind", "")):
+		"reach", "defend":
+			var pt := sk_point(t)
+			if not pt.is_empty():
+				return {"map": str(pt.get("map", "")), "pos": Vector2(float(pt.get("x", 0)), float(pt.get("y", 0))), "r": float(pt.get("r", 0))}
+		"escort":
+			var es := sk_escort_def(t)
+			if es.is_empty():
+				return {}
+			var run: Dictionary = escorts.get(qid, {})
+			if not run.is_empty():
+				var to = run.get("to", es.get("to", [0, 0]))
+				return {"map": str(es.get("map", "")), "pos": Vector2(float(to[0]), float(to[1])), "r": 60.0}
+			var fr = es.get("from", [0, 0])
+			return {"map": str(es.get("map", "")), "pos": Vector2(float(fr[0]), float(fr[1])), "r": 200.0}
+	return {}
+
+
+## Chân dung hội thoại: portrait_<mã> → bỏ hậu tố mã cũ (_tt/_qt/_qd/_td/_tc/_gm) → portrait_<mã>_<năm gần nhất ≤ year>. null = ô mặc định.
+func portrait(code: String, year := 0) -> Texture2D:
+	if code == "":
+		return null
+	if year > 0:
+		for y in range(year, 183, -1):
+			var ty := SpriteSheets.tex("portrait_%s_%d" % [code, y])
+			if ty != null:
+				return ty
+	var t := SpriteSheets.tex("portrait_" + code)
+	if t != null:
+		return t
+	var base := code
+	for suf in ["_tt", "_qt", "_qd", "_td", "_tc", "_gm"]:
+		if code.ends_with(suf):
+			base = code.left(-suf.length())
+			return SpriteSheets.tex("portrait_" + base)
+	return null
 
 
 func reward_text(q: Dictionary) -> String:

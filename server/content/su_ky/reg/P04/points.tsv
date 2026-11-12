@@ -1,0 +1,29 @@
+id	map	desc
+pt_hua_xuong_cong_phu_tao	hua_xuong	Cổng phủ Tào trong kinh đô Hứa
+pt_doanh_trai_quan_do_cau_ba_lang	doanh_trai_quan_do	Cây cầu gỗ ở rìa nam doanh trại, đặt biển cầu Bá Lăng
+pt_ngu_quan_dich_quan_huynh_duong	ngu_quan	Dịch quán Huỳnh Dương trước ải thứ tư, có cổng sau (reach e200_06, defend e200_07)
+pt_co_thanh_cong_thanh	ngu_quan@co_thanh	Cổng chính Cổ Thành, có trống trên lầu
+pt_giang_dong_phu_ngo	giang_dong	Phủ Ngô hầu trong thành
+pt_giang_dong_bai_duyet_binh	giang_dong	Bãi duyệt binh ven sông, có đài chỉ huy
+pt_o_sao_tram_gac	o_sao	Trạm gác ngoài vòng kho Ô Sào
+pt_o_sao_kho_chay	o_sao	Giữa dãy kho lương đang cháy (defend 150s)
+pt_thanh_nghiep_cong_bac	thanh_nghiep	Cổng bắc thành Nghiệp, bại binh vào thành
+pt_thanh_nghiep_ban_tho	thanh_nghiep	Bàn thờ Viên Thiệu đầu phố chính
+pt_thanh_nghiep_mat_thanh_dong	thanh_nghiep	Mặt thành phía đông (defend 120s)
+pt_thanh_nghiep_cong_dong	thanh_nghiep	Cổng đông thành Nghiệp (defend 120s)
+pt_thanh_nghiep_phu_vien	thanh_nghiep	Cổng phủ họ Viên trong thành
+pt_nui_mang_dang_hem_nhu_nam	nui_mang_dang	Miệng hẻm núi phía nam (cảnh Nhữ Nam, defend 120s)
+pt_nui_mang_dang_duong_kinh_chau	nui_mang_dang	Cuối đường núi phía nam, cột mốc về Kinh Châu
+pt_thanh_tan_da_cong_thanh	thanh_tan_da	Ngoài cổng thành, nơi Lưu Biểu ra đón
+pt_thanh_tan_da_dau_duong	thanh_tan_da	Đầu đường lớn ra bắc, có hàng cây
+pt_ben_dien_tan_trai_tay_luong	ben_dien_tan	Trại quân Tây Lương cắm cờ Mã (cảnh Bình Dương)
+pt_ben_dien_tan_ben_song_phan	ben_dien_tan	Bến sông Phần (cảnh Bình Dương, defend 150s)
+pt_ben_dien_tan_tram_gac	ben_dien_tan	Trạm gác Viên Thượng cạnh bến (cảnh Lê Dương)
+pt_giang_ha_thuyen_ngo	ben_song_hoai@giang_ha	Thuyền chỉ huy quân Ngô neo ở bến
+pt_nam_bi_bo_song	thanh_nghiep@nam_bi	Bờ sông đóng băng sau thành Nam Bì
+pt_dich_kinh_cua_ai_bac	dich_kinh	Cửa ải phía bắc U Châu
+pt_bach_lang_son_suon_nui	bach_lang_son	Sườn núi cao nhìn xuống trại Đạp Đốn (reach + defend 150s)
+pt_dan_khe_cong_tay	bac_vong_pha@dan_khe	Cổng tây, có ngựa Đích Lư buộc sẵn
+pt_dan_khe_bo_ben_kia	bac_vong_pha@dan_khe	Bờ bên kia suối Đàn Khê, chỗ ngựa đáp xuống
+pt_long_trung_thao_lu	long_trung	Cổng rào thảo lư Gia Cát Lượng
+pt_long_trung_tuyet_thao_lu	long_trung@tuyet	Cổng rào thảo lư phủ tuyết

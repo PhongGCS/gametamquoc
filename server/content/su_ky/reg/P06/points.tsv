@@ -1,0 +1,34 @@
+id	map	desc
+pt_nhu_tu_truoc_trai_tao	nhu_tu	Mặt sông ngay trước trại thủy Tào ở bờ bắc; thuyền lớn của Tôn Quyền đậu ở đây, nỏ thủ bắn từ bãi
+pt_thanh_nghiep_dan_xa_tac	thanh_nghiep	Gò đất cao phía đông thành Nghiệp, chỗ dựng đàn xã tắc nước Ngụy (cọc mốc, cờ vàng)
+pt_ky_thanh_lo_thanh	luong_chau@ky_thanh	Đồn Lỗ Thành phía nam Ký Thành, nơi Dương Phụ, Khương Tự hẹn khởi binh
+pt_ky_thanh_lich_thanh	luong_chau@ky_thanh	Đường dẫn vào Lịch Thành (thành nhỏ của Khương Tự), có hàng rào gỗ để giữ
+pt_lac_phuong_pha_chan_thanh_bac	lac_phuong_pha	Chân tường bắc Lạc Thành, cạnh lỗ cống có hòn đá đánh dấu
+pt_rung_ba_thuc_duong_tat	rung_ba_thuc	Ngã ba đường tắt vòng sau thành Ba Quận, giữa rừng trúc, có đống đuốc
+pt_rung_ba_thuc_duong_nho	rung_ba_thuc	Đường mòn sau núi Ngõa Khẩu, dẫn ra phía sau trại Trương Cáp
+pt_gia_manh_quan_bai_dau	gia_manh_quan	Bãi trống trước cổng ải Gia Manh, nơi Trương Phi và Mã Siêu đấu; vòng đuốc quanh bãi
+pt_hop_phi_chan_tuong	hop_phi	Chân tường thành Hoàn (dùng cảnh Hợp Phì đổi cờ), có chỗ móc dây leo
+pt_hop_phi_co_ton_quyen	hop_phi	Gò cao có cờ lọng của Tôn Quyền giữa trận Tiêu Dao Tân
+pt_hop_phi_dau_cau	hop_phi	Đầu cầu Tiêu Dao Tân phía bắc, cầu gỗ đã bị phá một nhịp
+pt_hop_phi_bo_nam	hop_phi	Bờ nam sông Tiêu Dao, chỗ quân Ngô tập hợp sau khi qua cầu
+pt_han_trung_duong_binh_quan	han_trung	Gần cửa ải Dương Bình quan, trên sườn núi nhìn xuống trại Trương Vệ
+pt_truong_sa_linh_lang	truong_sa	Cổng thành Linh Lăng (dùng cảnh Trường Sa), có lều quân Ngô vây quanh
+pt_giang_lang_ben_hoi	giang_lang	Bến sông Ích Dương, nơi dựng trướng hội giữa Lỗ Túc và Quan Vũ
+pt_giang_lang_thuyen_quan_vu	giang_lang	Chiếc thuyền nhỏ của Quan Vũ neo cạnh bến hội
+pt_giang_lang_song_tuong	giang_lang	Bờ sông Tương, chỗ cắm mốc chia ranh giới Ngô – Lưu
+pt_thanh_nghiep_dien_vuong	thanh_nghiep	Thềm điện lớn ở Nghiệp, đường đi của đoàn nghi trượng Ngụy Vương
+pt_thanh_nghiep_dan_de	thanh_nghiep	Đồng cỏ ngoài thành Nghiệp có bầy dê đang ăn
+pt_nhu_tu_trai_ngo	nhu_tu	Cổng trại Ngô ở bờ nam Nhu Tu, chỗ đội kỵ Cam Ninh rút về
+pt_sai_tang_ben_tang	sai_tang	Bến thuyền Sài Tang, nơi thuyền tang Lỗ Túc cập bến (cờ trắng)
+pt_hua_xuong_doanh_vuong_tat	hua_xuong	Cổng doanh của Vương Tất trong Hứa Đô, đang cháy
+pt_bach_lang_son_tang_can	bach_lang_son	Bờ sông Tang Càn ở cuối thảo nguyên, nhìn sang đồi có kỵ Tiên Ti đứng xem
+pt_dinh_quan_son_doi_son	dinh_quan_son	Sườn núi cao phía tây Định Quân Sơn, nhìn thẳng xuống trại Hạ Hầu Uyên
+pt_han_trung_bac_son	han_trung	Bãi trống dưới Bắc Sơn, nơi quân Tào chở lương và vây Trương Trứ
+pt_han_trung_cong_trai	han_trung	Cổng trại Triệu Vân bên sông Hán
+pt_tuong_phan_de	tuong_phan@lut	Đoạn đê nổi giữa nước lụt, Bàng Đức đứng bắn tên
+pt_tuong_phan_thuyen_lon	tuong_phan@lut	Thuyền lớn của Quan Vũ trên mặt nước, cạnh chỗ trại Vu Cấm bị ngập
+pt_tuong_phan_tuong_thanh	tuong_phan@lut	Đoạn tường phía nam Phàn Thành, nước gần ngập mặt tường
+pt_tuong_phan_tu_trung	tuong_phan	Đồn Tứ Trủng ngoài Phàn Thành, nhiều lớp hào gai
+pt_giang_lang_don_ven_song	giang_lang	Đồn canh ven sông của Quan Vũ, có tháp lửa báo tin
+pt_mach_thanh_tuong	han_trung@mach_thanh	Mặt tường Mạch Thành, có người nộm cắm cờ
+pt_mach_thanh_duong_nho	han_trung@mach_thanh	Lối nhỏ ra phía bắc Mạch Thành, rừng hai bên

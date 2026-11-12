@@ -71,6 +71,8 @@ pub struct Monster {
     /// Next area spell (MonDef.cast) / summon (MonDef.summon); 0 = not started.
     pub next_cast: u64,
     pub next_summon: u64,
+    /// Sử Ký: quái riêng của nhiệm vụ (eid người chơi, 0 = quái chung) — chỉ người này đánh / bị đánh.
+    pub owner: u32,
 }
 
 impl Monster {
@@ -176,6 +178,7 @@ impl World {
                     temp: false,
                     next_cast: 0,
                     next_summon: 0,
+                    owner: 0,
                 });
             }
         }
@@ -212,7 +215,7 @@ impl World {
             eid, def, x, y, hx: x, hy: y, spawn_r: 0.0, hp: def.hp, dead: false, died_at: 0, respawn_at: 0, target: None,
             atk_ready: 0, wander: None, next_wander: 0, slow_until: 0, facing: 1, dir: "down", anim: "idle", anim_until: 0,
             moving: false, returning: false, dmg: HashMap::new(), next_slam: 0, slam_at: 0, path: vec![], path_goal: (0.0, 0.0), path_at: 0,
-            temp: false, next_cast: 0, next_summon: 0,
+            temp: false, next_cast: 0, next_summon: 0, owner: 0,
         }
     }
 
@@ -340,7 +343,7 @@ impl World {
                     let mut best: Option<(u32, f32)> = None;
                     for pid in near.iter() {
                         let Some(p) = pinfo.get(pid) else { continue };
-                        if !p.2 {
+                        if !p.2 || (m.owner != 0 && *pid != m.owner) {
                             continue;
                         }
                         let d = dist(m.x, m.y, p.0, p.1);
@@ -892,7 +895,7 @@ impl World {
     pub fn damage_monster(&mut self, ch: usize, i: usize, attacker: u32, dmg: f32, crit: bool) {
         let now = self.now;
         let m = &mut self.chans[ch].monsters[i];
-        if m.dead {
+        if m.dead || (m.owner != 0 && m.owner != attacker) {
             return;
         }
         m.hp -= dmg;
@@ -1173,7 +1176,7 @@ mod tests {
             eid: 1, def, x, y, hx: x, hy: y, spawn_r: 0.0, hp: def.hp, dead: false, died_at: 0, respawn_at: 0, target: None,
             atk_ready: 0, wander: None, next_wander: 0, slow_until: 0, facing: 1, dir: "down", anim: "idle", anim_until: 0,
             moving: false, returning: false, dmg: HashMap::new(), next_slam: 0, slam_at: 0, path: vec![], path_goal: (0.0, 0.0), path_at: 0, temp: false,
-            next_cast: 0, next_summon: 0,
+            next_cast: 0, next_summon: 0, owner: 0,
         }
     }
 

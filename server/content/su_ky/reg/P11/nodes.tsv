@@ -1,0 +1,13 @@
+id	name	map	item
+cay_go_cung_dien	Cây gỗ dấu sơn đỏ	kien_nghiep	go_cung_dien
+ruong_lua_nuoc	Ruộng lúa ven sông	tuong_phan	lua_nuoc
+bui_tre_ten	Bụi tre già	tay_lang	tre_lam_ten
+dong_cui_kho	Đống củi khô dưới thông	dong_hung	cui_kho
+bao_gao_cuu_doi	Bao gạo cứu đói	tay_lang	gao_cuu_doi
+bao_gao_cuu_doi	Bao gạo cứu đói	giang_lang	gao_cuu_doi
+cay_bach_lau_thuyen	Cây bách già	thanh_do@xuong_thuyen	go_lau_thuyen
+bui_cuc_trang	Bụi cúc trắng	tay_lang	hoa_cuc
+bao_muoi	Bao muối ở bãi xe	tuong_phan	muoi
+mo_da_xanh	Mỏ đá xanh Hiện Sơn	tuong_phan	da_xanh
+vo_dau_trau	Vò dầu ở kho bến	xich_bich@lau_thuyen	dau_trau
+ruong_lua_mach	Ruộng lúa mạch	lac_duong_nguy	lua_mach

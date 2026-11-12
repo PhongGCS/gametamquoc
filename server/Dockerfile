@@ -12,6 +12,8 @@ RUN cargo build --release --bin tamquoc-server
 FROM debian:bookworm-slim
 WORKDIR /app
 COPY --from=build /app/target/release/tamquoc-server /usr/local/bin/tamquoc-server
+# Sử Ký: nhiệm vụ / reg / codex đọc lúc khởi động (su_ky.rs tìm ./content/su_ky, WORKDIR /app)
+COPY content ./content
 ENV PORT=7777 DATA_DIR=/data
 VOLUME /data
 EXPOSE 7777

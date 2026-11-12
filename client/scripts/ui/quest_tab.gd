@@ -1,6 +1,8 @@
 extends VBoxContainer
 ## Danh sách nhiệm vụ tại 1 NPC: trả nhiệm vụ / đang làm / nhận mới.
 
+const QuestPanel := preload("res://scripts/ui/quest_panel.gd")
+
 var npc_id := ""
 var list: VBoxContainer
 
@@ -45,7 +47,7 @@ func _row(qid: String, mode: String) -> void:
 	h.add_child(v)
 	var tag: String = {"turnin": "[color=#5FC95F]✔ Hoàn thành[/color]", "active": "[color=#8FD3FF]Đang làm[/color]", "new": "[color=#FFD34D]! Mới[/color]"}[mode]
 	var rep := " [color=#B9A27E](lặp lại)[/color]" if q.get("repeat", false) else ""
-	var bb := "[b]%s[/b]%s  %s\n%s" % [str(q.get("name", qid)), rep, tag, str(q.get("desc", ""))]
+	var bb := "%s[b]%s[/b]%s  %s\n%s" % [QuestPanel.tag_bb(q), str(q.get("name", qid)), rep, tag, str(q.get("desc", ""))]
 	if mode != "new":
 		bb += "\n[color=#8FD3FF]%s[/color]" % G.quest_progress_text(qid)
 	else:
@@ -58,5 +60,7 @@ func _row(qid: String, mode: String) -> void:
 		"new":
 			h.add_child(UI.btn("Nhận", func(): Net.send("quest_accept", {"quest": qid}), 120))
 		"active":
+			if str(q.get("kind", "")) == "choose" and G.hud:
+				h.add_child(UI.btn("Trả lời", func(): G.hud.open_panel("choose", {"quest": qid}), 110))
 			h.add_child(UI.btn("Huỷ", func(): Net.send("quest_abandon", {"quest": qid}), 100))
 	list.add_child(p)

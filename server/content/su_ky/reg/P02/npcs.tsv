@@ -1,0 +1,57 @@
+id	name	title	map	role	years	note
+ve_hoang	Vệ Hoằng	Hào phú Trần Lưu	doanh_trai_toan_tao	giao_nv	190	Diễn nghĩa; sử là Vệ Tư
+han_phuc	Hàn Phức	Ký Châu mục	doanh_trai_toan_tao	giao_nv	190	
+han_phuc	Hàn Phức	Ký Châu mục	thanh_nghiep	giao_nv	191	cảnh
+vien_thuat	Viên Thuật	Hậu tướng quân	doanh_trai_toan_tao	co_mat	190	chỉ nói trong lines; khác quái vien_thuat
+cung_nu_vinh_an	Cung nữ	Điện Vĩnh An	hoang_cung@nguyen	giao_nv	190	cảnh
+duong_co	Đường Cơ	Phi của Hoằng Nông vương	hoang_cung@nguyen	giao_nv	190	cảnh
+hoang_nong_vuong	Hoằng Nông vương	Thiếu Đế bị phế	hoang_cung@nguyen	giao_nv	190	cảnh
+to_mau	Tổ Mậu	Bộ tướng Tôn Kiên	duong_ti_thuy	co_mat	190	đội khăn đỏ
+linh_han_phuc	Lính bị thương	Quân Ký Châu	duong_ti_thuy	nguoi_dan	190	
+tao_hong	Tào Hồng	Tử Liêm	duong_ti_thuy	giao_nv	190	cảnh sông Biện
+linh_ky_chau	Lính Ký Châu	Quân Tôn Kiên	hoang_cung	nguoi_dan	190	cạnh giếng phía nam điện Kiến Chương
+dan_chay_loan	Dân chạy loạn		lac_duong_chay	nguoi_dan	190	cửa tây
+dan_chay_loan	Dân chạy loạn		truong_an	nguoi_dan	192	cảnh
+lao_giu_mieu	Lão giữ miếu	Tông miếu nhà Hán	lac_duong_chay	nguoi_dan	191	cảnh
+phung_ky	Phùng Kỷ	Mưu sĩ Viên Thiệu	thanh_nghiep	giao_nv	191	cảnh
+trieu_van	Triệu Vân	Nghĩa binh Thường Sơn	dich_kinh	giao_nv	191	bản trẻ; khác trieu_van_td
+trieu_van	Triệu Vân	Nghĩa binh Thường Sơn	ben_dien_tan@gioi_kieu	giao_nv	191–192	cảnh
+thich_khach_binh_nguyen	Khách lạ	Thích khách	trac_quan	nguoi_dan	191	cảnh Bình Nguyên
+hoan_giai	Hoàn Giai	Người Trường Sa	rung_ba_thuc@hien_son	giao_nv	191	cảnh
+ton_sach	Tôn Sách	Bá Phù	rung_ba_thuc@hien_son	giao_nv	191	bản trẻ, đeo tang
+vuong_doan	Vương Doãn	Tư đồ	truong_an	giao_nv	192	cảnh
+dieu_thuyen	Điêu Thuyền	Ca nữ phủ Tư đồ	truong_an	giao_nv	192	cảnh
+lu_bo	Lữ Bố	Ôn Hầu	truong_an	giao_nv	192	NPC đứng nói chuyện; khác quái lu_bo
+ly_tuc	Lý Túc	Kỵ đô úy	truong_an	giao_nv	192	cảnh
+linh_canh_truong_an	Lính canh	Thành Trường An	truong_an	nguoi_dan	192	chợ Trường An
+thai_ung	Thái Ung	Trung lang tướng	truong_an	nguoi_dan	192	cảnh
+lao_nong_quan_trung	Lão nông	Quan Trung	truong_an	nguoi_dan	192	cảnh
+bao_tin	Bào Tín	Tế Bắc tướng	dong_lua_hoang	giao_nv	192	cảnh Thọ Trương
+tuan_uc	Tuân Úc	Mưu sĩ	dong_lua_hoang	giao_nv	192	cảnh Thọ Trương
+tuan_uc	Tuân Úc	Mưu sĩ	nui_mang_dang	giao_nv	193	cảnh Khuông Đình
+phu_xe_tao_tung	Phu xe	Nhà họ Tào	thanh_tu_chau	nguoi_dan	193	cảnh
+ba_cu_song_tu	Bà cụ	Làng ven sông Tứ	thanh_tu_chau	nguoi_dan	193	cảnh
+me_thai_su_tu	Mẹ Thái Sử Từ		thanh_tu_chau@bac_hai	giao_nv	193	cảnh
+thai_su_tu	Thái Sử Từ	Tử Nghĩa	thanh_tu_chau@bac_hai	giao_nv	193	cảnh
+khong_dung	Khổng Dung	Bắc Hải tướng	thanh_tu_chau@bac_hai	giao_nv	193	cảnh
+hoc_tro_bac_hai	Học trò	Trường Bắc Hải	thanh_tu_chau@bac_hai	nguoi_dan	193	cảnh
+tao_thao	Tào Tháo	Phát hịch	duong_ti_thuy	giao_nv	190	NPC cũ (giữ mã), thêm vị trí ở map này (cảnh e190_06, e190_09)
+tao_thao	Tào Tháo	Duyện Châu mục	dong_lua_hoang	giao_nv	192	NPC cũ (giữ mã), thêm vị trí ở map này (cảnh Thọ Trương)
+tao_thao	Tào Tháo	Duyện Châu mục	nui_mang_dang	giao_nv	193	NPC cũ (giữ mã), thêm vị trí ở map này (cảnh Khuông Đình)
+quan_vu_tt	Quan Vũ	Mã cung thủ	duong_ti_thuy	giao_nv	190	NPC cũ (giữ mã), thêm vị trí ở map này (cảnh)
+quan_vu_tt	Quan Vũ		thanh_tu_chau@bac_hai	co_mat	193	NPC cũ (giữ mã), thêm vị trí ở map này
+truong_phi_tt	Trương Phi		ho_lao_quan	giao_nv	190	NPC cũ (giữ mã), thêm vị trí ở map này (cảnh)
+luu_bi_tt	Lưu Bị	Biệt bộ tư mã	ho_lao_quan	co_mat	190	NPC cũ (giữ mã), thêm vị trí ở map này (cảnh)
+luu_bi_tt	Lưu Bị		dong_lua_hoang	giao_nv	191	NPC cũ (giữ mã), thêm vị trí ở map này (cảnh Đông Quang)
+luu_bi_tt	Lưu Bị		dich_kinh	giao_nv	191	NPC cũ (giữ mã), thêm vị trí ở map này
+luu_bi_tt	Lưu Bị	Bình Nguyên tướng	trac_quan	giao_nv	191	NPC cũ (giữ mã), thêm vị trí ở map này (cảnh Bình Nguyên)
+luu_bi_tt	Lưu Bị	Bình Nguyên tướng	thanh_tu_chau@bac_hai	giao_nv	193	NPC cũ (giữ mã), thêm vị trí ở map này
+cong_ton_toan	Công Tôn Toản	Bạch Mã tướng quân	ho_lao_quan	giao_nv	190	NPC cũ (giữ mã), thêm vị trí ở map này (cảnh)
+cong_ton_toan	Công Tôn Toản	Bạch Mã tướng quân	dong_lua_hoang	giao_nv	191	NPC cũ (giữ mã), thêm vị trí ở map này (cảnh Đông Quang)
+cong_ton_toan	Công Tôn Toản	Bạch Mã tướng quân	dich_kinh	giao_nv	191	NPC cũ (giữ mã), thêm vị trí ở map này
+cong_ton_toan	Công Tôn Toản	Bạch Mã tướng quân	ben_dien_tan@gioi_kieu	giao_nv	191–192	NPC cũ (giữ mã), thêm vị trí ở map này
+ton_kien	Tôn Kiên	Trường Sa thái thú	duong_ti_thuy	giao_nv	190	NPC cũ (giữ mã), thêm vị trí ở map này
+ton_kien	Tôn Kiên	Trường Sa thái thú	lac_duong_chay	giao_nv	191	NPC cũ (giữ mã), thêm vị trí ở map này (cảnh)
+ton_kien	Tôn Kiên	Trường Sa thái thú	rung_ba_thuc@hien_son	giao_nv	191	NPC cũ (giữ mã), thêm vị trí ở map này
+vien_thieu	Viên Thiệu	Minh chủ	thanh_nghiep	giao_nv	191	NPC cũ (giữ mã), thêm vị trí ở map này (cảnh)
+dong_trac	Đổng Trác	Thái sư	truong_an	giao_nv	192	NPC cũ (giữ mã), thêm vị trí ở map này; bản 189–192

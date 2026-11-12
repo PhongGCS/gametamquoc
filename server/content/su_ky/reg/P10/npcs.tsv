@@ -1,0 +1,94 @@
+id	name	title	map	role	years	note
+ba_ban_banh	Bà bán bánh		lac_duong_nguy	nguoi_dan	260	
+ba_ban_ca	Bà bán cá		kien_nghiep	nguoi_dan	256	Chợ Kiến Nghiệp
+ba_dong	Bà đồng		thanh_do	nguoi_dan	263	
+bo_ha_gia_cat_dan	Bộ hạ Gia Cát Đản		tho_xuan@vay	tu_binh	258	Mấy trăm người bị trói, không hàng
+boc_duong_hung	Bộc Dương Hưng	Thừa tướng Ngô	kien_nghiep	giao_nv	264	
+chung_hoi	Chung Hội	Tư lệ hiệu úy / Trấn Tây tướng quân	han_trung	giao_nv	263	
+chung_hoi	Chung Hội	Tư lệ hiệu úy / Trấn Tây tướng quân	lac_duong_nguy	giao_nv	262	
+chung_hoi	Chung Hội	Tư lệ hiệu úy / Trấn Tây tướng quân	thanh_do	giao_nv	264	
+chung_hoi	Chung Hội	Tư lệ hiệu úy / Trấn Tây tướng quân	tho_xuan@vay	giao_nv	257	
+dan_kien_nghiep	Dân Kiến Nghiệp		kien_nghiep	nguoi_dan	258	
+dan_lac_duong	Dân Lạc Dương		lac_duong_nguy	nguoi_dan	259	
+dan_lung_tay	Dân Lũng Tây		ky_son	nguoi_dan	256	
+dan_phu_san_dao	Dân phu sạn đạo		kiem_cac	nguoi_dan	263	
+dan_thanh_do	Dân Thành Đô		thanh_do	nguoi_dan	263–264	
+dan_tho_xuan	Dân Thọ Xuân		tho_xuan	nguoi_dan	257	
+dan_tho_xuan	Dân Thọ Xuân		tho_xuan@vay	nguoi_dan	257	
+dang_dan	Đằng Dận	Đại thần Ngô	kien_nghiep	giao_nv	256	Bị Tôn Lâm giết 256
+dang_ngai	Đặng Ngải	Chinh Tây tướng quân Ngụy	am_binh	giao_nv	263	Tướng giao thân binh 256, 263
+dang_ngai	Đặng Ngải	Chinh Tây tướng quân Ngụy	ky_son	giao_nv	256	Tướng giao thân binh 256, 263
+dang_ngai	Đặng Ngải	Chinh Tây tướng quân Ngụy	mien_truc	giao_nv	263	Tướng giao thân binh 256, 263
+dang_ngai	Đặng Ngải	Chinh Tây tướng quân Ngụy	thanh_do	giao_nv	263–264	Tướng giao thân binh 256, 263
+dien_tuc	Điền Tục	Hộ quân Ngụy	mien_truc	giao_nv	264	
+dinh_phung	Đinh Phụng	Lão tướng Ngô	kien_nghiep	giao_nv	258	Bản già
+gia_cat_chiem	Gia Cát Chiêm	Vệ tướng quân Thục	mien_truc	giao_nv	263	
+gia_cat_dan	Gia Cát Đản	Chinh Đông đại tướng quân	tho_xuan	giao_nv	256–257	Giữ Thọ Xuân 256–258
+gia_cat_dan	Gia Cát Đản	Chinh Đông đại tướng quân	tho_xuan@vay	giao_nv	258	Giữ Thọ Xuân 256–258
+gia_cat_thuong	Gia Cát Thượng	Con Gia Cát Chiêm	mien_truc	giao_nv	263	
+gia_sung	Giả Sung	Trung hộ quân Ngụy	lac_duong_nguy	giao_nv	260	
+ho_te	Hồ Tế	Trấn Tây tướng quân Thục	ky_son	giao_nv	256	Lỡ hẹn Thượng Khuê 256
+hoang_hao	Hoàng Hạo	Hoạn quan Thục	thanh_do	giao_nv	261,263	
+hoang_sung	Hoàng Sùng	Thượng thư lang Thục	mien_truc	giao_nv	263	
+hua_nghi	Hứa Nghi	Nha môn tướng Ngụy, con Hứa Chử	han_trung	giao_nv	263	
+huong_tu	Hướng Tú	Danh sĩ, bạn Kê Khang	lac_duong_nguy	giao_nv	262	
+ke_khang	Kê Khang	Danh sĩ Trúc Lâm	lac_duong_nguy	giao_nv	262	
+khuoc_chinh	Khước Chính	Quan Thục	ky_son@dap_trung	giao_nv	262	
+khuoc_chinh	Khước Chính	Quan Thục	lac_duong_nguy	giao_nv	264	
+khuong_duy	Khương Duy	Đại tướng quân Thục	am_binh	giao_nv	263	Chân dung P07
+khuong_duy	Khương Duy	Đại tướng quân Thục	han_trung	giao_nv	259	Chân dung P07
+khuong_duy	Khương Duy	Đại tướng quân Thục	kiem_cac	giao_nv	263	Chân dung P07
+khuong_duy	Khương Duy	Đại tướng quân Thục	ky_son	giao_nv	256,257,262	Chân dung P07
+khuong_duy	Khương Duy	Đại tướng quân Thục	ky_son@dap_trung	giao_nv	262	Chân dung P07
+khuong_duy	Khương Duy	Đại tướng quân Thục	thanh_do	giao_nv	264	Chân dung P07
+la_cu	Lã Cứ	Tướng Ngô	kien_nghiep	giao_nv	256	Đứng ở bến ngoài thành; tự vẫn 256
+lao_su_quan	Lão sử quan	Người chép Sử Ký	kien_nghiep	giao_nv	258	Đứng cuối mỗi năm, đọc Sử Ký nối năm sau
+lao_su_quan	Lão sử quan	Người chép Sử Ký	lac_duong_nguy	giao_nv	259,262,264	Đứng cuối mỗi năm, đọc Sử Ký nối năm sau
+lao_su_quan	Lão sử quan	Người chép Sử Ký	thanh_do	giao_nv	260,261,263	Đứng cuối mỗi năm, đọc Sử Ký nối năm sau
+lao_su_quan	Lão sử quan	Người chép Sử Ký	tho_xuan	giao_nv	256	Đứng cuối mỗi năm, đọc Sử Ký nối năm sau
+lao_su_quan	Lão sử quan	Người chép Sử Ký	tho_xuan@vay	giao_nv	257	Đứng cuối mỗi năm, đọc Sử Ký nối năm sau
+lieu_hoa	Liêu Hóa	Lão tướng Thục	kiem_cac	giao_nv	263	Bản già
+lieu_hoa	Liêu Hóa	Lão tướng Thục	ky_son	giao_nv	262	Bản già
+linh_gac_cung	Lính gác cung		lac_duong_nguy	nguoi_dan	260	
+linh_thuc_kiem_cac	Lính Thục Kiếm Các		kiem_cac	nguoi_dan	263–264	
+luu_kham	Lưu Kham	Bắc Địa vương	thanh_do	giao_nv	263	
+luu_thien	Lưu Thiện	Hậu chủ Thục / An Lạc công	lac_duong_nguy	giao_nv	264	Bản già
+luu_thien	Lưu Thiện	Hậu chủ Thục / An Lạc công	thanh_do	giao_nv	261,263	Bản già
+ma_mac	Mã Mạc	Thái thú Giang Du	mien_truc	giao_nv	263	
+me_vuong_kinh	Mẹ Vương Kinh		lac_duong_nguy	giao_nv	260	
+nguyen_tich	Nguyễn Tịch	Danh sĩ Trúc Lâm	lac_duong_nguy	giao_nv	263	
+nong_dan_han_trung	Nông dân Hán Trung		han_trung	nguoi_dan	259	
+pho_thiem	Phó Thiêm	Tướng giữ Dương An quan	han_trung	giao_nv	263	
+tao_hoan	Tào Hoán	Vua Ngụy mới	lac_duong_nguy	giao_nv	260	
+tao_mao	Tào Mao	Vua Ngụy	lac_duong_nguy	giao_nv	259–260	Chết 260
+thanh_te	Thành Tế	Thái tử xá nhân	lac_duong_nguy	giao_nv	260	
+tho_det_thuc	Thợ dệt Thục		thanh_do	nguoi_dan	261	
+thu_lai_ngo	Thư lại Ngô		kien_nghiep	nguoi_dan	260	
+thu_lai_nguy	Thư lại Ngụy		lac_duong_nguy	nguoi_dan	264	
+tiet_hu	Tiết Hủ	Sứ Ngô	thanh_do	giao_nv	261	
+tieu_chu	Tiếu Chu	Quang lộc đại phu Thục	thanh_do	giao_nv	263	
+toan_dich	Toàn Dịch	Tướng Ngô	tho_xuan@vay	giao_nv	257	Ra hàng vì thư giả 257
+toan_doan	Toàn Đoan	Tướng Ngô	tho_xuan@vay	giao_nv	257	Chỉ nói trong lines
+ton_hao	Tôn Hạo	Vua Ngô	kien_nghiep	giao_nv	264	Chỉ nói trong lines năm 264
+ton_huu	Tôn Hưu	Vua Ngô	kien_nghiep	giao_nv	258	Lên ngôi 258
+ton_lam	Tôn Lâm	Đại tướng quân Ngô	kien_nghiep	giao_nv	256,258	Lên 256, bị chém tiệc lạp 258
+ton_luong	Tôn Lượng	Vua Ngô (bị phế)	kien_nghiep	giao_nv	258	
+tran_tho	Trần Thọ	Quan chép sử trẻ	lac_duong_nguy	giao_nv	264	Từ 261 cùng Lão sử quan đưa Sử Ký; sau viết Tam Quốc Chí
+tran_tho	Trần Thọ	Quan chép sử trẻ	thanh_do	giao_nv	261,263	Từ 261 cùng Lão sử quan đưa Sử Ký; sau viết Tam Quốc Chí
+truong_bo	Trương Bố	Tả tướng quân Ngô	kien_nghiep	giao_nv	264	
+truong_duc	Trương Dực	Tướng Thục	kiem_cac	giao_nv	263	Chỉ nói trong lines
+tu_ma_chieu	Tư Mã Chiêu	Đại tướng quân Ngụy	lac_duong_nguy	giao_nv	259,260,262,263,264	Từ 264 là Tấn vương
+tu_ma_chieu	Tư Mã Chiêu	Đại tướng quân Ngụy	tho_xuan@vay	giao_nv	257–258	Từ 264 là Tấn vương
+tuong_ban	Tưởng Bân	Tướng giữ thành Hán	han_trung	giao_nv	259	Con Tưởng Uyển
+tuong_thu	Tưởng Thư	Tướng Thục	han_trung	giao_nv	263	
+van_ho	Văn Hổ	Con thứ Văn Khâm	tho_xuan@vay	giao_nv	258	Chỉ nói trong lines
+van_kham	Văn Khâm	Tướng Ngụy chạy sang Ngô	tho_xuan@vay	giao_nv	257–258	Bị Gia Cát Đản giết 258
+van_uc	Vạn Úc	Tả điển quân Ngô	kien_nghiep	giao_nv	264	
+van_uong	Văn Ương	Con Văn Khâm	tho_xuan@vay	giao_nv	258	
+ve_quan	Vệ Quán	Giám quân Ngụy	mien_truc	giao_nv	264	
+ve_quan	Vệ Quán	Giám quân Ngụy	thanh_do	giao_nv	264	
+vuong_co	Vương Cơ	Trấn Nam tướng quân Ngụy	tho_xuan@vay	giao_nv	257	
+vuong_ham	Vương Hàm	Tướng giữ thành Lạc	han_trung	giao_nv	259	
+vuong_kinh	Vương Kinh	Thượng thư Ngụy	lac_duong_nguy	giao_nv	260	Cùng mã với boss vuong_kinh năm 255 (cùng một người); đây là NPC đứng
+vuong_nghiep	Vương Nghiệp	Tán kỵ thường thị Ngụy	lac_duong_nguy	giao_nv	260	Chỉ nói trong lines
+vuong_tham	Vương Thẩm	Thị trung Ngụy	lac_duong_nguy	giao_nv	260	

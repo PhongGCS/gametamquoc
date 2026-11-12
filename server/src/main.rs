@@ -21,6 +21,7 @@ mod player;
 mod save;
 mod skillbar;
 mod social;
+mod su_ky;
 mod systems;
 mod world;
 

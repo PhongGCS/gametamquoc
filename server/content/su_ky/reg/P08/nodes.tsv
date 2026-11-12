@@ -1,0 +1,19 @@
+id	name	map	item
+bui_duong_quy	Bụi đương quy	thien_thuy	cu_duong_quy
+mach_nuoc_khe_da	Khe đá rỉ nước	nhai_dinh	ong_nuoc_tre
+dong_cui_kho	Đống củi khô	tran_thuong	cui_kho
+dong_cui_kho	Đống củi khô	thuong_phuong_coc	cui_kho
+bai_go_thuyen	Chồng ván cong	kien_nghiep	go_dong_thuyen
+cay_tung_bach	Cây tùng bách	thanh_do	canh_tung_bach
+cuon_day_thung	Kho dây thừng	han_trung	day_thung_san_dao
+lua_mach	Ruộng lúa mạch	ky_son	bo_lua_mach
+lua_mach	Ruộng lúa mạch	han_trung	bo_lua_mach
+lua_mach	Ruộng lúa mạch	ngu_truong_nguyen	bo_lua_mach
+ben_song_thuc	Thùng nước sông Thục	han_trung	nuoc_song_thuc
+hom_the_tre	Hòm thẻ tre	lac_duong_nguy	ban_thao_tho
+dat_set_hop_phi	Bãi đất sét	hop_phi@tan_thanh	dat_set
+ruong_dau	Luống đậu	tuong_phan	hat_dau
+chum_dau_den	Chum dầu đèn	ngu_truong_nguyen	dau_den
+bo_huong	Sạp hương	lac_duong_nguy	huong_tang
+dong_rom	Đống rơm	thuong_phuong_coc	rom_lop_leu
+thao_duoc	Bụi Thảo Dược (node cũ, đặt thêm)	ngu_truong_nguyen	thao_duoc

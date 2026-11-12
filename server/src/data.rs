@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 pub type Rect = [f32; 4];
 
-mod gd2;
+pub(crate) mod gd2;
 
 
 pub fn in_rect(r: &Rect, x: f32, y: f32) -> bool {
@@ -220,6 +220,24 @@ pub struct QuestDef {
     pub items: Vec<(String, u32)>,
     /// What the NPC says when the quest is turned in (story beat). Empty = none.
     pub done: String,
+    // ---- Sử Ký (server/content/su_ky, su_ky.rs). Nhiệm vụ cũ trong code: year 0, chuỗi rỗng.
+    pub year: u16,
+    /// Mã sự kiện (`e190_03`).
+    pub event: String,
+    /// `chinh_su` · `than_binh` · `da_su` ("" = nhiệm vụ cũ chưa có trong TSV).
+    pub qtype: String,
+    /// Map làm nhiệm vụ (đã ánh xạ về map có thật, su_ky::map_alias) và mã gốc trong TSV.
+    pub map: String,
+    pub map_raw: String,
+    /// Chạy trong "cảnh" (bản tối giản: quái riêng cho người nhận, theo cấp người chơi).
+    pub scene: bool,
+    pub faction: Option<String>,
+    /// Hội thoại thêm khi trả: (mã người nói, câu).
+    pub lines: Vec<(String, String)>,
+    /// Trang Sử Ký mở khi trả (`sk_<năm>`).
+    pub codex: Option<String>,
+    /// TẠM: mục tiêu chưa làm được trong game (vật phẩm không có nguồn / không có công thức) → xong ngay khi nhận.
+    pub auto: bool,
 }
 
 pub struct Recipe {
@@ -465,6 +483,8 @@ pub struct Data {
     pub maps_index: Value,
     /// Trạm dịch destinations: (hub map id, label, min level, quest that must be done).
     pub travel: Vec<(String, String, u32, Option<String>)>,
+    /// Sử Ký: điểm / hộ tống / câu hỏi / trang codex (su_ky.rs).
+    pub sk: crate::su_ky::SkData,
 }
 
 /// Base stats of a class at a level (before equipment).
@@ -508,6 +528,7 @@ impl Data {
             map_json: vec![],
             maps_index: Value::Null,
             travel: vec![],
+            sk: Default::default(),
         };
         d.items_init();
         d.gd2_items();
@@ -557,6 +578,7 @@ impl Data {
                 },
             );
         }
+        crate::su_ky::load(&mut d);
         d.exp_table = (0..=MAX_LV)
             .map(|lv| if lv == 0 || lv >= MAX_LV { 0 } else { (100.0 * (lv as f64).powf(1.6)).round() as u64 })
             .collect();
@@ -923,6 +945,16 @@ impl Data {
                 gold,
                 items: items.iter().map(|(a, b)| (a.to_string(), *b)).collect(),
                 done: String::new(),
+                year: 0,
+                event: String::new(),
+                qtype: String::new(),
+                map: String::new(),
+                map_raw: String::new(),
+                scene: false,
+                faction: None,
+                lines: vec![],
+                codex: None,
+                auto: false,
             },
         );
     }
@@ -1037,6 +1069,8 @@ impl Data {
                 json!({
                     "name": q.name, "npc": q.npc, "desc": q.desc, "kind": q.kind, "target": q.target,
                     "count": q.count, "lv": q.lv, "repeat": q.repeat, "prereq": q.prereq, "prev": q.prereq, "done": q.done,
+                    "year": q.year, "event": q.event, "qtype": q.qtype, "map": q.map, "map_raw": q.map_raw, "scene": q.scene,
+                    "faction": q.faction, "codex": q.codex,
                     "rewards": {"exp": q.exp, "gold": q.gold, "items": items},
                 }),
             );
@@ -1077,6 +1111,7 @@ impl Data {
             "guild": {"create_lv": GUILD_CREATE_LV, "create_gold": GUILD_CREATE_GOLD, "max_lv": GUILD_MAX_LV,
                       "exp": GUILD_EXP, "buff_pct": GUILD_BUFF_PCT},
             "market_tax_pct": MARKET_TAX_PCT,
+            "su_ky": self.sk.defs_json(),
             "exp_table": self.exp_table,
             "max_lv": MAX_LV,
             "travel": self.travel.iter().map(|(m, n, lv, q)| json!({"map": m, "name": n, "min_lv": lv, "need_quest": q})).collect::<Vec<_>>(),

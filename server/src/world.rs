@@ -511,6 +511,9 @@ impl World {
             "quest_accept" => self.quest_accept(eid, v),
             "quest_turnin" => self.quest_turnin(eid, v),
             "quest_abandon" => self.quest_abandon(eid, v),
+            "quest_choose" => self.quest_choose(eid, v),
+            "codex_list" => self.codex_list(eid),
+            "codex_page" => self.codex_page(eid, v),
             "shop_buy" => self.shop_buy(eid, v),
             "shop_sell" => self.shop_sell(eid, v),
             "craft" => self.craft(eid, v),
@@ -787,6 +790,7 @@ impl World {
         self.rebuild_grids();
         self.update_nodes();
         self.update_monsters(dt);
+        self.sk_tick(dt);
         if self.tick_n % 20 == 0 {
             self.regen();
             self.pk_tick();
@@ -1247,6 +1251,7 @@ impl World {
             "skills": p.s.skills, "cds": cds, "skill_bar": self.skill_bar_json(p), "bag": bag, "equip": equip, "riding": p.riding,
             "storage": storage, "auto_loot": !p.s.no_auto_loot,
             "quests": {"active": active, "done": p.s.quests_done},
+            "codex": p.s.codex,
             "guild": p.guild, "buffs": buffs, "dead": p.dead, "gathering": gathering, "pk": p.pk_json(now),
             "x": p.s.x.round(), "y": p.s.y.round(), "ch": self.chans[p.ch].num + 1, "map": p.s.map,
         })
@@ -1276,6 +1281,7 @@ impl World {
     }
 
     pub fn near_npc(&self, p: &Player, npc: &str) -> bool {
-        self.data.npc(npc).map(|n| n.map == p.s.map && dist(n.x, n.y, p.s.x, p.s.y) <= NPC_RANGE).unwrap_or(false)
+        // một NPC (Sử Ký) có thể đứng ở nhiều map: xét mọi bản có cùng mã
+        self.data.npcs.iter().any(|n| n.id == npc && n.map == p.s.map && dist(n.x, n.y, p.s.x, p.s.y) <= NPC_RANGE)
     }
 }

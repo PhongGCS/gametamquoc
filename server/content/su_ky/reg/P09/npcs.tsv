@@ -1,0 +1,116 @@
+id	name	title	map	role	years	note
+ba_ban_banh	Bà bán bánh	Người bán bánh	lac_duong_nguy	nguoi_dan	249	Sạp bánh chợ Lạc Dương
+ba_ban_ca	Bà bán cá	Người bán cá	kien_nghiep	nguoi_dan	236	Chợ cá bến sông Kiến Nghiệp
+ba_tho_may	Bà thợ may	Thợ may	lac_duong_nguy	nguoi_dan	239	Đầu ngõ khu dân Lạc Dương
+bach_ho_van	Bạch Hổ Văn	Thủ lĩnh Khương	luong_chau	giao_nv	247	Trại Khương ở Lương Châu; nói khi trả NV
+bo_chat	Bộ Chất	Phiêu kỵ tướng quân	kien_nghiep	giao_nv	238	Quan già nước Ngô
+cao_duong_long	Cao Đường Long	Quang lộc huân	lac_duong_nguy	giao_nv	235	Quan già can xây cung
+chu_cu	Chu Cứ	Phiêu kỵ tướng quân	kien_nghiep	giao_nv	250	Tự trói, bùn trên đầu, trước cung
+chu_nhien	Chu Nhiên	Xa kỵ tướng quân	tuong_phan	giao_nv	241	Trại Ngô bên bờ sông Hán
+co_dam	Cố Đàm	Thái thường	kien_nghiep	giao_nv	242	Trong điện Kiến Nghiệp
+cong_ton_uyen	Công Tôn Uyên	Yên Vương	tuong_binh	giao_nv	237	NPC nói chuyện ở năm 237; năm 238 là boss cùng mã ở bảng quái
+cu_an	Cú An	Nha môn tướng	ky_son	giao_nv	249	Thành Khúc Sơn
+dan_cao_cau_ly	Dân Cao Câu Ly	Ông lão	cao_cau_ly	nguoi_dan	246	Dưới đồi có mộ Đắc Lai
+dan_kien_nghiep	Dân Kiến Nghiệp	Dân phố	kien_nghiep	nguoi_dan	251	Mái hiên phố bị bão
+dan_lieu_dong	Dân Liêu Đông	Dân chạy lũ	tuong_binh	nguoi_dan	237	Gò đất cao giữa nước lũ
+dan_lung_tay	Dân Lũng Tây	Dân	ky_son	nguoi_dan	254	Ruộng lúa mạch bỏ lại
+dan_phu_gia	Dân phu già	Dân phu	lac_duong_nguy	nguoi_dan	235	Ngồi ở bãi gỗ công trường
+dan_phu_quan_trung	Dân phu Quan Trung	Dân phu	truong_an	nguoi_dan	244	Bên xe lương ngoài đèo
+dang_dan	Đằng Dận	Thái thường	kien_nghiep	loi_thoai	252	Chỉ nói trong hội thoại
+dang_ngai	Đặng Ngải	Thượng thư lang / An Tây tướng quân	ben_song_hoai	giao_nv	241	Nói lắp. 241 quan nhỏ, 255 tướng
+dang_ngai	Đặng Ngải	Thượng thư lang / An Tây tướng quân	ky_son	giao_nv	255	Nói lắp. 241 quan nhỏ, 255 tướng
+dang_ngai	Đặng Ngải	Thượng thư lang / An Tây tướng quân	tho_xuan	giao_nv	255	Nói lắp. 241 quan nhỏ, 255 tướng
+dinh_phung	Đinh Phụng	Quán quân tướng quân	dong_hung	giao_nv	252	Bản già, cởi trần, đao ngắn
+doc_cong	Đốc công	Đốc công cung Thái Cực	lac_duong_nguy	nguoi_dan	235,239,247	Đứng ở công trường cung Thái Cực
+dong_doan	Đổng Doãn	Thị trung	thanh_do	giao_nv	246	Nhà riêng ở Thành Đô, đang ốm
+gia_cat_khac	Gia Cát Khác	Uy bắc tướng quân / Thái phó	ben_song_hoai	giao_nv	242,243	Đổi chức theo năm: 236 tướng Đan Dương, 252 Thái phó
+gia_cat_khac	Gia Cát Khác	Uy bắc tướng quân / Thái phó	dong_hung	giao_nv	252,253	Đổi chức theo năm: 236 tướng Đan Dương, 252 Thái phó
+gia_cat_khac	Gia Cát Khác	Uy bắc tướng quân / Thái phó	kien_nghiep	giao_nv	236,252,253	Đổi chức theo năm: 236 tướng Đan Dương, 252 Thái phó
+gia_cat_khac	Gia Cát Khác	Uy bắc tướng quân / Thái phó	sai_tang	giao_nv	243	Đổi chức theo năm: 236 tướng Đan Dương, 252 Thái phó
+gia_lang_khuong	Già làng Khương	Già làng	ky_son	nguoi_dan	240	Lều da bên bãi cỏ
+gia_lang_khuong	Già làng Khương	Già làng	luong_chau	nguoi_dan	247	Lều da bên bãi cỏ
+ha_hau_ba	Hạ Hầu Bá	Hữu tướng quân	ky_son	giao_nv	249	Tướng Ngụy chạy sang Thục (249), sau là tướng Thục
+ha_hau_huyen	Hạ Hầu Huyền	Thái thường	lac_duong_nguy	giao_nv	254	Nhà riêng (254 bước 1), pháp trường Đông Thị (bước 3)
+ho_tuan	Hồ Tuân	Tướng dẫn đường	tuong_binh	giao_nv	238	Đầu đèo trên đường lên Liêu Đông
+hoan_pham	Hoàn Phạm	Đại tư nông	lac_duong_nguy	giao_nv	249	“Túi khôn”. Trong thành Lạc Dương rồi ra lăng Cao Bình
+hoan_pham	Hoàn Phạm	Đại tư nông	lac_duong_nguy@cao_binh_lang	giao_nv	249	“Túi khôn”. Trong thành Lạc Dương rồi ra lăng Cao Bình
+hoang_hao	Hoàng Hạo	Hoạn quan	thanh_do	giao_nv	246	Hành lang cung Thành Đô
+khuat_hoang	Khuất Hoảng	Thượng thư bộc xạ	kien_nghiep	giao_nv	250	Tự trói, bùn trên đầu, trước cung
+khuong_duy	Khương Duy	Vệ tướng quân / Đại tướng quân	ky_son	giao_nv	240,249,253,254	Tướng Thục, đổi giáp theo năm
+khuong_duy	Khương Duy	Vệ tướng quân / Đại tướng quân	luong_chau	giao_nv	247,250	Tướng Thục, đổi giáp theo năm
+khuong_duy	Khương Duy	Vệ tướng quân / Đại tướng quân	luong_chau@thao_tay	giao_nv	255	Tướng Thục, đổi giáp theo năm
+la_cu	Lã Cứ	Hữu tướng quân	dong_hung	giao_nv	252	Trại Ngô dưới chân núi Đông Hưng
+lai_buon_gam	Lái buôn gấm	Lái buôn	thanh_do	nguoi_dan	235	Chợ gấm Thành Đô
+lai_buon_lac_duong	Lái buôn Lạc Dương	Lái buôn	lac_duong_nguy	nguoi_dan	253	Chợ Lạc Dương
+lai_buon_muoi	Lái buôn muối	Lái buôn	xich_bich	nguoi_dan	245	Thuyền muối ở bãi Xích Bích
+lai_man	Lai Mẫn	Quang lộc đại phu	thanh_do	giao_nv	244	Phủ Phí Y, cạnh bàn cờ
+lao_su_quan	Lão sử quan	Sử quan	cao_cau_ly	giao_nv	245	Ông già chép sử, đi theo từng năm; đọc Sử Ký nối sang năm sau
+lao_su_quan	Lão sử quan	Sử quan	dong_hung	giao_nv	252	Ông già chép sử, đi theo từng năm; đọc Sử Ký nối sang năm sau
+lao_su_quan	Lão sử quan	Sử quan	han_trung	giao_nv	240	Ông già chép sử, đi theo từng năm; đọc Sử Ký nối sang năm sau
+lao_su_quan	Lão sử quan	Sử quan	kien_nghiep	giao_nv	236,241,242,244,250,251	Ông già chép sử, đi theo từng năm; đọc Sử Ký nối sang năm sau
+lao_su_quan	Lão sử quan	Sử quan	ky_son	giao_nv	255	Ông già chép sử, đi theo từng năm; đọc Sử Ký nối sang năm sau
+lao_su_quan	Lão sử quan	Sử quan	lac_duong_nguy	giao_nv	237,239,243,247,248,253,254	Ông già chép sử, đi theo từng năm; đọc Sử Ký nối sang năm sau
+lao_su_quan	Lão sử quan	Sử quan	thanh_do	giao_nv	235,246	Ông già chép sử, đi theo từng năm; đọc Sử Ký nối sang năm sau
+lao_su_quan	Lão sử quan	Sử quan	tuong_binh	giao_nv	238	Ông già chép sử, đi theo từng năm; đọc Sử Ký nối sang năm sau
+linh_gia_ngo	Lính già Ngô	Lính già	dong_hung	nguoi_dan	252	Từng đánh Di Lăng
+linh_gia_ngo	Lính già Ngô	Lính già	kien_nghiep@vu_xuong	nguoi_dan	245	Từng đánh Di Lăng
+linh_gia_nguy	Lính già Ngụy	Lính sống sót	luong_chau@thao_tay	nguoi_dan	255	Bờ sông Thao
+linh_gia_thuc	Lính già Thục	Lính già	han_trung	nguoi_dan	240	Trạm dịch Hán Trung
+linh_hau_san	Lính hầu săn	Lính hầu	lac_duong_nguy	nguoi_dan	248	Chuồng chó săn ngoài thành
+linh_hoai_nam	Lính Hoài Nam	Lính tan rã	tho_xuan	nguoi_dan	255	Bãi cờ ngoài Thọ Xuân
+linh_ngo_que_thuc	Lính Ngô quê Thục	Lính Ngô	sai_tang	nguoi_dan	243	Bến thủy trại
+linh_tho_xuan	Lính Thọ Xuân	Lính	tho_xuan	nguoi_dan	251	Doanh trại cũ cháy dở
+linh_trai_nguy	Lính trại Ngụy	Lính canh	tuong_binh	nguoi_dan	237,238	Trại Ngụy bên sông Liêu
+luc_ton	Lục Tốn	Thừa tướng	kien_nghiep@vu_xuong	giao_nv	245	Bản già, phủ Thừa tướng Vũ Xương
+luu_thien	Lưu Thiện	Hậu chủ	thanh_do	giao_nv	246	Bản già. Trong điện Thành Đô
+ly_gian	Lý Giản	Huyện trưởng Địch Đạo	ky_son	giao_nv	254	Nói khi trả NV ở cửa thành Địch Đạo
+ly_ham	Lý Hâm	Tướng Thục	ky_son	loi_thoai	249	Chỉ nói trong hội thoại
+ly_phong	Lý Phong	Trung thư lệnh	lac_duong_nguy	giao_nv	254	Phủ Trung thư
+ly_thang	Lý Thắng	Thứ sử Kinh Châu	lac_duong_nguy	giao_nv	248	Phủ Tào Sảng
+ngu_dan_ho_sao	Ngư dân hồ Sào	Ngư dân	dong_hung	nguoi_dan	252	Lỗ câu trên mặt băng
+ngu_dan_ngo	Ngư dân	Ngư dân sông Tần Hoài	kien_nghiep	nguoi_dan	242,250	Bến sông Tần Hoài
+nguoi_gac_lang	Người gác lăng	Người gác lăng	lac_duong_nguy@cao_binh_lang	nguoi_dan	249	Cửa lăng Cao Bình
+nong_dan_don_dien	Nông dân đồn điền	Nông dân	ky_son	nguoi_dan	239	Ruộng lúa mạch Lũng Hữu
+nong_dan_hoan	Nông dân đồn điền	Dân đồn điền Hoãn	ben_song_hoai	nguoi_dan	243	Ruộng lúa nước bỏ dở
+phi_y	Phí Y	Đại tướng quân	rung_ba_thuc@hung_the	giao_nv	244	Thành Đô (244), trại Hưng Thế, tiệc Hán Thọ (253)
+phi_y	Phí Y	Đại tướng quân	thanh_do	giao_nv	244,253	Thành Đô (244), trại Hưng Thế, tiệc Hán Thọ (253)
+quach_tuan	Quách Tuần	Tả tướng quân (hàng tướng)	thanh_do	giao_nv	253	Tiệc Hán Thọ
+quan_y_ngo	Quân y Ngô	Quân y	hop_phi@tan_thanh	nguoi_dan	253	Trại bệnh quân Ngô
+tao_due	Tào Duệ	Ngụy Minh Đế	lac_duong_nguy	giao_nv	235,238,239	Trong điện Thái Cực
+tao_mao	Tào Mao	Cao Quý Hương công / vua Ngụy	lac_duong_nguy	giao_nv	254	14 tuổi
+tao_phuong	Tào Phương	Vua Ngụy	lac_duong_nguy	giao_nv	239,249,254	239 bé 8 tuổi; 249–254 vua nhỏ
+tao_sang	Tào Sảng	Đại tướng quân	lac_duong_nguy	giao_nv	239,243,248,249	Phủ Đại tướng quân
+thay_thuoc_lac_duong	Thầy thuốc	Thầy thuốc	lac_duong_nguy	nguoi_dan	254	Hiệu thuốc Lạc Dương
+tho_det_ngo	Thợ dệt	Thợ dệt cung	kien_nghiep	nguoi_dan	242	Xưởng dệt Kiến Nghiệp
+tho_duc_tien	Thợ đúc tiền	Thợ đúc	kien_nghiep	nguoi_dan	236	Lò đúc gần chợ Kiến Nghiệp
+toan_tong	Toàn Tông	Vệ tướng quân	tho_xuan	giao_nv	241	Bờ đê Thược Pha
+ton_ba	Tôn Bá	Lỗ Vương	kien_nghiep	loi_thoai	242	Chỉ nói trong hội thoại
+ton_hoa	Tôn Hòa	Thái tử Ngô	kien_nghiep	loi_thoai	242	Chỉ nói trong hội thoại
+ton_luong	Tôn Lượng	Vua Ngô	kien_nghiep	giao_nv	253	Vua nhỏ, trong điện Kiến Nghiệp
+ton_quyen	Tôn Quyền	Ngô Đại Đế	kien_nghiep	giao_nv	236,238,242,245,251,252	Bản già (L1 P11)
+ton_tuan	Tôn Tuấn	Vũ vệ tướng quân	kien_nghiep	giao_nv	252,253	Cửa cung Kiến Nghiệp
+tran_thai	Trần Thái	Chinh tây tướng quân	ky_son	giao_nv	255	Trại Ngụy dưới Địch Đạo
+tri_vo_dai	Trị Vô Đái	Thủ lĩnh Hồ	luong_chau	loi_thoai	247	Chỉ nói trong hội thoại
+truong_chieu	Trương Chiêu	Phụ Ngô tướng quân	kien_nghiep	giao_nv	236	Bản già, nằm bệnh trong phủ
+truong_dac	Trương Đặc	Nha môn tướng	hop_phi@tan_thanh	giao_nv	253	Trên tường Tân Thành
+truong_duc	Trương Dực	Tả xa kỵ tướng quân	luong_chau@thao_tay	giao_nv	255	Trại Thục bờ sông Thao
+truong_tinh	Trương Tĩnh	Thư lại	tuong_binh	nguoi_dan	238	Trong lều trại ngập nước
+tu_ma_chieu	Tư Mã Chiêu	An đông tướng quân	hua_xuong	giao_nv	255	Phủ Tư Mã (251), trại ngoài Hứa Xương (255)
+tu_ma_chieu	Tư Mã Chiêu	An đông tướng quân	lac_duong_nguy	giao_nv	251	Phủ Tư Mã (251), trại ngoài Hứa Xương (255)
+tu_ma_su	Tư Mã Sư	Trung hộ quân / Đại tướng quân	hua_xuong	giao_nv	255	Có bướu dưới mắt trái
+tu_ma_su	Tư Mã Sư	Trung hộ quân / Đại tướng quân	lac_duong_nguy	giao_nv	247,248,251,254	Có bướu dưới mắt trái
+tu_ma_su	Tư Mã Sư	Trung hộ quân / Đại tướng quân	tho_xuan	giao_nv	255	Có bướu dưới mắt trái
+tu_ma_y	Tư Mã Ý	Thái úy / Thái phó	ben_song_hoai	giao_nv	251	Bản già (L1 P01). Thái úy đến 239, Thái phó từ 239
+tu_ma_y	Tư Mã Ý	Thái úy / Thái phó	lac_duong_nguy	giao_nv	237,238,239,247,249,251	Bản già (L1 P01). Thái úy đến 239, Thái phó từ 239
+tu_ma_y	Tư Mã Ý	Thái úy / Thái phó	tho_xuan	giao_nv	251	Bản già (L1 P01). Thái úy đến 239, Thái phó từ 239
+tu_ma_y	Tư Mã Ý	Thái úy / Thái phó	tuong_binh	giao_nv	238,239	Bản già (L1 P01). Thái úy đến 239, Thái phó từ 239
+tuong_te	Tưởng Tế	Thái úy	lac_duong_nguy	giao_nv	249	Đầu cầu sông Lạc
+tuong_uyen	Tưởng Uyển	Đại tướng quân	thanh_do	giao_nv	235	Phủ Thượng thư Thục
+van_kham	Văn Khâm	Thứ sử Dương Châu	tho_xuan	giao_nv	255	Thọ Xuân
+van_uong	Văn Ương	Con Văn Khâm, 18 tuổi	tho_xuan	giao_nv	255	Ngoài trại Nhạc Gia
+vo_khau_kiem	Vô Khâu Kiệm	Thứ sử U Châu	cao_cau_ly	giao_nv	244,246	237–246 tướng Ngụy ở bắc; 255 khởi binh ở Thọ Xuân
+vo_khau_kiem	Vô Khâu Kiệm	Thứ sử U Châu	tho_xuan	giao_nv	255	237–246 tướng Ngụy ở bắc; 255 khởi binh ở Thọ Xuân
+vo_khau_kiem	Vô Khâu Kiệm	Thứ sử U Châu	tuong_binh	giao_nv	237	237–246 tướng Ngụy ở bắc; 255 khởi binh ở Thọ Xuân
+vuong_binh	Vương Bình	Trấn bắc đại tướng quân	rung_ba_thuc@hung_the	giao_nv	244	Ải Hưng Thế
+vuong_ky	Vương Kỳ	Thái thú Huyền Thố	cao_cau_ly	giao_nv	245	Trại Ngụy ở Hoàn Đô
+vuong_lang	Vương Lăng	Thái úy	tho_xuan	giao_nv	251	Tự trói, dưới thành Thọ Xuân

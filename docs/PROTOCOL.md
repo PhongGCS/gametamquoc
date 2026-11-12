@@ -42,7 +42,9 @@ Server: `ws://HOST:7777/` (env `PORT`, mặc định 7777). Server-authoritative
                "line":"...","map":"trac_quan"} ],
                 // services ⊂ quest|shop|forge|storage|market|guild|mount; `map` = bản đồ NPC đứng (toạ độ thuộc map đó).
                 // Client chỉ vẽ NPC có map == bản đồ hiện tại; server chỉ cho tương tác NPC khi cùng map.
-  "quests": { "<quest_id>": {"name":"...","npc":"luu_bi","desc":"...","kind":"talk|kill|gather|craft|collect",
+  "quests": { "<quest_id>": {"name":"...","npc":"luu_bi","desc":"...","kind":"talk|kill|gather|craft|collect|reach|defend|escort|duel|choose",
+               // Sử Ký (0 / "" với nhiệm vụ cũ chưa có trong TSV): "year":190,"event":"e190_03","qtype":"chinh_su|than_binh|da_su",
+               // "map":"<map có thật>","map_raw":"<mã trong TSV, có thể là map mới / biến thể map@x>","scene":false,"faction":null,"codex":"sk_190"|null
                "target":"soi_xam","count":8,"lv":1,"repeat":false,
                "rewards":{"exp":250,"gold":0,"items":[["giay_vai",1]]}} },
   "recipes": [ {"id":"r_ao_giap_da","out":"ao_giap_da","qty":1,"gold":100,"need":[["da_thu",8]],"lv":1} ],
@@ -134,6 +136,9 @@ Bố cục trực quan: `docs/map_layout_<map_id>.svg` / `.png` cho từng map (
 | `quest_accept` | `quest` | |
 | `quest_turnin` | `quest` | |
 | `quest_abandon` | `quest` | |
+| `quest_choose` | `quest, pick` | Sử Ký `kind=choose`: `pick` = chỉ số đáp án (0-based) trong `defs.su_ky.choices[target].options`. Server trả `quest_choose_res`. |
+| `codex_list` | | Sử Ký: xin mục lục. Server trả `codex_list`. |
+| `codex_page` | `id` | Sử Ký: xin nội dung trang `sk_<năm>` (chỉ trang đã mở). Server trả `codex_page` (chưa mở → `toast`). |
 | `shop_buy` | `shop, item, qty` | |
 | `shop_sell` | `slot, qty` | Bán cho NPC (phải đứng gần NPC có shop) |
 | `craft` | `recipe` | Tại NPC forge |
@@ -260,6 +265,12 @@ của server; id quái là duy nhất trên toàn server). `snap.nodes` dùng id
 | `guild_list` | `list:[{name, lv, members, leader}]` |
 | `chat` | `ch, from, text`, [`eid`], [`to`] | `eid` (id thực thể người nói) có ở `world`/`near` → client vẽ bong bóng chat trên đầu nhân vật nếu đang thấy. `pm`: gửi cho người nhận và gửi lại (echo) cho người gửi, có `to`. Client cũ bỏ qua trường lạ. |
 | `pong` | `c` |
+| `quest_story` | `quest, npc, name, text, portrait, lines:[{speaker, name, text, portrait}]` — khi trả nhiệm vụ: lời `done` của `npc` + hội thoại nhiều người (Sử Ký). `portrait` = mã người nói → `portrait_<mã>.png`. Gửi khi `text` hoặc `lines` không rỗng. |
+| `codex_unlock` | `id, year, title` — vừa mở trang Sử Ký (trả nhiệm vụ có `codex`) |
+| `codex_list` | `pages:[{id, year, title, open}]` |
+| `codex_page` | `id, year, title, text` — `text` là markdown của `codex/<năm>.md` (bỏ dòng tiêu đề) |
+| `quest_choose_res` | `quest, ok, explain?` — sai thì có `explain` (1 câu giải thích), chọn lại được |
+| `quest_escort` | `quest, state:"run|done|fail|stop"`; khi `run`/`done` thêm `who, x, y, hp, max, to:[x,y]` — đoàn hộ tống (4 lần/giây, chỉ gửi người hộ tống; không phải entity trong `snap`, client tự vẽ) |
 
 ## 5. Quy tắc chính (server)
 
@@ -281,6 +292,25 @@ của server; id quái là duy nhất trên toàn server). `snap.nodes` dùng id
   `map_ver` khác bản hiện tại (hiện là 3 — tách 5 map), map không tồn tại hoặc vị trí bị chặn → đưa về quảng trường thành.
 - Quy mô: mỗi bản sao (map, kênh) có lưới không gian 400px riêng cho tầm nhìn / aggro / AoE; quái cách mọi người chơi > 1500px
   trong bản sao thì "ngủ" (không chạy AI); bản sao không có ai thì không chạy AI, không gửi gì.
+
+## 5b. Sử Ký (server/content/su_ky, server/src/su_ky.rs)
+
+`welcome.defs.su_ky`:
+```
+{ "points":  { "pt_…": {"map","map_raw","x","y","r","desc"} },          // reach / defend
+  "escorts": { "esc_…": {"who","map","map_raw","from":[x,y],"to":[x,y],"note"} },
+  "choices": { "ch_…": {"question","options":["…"]} },                  // không có đáp án
+  "codex":   [ {"id":"sk_184","year":184,"title":"…"} ] }
+```
+`me` (đầy đủ) có thêm `codex: ["sk_184", …]` — các trang đã mở.
+
+Loại nhiệm vụ mới (tiến độ vẫn ở `me.quests.active[].prog`):
+- `reach`: vào bán kính `r` của điểm `target` trên đúng map → xong.
+- `defend`: đứng trong bán kính `r`, `prog` = số giây đã giữ (`count` giây). Rời xa hơn 2.5·r → `prog` về 0. Mỗi 12 s sinh 2 quái đánh vào (quái riêng của người chơi).
+- `escort`: tới gần `from` (≤ 200px) để bắt đầu; đoàn đi theo đường tới `to` khi người chơi ở gần (≤ 320px), mỗi 15 s có 2 quái phục kích, quái sát đoàn làm mất máu. Hết máu / rời map / chết → thất bại (`quest_escort state=fail`), quay lại `from` để làm lại.
+- `duel`: như `kill` số lượng 1 (boss/tướng).
+- `choose`: gửi `quest_choose`.
+- `scene=1` (bản TỐI GIẢN, chưa có bản sao): quái của nhiệm vụ `kill/duel` sinh riêng cho người nhận (chỉ người đó đánh được), cấp theo người chơi, quanh người chơi khi ở đúng `map` và ngoài khu an toàn; xoá khi xong / hủy / rời kênh. Quái mới chưa có bãi trên map thường cũng sinh theo cách này. Người khác vẫn thấy quái đó trong `snap`.
 
 ## 6. Sprite override (client)
 

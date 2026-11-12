@@ -1,0 +1,79 @@
+id	name	title	map	role	years	note
+bo_xien	Bộ Xiển	Đốc Tây Lăng	tay_lang	giao_nv	272	Con Bộ Chất
+chu_chi	Chu Chỉ	Nha môn tướng Tấn	giang_lang	giao_nv	280	Dưới trướng Đỗ Dự
+dan_kinh_chau	Dân Kinh Châu		giang_lang	nguoi_dan	280	
+dan_lac_duong	Dân Lạc Dương		lac_duong_nguy	nguoi_dan	268	Đứng ở chợ
+dan_phu_vu_xuong	Dân phu Vũ Xương		kien_nghiep@vu_xuong	nguoi_dan	265,266	Đứng ở bến Vũ Xương
+dan_tay_lang	Dân Tây Lăng		tay_lang	nguoi_dan	272,274	
+dan_tuong_duong	Dân Tương Dương		tuong_phan	nguoi_dan	269,278	
+dinh_co	Đinh Cố	Tư đồ Ngô	dong_hung	giao_nv	271	
+dinh_co	Đinh Cố	Tư đồ Ngô	kien_nghiep	giao_nv	266	
+dinh_phung	Đinh Phụng	Đại tướng quân Ngô	hop_phi	giao_nv	268	Già
+do_du	Đỗ Dự	Trấn Nam đại tướng quân	giang_lang	giao_nv	279,280	
+do_du	Đỗ Dự	Trấn Nam đại tướng quân	lac_duong_nguy	giao_nv	278	
+do_du	Đỗ Dự	Trấn Nam đại tướng quân	tuong_phan	giao_nv	278	
+doc_cong	Đốc công		kien_nghiep	nguoi_dan	267	Đốc công công trường cung Chiêu Minh (dùng chung ảnh Đốc công L3)
+duong_ban	Đường Bân	Tướng Tấn	thanh_do@xuong_thuyen	giao_nv	275	Phó tướng Vương Tuấn
+duong_ho	Dương Hỗ	Đô đốc Kinh Châu	lac_duong_nguy	giao_nv	276,278	Áo lông nhẹ, đai lỏng
+duong_ho	Dương Hỗ	Đô đốc Kinh Châu	tuong_phan	giao_nv	269,273,276	Áo lông nhẹ, đai lỏng
+gia_cat_tinh	Gia Cát Tịnh	Tướng Ngô	ben_song_hoai	giao_nv	280	Con Gia Cát Đản
+gia_cat_tinh	Gia Cát Tịnh	Tướng Ngô	kien_nghiep	giao_nv	266	Con Gia Cát Đản
+gia_dinh_linh_ngo	Gia đình lính Ngô		ben_song_hoai	nguoi_dan	277	Một người mẹ dắt con
+gia_sung	Giả Sung	Xa kỵ tướng quân	lac_duong_nguy	giao_nv	265,280	Quan Tấn, lo nghi lễ nhường ngôi; phản đối đánh Ngô
+ho_liet	Hồ Liệt	Thứ sử Tần Châu	luong_chau	giao_nv	270	Tướng Tấn, tử trận 270
+hoa_hach	Hoa Hạch	Quan Ngô	kien_nghiep	giao_nv	267	Nho thần hay dâng sớ can
+hoan_quan_ghi_loi	Hoạn quan ghi lỗi		kien_nghiep	nguoi_dan	277	Cầm sổ và bút trong tiệc
+lai_buon_tuong_duong	Lái buôn Tương Dương		tuong_phan	nguoi_dan	276	Chợ biên
+lai_thuyen_luong	Lái thuyền lương		kien_nghiep@vu_xuong	nguoi_dan	266	Đứng ở bến kho lương Vũ Xương
+lao_su_quan	Lão sử quan	Người chép Sử Ký	kien_nghiep	giao_nv	266,267,276,277	NPC xuyên suốt Sử Ký; đứng nơi người chơi vừa đến
+lao_su_quan	Lão sử quan	Người chép Sử Ký	lac_duong_nguy	giao_nv	265,268,280	NPC xuyên suốt Sử Ký; đứng nơi người chơi vừa đến
+lao_su_quan	Lão sử quan	Người chép Sử Ký	tay_lang	giao_nv	270,271,272,273,274	NPC xuyên suốt Sử Ký; đứng nơi người chơi vừa đến
+lao_su_quan	Lão sử quan	Người chép Sử Ký	thanh_do@xuong_thuyen	giao_nv	275	NPC xuyên suốt Sử Ký; đứng nơi người chơi vừa đến
+lao_su_quan	Lão sử quan	Người chép Sử Ký	tuong_phan	giao_nv	269,278	NPC xuyên suốt Sử Ký; đứng nơi người chơi vừa đến
+lao_su_quan	Lão sử quan	Người chép Sử Ký	xich_bich@lau_thuyen	giao_nv	279	NPC xuyên suốt Sử Ký; đứng nơi người chơi vừa đến
+linh_gia_ngo	Lính già Ngô		lac_duong_nguy	nguoi_dan	280	Tù binh được thả
+linh_gia_tan	Lính già Tấn		lac_duong_nguy	nguoi_dan	280	
+linh_keo_xe	Lính kéo xe		dong_hung	nguoi_dan	271	Trong tuyết
+linh_lau_thuyen_tan	Lính lầu thuyền Tấn		xich_bich@lau_thuyen	nguoi_dan	279	
+linh_ngo_canh_xich	Lính Ngô canh xích		xich_sat_giang	nguoi_dan	279	
+linh_ngo_tay_lang	Lính Ngô Tây Lăng		tay_lang	nguoi_dan	270,275	
+luc_co	Lục Cơ		tay_lang	giao_nv	274	Cậu bé ~13 tuổi, con Lục Kháng
+luc_khai	Lục Khải	Tả thừa tướng Ngô	kien_nghiep	giao_nv	265	Can việc dời đô Vũ Xương
+luc_khai	Lục Khải	Tả thừa tướng Ngô	kien_nghiep@vu_xuong	giao_nv	265	Can việc dời đô Vũ Xương
+luc_khang	Lục Kháng	Đô đốc Tây Lăng	tay_lang	giao_nv	270,272,273,274	Con Lục Tốn; 274 nằm bệnh
+luc_van	Lục Vân		tay_lang	giao_nv	274	Cậu bé ~12 tuổi, con Lục Kháng
+luc_yen	Lục Yến	Tướng Ngô	tay_lang	giao_nv	272,274	Con trưởng Lục Kháng
+ma_long	Mã Long	Tướng Tấn	luong_chau	giao_nv	279	
+ngo_ngan	Ngô Ngạn	Thái thú Kiến Bình	tay_lang	giao_nv	275,280	280 bị trói
+nguoi_dua_tin	Người đưa tin		giang_lang	nguoi_dan	272	
+nguoi_dua_tin	Người đưa tin		tay_lang	nguoi_dan	273	
+nguoi_hau_luu_thien	Người hầu cũ của Lưu Thiện		lac_duong_nguy	nguoi_dan	271	Phủ An Lạc công
+quan_nho_ngo	Quan nhỏ Ngô		kien_nghiep	nguoi_dan	267,276,277	Văn quan nhỏ, áo xanh
+tao_hoan	Tào Hoán	Ngụy Nguyên Đế · Trần Lưu Vương	lac_duong_nguy	giao_nv	265	Vua cuối nhà Ngụy, 19 tuổi
+tham_doanh	Thẩm Doanh	Đan Dương thái thú	ben_song_hoai	giao_nv	280	Tướng Ngô
+thay_do_lac_duong	Thầy đồ Lạc Dương		lac_duong_nguy	nguoi_dan	267	Thầy dạy thái tử
+thay_do_tuong_duong	Thầy đồ Tương Dương		tuong_phan	nguoi_dan	269,278	Trường học Dương Hỗ mở
+thi_tich	Thi Tích	Đại tư mã Ngô	ben_song_hoai@giang_ha	giao_nv	268	Tức Chu Tích, con Chu Nhiên
+tho_khac_da	Thợ khắc đá		kien_nghiep	nguoi_dan	276	Cạnh bia Thiên Phát Thần Sấm
+tho_moc_thuc	Thợ mộc Thục		thanh_do@xuong_thuyen	nguoi_dan	275	Xưởng thuyền
+tho_san_tan	Thợ săn Tấn		tuong_phan	nguoi_dan	269	Bãi săn ven sông
+thu_lai_ngo	Thư lại Ngô		kien_nghiep	nguoi_dan	280	Coi kho sổ
+thu_lai_tan	Thư lại Tấn		lac_duong_nguy	nguoi_dan	268,271	
+ton_hao	Tôn Hạo	Vua Ngô · Quy Mệnh hầu	dong_hung	giao_nv	271	280 ở Lạc Dương là người hàng
+ton_hao	Tôn Hạo	Vua Ngô · Quy Mệnh hầu	kien_nghiep	giao_nv	265,266,267,273,280	280 ở Lạc Dương là người hàng
+ton_hao	Tôn Hạo	Vua Ngô · Quy Mệnh hầu	kien_nghiep@vu_xuong	giao_nv	265	280 ở Lạc Dương là người hàng
+ton_hao	Tôn Hạo	Vua Ngô · Quy Mệnh hầu	lac_duong_nguy	giao_nv	280	280 ở Lạc Dương là người hàng
+tran_tho	Trần Thọ	Sử quan nhà Tấn	lac_duong_nguy	giao_nv	280	Người Thục, tác giả Tam Quốc Chí
+truong_de	Trương Đễ	Thừa tướng Ngô	ben_song_hoai	giao_nv	280	Tử trận 280
+truong_ham	Trương Hàm	Quan giữ Giang Lăng	giang_lang	giao_nv	272	Người Ngô, giữ đập Giang Lăng
+truong_hoa	Trương Hoa	Trung thư lệnh Tấn	lac_duong_nguy	giao_nv	276,277,279	
+tu_ma_chieu	Tư Mã Chiêu	Tấn Vương	lac_duong_nguy	giao_nv	265	Già, nằm bệnh; chỉ có ở đầu năm 265
+tu_ma_trung	Tư Mã Trung	Thái tử Tấn	lac_duong_nguy	giao_nv	267	Thiếu niên chậm hiểu
+tu_ma_viem	Tư Mã Viêm	Tấn Vũ Đế	lac_duong_nguy	giao_nv	265,277,278,279,280	265 còn là Tấn Vương, từ cuối 265 là hoàng đế nhà Tấn
+vi_chieu	Vi Chiêu	Sử quan Ngô	kien_nghiep	giao_nv	273	Già, ngoài 70; 273 ở trong ngục
+vuong_hon	Vương Hồn	An Đông tướng quân	kien_nghiep	giao_nv	280	Tướng Tấn
+vuong_hon	Vương Hồn	An Đông tướng quân	lac_duong_nguy	giao_nv	279	Tướng Tấn
+vuong_tuan	Vương Tuấn	Thứ sử Ích Châu · Long Tương tướng quân	kien_nghiep	giao_nv	280	Tướng Tấn đóng lầu thuyền
+vuong_tuan	Vương Tuấn	Thứ sử Ích Châu · Long Tương tướng quân	tay_lang	giao_nv	280	Tướng Tấn đóng lầu thuyền
+vuong_tuan	Vương Tuấn	Thứ sử Ích Châu · Long Tương tướng quân	thanh_do@xuong_thuyen	giao_nv	272,275	Tướng Tấn đóng lầu thuyền
+vuong_tuan	Vương Tuấn	Thứ sử Ích Châu · Long Tương tướng quân	xich_sat_giang	giao_nv	280	Tướng Tấn đóng lầu thuyền

@@ -288,7 +288,8 @@ impl World {
         let mut completed: Vec<String> = vec![];
         for q in p.s.quests_active.iter_mut() {
             let Some(def) = data.quests.get(&q.id) else { continue };
-            if def.kind == kind && def.target == target && q.prog < def.count {
+            let kind_ok = def.kind == kind || (kind == "kill" && def.kind == "duel");
+            if kind_ok && def.target == target && q.prog < def.count {
                 q.prog = (q.prog + n).min(def.count);
                 if q.prog >= def.count {
                     completed.push(def.name.clone());
@@ -330,9 +331,10 @@ impl World {
             return p.toast("Đã nhận quá nhiều nhiệm vụ", "bad");
         }
         let p = self.players.get_mut(&eid).unwrap();
-        p.s.quests_active.push(QuestProg { id: qid, prog: 0 });
+        p.s.quests_active.push(QuestProg { id: qid.clone(), prog: 0 });
         p.dirty = true;
         p.toast(&format!("Nhận nhiệm vụ: {}", def.name), "good");
+        self.sk_on_accept(eid, &qid);
     }
 
     pub fn quest_turnin(&mut self, eid: u32, v: &Value) {
@@ -367,16 +369,26 @@ impl World {
         p.s.gold += def.gold;
         p.dirty = true;
         p.toast(&format!("Hoàn thành: {} (+{} EXP, +{} vàng)", def.name, def.exp, def.gold), "good");
-        if !def.done.is_empty() {
+        if !def.done.is_empty() || !def.lines.is_empty() {
             let who = if def.kind == "talk" && self_near_target(data, p, def) { def.target.clone() } else { def.npc.clone() };
             let name = data.npc(&who).map(|n| n.name.clone()).unwrap_or_default();
-            p.send(&json!({"t": "quest_story", "quest": qid, "npc": who, "name": name, "text": def.done}));
+            // Sử Ký: hội thoại nhiều người — mỗi câu {speaker, name, text, portrait = mã người nói}
+            let lines: Vec<Value> = def.lines.iter().map(|(sp, t)| json!({"speaker": sp, "name": data.sk.speaker_name(data, sp), "text": t, "portrait": sp})).collect();
+            p.send(&json!({"t": "quest_story", "quest": qid, "npc": who, "name": name, "text": def.done, "portrait": who, "lines": lines}));
+        }
+        if let Some(c) = &def.codex {
+            if !p.s.codex.contains(c) {
+                p.s.codex.push(c.clone());
+                let (year, title) = data.sk.codex.get(c).map(|pg| (pg.year, pg.title.clone())).unwrap_or_default();
+                p.send(&json!({"t": "codex_unlock", "id": c, "year": year, "title": title}));
+            }
         }
         if !rewards.is_empty() {
             let it: Vec<Value> = def.items.iter().map(|(i, q)| json!([i, q])).collect();
             p.send(&json!({"t": "loot", "items": it, "gold": 0}));
         }
         self.give_exp(eid, def.exp);
+        self.sk_cleanup(eid, Some(&qid));
     }
 
     /// Trạm dịch: đi tới map trung tâm của vùng khác (đã mở).
@@ -414,6 +426,8 @@ impl World {
         if before != p.s.quests_active.len() {
             p.dirty = true;
             p.toast("Đã huỷ nhiệm vụ", "info");
+            let qid = qid.to_string();
+            self.sk_cleanup(eid, Some(&qid));
         }
     }
 
@@ -654,5 +668,5 @@ impl World {
 
 /// Talk quest turned in at its target NPC (the story line is spoken by the target).
 fn self_near_target(data: &crate::data::Data, p: &crate::player::Player, def: &crate::data::QuestDef) -> bool {
-    data.npc(&def.target).map(|n| n.map == p.s.map && crate::world::dist(n.x, n.y, p.s.x, p.s.y) <= crate::world::NPC_RANGE).unwrap_or(false)
+    data.npcs.iter().any(|n| n.id == def.target && n.map == p.s.map && crate::world::dist(n.x, n.y, p.s.x, p.s.y) <= crate::world::NPC_RANGE)
 }

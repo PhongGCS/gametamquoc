@@ -108,6 +108,8 @@ pub struct PlayerSave {
     pub no_auto_loot: bool,
     /// 1 = đồ cũ đã đổi độ hiếm theo cấp sang phẩm chất chế tạo (craft::migrate_old_gear), chạy 1 lần.
     pub craft_mig: u8,
+    /// Sử Ký: các trang codex (`sk_<năm>`) đã mở.
+    pub codex: Vec<String>,
 }
 
 impl PlayerSave {
@@ -221,6 +223,8 @@ pub struct Player {
     pub god: bool,
     pub dmg_mul: f32,
     pub spd_mul: f32,
+    /// Sử Ký: trạng thái lúc chạy (hộ tống, quái riêng của nhiệm vụ) — không lưu.
+    pub sk: crate::su_ky::SkRun,
 }
 
 impl Player {
@@ -264,6 +268,7 @@ impl Player {
             god: false,
             dmg_mul: 1.0,
             spd_mul: 1.0,
+            sk: Default::default(),
         }
     }
 

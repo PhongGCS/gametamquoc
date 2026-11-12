@@ -1,0 +1,11 @@
+id	who	map	from	to	note
+esc_tran_luu_vuong	Xe của Trần Lưu Vương Tào Hoán	lac_duong_nguy	Cổng cung	Cửa đông thành	Dân đứng xem hai bên đường
+esc_thuyen_doi_do	Thuyền chở ấn và đồ trong cung Ngô	kien_nghiep	Bến Kiến Nghiệp	Mép sông thượng lưu (cuối map)	Có chỗ cạn, thuyền mắc cạn phải kéo
+esc_thuyen_luong_vu_xuong	Thuyền lương kéo dây trên bờ	kien_nghiep@vu_xuong	Chân thác	Bến kho lương Vũ Xương	Cảnh; thủy tặc có thể ra quấy
+esc_xe_go_chieu_minh	Xe gỗ cung điện	kien_nghiep	Sườn núi phía bắc	Công trường cung Chiêu Minh	Dốc gắt
+esc_xe_tuan_bac	Xe thái hậu trong đoàn tuần bắc	dong_hung	Cổng nam	Đê phía bắc	Cảnh tuyết; soi_tuyet tấn công đoàn
+esc_quan_say	Quan nhỏ Ngô say rượu	kien_nghiep	Cổng cung	Nhà quan trong phố	Đi chậm, tránh lính tuần
+esc_nha_linh_ngo	Mẹ con nhà lính Ngô	ben_song_hoai	Lối lau sậy	Thuyền nhỏ ở bến	Cảnh đêm; thuy_tac_hoai_ha chặn đường
+esc_xe_luong_tan	Xe lương Tấn	xich_bich@lau_thuyen	Đầu đường bến	Lầu thuyền đang neo	Đường lầy
+esc_thuyen_dau	Thuyền nhỏ chở dầu	xich_bich@lau_thuyen	Kho bến	Lầu thuyền giữa dòng	Tránh bãi cạn
+esc_ton_hao_hang	Tôn Hạo trói tay, xe khiêng quan tài	kien_nghiep	Cổng cung	Cửa trại Vương Tuấn ở Thạch Đầu	Đi chậm

@@ -1,0 +1,9 @@
+id	name	desc	source	icon_lot
+canh_dao	Cành đào	Cành đào đang nở, bày hương án lễ kết nghĩa.	node canh_dao (trac_quan)	L8
+bua_thai_binh	Bùa nước Thái Bình	Lá bùa giấy vàng chữ son, đốt ra tro hòa nước cho tín đồ uống.	quái khan_vang_phu_thuy rơi	L8
+co_kho	Bó cỏ khô	Bó cỏ khô buộc chặt, dùng làm đuốc hỏa công.	node co_kho (dong_lua_hoang@lua)	L8
+co_hoang_thien	Cờ Hoàng Thiên	Lá cờ vàng rách của quân Khăn Vàng.	quái quy_binh_phu_chu rơi (thanh_quang_tong)	L8
+thu_nha	Thư nhà	Phong thư trên thẻ tre của lính Lương Châu gửi về quê.	quái khuong_cung_ky rơi	L8
+tuong_dam_tu	Tượng gỗ dâm từ	Pho tượng gỗ sơn màu đã nứt, khắc tên người cúng tiến.	node mieu_dam_tu (rung_phu_chu)	L8
+kiem_pho_tiep	Kiếm của Phó Tiếp	Thanh kiếm sắt nhà Hán, chuôi mòn nhẵn.	quái khuong_ky rơi (chỉ 1, khi đang làm nhiệm vụ)	L8
+bao_luong	Bao lương	Bao gai đựng thóc giống của làng Tây Hà.	quái bach_ba_tac rơi	L8

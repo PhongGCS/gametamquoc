@@ -1,0 +1,101 @@
+id	name	title	map	role	years	note
+gia_quy	Giả Quỳ	Chủ bạ	lac_duong_nguy	giao_nv	220	lo tang Tào Tháo
+tao_thao	Tào Tháo	Ngụy Vương	lac_duong_nguy	giao_nv	220	mã cũ; bản già lâm chung, nằm trên giường (talk đích s220_01_1)
+tao_chuong	Tào Chương	Việt Kỵ tướng quân	lac_duong_nguy	giao_nv	220	talk đích
+doc_cong_lac_duong	Đốc công Lạc Dương	Dựng cung	lac_duong_nguy	nguoi_dan	220	
+tao_thuc	Tào Thực	Lâm Truy hầu	thanh_nghiep	giao_nv	220	theo tướng (thân binh)
+bien_thai_hau	Biện thái hậu	Thái hậu	thanh_nghiep	giao_nv	220	talk đích, hậu cung
+tao_phi	Tào Phi	Ngụy Vương	thanh_nghiep	hoi_thoai	220	đứng trong điện chính (cạnh pt_thanh_nghiep_dien_chinh)
+tao_phi	Tào Phi	Hoàng đế Ngụy	hua_xuong@thien_vi	giao_nv	220	talk đích s220_06_4, bản hoàng đế
+tao_phi	Tào Phi	Hoàng đế Ngụy	ben_song_hoai@quang_lang	giao_nv	224	đứng trên thuyền rồng/bến bắc
+luu_phong	Lưu Phong	Phó quân tướng quân	han_trung@thuong_dung	giao_nv	220	
+luu_phong	Lưu Phong	Phó quân tướng quân	thanh_do	hoi_thoai	220	chỉ nói trong lines s220_04_5
+linh_gac_thuong_dung	Lính gác Thượng Dung	Lính gác	han_trung@thuong_dung	nguoi_dan	220	dùng mẫu lính Thục
+gia_cat_luong	Gia Cát Lượng	Thừa tướng	thanh_do	giao_nv	220-225	mã cũ; bản thừa tướng
+gia_cat_luong	Gia Cát Lượng	Quân sư tướng quân	thanh_do@han_de	giao_nv	221	mã cũ
+gia_cat_luong	Gia Cát Lượng	Thừa tướng	bach_de_thanh	giao_nv	223	mã cũ
+gia_cat_luong	Gia Cát Lượng	Thừa tướng	rung_nam_man	giao_nv	225	mã cũ
+gia_cat_luong	Gia Cát Lượng	Thừa tướng	lu_thuy	giao_nv	225	mã cũ
+gia_cat_luong	Gia Cát Lượng	Thừa tướng	dong_man_vuong	giao_nv	225	mã cũ
+gia_cat_luong	Gia Cát Lượng	Thừa tướng	coc_ban_xa	hoi_thoai	225	mã cũ; đứng trên sườn cốc, chỉ nói trong lines
+luu_bi	Lưu Bị	Hán Trung Vương	thanh_do	giao_nv	220-221	mã cũ (Trác Quận); bản hoàng đế từ 221
+luu_bi	Lưu Bị	Hoàng đế	thanh_do@han_de	hoi_thoai	221	mã cũ
+luu_bi	Lưu Bị	Hoàng đế	bach_de_thanh	giao_nv	221-223	mã cũ; 223 nằm bệnh ở cung Vĩnh An
+luu_bi	Lưu Bị	Hoàng đế	di_lang	giao_nv	221-222	mã cũ
+linh_gia_dinh_quan	Lính già Định Quân Sơn	Lính cũ	thanh_do	nguoi_dan	220	mẫu Lính Thục già
+hoa_ham	Hoa Hâm	Tướng quốc	hua_xuong@thien_vi	giao_nv	220	
+tran_quan	Trần Quần	Thượng thư	hua_xuong@thien_vi	giao_nv	220	talk đích
+vuong_lang	Vương Lãng	Ngự sử đại phu	hua_xuong@thien_vi	hoi_thoai	220	chỉ nói trong lines
+luu_hiep	Lưu Hiệp	Hán Hiến Đế	hua_xuong@thien_vi	giao_nv	220	theo tướng (thân binh)
+tao_hoang_hau	Tào hoàng hậu	Hoàng hậu	hua_xuong@thien_vi	giao_nv	220	talk đích, cung sau
+tho_da_gia	Thợ đá già	Thợ khắc bia	hua_xuong@thien_vi	nguoi_dan	220	
+hua_tinh	Hứa Tĩnh	Thái phó	thanh_do@han_de	giao_nv	221	talk đích
+trieu_van	Triệu Vân	Dực quân tướng quân	thanh_do@han_de	giao_nv	221	chưa có mã chung (cũ chỉ có trieu_van_td, trieu_van_truong_ban); bản già
+trieu_van	Triệu Vân	Trấn đông tướng quân	thanh_do	hoi_thoai	223	đứng ở pt_thanh_do_trai_trieu_van
+trieu_van	Triệu Vân	Trấn đông tướng quân	dong_man_vuong	giao_nv	225	talk đích
+tan_mat	Tần Mật	Học sĩ	thanh_do@han_de	giao_nv	221	talk đích
+truong_bao	Trương Bào	Tướng Thục	gia_manh_quan	giao_nv	221	map dùng làm doanh trại Lãng Trung; talk đích s221_03_1 là truong_phi_gm (mã cũ, đã đứng ở map này)
+truong_bao	Trương Bào	Tướng Thục	thanh_do	hoi_thoai	221	chỉ nói trong lines s221_03_3
+truong_bao	Trương Bào	Tướng Thục	di_lang	giao_nv	222	talk đích
+ngo_ban	Ngô Ban	Tiên phong	bach_de_thanh	giao_nv	221	
+gia_cat_can	Gia Cát Cẩn	Sứ Ngô	di_lang	giao_nv	221	
+trieu_tu	Triệu Tư	Đô úy	kien_nghiep@vu_xuong	giao_nv	221	
+ton_quyen	Tôn Quyền	Ngô Vương	kien_nghiep@vu_xuong	giao_nv	221-223	bản Ngô Vương
+ton_quyen	Tôn Quyền	Ngô Vương	ben_song_hoai@quang_lang	giao_nv	224	đứng ở bờ nam
+tu_thinh	Từ Thịnh	Tướng Ngô	kien_nghiep@vu_xuong	giao_nv	221	talk đích
+tu_thinh	Từ Thịnh	An Đông tướng quân	ben_song_hoai@quang_lang	giao_nv	224	theo tướng (thân binh)
+hinh_trinh	Hình Trinh	Sứ Ngụy	kien_nghiep@vu_xuong	hoi_thoai	221	đi theo esc_su_nguy_hinh_trinh, nói trong lines
+phu_thuyen_gia	Phu thuyền già	Phu thuyền	bach_de_thanh	nguoi_dan	221-223	
+doc_cong_vu_xuong	Đốc công Vũ Xương	Đắp thành	kien_nghiep@vu_xuong	nguoi_dan	221	mẫu Đốc công, đổi màu áo
+luc_ton	Lục Tốn	Đại đô đốc	kien_nghiep@vu_xuong	giao_nv	222	
+luc_ton	Lục Tốn	Đại đô đốc	di_lang	giao_nv	222	
+luc_ton	Lục Tốn	Đại đô đốc	ngu_phuc_pho	giao_nv	222	
+han_duong	Hàn Đương	Lão tướng Ngô	kien_nghiep@vu_xuong	giao_nv	222	talk đích; cũng nói trong lines s222_06_5
+chu_thai	Chu Thái	Tướng Ngô	kien_nghiep@vu_xuong	hoi_thoai	222	chỉ nói trong lines
+phung_tap	Phùng Tập	Đại đốc Thục	di_lang	giao_nv	222	NPC trùng mã với boss phung_tap (như tao_thao); s222_02 là NPC, s222_06_5 là boss
+truong_nam	Trương Nam	Tướng Thục	di_lang	giao_nv	222	talk đích
+ma_luong	Mã Lương	Thị trung	di_lang	giao_nv	222	
+sa_ma_kha	Sa Ma Kha	Vua man Ngũ Khê	di_lang	giao_nv	222	talk đích
+quan_hung	Quan Hưng	Tướng Thục	di_lang	giao_nv	222	theo tướng (thân binh)
+ton_hoan	Tôn Hoàn	An Đông trung lang tướng	di_lang	giao_nv	222	đứng trong thành Di Đạo
+chu_nhien	Chu Nhiên	Tướng Ngô	di_lang	giao_nv	222	
+chu_nhien	Chu Nhiên	Tướng Ngô	giang_lang	giao_nv	222	
+hoang_quyen	Hoàng Quyền	Trấn bắc tướng quân	di_lang	giao_nv	222	bờ bắc
+trinh_ky	Trình Kỳ	Tướng Thục	di_lang	giao_nv	222	talk đích, trên thuyền
+pho_dong	Phó Đồng	Tướng Thục	di_lang	giao_nv	222	
+hoang_thua_ngan	Hoàng Thừa Ngạn	Ẩn sĩ	ngu_phuc_pho	giao_nv	222	đứng trong bãi đá
+linh_thuc_bi_bong	Lính Thục bị bỏng	Lính Thục	di_lang	nguoi_dan	222	mẫu Lính Thục bị thương
+linh_thuc_bi_bong	Lính Thục bị bỏng	Lính Thục	bach_de_thanh	nguoi_dan	223	ngồi đầu cổng thành
+ngu_dan_di_lang	Ngư dân Di Lăng	Ngư dân	di_lang	nguoi_dan	222	
+chu_hoan	Chu Hoàn	Nhu Tu đốc	nhu_tu	giao_nv	222	theo tướng (thân binh)
+linh_tran_nhu_tu	Lính trấn Nhu Tu	Lính Ngô	nhu_tu	nguoi_dan	222	mẫu lính Ngô
+quan_y_giang_lang	Quân y Giang Lăng	Quân y	giang_lang	nguoi_dan	222	mẫu Quân y (đổi màu áo Ngô)
+ly_nghiem	Lý Nghiêm	Trung đô hộ	thanh_do	hoi_thoai	223	đứng ở pt_thanh_do_phu_ly_nghiem
+luu_thien	Lưu Thiện	Hoàng đế Thục	thanh_do	giao_nv	223-225	talk đích
+nguy_dien	Ngụy Diên	Trấn bắc tướng quân	thanh_do	hoi_thoai	223	đứng ở pt_thanh_do_trai_nguy_dien
+nguy_dien	Ngụy Diên	Tướng Thục	rung_nam_man	giao_nv	225	theo tướng (thân binh s225_12)
+dang_chi	Đặng Chi	Sứ Thục	kien_nghiep@vu_xuong	giao_nv	223	
+la_khai	Lã Khải	Công tào Vĩnh Xương	rung_nam_man	giao_nv	223	
+vuong_khang	Vương Kháng	Phủ thừa Vĩnh Xương	rung_nam_man	giao_nv	223	talk đích
+ba_hang_nuoc	Bà hàng nước	Quán nước	bach_de_thanh	nguoi_dan	223	
+ngu_dan_quang_lang	Ngư dân Quảng Lăng	Ngư dân	ben_song_hoai@quang_lang	nguoi_dan	224	mẫu Ngư dân
+ma_tac	Mã Tắc	Tham quân	thanh_do	giao_nv	225	
+tu_binh_ung_khai	Tù binh quân Ung Khải	Tù binh	rung_nam_man	tu_binh	225	trại tù trong doanh Thục
+vuong_binh	Vương Bình	Tướng Thục	lu_thuy	giao_nv	225	
+vuong_binh	Vương Bình	Tướng Thục	rung_nam_man	giao_nv	225	talk đích s225_18_2
+linh_thuc_trung_doc	Lính Thục trúng độc	Lính Thục	lu_thuy	nguoi_dan	225	mẫu Lính Thục bị thương
+ma_dai	Mã Đại	Tướng Thục	lu_thuy	giao_nv	225	talk đích
+ma_dai	Mã Đại	Tướng Thục	coc_ban_xa	giao_nv	225	
+manh_hoach	Mạnh Hoạch	Vua Nam Man	rung_nam_man	giao_nv	225	NPC trùng mã với boss manh_hoach; theo tướng s225_06
+manh_hoach	Mạnh Hoạch	Vua Nam Man	dong_man_vuong	giao_nv	225	talk đích s225_10_1, s225_14_1
+dong_do_na	Đổng Đồ Na	Tù trưởng	dong_man_vuong	giao_nv	225	
+a_hoi_nam	A Hội Nam	Tù trưởng	dong_man_vuong	giao_nv	225	talk đích
+manh_tiet	Mạnh Tiết	Ẩn sĩ	rung_nam_man	giao_nv	225	am cỏ gần suối An Lạc
+thay_thuoc_ban_man	Thầy thuốc bản Man	Thầy thuốc	rung_nam_man	nguoi_dan	225	
+chuc_dung	Chúc Dung	Phu nhân Man Vương	dong_man_vuong	giao_nv	225	theo tướng (thân binh)
+manh_uu	Mạnh Ưu	Em Man Vương	dong_man_vuong	hoi_thoai	225	chỉ nói trong lines
+ly_khoi	Lý Khôi	Lai Hàng đô đốc	dong_man_vuong	giao_nv	225	talk đích
+truong_ban_man	Trưởng bản người Man	Trưởng bản	dong_man_vuong	nguoi_dan	225	
+tho_san_man	Thợ săn người Man	Thợ săn	rung_nam_man	nguoi_dan	225	
+nguoi_dan_duong_man	Người dẫn đường người Man	Dẫn đường	rung_nam_man	nguoi_dan	225	
+lao_bep_quan_doanh	Lão bếp quân doanh	Nhà bếp	lu_thuy	nguoi_dan	225	

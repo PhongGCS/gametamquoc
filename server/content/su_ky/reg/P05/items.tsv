@@ -1,0 +1,26 @@
+id	name	desc	source	icon_lot
+soi_gai	Sợi gai	Sợi gai tước từ cây ven bờ, dùng vá lưới.	node soi_gai (ben_song_hoai@giang_ha)	
+luong_kho	Lương khô	Bọc bánh khô của dân chạy loạn.	rơi từ ho_bao_ky ở doc_truong_ban (khi có NV)	I-1
+thanh_cong_kiem	Kiếm Thanh Công	Kiếm báu của Hạ Hầu Ân, Triệu Vân đánh rơi lúc phá vây.	thưởng NV s208_08_5	I-1
+canh_cay_kho	Cành cây khô	Cành cây buộc đuôi ngựa cho tung bụi.	node canh_cay_kho (doc_truong_ban)	
+go_sam	Gỗ sam	Gỗ sam ngâm nước, đóng thuyền không cong.	node go_sam (sai_tang)	
+mai_cheo	Mái chèo	Mái chèo gỗ mới gọt.	chế từ go_sam	I-1
+bo_co_kho	Bó cỏ khô	Bó cỏ khô xếp kín mạn thuyền.	node bo_co_kho (giang_lang)	I-1
+gung_nui	Gừng núi	Củ gừng núi, sắc uống chống say sóng.	node gung_nui (xich_bich)	
+thuoc_say_song	Thuốc say sóng	Nồi thuốc gừng sắc với nước gạo rang.	chế từ gung_nui	I-1
+lau_say_kho	Lau sậy khô	Bó lau sậy khô giòn, gặp lửa là bén.	node lau_say_kho (xich_bich)	I-1
+dau_ca	Dầu cá	Hũ dầu nấu từ mỡ cá sấu, tưới củi mau cháy.	rơi từ ca_sau_song_hoai ở xich_bich (khi có NV)	I-1
+hoa_cuc_dai	Hoa cúc dại	Bó cúc dại ngoài đê Giang Lăng.	node hoa_cuc_dai (giang_lang)	
+dao_nu_ti	Đao nữ tì	Thanh đao mỏng, cán buộc tua đỏ.	chế ở lò rèn từ quang_sat	I-1
+bao_muoi	Bao muối	Bao muối bị Sơn Việt cướp.	rơi từ son_viet ở kinh_khau (khi có NV)	I-1
+ho_so_an	Hồ sơ án	Bó thẻ tre ghi án tồn ở huyện Lỗi Dương.	điểm nhặt trong huyện đường (truong_sa@que_duong, cảnh)	I-1
+dat_set_song_chuong	Đất sét sông Chương	Đất sét mịn bờ sông Chương.	node dat_set_song_chuong (thanh_nghiep)	
+ngoi_dong_tuoc	Ngói Đồng Tước	Viên ngói in chim tước của Đồng Tước Đài.	chế từ dat_set_song_chuong	I-1
+cat_vi_thuy	Cát sông Vị	Giỏ cát ướt bờ sông Vị.	node cat_vi_thuy (dong_quan)	I-1
+thu_boi_xoa	Thư bôi xóa	Thư Tào Tháo gửi Hàn Toại, bôi xóa nhiều chỗ.	điểm nhặt: hòm văn thư ở hậu trướng Tào (dong_quan)	I-2
+rau_dai	Rau dại	Nắm rau dại ven suối.	node rau_dai (luong_chau)	
+day_cuong_ngua	Dây cương ngựa	Dây cương da có khoen đồng.	rơi từ soi_xam ở luong_chau (khi có NV)	I-2
+ban_do_tay_xuyen	Bản đồ Tây Xuyên	Bản đồ lụa vẽ núi sông, kho lương, đường hiểm đất Thục.	điểm nhặt: rương hành lý trên thuyền Trương Tùng (giang_lang)	I-2
+coc_go	Cọc gỗ	Cọc gỗ đóng ụ Nhu Tu.	node coc_go (nhu_tu)	
+bo_lua	Bó lúa	Bó lúa chín ở đồn điền Gia Manh.	node bo_lua (gia_manh_quan)	
+ca_chep_song	Cá chép sông	Cá chép tươi, làng thả sông cầu yên.	rơi từ thuy_tac_hoai_ha ở nhu_tu (khi có NV)	I-2

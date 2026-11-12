@@ -1,0 +1,13 @@
+id	name	desc	source	icon_lot
+khan_do_ton_kien	Khăn đỏ Tôn Kiên	Chiếc khăn đỏ Tổ Mậu đội dụ giặc, còn treo trên cọc cháy.	NPC đưa (Tôn Kiên, s190_03_2)	L8 file A
+co_phan_phuong	Cờ tướng Phan Phượng	Lá cờ tướng dính máu của Phan Phượng, bị quân Tây Lương cướp.	quái rơi: tay_luong_binh (duong_ti_thuy, chỉ khi nhận s190_04_2)	L8 file A
+chen_ruou_am	Chén rượu ấm	Chén rượu Tào Tháo rót cho Quan Vũ, về đến nơi vẫn còn ấm.	NPC đưa (Quan Vũ, s190_06_4)	L8 file A
+ngoc_ty	Ngọc tỷ truyền quốc	Ấn ngọc khắc tám chữ, một góc mẻ vá vàng, vớt từ giếng hoàng cung.	node gieng_kien_chuong	L8 file A
+gach_vun	Gạch vụn	Gạch đổ từ tông miếu nhà Hán.	node gach_vun	không cần icon
+thu_mat_phung_ky	Thư mật Phùng Kỷ	Thư lụa niêm sáp đen, mời Công Tôn Toản đánh Ký Châu.	NPC đưa (Phùng Kỷ, s191_02_1)	L8 file A
+an_ky_chau	Ấn Ký Châu	Ấn Ký Châu mục trong hộp sơn mài, Hàn Phức nhường cho Viên Thiệu.	NPC đưa (Hàn Phức, s191_02_3)	L8 file A
+chieu_tru_dong	Chiếu giết Đổng Trác	Chiếu lụa vàng của Hiến Đế, Lữ Bố mang theo khi giết Đổng.	NPC đưa (Vương Doãn, s192_03_1)	L8 file A
+ruou_mung	Vò rượu mừng	Vò rượu dân Trường An mua mừng Đổng Trác chết, bị lính loạn cướp.	quái rơi: loan_binh_truong_an (truong_an)	L8 file A
+hanh_ly_tao_tung	Rương của Tào Tung	Hòm sơn đỏ khóa đồng của nhà họ Tào, bị cướp dọc đường.	quái rơi: son_tac, son_tac_dau_muc (thanh_tu_chau cảnh)	L8 file B
+thu_cau_cuu_bac_hai	Thư cầu cứu Bắc Hải	Thư lụa buộc vào cán tên, Khổng Dung gửi Lưu Bị.	NPC đưa (Thái Sử Từ, s193_04_3)	L8 file B
+the_tre_bac_hai	Thẻ tre Bắc Hải	Bó thẻ tre chép sách Nho của trường Bắc Hải.	quái rơi: khan_vang (thanh_tu_chau@bac_hai)	L8 file B

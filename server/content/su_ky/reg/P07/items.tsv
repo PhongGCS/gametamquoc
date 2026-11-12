@@ -1,0 +1,28 @@
+id	name	desc	source	icon_lot
+le_vat_dan_te	Lễ vật đàn tế	Mâm đồng có ngọc bích, lụa vàng, bày lên đàn Thụ Thiện.	nhặt quanh chân đàn (vật đặt trên map hua_xuong@thien_vi)	D8-1
+da_xanh_phon_duong	Đá xanh Phồn Dương	Khối đá xanh xám đã đẽo phẳng, dùng khắc bia.	node mo_da_phon_duong	D8-1
+bia_thu_thien	Bia Thụ Thiện	Tấm bia đá ghi việc Hán nhường ngôi cho Ngụy.	craft (đá xanh Phồn Dương)	D8-1
+go_dung_cung	Gỗ dựng cung	Xà gỗ lớn sơn đỏ một đầu, đào lên từ cung cũ Lạc Dương.	node xa_go_cung_cu	D8-1
+ngoc_bich_te_troi	Ngọc bích tế trời	Đĩa ngọc bích tròn có lỗ giữa, dùng tế cáo trời đất.	rương trong phủ (vật đặt trên map thanh_do@han_de)	D8-1
+go_tung_tam_hiep	Gỗ tùng Tam Hiệp	Khúc gỗ tùng thơm, thớ thẳng, mọc trên vách Tam Hiệp.	node cay_tung_tam_hiep	D8-1
+mai_cheo	Mái chèo	Mái chèo gỗ tùng mới đẽo, lưỡi mỏng cán dày.	craft (gỗ tùng Tam Hiệp)	D8-1
+gach_vu_xuong	Gạch Vũ Xương	Viên gạch xám có in dấu, dùng đắp thành Vũ Xương.	node lo_gach_vu_xuong	D8-1
+go_rung_di_lang	Gỗ rừng Di Lăng	Bó cọc gỗ khô vót nhọn.	node rung_coc_di_lang	D8-1
+rao_go_doanh_trai	Rào gỗ doanh trại	Đoạn rào cọc nhọn buộc dây cho trại Thục.	craft (gỗ rừng Di Lăng)	D8-1
+bo_co_tranh	Bó cỏ tranh	Bó cỏ tranh khô, đầu buộc mồi lửa.	node bai_co_tranh_di_lang	D8-1
+the_ten_linh	Thẻ tên lính	Thẻ tre khắc tên lính Thục, cháy xém một góc.	rơi từ soi_xam ở di_lang	D8-1
+la_che_tam_hiep	Lá chè Tam Hiệp	Nắm búp chè non gói trong lá chuối.	node doi_che_tam_hiep	D8-1
+nan_tre	Nan tre	Bó nan tre mới chẻ, để đan cót.	node bui_tre_quang_lang	
+cot_tre	Cót tre	Tấm cót tre đan, quét vôi trắng giả tường thành.	craft (nan tre)	D8-1
+luoi_ca	Lưới cá	Tấm lưới cá có phao gỗ của ngư dân Quảng Lăng.	node coc_luoi_quang_lang	D8-1
+la_thuoc_giai_doc	Lá thuốc giải độc	Bó lá đắng xanh đậm, rễ còn bùn, nhai để nôn độc.	node bui_thuoc_lu_thuy	D8-2
+nuoc_suoi_an_lac	Nước suối An Lạc	Bầu nước suối trong, ánh xanh nhạt, giải độc bốn suối.	múc ở suối (vật đặt quanh pt_rung_nam_man_suoi_an_lac)	D8-2
+co_giai_chuong	Cỏ giới diệp vân hương	Nhánh cỏ lá nhỏ thơm hắc, ngậm để tránh chướng khí.	node bui_co_giai_chuong	D8-2
+tui_thuoc_chuong_khi	Túi thuốc chướng khí	Túi vải nhỏ đựng cỏ thơm giã nhỏ, đeo trước ngực.	craft (cỏ giới diệp vân hương)	D8-2
+thu_go_phun_lua	Thú gỗ phun lửa	Tượng thú gỗ sơn màu có bánh xe, miệng phun lửa khói.	craft (gỗ, dùng nguyên liệu go có sẵn)	D8-2
+cui_kho	Củi khô	Bó củi khô chất dọc hai bên cốc.	node bai_cui_kho_ban_xa	D8-2
+binh_dau_dot	Bình dầu đốt	Bình gốm đựng dầu, nút vải, ném xuống để mồi lửa.	craft (củi khô + dầu)	D8-2
+bot_mi	Bột mì	Bao bột trắng trong kho quân.	node kho_bot_quan_doanh	D8-2
+banh_dau_bot	Bánh bột tế sông	Bánh bột tròn nặn hình đầu người, nhân thịt, thay người tế sông Lô.	craft (bột mì)	D8-2
+da_bao_hoa	Da báo hoa	Tấm da báo đốm cuộn tròn, đồ góp của bản Man.	rơi từ bao_hoa	D8-2
+mat_ran_nam_trung	Mật rắn Nam Trung	Túi mật xanh đen, chữa mắt, chữa sưng.	rơi từ ran_doc_nam_trung	D8-2

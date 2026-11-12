@@ -1,0 +1,32 @@
+id	name	desc	source	icon_lot
+ngoc_ty	Ngọc tỷ	Ấn ngọc truyền quốc, qua tay Hán, Ngụy, nay về Tấn.	Nhặt trong kho phù tiết góc tây cung (vật đặt sẵn, lac_duong_nguy)	I04
+ca_song	Cá sông	Cá Vũ Xương, dân phu ăn mãi đến ngán.	Bắt ở bến Vũ Xương (vật đặt sẵn ven nước, kien_nghiep@vu_xuong)	I02
+go_cung_dien	Gỗ cung điện	Gỗ lớn có dấu sơn đỏ, dùng dựng cung Chiêu Minh.	Node cay_go_cung_dien	I01
+luat_thai_thuy	Luật Thái Thủy	Bản luật mới của nhà Tấn, dán ở chợ.	Nhặt quanh chợ Lạc Dương (vật đặt sẵn, gió thổi bay)	I04
+lua_nuoc	Lúa nước	Bó lúa gặt ở ruộng khai hoang ven sông.	Node ruong_lua_nuoc	I01
+kho_lua	Kho lúa	Mô hình kho lúa mái tranh.	Craft ở lò rèn (từ lua_nuoc + gỗ)	I03
+huou_bi_thuong	Hươu bị thương	Hươu còn cắm tên lính Ngô bắn trước.	Nhặt ở bãi săn Tương Dương (vật đặt sẵn)	I04
+the_tre	Thẻ tre	Cuốn sách thẻ tre cho học trò.	Nhặt trong kho cũ của thành (vật đặt sẵn, tuong_phan)	I03
+don_luy	Đồn lũy	Khung chòi canh mới cho đồn bờ sông.	Craft ở lò rèn	I03
+tre_lam_ten	Tre làm tên	Bó tre già, thẳng, để vót tên.	Node bui_tre_ten	I04
+cui_kho	Củi khô	Bó củi khô dưới gốc thông.	Node dong_cui_kho	I01
+vong_vay_trong	Lũy vây trong	Khung cọc lớp vây trong quanh thành Tây Lăng.	Craft ở lò rèn	
+vong_vay_ngoai	Lũy chặn ngoài	Khung cọc dày cho lớp lũy chặn viện binh.	Craft ở lò rèn	
+gao_cuu_doi	Gạo cứu đói	Bao gạo phát cho dân sau chiến tranh.	Node bao_gao_cuu_doi	I03
+go_lau_thuyen	Gỗ lầu thuyền	Thân bách già, đủ dài làm sống thuyền lầu.	Node cay_bach_lau_thuyen	I04
+bieu_luc_khang	Biểu Lục Kháng	Tờ biểu cuối Lục Kháng xin thêm quân giữ thượng lưu.	Nhặt cạnh giường bệnh Lục Kháng (vật đặt sẵn, tay_lang)	I04
+hoa_cuc	Hoa cúc	Cúc trắng hái để tiễn Lục công.	Node bui_cuc_trang	I04
+mo_hinh_lau_thuyen	Mô hình lầu thuyền	Mô hình gỗ thuyền nhiều tầng cho thợ nhìn theo.	Craft ở lò rèn	I04
+vo_bao	Vỏ bào	Vỏ bào gỗ trôi từ xưởng thuyền Ích Châu xuống.	Vớt trên mặt sông Tây Lăng (vật đặt sẵn ven nước)	I04
+banh_lai_lau_thuyen	Bánh lái lầu thuyền	Bánh lái lớn ghép từ ba tấm gỗ.	Craft ở lò rèn	
+ban_rap_bia	Bản rập bia	Bản rập chữ bia Thiên Phát Thần Sấm.	Lấy trong lều cạnh bia (vật đặt sẵn, kien_nghiep)	I04
+muoi	Muối	Bao muối chở từ phương bắc xuống chợ biên.	Node bao_muoi	I04
+da_xanh	Đá xanh	Phiến đá xanh Hiện Sơn làm bia.	Node mo_da_xanh	I04
+doa_le_bi	Bia rơi lệ	Bia dân Tương Dương dựng nhớ Dương Hỗ.	Craft ở lò rèn (từ da_xanh)	I04
+xe_thien_tuong	Xe thiên tương	Xe chiến có mái che, ván chắn, theo phép Bát trận.	Craft ở lò rèn	I04
+dau_trau	Dầu trâu	Vò dầu cho đuốc và mái chèo.	Node vo_dau_trau	I05
+mat_xich	Mắt xích sắt	Mắt xích lớn của dây xích chắn sông.	Vớt ở bãi cạn xich_sat_giang (vật đặt sẵn)	I05
+be_nguoi_rom	Bè người rơm	Bè lớn dựng người rơm mặc giáp, thả đi trước vướng chùy.	Craft ở lò rèn	I05
+duoc_dau	Đuốc dầu	Đuốc dài mười trượng tẩm dầu vừng, đốt chảy xích.	Craft ở lò rèn (từ dau_trau)	I05
+so_ho_khau	Sổ hộ khẩu Ngô	Sổ ghi bốn châu, 43 quận, 52 vạn hộ, 23 vạn quân.	Lấy trên gác kho sổ (vật đặt sẵn, kien_nghiep)	I05
+lua_mach	Lúa mạch	Bó lúa mạch gặt ngoài thành Lạc Dương.	Node ruong_lua_mach	I01

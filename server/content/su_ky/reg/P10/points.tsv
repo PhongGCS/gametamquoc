@@ -1,0 +1,32 @@
+id	map	desc
+pt_ky_son_thuong_khue	ky_son	Gò cao trông về Thượng Khuê, mép đông map, có giá đốt lửa hiệu
+pt_ky_son_doan_coc	ky_son	Miệng khe Đoạn Cốc, hai vách núi hẹp, phía nam map
+pt_ky_son_mang_thuy	ky_son	Bãi bằng bên sông Mang Thủy, lưng tựa núi
+pt_ky_son_trai_mang_thuy	ky_son	Cửa bắc trại Thục bên Mang Thủy (dùng để defend)
+pt_ky_son_hau_hoa	ky_son	Dốc Hầu Hòa, sườn đồi có lũy Ngụy phía trên
+pt_ky_son_khe_rut_quan	ky_son	Khe núi hẹp trên đường rút về Đạp Trung (defend chặn hậu)
+pt_kien_nghiep_ben_la_cu	kien_nghiep	Bến sông ngoài thành, có thuyền quân Lã Cứ neo
+pt_kien_nghiep_dien_chinh	kien_nghiep	Thềm điện chính trong cung Ngô
+pt_kien_nghiep_dien_tiec	kien_nghiep	Cửa điện tiệc lạp (có đèn lồng, mâm tiệc)
+pt_tho_xuan_vay_goc_dong_bac	tho_xuan@vay	Góc đông bắc vòng lũy vây, đoạn lũy còn hở dưới chân núi
+pt_tho_xuan_vay_cua_thanh	tho_xuan@vay	Cổng đông thành Thọ Xuân, phía trong lũy vây
+pt_tho_xuan_vay_luy_ngoai	tho_xuan@vay	Đoạn lũy ngoài phía nam, hướng quân Ngô kéo tới (defend)
+pt_tho_xuan_vay_tuong_bac	tho_xuan@vay	Đoạn tường bắc thấp, có dây thòng xuống
+pt_tho_xuan_vay_cua_nam	tho_xuan@vay	Cửa nam thành, thông ra đường nhỏ qua lũy (reach + defend)
+pt_lac_duong_nguy_cua_van_long	lac_duong_nguy	Cửa Vân Long của hoàng cung
+pt_lac_duong_nguy_cho_dong	lac_duong_nguy	Chợ Đông, pháp trường
+pt_thanh_do_dong_ruong	thanh_do	Đồng ruộng ngoài cửa tây Thành Đô
+pt_thanh_do_cua_cung	thanh_do	Cửa cung Thục
+pt_thanh_do_cua_bac	thanh_do	Cửa bắc Thành Đô, trạm lính đưa tin
+pt_thanh_do_mieu_chieu_liet	thanh_do	Miếu Chiêu Liệt (miếu Lưu Bị)
+pt_thanh_do_trai_dang_ngai	thanh_do	Trại các tướng của Đặng Ngải trong thành
+pt_thanh_do_noi_luu_thien	thanh_do	Dinh nơi Hậu chủ bị giữ sau khi hàng
+pt_thanh_do_dien_chinh	thanh_do	Chân điện chính cung Thục (defend binh biến)
+pt_han_trung_duong_an_quan	han_trung	Cổng trong Dương An quan (dựng ải ở han_trung)
+pt_am_binh_kieu_dau	am_binh	Đầu cầu Âm Bình (Kiều Đầu), có trại Gia Cát Tự
+pt_am_binh_dau_duong	am_binh	Đầu đường mòn vào núi Âm Bình
+pt_am_binh_ma_thien_linh	am_binh	Mép vực Ma Thiên Lĩnh, cuối map; có bia đá
+pt_kiem_cac_cua_ai	kiem_cac	Cổng chính ải Kiếm Các (reach + defend)
+pt_mien_truc_tran_tien	mien_truc	Bãi bày trận trước thành Miên Trúc (reach + defend)
+pt_mien_truc_cua_thanh	mien_truc	Cửa thành Miên Trúc
+pt_mien_truc_tay_thanh	mien_truc	Đường phía tây Miên Trúc, chỗ xe tù dừng

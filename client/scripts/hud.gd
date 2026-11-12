@@ -8,6 +8,8 @@ const InventoryPanel := preload("res://scripts/ui/inventory_panel.gd")
 const NpcPanel := preload("res://scripts/ui/npc_panel.gd")
 const SkillPanel := preload("res://scripts/ui/skill_panel.gd")
 const QuestPanel := preload("res://scripts/ui/quest_panel.gd")
+const StoryPanel := preload("res://scripts/ui/story_panel.gd")
+const CodexPanel := preload("res://scripts/ui/codex_panel.gd")
 const ChatPanel := preload("res://scripts/ui/chat_panel.gd")
 const ChannelPanel := preload("res://scripts/ui/channel_panel.gd")
 const WorldMapPanel := preload("res://scripts/ui/world_map_panel.gd")
@@ -98,7 +100,7 @@ func setup() -> void:
 	mv.add_child(mg)
 	for m in [["Túi đồ", "inventory", "ic_bag"], ["Kỹ năng", "skills", "ic_skill"], ["Nhiệm vụ", "quests", "ic_quest"],
 			["Bang hội", "guild", "ic_guild"], ["Chợ", "market", "ic_market"], ["Chat", "chat", "ic_chat"],
-			["Bản đồ", "worldmap", "ic_map"], ["Cài đặt", "channels", "ic_gear"]]:
+			["Bản đồ", "worldmap", "ic_map"], ["Cài đặt", "channels", "ic_gear"], ["Sử Ký", "codex", "ic_quest"]]:
 		var b := _tile(m[0], m[2], _more.bind(open_panel.bind(m[1])))
 		mg.add_child(b)
 		if m[1] == "chat":
@@ -111,6 +113,7 @@ func setup() -> void:
 	logout_btn = _row_btn("Đăng xuất", "ic_logout", _logout)
 	mv.add_child(logout_btn)
 
+	G.quest_story.connect(_on_quest_story)
 	tracker = QuestCard.new()
 	tracker.open_quests = open_panel.bind("quests")
 	root.add_child(tracker)
@@ -774,6 +777,12 @@ func open_panel(what: String, arg = null) -> void:
 			p = SkillPanel.new()
 		"quests":
 			p = QuestPanel.new()
+		"story", "choose":
+			p = StoryPanel.new()
+			p.mode = what
+			p.data = arg if arg is Dictionary else {"quest": str(arg)}
+		"codex":
+			p = CodexPanel.new()
 		"chat":
 			p = ChatPanel.new()
 			if arg != null:
@@ -804,6 +813,13 @@ func open_panel(what: String, arg = null) -> void:
 	Snd.ui("panel_open")
 	panel_layer.add_child(p)
 	current_panel = p
+
+
+## Trả nhiệm vụ Sử Ký (có năm hoặc có `lines`) → hộp thoại nhiều người; nhiệm vụ cũ vẫn chỉ hiện bong bóng.
+func _on_quest_story(d: Dictionary) -> void:
+	var l = d.get("lines", [])
+	if (l is Array and not l.is_empty()) or int(G.quest_def(str(d.get("quest", ""))).get("year", 0)) > 0:
+		open_panel("story", d)
 
 
 func close_panel() -> void:
@@ -1100,6 +1116,19 @@ class Minimap extends Control:
 			draw_arc(cc, cr, 0, TAU, 20, Color(Pal.UI_HP, 0.55), 1.0)
 		for n in G.npcs_here():
 			draw_circle(Vector2(float(n.get("x", 0)), float(n.get("y", 0))) * sc, 1.5, Pal.UI_TITLE)
+		# đích nhiệm vụ Sử Ký (reach / defend / escort) trên bản đồ này: vòng vàng nhấp nháy
+		for a in G.active_quests():
+			if not (a is Dictionary) or a.get("done", false):
+				continue
+			var sg := G.sk_goal(str(a.get("id", "")))
+			if sg.is_empty() or str(sg.map) != G.map_id():
+				continue
+			var gc: Vector2 = sg.pos * sc
+			draw_circle(gc, 5.0, Color(Pal.UI_TITLE, 0.35 + 0.35 * pulse))
+			draw_arc(gc, 5.0, 0, TAU, 14, Pal.UI_TITLE, 1.5)
+		for qk in G.escorts:
+			var es: Dictionary = G.escorts[qk]
+			draw_circle(Vector2(float(es.get("x", 0)), float(es.get("y", 0))) * sc, 3.0, Pal.UI_GOOD)
 		if G.world:
 			for id in G.world.entities:
 				var ev = G.world.entities[id]

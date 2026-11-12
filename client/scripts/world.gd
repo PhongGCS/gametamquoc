@@ -94,6 +94,7 @@ func setup() -> void:
 	G.settings_changed.connect(_apply_visibility)
 	G.chat_received.connect(_on_chat_bubble)
 	G.quest_story.connect(_on_quest_story)
+	G.quest_escort.connect(_on_quest_escort)
 	_refresh_npc_markers()
 	_show_title(str(G.map.get("name", "")), 0.0)
 
@@ -219,6 +220,7 @@ func _clear_map() -> void:
 	fx = null
 	entities.clear()
 	npc_views.clear()
+	escort_views.clear()
 	node_views.clear()
 	walls.clear()
 	fade_views.clear()
@@ -903,6 +905,18 @@ func go_to_npc(npc_id: String) -> void:
 		_set_goal({"kind": "npc", "id": npc_id})
 
 
+## Tự đi tới đích nhiệm vụ Sử Ký (reach / defend / escort): G.sk_goal → {map, pos}.
+func go_to_quest_goal(qid: String) -> void:
+	var g := G.sk_goal(qid)
+	if g.is_empty():
+		return
+	if str(g.map) != G.map_id():
+		if G.hud:
+			G.hud.show_toast("Đích ở %s" % G.map_name(str(g.map)), "info")
+		return
+	minimap_goto(g.pos)
+
+
 # ------------------------------------------------------------------ chạm
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1120,6 +1134,27 @@ func _on_quest_story(d: Dictionary) -> void:
 	var ev = npc_views.get(str(d.get("npc", "")))
 	if ev:
 		ev.say(str(d.get("text", "")), 200, 10.0)
+
+
+## Đoàn hộ tống Sử Ký: tạo / cập nhật / xoá theo `quest_escort` (state run | done | fail | stop).
+var escort_views: Dictionary = {}
+const EscortView := preload("res://scripts/escort_view.gd")
+
+
+func _on_quest_escort(d: Dictionary) -> void:
+	var qid := str(d.get("quest", ""))
+	var ev = escort_views.get(qid)
+	if str(d.get("state", "")) != "run" or ysort == null:
+		if ev != null and is_instance_valid(ev):
+			ev.queue_free()
+		escort_views.erase(qid)
+		return
+	if ev == null or not is_instance_valid(ev):
+		ev = EscortView.new()
+		ev.qid = qid
+		ysort.add_child(ev)
+		escort_views[qid] = ev
+	ev.update(d)
 
 
 func _on_chat_bubble(m: Dictionary) -> void:

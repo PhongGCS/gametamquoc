@@ -1,0 +1,125 @@
+id	name	title	map	role	years	note
+bang_thong	Bàng Thống	Phượng Sồ	lac_phuong_pha	giao_nv	213-214	NPC cũ (vùng 7), đặt thêm ở map này
+cam_ninh	Cam Ninh	Chiết xung tướng quân	nhu_tu	giao_nv	213,217	
+dan_lac_thanh	Dân Lạc Thành	Bà cụ ngoài thành	lac_phuong_pha	nguoi_dan	213	
+dong_chieu	Đổng Chiêu	Quan triều	thanh_nghiep	giao_nv	213	
+duong_phu	Dương Phụ	Tham quân Lương Châu	luong_chau@ky_thanh	giao_nv	213	
+hoang_trung	Hoàng Trung	Lão tướng	lac_phuong_pha	giao_nv	213	NPC cũ (vùng 7), đặt thêm ở map này
+khuong_tu	Khương Tự	Phủ di tướng quân	luong_chau@ky_thanh	giao_nv	213	
+la_mong	Lã Mông	Tướng Ngô	nhu_tu	giao_nv	213	
+linh_ich_chau_tre	Lính Ích Châu trẻ	Bị bắt	lac_phuong_pha	tu_binh	213	
+luu_bi_gm	Lưu Bị	Chúa công	lac_phuong_pha	giao_nv	213-214	NPC cũ (vùng 7), đặt thêm ở map này
+me_khuong_tu	Mẹ Khương Tự	Lịch Thành	luong_chau@ky_thanh	giao_nv	213	
+tao_thao	Tào Tháo	Ngụy Công / Ngụy Vương	nhu_tu	giao_nv	213	NPC cũ (vùng 3), đặt thêm ở map này; bản già (C-11)
+tao_thao	Tào Tháo	Ngụy Công / Ngụy Vương	thanh_nghiep	giao_nv	213,216,217	NPC cũ (vùng 3), đặt thêm ở map này; bản già (C-11)
+ton_quyen	Tôn Quyền	Chúa Giang Đông	nhu_tu	giao_nv	213,217	
+ba_goa_lac_thanh	Bà góa Lạc Thành	Người dân	lac_phuong_pha	nguoi_dan	214	
+cam_ninh	Cam Ninh	Chiết xung tướng quân	hop_phi	giao_nv	214	
+gia_cat_luong_gm	Gia Cát Lượng	Quân sư	giang_lang	giao_nv	214	NPC cũ (vùng 7), đặt thêm ở map này
+gia_cat_luong_gm	Gia Cát Lượng	Quân sư	lac_phuong_pha	giao_nv	214	NPC cũ (vùng 7), đặt thêm ở map này
+gia_cat_luong_gm	Gia Cát Lượng	Quân sư	thanh_do	giao_nv	214	NPC cũ (vùng 7), đặt thêm ở map này
+gian_ung	Giản Ung	Mưu sĩ	thanh_do	giao_nv	214	
+luu_ba	Lưu Ba	Quan coi tiền lương	thanh_do	giao_nv	214	
+luu_bi_gm	Lưu Bị	Chúa công	thanh_do	giao_nv	214,215,217	NPC cũ (vùng 7), đặt thêm ở map này
+luu_chuong	Lưu Chương	Ích Châu mục	thanh_do	giao_nv	214	
+ly_khoi	Lý Khôi	Sứ giả Lưu Bị	gia_manh_quan	giao_nv	214	
+ma_dai	Mã Đại	Em họ Mã Siêu	gia_manh_quan	giao_nv	214	
+ma_sieu	Mã Siêu	Tướng Tây Lương	gia_manh_quan	giao_nv	214	
+nghiem_nhan	Nghiêm Nhan	Lão tướng Ba Quận	rung_ba_thuc	giao_nv	214	
+nguoi_doi_tien	Người đổi tiền	Chợ Thành Đô	thanh_do	nguoi_dan	214	
+phap_chinh	Pháp Chính	Mưu sĩ	thanh_do	giao_nv	214,217	NPC cũ (vùng 7), đặt thêm ở map này
+quan_vu_td	Quan Vũ	Trấn giữ Kinh Châu	giang_lang	giao_nv	214,215,219	NPC cũ (vùng 6), đặt thêm ở map này
+su_gia_luu_chuong	Sứ giả Lưu Chương	Thành Đô	thanh_do	giao_nv	214	NPC cũ (vùng 7), đặt thêm ở map này
+tho_det_gam	Thợ dệt gấm	Thành Đô	thanh_do	nguoi_dan	214	
+tre_mo_coi	Trẻ mồ côi	Cổng thành	lac_phuong_pha	nguoi_dan	214	
+trieu_van_td	Triệu Vân	Dực quân tướng quân	thanh_do	giao_nv	214	NPC cũ (vùng 6), đặt thêm ở map này
+truong_phi_gm	Trương Phi	Tướng Thục	rung_ba_thuc	giao_nv	214-215	NPC cũ (vùng 7), đặt thêm ở map này
+chu_thuong	Chu Thương	Cầm đao cho Quan Vũ	giang_lang	giao_nv	215	
+diem_pho	Diêm Phố	Mưu sĩ Trương Lỗ	han_trung	giao_nv	215	
+gia_cat_can	Gia Cát Cẩn	Sứ giả Ngô	giang_lang	giao_nv	215	
+gia_cat_can	Gia Cát Cẩn	Sứ giả Ngô	thanh_do	giao_nv	215	
+gia_lang_ba_tay	Già làng Ba Tây	Người dân	han_trung	nguoi_dan	215	
+gia_lang_ba_tay	Già làng Ba Tây	Người dân	rung_ba_thuc	nguoi_dan	215	
+hac_pho	Hác Phổ	Thái thú Linh Lăng	truong_sa	giao_nv	215	
+khach_di_duong	Khách đi đường	Từ Ba Tây sang	han_trung	nguoi_dan	215	
+la_mong	Lã Mông	Tướng Ngô	truong_sa	giao_nv	215	
+lang_thong	Lăng Thống	Tướng Ngô	hop_phi	giao_nv	215	
+linh_ngo_bi_thuong	Lính Ngô bị thương	Từ Hợp Phì về	hop_phi	nguoi_dan	215	
+lo_tuc	Lỗ Túc	Đô đốc Ngô	giang_lang	giao_nv	215	
+luu_bi_gm	Lưu Bị	Chúa công	giang_lang	giao_nv	215	NPC cũ (vùng 7), đặt thêm ở map này
+luu_bi_gm	Lưu Bị	Chúa công	truong_sa	giao_nv	215	NPC cũ (vùng 7), đặt thêm ở map này
+luu_diep	Lưu Diệp	Mưu sĩ Ngụy	han_trung	giao_nv	215	
+ly_dien	Lý Điển	Tướng Ngụy	hop_phi	giao_nv	215	
+me_be_giang_dong	Mẹ và em bé Giang Đông	Người dân	hop_phi	nguoi_dan	215	
+phap_chinh	Pháp Chính	Mưu sĩ	han_trung	giao_nv	215,219	NPC cũ (vùng 7), đặt thêm ở map này
+tao_thao	Tào Tháo	Ngụy Công / Ngụy Vương	han_trung	giao_nv	215,219	NPC cũ (vùng 3), đặt thêm ở map này; bản già (C-11)
+te_tuu_ngu_dau_me	Tế tửu Ngũ Đấu Mễ	Giữ nghĩa xá	han_trung	nguoi_dan	215	
+truong_lieu	Trương Liêu	Đãng khấu tướng quân	hop_phi	giao_nv	215	NPC cũ (vùng 5), đặt thêm ở map này
+tu_ma_y	Tư Mã Ý	Chủ bộ	han_trung	giao_nv	215	
+ho_tru_tuyen	Hô Trù Tuyền	Thiền vu Nam Hung Nô	thanh_nghiep	giao_nv	216	
+nguoi_ke_chuyen	Người kể chuyện	Chợ Hứa Xương	hua_xuong	nguoi_dan	216	
+nhac_tien	Nhạc Tiến	Tướng Ngụy	hop_phi	giao_nv	216	
+phu_xe_luong	Phu xe lương	Đường Cư Sào	hop_phi	nguoi_dan	216	
+ta_tu	Tả Từ	Phương sĩ	thanh_nghiep	giao_nv	216	
+tao_phi	Tào Phi	Ngũ quan trung lang tướng	thanh_nghiep	giao_nv	216-217	
+thay_do	Thầy đồ	Hứa Xương	hua_xuong	nguoi_dan	216-217	
+thoi_diem	Thôi Diễm	Thượng thư	thanh_nghiep	giao_nv	216	
+chu_thai	Chu Thái	Tướng Ngô	nhu_tu	giao_nv	217	
+gia_hu	Giả Hủ	Thái trung đại phu	thanh_nghiep	giao_nv	217	
+la_mong	Lã Mông	Tướng Ngô	sai_tang	giao_nv	217,219	
+lo_tuc	Lỗ Túc	Đô đốc Ngô	sai_tang	giao_nv	217	
+quan_y_hua_xuong	Quân y Hứa Xương	Trạm thuốc phía nam	hua_xuong	nguoi_dan	217	
+ton_quyen	Tôn Quyền	Chúa Giang Đông	sai_tang	giao_nv	217,219	
+tu_thinh	Từ Thịnh	Tướng Ngô	nhu_tu	giao_nv	217	
+canh_ky	Cảnh Kỷ	Thiếu phủ (bị bắt)	hua_xuong	tu_binh	218	
+dien_du	Điền Dự	Tướng biên ải	bach_lang_son	giao_nv	218	
+duong_hong	Dương Hồng	Tòng sự Ích Châu	gia_manh_quan	giao_nv	218	
+hoang_trung	Hoàng Trung	Lão tướng	han_trung	giao_nv	218	NPC cũ (vùng 7), đặt thêm ở map này
+kha_bi_nang	Kha Bỉ Năng	Thủ lĩnh Tiên Ti	bach_lang_son	giao_nv	218	
+luu_bi_gm	Lưu Bị	Chúa công	han_trung	giao_nv	218-219	NPC cũ (vùng 7), đặt thêm ở map này
+phu_luong_thuc	Phu lương Thục	Người dân	gia_manh_quan	nguoi_dan	218	
+tao_chuong	Tào Chương	Bắc trung lang tướng	bach_lang_son	giao_nv	218	
+tao_nhan	Tào Nhân	Chinh Nam tướng quân	uyen_thanh	giao_nv	218	
+tong_tu_khanh	Tông Tử Khanh	Công tào quận Nam Dương	uyen_thanh	giao_nv	218	
+vuong_tat	Vương Tất	Trưởng sử	hua_xuong	giao_nv	218	
+bang_duc	Bàng Đức	Lập nghĩa tướng quân	tuong_phan@lut	giao_nv	219	
+chu_thuong	Chu Thương	Cầm đao cho Quan Vũ	han_trung@mach_thanh	giao_nv	219	
+dan_duong_duong	Dân Đương Dương	Người dân	giang_lang	nguoi_dan	219	
+dan_han_trung	Dân Hán Trung	Người dân	han_trung	nguoi_dan	219	
+dan_phan_thanh	Dân Phàn Thành	Người dân	tuong_phan@lut	nguoi_dan	219	
+do_tap	Đỗ Tập	Trưởng sử quân Ngụy	dinh_quan_son	giao_nv	219	
+duong_tu	Dương Tu	Chủ bộ	han_trung	giao_nv	219	
+gia_cat_luong_gm	Gia Cát Lượng	Quân sư	dinh_quan_son	giao_nv	219	NPC cũ (vùng 7), đặt thêm ở map này
+gia_cat_luong_gm	Gia Cát Lượng	Quân sư	han_trung	giao_nv	219	NPC cũ (vùng 7), đặt thêm ở map này
+hoang_trung	Hoàng Trung	Lão tướng	dinh_quan_son	giao_nv	219	NPC cũ (vùng 7), đặt thêm ở map này
+la_mong	Lã Mông	Tướng Ngô	giang_lang	giao_nv	219	
+lai_do_duong_duong	Lái đò Đương Dương	Bến sông	giang_lang	nguoi_dan	219	
+lieu_hoa	Liêu Hóa	Chủ bộ của Quan Vũ	han_trung@mach_thanh	giao_nv	219	
+lieu_hoa	Liêu Hóa	Chủ bộ của Quan Vũ	tuong_phan	giao_nv	219	
+linh_kinh_chau	Lính Kinh Châu	Trốn về nhà	giang_lang	nguoi_dan	219	
+linh_nguy_gia	Lính Ngụy già	Bị bỏ lại	han_trung	nguoi_dan	219	
+luc_ton	Lục Tốn	Tướng trẻ Ngô	sai_tang	giao_nv	219	
+luong_y	Lương y	Thầy thuốc không tên	tuong_phan	nguoi_dan	219	
+luu_phong	Lưu Phong	Phó quân trung lang tướng	rung_ba_thuc	giao_nv	219	
+man_sung	Mãn Sủng	Tướng giữ Phàn Thành	tuong_phan@lut	giao_nv	219	
+manh_dat	Mạnh Đạt	Tướng Thục	rung_ba_thuc	giao_nv	219	
+nghiem_nhan	Nghiêm Nhan	Lão tướng Ba Quận	dinh_quan_son	giao_nv	219	
+ngu_phien	Ngu Phiên	Mưu sĩ Ngô	giang_lang	giao_nv	219	
+nguoi_dong_be	Người đóng bè	Phàn Thành	tuong_phan@lut	nguoi_dan	219	
+nguy_dien	Ngụy Diên	Thái thú Hán Trung	han_trung	giao_nv	219	
+phap_chinh	Pháp Chính	Mưu sĩ	dinh_quan_son	giao_nv	219	NPC cũ (vùng 7), đặt thêm ở map này
+phi_thi	Phí Thi	Sứ giả Hán Trung Vương	giang_lang	giao_nv	219	
+quach_hoai	Quách Hoài	Tư mã quân Ngụy	dinh_quan_son	giao_nv	219	
+quan_binh	Quan Bình	Con Quan Vũ	han_trung@mach_thanh	giao_nv	219	
+quan_binh	Quan Bình	Con Quan Vũ	tuong_phan	giao_nv	219	
+quan_vu_td	Quan Vũ	Trấn giữ Kinh Châu	han_trung@mach_thanh	giao_nv	219	NPC cũ (vùng 6), đặt thêm ở map này
+quan_vu_td	Quan Vũ	Trấn giữ Kinh Châu	tuong_phan	giao_nv	219	NPC cũ (vùng 6), đặt thêm ở map này
+quan_vu_td	Quan Vũ	Trấn giữ Kinh Châu	tuong_phan@lut	giao_nv	219	NPC cũ (vùng 6), đặt thêm ở map này
+su_quan	Sử quan	Ghi Sử Ký	han_trung	nguoi_dan	219	
+tao_nhan	Tào Nhân	Chinh Nam tướng quân	tuong_phan@lut	giao_nv	219	
+tho_dung_dan	Thợ dựng đàn	Miện Dương	han_trung	nguoi_dan	219	
+trieu_van_td	Triệu Vân	Dực quân tướng quân	han_trung	giao_nv	219	NPC cũ (vùng 6), đặt thêm ở map này
+truong_cap	Trương Cáp	Tướng Ngụy	dinh_quan_son	giao_nv	219	
+tu_hoang	Từ Hoảng	Bình khấu tướng quân	tuong_phan	giao_nv	219	
+vo_linh_kinh_chau	Vợ lính	Xóm tây Giang Lăng	giang_lang	nguoi_dan	219	
+vu_cam	Vu Cấm	Tả tướng quân	tuong_phan@lut	giao_nv	219	

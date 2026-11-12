@@ -1,0 +1,35 @@
+id	name	desc	source	icon_lot
+banh_kho	Bánh khô	Chồng bánh mì khô.	nhặt trong lò bánh cửa đông Lạc Dương (điểm rơi đặt sẵn)	I02
+bia_ky_cong	Bia ghi công	Bia đá khắc công Vô Khâu Kiệm đánh Cao Câu Ly.	craft trong cảnh (bàn khắc đá), không cần nguyên liệu	I01
+ca_bang	Cá trong băng	Con cá đông trong khối băng.	node nd_ca_bang (Đông Hưng)	I02
+ca_kho	Cá khô	Cá ướp muối phơi khô.	craft: ca_song×10	I02
+ca_song	Cá sông	Hai con cá xâu dây rơm.	node nd_ca_song (Kiến Nghiệp)	I02
+co_hoai_nam	Cờ Hoài Nam	Lá cờ xanh rách của quân Hoài Nam.	nhặt trên bãi ngoài Thọ Xuân (điểm rơi đặt sẵn)	I02
+cui_kho	Củi khô	Bó củi khô buộc dây.	node nd_cui_kho (Tương Bình, Thọ Xuân)	I01
+da_de	Đá đắp đê	Khối đá thô trong lưới thừng.	node nd_da_de (Đông Hưng)	I02
+dao_mo	Dao mổ	Lưỡi dao đồng nhỏ bọc vải.	nhặt ở các lò rèn Lạc Dương (điểm rơi đặt sẵn)	I02
+de_dong_hung	Đê Đông Hưng	Đoạn đê đá nối hai thành Đông Hưng.	craft: da_de×10	
+don_luy	Đồn lũy	Lầu canh gỗ nhỏ.	craft trong cảnh (bàn mộc), không cần nguyên liệu	I03
+dong_vun	Đồng vụn	Nồi thủng, chậu méo, đồng nát gom để nấu lại.	node nd_dong_vun (Kiến Nghiệp)	I01
+go_cung_dien	Gỗ cung điện	Cây gỗ vuông lớn có dấu sơn đỏ, dùng dựng cung Thái Cực.	node nd_go_cung_dien (Lạc Dương)	I01
+go_va_tuong	Gỗ vá tường	Ván gỗ dỡ từ nhà dân, buộc thừng.	craft trong cảnh (bàn mộc), không cần nguyên liệu	I02
+hoa_tien_cu	Tên lửa cũ	Mũi tên lửa đầu cháy sém, giữ từ trận Di Lăng.	nhặt trong kho cũ (điểm rơi đặt sẵn, Vũ Xương)	I01
+lua_mach	Lúa mạch	Bó lúa mạch vàng.	node nd_lua_mach (Kỳ Sơn)	I01
+lua_nuoc	Lúa nước	Bó lúa nước chín.	node nd_lua_nuoc (Bến Sông Hoài)	I01
+mau_dat	Mẫu đất	Túi vải đựng đất, buộc thẻ ghi nơi lấy.	node nd_mau_dat (Bến Sông Hoài)	I01
+ngoi_vo	Ngói vỡ	Ngói xám còn dùng được sau bão.	node nd_ngoi_vo (Kiến Nghiệp)	I02
+nhang	Nhang	Bó nhang thơm.	node nd_nhang (lăng Cao Bình)	I02
+quan_nhu_nguy	Quân nhu Ngụy	Hòm gỗ quân nhu cắm cờ xanh nước Ngụy.	nguy_trong_ky rơi + nhặt trên bãi (trong cảnh Đông Hưng)	I02
+quat_long_vu	Quạt lông vũ cũ	Cái quạt lông trắng đã sờn, kỷ vật của lính già Thục.	soi_xam rơi (Hán Trung, trong cảnh, 1 cái)	I01
+rau_dai	Rau dại	Nắm rau dại và củ rừng.	node nd_rau_dai (Kỳ Sơn)	I03
+so_hieu_su	Sổ tố giác	Thẻ tre ghi lời tố giác của hiệu sự Lã Nhất.	nhặt trong phủ hiệu sự (điểm rơi đặt sẵn, Kiến Nghiệp)	I01
+sua_ngua	Sữa ngựa	Túi da đựng sữa ngựa.	node nd_sua_ngua (Lương Châu)	I01
+thang_thuoc	Thang thuốc	Gói thuốc bắc gói giấy buộc dây.	nhặt ở các hiệu thuốc Lạc Dương (điểm rơi đặt sẵn)	I01
+the_bai	Thẻ bài lính	Thẻ gỗ khắc tên, quê của lính.	node nd_the_bai (Thao Tây)	I02
+thu_mat	Thư mật	Lá thư niêm sáp đỏ.	nhặt trong các nhà ở Lạc Dương (điểm rơi đặt sẵn)	I02
+tien_dai_tuyen	Tiền Đại tuyền	Đồng tiền lớn “Đại tuyền ngũ bách”, một đồng ăn năm trăm.	craft: dong_vun×10	I01
+tin_dong	Tin đồn	Mảnh giấy nhàu ghi tin đồn trong chợ.	nhặt trên tường chợ Lạc Dương (điểm rơi đặt sẵn)	I02
+to_tam	Tơ tằm	Con tơ tằm thô.	node nd_to_tam (Kiến Nghiệp)	I01
+tuyet	Tuyết (nước)	Hũ sành đầy tuyết để nấu lấy nước.	node nd_tuyet (Kỳ Sơn)	I02
+vai_ngo	Vải Ngô	Súc vải nhuộm đỏ.	craft: to_tam×10	I01
+vai_trang	Vải tang	Vải gai trắng để may áo tang.	nhặt ở các sạp vải chợ Lạc Dương (điểm rơi đặt sẵn)	I01

@@ -1,0 +1,17 @@
+id	name	desc	source	icon_lot
+tien_truc_bach	Tiền trực bách	Đồng tiền lớn Lưu Ba cho đúc, một đồng ăn một trăm.	node `lo_duc_tien` ở thanh_do	C I-2
+gao_nghia_xa	Gạo nghĩa xá	Túi gạo kèm miếng thịt khô treo ở nghĩa xá cho khách đói.	rơi từ `nguy_binh_han_trung` ở han_trung (lính tan trận cướp gạo)	C I-2
+gam_thuc	Gấm Thục	Tấm gấm đỏ vàng dệt ở Thành Đô.	craft: 10 `ken_tam`	C I-2
+qua_cam_rong	Quả cam rỗng	Quả cam bổ ra chỉ có vỏ, chuyện Tả Từ.	rơi từ `ho_ve_quan` (cảnh thanh_nghiep, e216_02)	C I-2
+ken_tam	Kén tằm	Kén tằm trắng nhặt ở vườn dâu ngoài Thành Đô.	node `nong_tam` ở thanh_do	
+rau_dai	Rau dại	Bó rau dại hái ở ruộng bỏ hoang.	node `rau_dai` ở lac_phuong_pha	
+the_tre	Thẻ tre	Ống tre chẻ thẻ để chép chuyện.	node `bai_tre` ở hua_xuong	
+thuoc_tri_dich	Thuốc trị dịch	Bát thuốc sắc từ thảo dược, chữa dịch năm 217.	craft: 12 `thao_duoc`	C I-2
+hanh_trang	Hành trang	Bọc đồ buộc trên đòn gánh của lính Ngụy.	node `leu_trai_nguy` ở han_trung	C I-2
+co_han_trung_vuong	Cờ Hán Trung Vương	Lá cờ đỏ viền vàng dựng trên đàn Miện Dương.	craft: 10 `go`	C I-2
+dao_cao_xuong	Dao cạo xương	Con dao mỏng của lương y, dùng chữa vết tên Quan Vũ.	node `hom_thuoc_luong_y` ở tuong_phan	C I-3
+thu_luc_ton	Thư Lục Tốn	Lá thư lời lẽ khiêm nhường gửi Quan Vũ.	NPC `luc_ton` đưa (bàn trong trướng, sai_tang)	C I-3
+thu_nha	Thư nhà	Lá thư nhỏ buộc dây, nhà gửi người đi lính.	node `nha_dan_giang_lang` ở giang_lang	C I-3
+bao_gao	Bao gạo	Bao gạo của các nhà trong làng gửi ra trận.	node `kho_luong_lang` ở gia_manh_quan	
+go_troi	Gỗ trôi	Khúc gỗ trôi trên nước lụt, dùng buộc bè.	node `go_troi` ở tuong_phan@lut	
+sap_ong	Sáp ong	Sáp lấy từ tổ ong trong rừng, dùng đúc đèn.	node `to_ong` ở giang_lang	

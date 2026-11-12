@@ -1,0 +1,18 @@
+id	name	map	item
+nd_ca_bang	Lỗ băng có cá	dong_hung	ca_bang
+nd_ca_song	Lưới cá dưới cầu	kien_nghiep	ca_song
+nd_cui_kho	Đống củi khô	tho_xuan	cui_kho
+nd_cui_kho	Đống củi khô	tuong_binh	cui_kho
+nd_da_de	Mỏ đá đắp đê	dong_hung	da_de
+nd_dong_vun	Đống đồng nát	kien_nghiep	dong_vun
+nd_go_cung_dien	Bãi gỗ cung điện	lac_duong_nguy	go_cung_dien
+nd_lua_mach	Ruộng lúa mạch	ky_son	lua_mach
+nd_lua_nuoc	Ruộng lúa chín	ben_song_hoai	lua_nuoc
+nd_mau_dat	Bãi đất ven sông	ben_song_hoai	mau_dat
+nd_ngoi_vo	Ngói rơi	kien_nghiep	ngoi_vo
+nd_nhang	Cây hương	lac_duong_nguy@cao_binh_lang	nhang
+nd_rau_dai	Bụi rau dại	ky_son	rau_dai
+nd_sua_ngua	Ngựa cái cho sữa	luong_chau	sua_ngua
+nd_the_bai	Thẻ bài ven bờ	luong_chau@thao_tay	the_bai
+nd_to_tam	Kiện tơ mắc cạn	kien_nghiep	to_tam
+nd_tuyet	Đống tuyết sạch	ky_son	tuyet

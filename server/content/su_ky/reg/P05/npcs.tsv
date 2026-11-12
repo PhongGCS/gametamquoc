@@ -1,0 +1,125 @@
+id	name	title	map	role	years	note
+ba_lao_ban_ca	Bà lão bán cá	Đầu bến	ben_song_hoai@giang_ha	nguoi_dan	208	NPC mới
+bang_duc	Bàng Đức	Lệnh Minh	dong_quan	hoi_thoai	211	NPC mới; chỉ nói trong lines, đứng gần NPC giao
+bang_thong	Bàng Thống	Phượng Sồ	sai_tang	giao_nv	210	NPC cũ (gốc gia_manh_quan), thêm vị trí ở map này
+bang_thong	Bàng Thống	Phượng Sồ	truong_sa@que_duong	giao_nv	210	NPC cũ (gốc gia_manh_quan), thêm vị trí ở map này
+bang_thong	Bàng Thống	Phượng Sồ	xich_bich	giao_nv	208	NPC cũ (gốc gia_manh_quan), thêm vị trí ở map này
+be_chan_de	Bé chăn dê	Dân chạy loạn	luong_chau	nguoi_dan	211	NPC mới
+be_gai_lac_me	Bé gái lạc mẹ	Dân Tân Dã	doc_truong_ban	nguoi_dan	208	NPC mới
+cam_ninh	Cam Ninh	Hưng Bá	ben_song_hoai@giang_ha	giao_nv	208	NPC mới
+cau_hoc_viec	Cậu học việc	Xưởng thuyền	sai_tang	nguoi_dan	208	NPC mới
+chu_du	Chu Du	Đô đốc	giang_lang	giao_nv	209	NPC mới
+chu_du	Chu Du	Đô đốc	sai_tang	giao_nv	208,210	NPC mới
+chu_du	Chu Du	Đô đốc	xich_bich	giao_nv	208	NPC mới
+cung_chi	Củng Chí	Vũ Lăng	truong_sa@vu_lang	giao_nv	209	NPC mới
+dinh_phung	Đinh Phụng	Tướng Ngô	xich_bich	giao_nv	208	NPC mới
+doc_cong_dong_tuoc	Đốc công Đồng Tước	Đồng Tước Đài	thanh_nghiep	nguoi_dan	210	NPC mới
+dong_chieu	Đổng Chiêu	Công Nhân	hua_xuong	giao_nv	212	NPC mới
+dong_chieu	Đổng Chiêu	Công Nhân	tho_xuan	giao_nv	212	NPC mới
+duong_tu	Dương Tu	Đức Tổ	hua_xuong	giao_nv	211	NPC mới
+gia_cat_luong_td	Gia Cát Lượng	Quân sư	bac_vong_pha	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+gia_cat_luong_td	Gia Cát Lượng	Quân sư	gia_manh_quan	giao_nv	211	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+gia_cat_luong_td	Gia Cát Lượng	Quân sư	giang_lang	giao_nv	208,209	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+gia_cat_luong_td	Gia Cát Lượng	Quân sư	giang_lang@hoa_dung	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+gia_cat_luong_td	Gia Cát Lượng	Quân sư	kinh_khau	giao_nv	209	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+gia_cat_luong_td	Gia Cát Lượng	Quân sư	sai_tang	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+gia_cat_luong_td	Gia Cát Lượng	Quân sư	truong_sa	giao_nv	209	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+gia_cat_luong_td	Gia Cát Lượng	Quân sư	truong_sa@que_duong	giao_nv	210	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+gia_cat_luong_td	Gia Cát Lượng	Quân sư	tuong_phan	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+gia_cat_luong_td	Gia Cát Lượng	Quân sư	xich_bich	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+gia_hu	Giả Hủ	Văn Hòa	dong_quan	giao_nv	211	NPC mới
+han_toai	Hàn Toại	Văn Ước	dong_quan	giao_nv	211	NPC mới
+han_toai	Hàn Toại	Văn Ước	luong_chau	giao_nv	211	NPC mới
+hoang_cai	Hoàng Cái	Công Phúc	xich_bich	giao_nv	208	NPC mới
+hoang_trung	Hoàng Trung	Lão tướng	truong_sa	giao_nv	209	NPC cũ (gốc gia_manh_quan), thêm vị trí ở map này
+hua_chu	Hứa Chử	Trọng Khang	dong_quan	giao_nv	211	NPC mới
+khoai_viet	Khoái Việt	Mưu sĩ Kinh Châu	tuong_phan	giao_nv	208	NPC mới
+kieu_quoc_lao	Kiều Quốc Lão	Quốc lão	kinh_khau	giao_nv	209	NPC mới
+la_mong	Lã Mông	Tướng Ngô	ben_song_hoai@giang_ha	giao_nv	208	NPC mới
+la_mong	Lã Mông	Tướng Ngô	giang_lang	giao_nv	209	NPC mới
+la_mong	Lã Mông	Tướng Ngô	nhu_tu	giao_nv	212	NPC mới
+lai_muoi	Lái muối	Chợ Kinh Khẩu	kinh_khau	nguoi_dan	209	NPC mới
+lai_ngua_khuong	Lái ngựa người Khương	Lái ngựa	luong_chau	nguoi_dan	211	NPC mới
+lao_nong_chay_loan	Lão nông chạy loạn	Dân Tân Dã	doc_truong_ban	nguoi_dan	208	NPC mới
+lao_nong_quan_trung	Lão nông Quan Trung	Dân chạy loạn	luong_chau	nguoi_dan	211	NPC mới
+lau_khue	Lâu Khuê	Tử Bá	dong_quan	giao_nv	211	NPC mới
+linh_gac_cong_an	Lính gác Công An	Công An	giang_lang	nguoi_dan	211	NPC mới
+linh_gia_gia_manh	Lính già Gia Manh	Đồn điền	gia_manh_quan	nguoi_dan	212	NPC mới
+linh_kinh_chau_ep_hang	Lính Kinh Châu bị ép hàng	Đường về	giang_lang	nguoi_dan	208	NPC mới
+linh_thanh_chau_say_song	Lính Thanh Châu say sóng	Trại Bắc	xich_bich	nguoi_dan	208	NPC mới
+lo_tuc	Lỗ Túc	Tử Kính	giang_lang	giao_nv	208	NPC mới
+lo_tuc	Lỗ Túc	Tử Kính	kinh_khau	giao_nv	210	NPC mới
+lo_tuc	Lỗ Túc	Tử Kính	sai_tang	giao_nv	208,210	NPC mới
+lo_tuc	Lỗ Túc	Tử Kính	truong_sa@que_duong	giao_nv	210	NPC mới
+lo_tuc	Lỗ Túc	Tử Kính	xich_bich	giao_nv	208	NPC mới
+luu_bi_td	Lưu Bị	Hoàng thúc	doc_truong_ban	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+luu_bi_td	Lưu Bị	Hoàng thúc	giang_lang	giao_nv	208,209,211	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+luu_bi_td	Lưu Bị	Hoàng thúc	giang_lang@hoa_dung	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+luu_bi_td	Lưu Bị	Hoàng thúc	kinh_khau	giao_nv	209,210	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+luu_bi_td	Lưu Bị	Hoàng thúc	truong_sa	giao_nv	209	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+luu_bi_td	Lưu Bị	Hoàng thúc	tuong_phan	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+luu_chuong	Lưu Chương	Ích Châu mục	thanh_do	giao_nv	212	NPC mới
+luu_do	Lưu Độ	Thái thú Linh Lăng	truong_sa	giao_nv	209	NPC mới
+luu_ky	Lưu Kỳ	Công tử Giang Hạ	giang_lang	giao_nv	208,209	NPC mới
+luu_tong	Lưu Tông	Chủ Kinh Châu	tuong_phan	hoi_thoai	208	NPC mới; chỉ nói trong lines, đứng gần NPC giao
+ma_dai	Mã Đại	Tướng Tây Lương	dong_quan	hoi_thoai	211	NPC mới; chỉ nói trong lines, đứng gần NPC giao
+ma_sieu	Mã Siêu	Mạnh Khởi	dong_quan	giao_nv	211	NPC mới
+ma_sieu	Mã Siêu	Mạnh Khởi	luong_chau	giao_nv	211	NPC mới
+mi_phuong	Mi Phương	Tướng	thanh_tan_da	giao_nv	208	NPC mới
+ngo_quoc_thai	Ngô Quốc Thái	Quốc Thái	kinh_khau	giao_nv	209	NPC mới
+ngu_dan_ha_khau	Ngư dân Hạ Khẩu	Ngư dân	ben_song_hoai@giang_ha	nguoi_dan	208	NPC mới
+ngu_dan_nhu_tu	Ngư dân Nhu Tu	Cửa sông	nhu_tu	nguoi_dan	212	NPC mới
+nguoi_ban_lua	Người bán lụa	Chợ Kinh Khẩu	kinh_khau	nguoi_dan	209	NPC mới
+nhac_cong_ngo	Nhạc công Ngô	Sài Tang	sai_tang	nguoi_dan	210	NPC mới
+nong_dan_don_dien	Nông dân đồn điền	Đồn điền	gia_manh_quan	nguoi_dan	212	NPC mới
+nu_ti_cam_dao	Nữ tì cầm đao	Hầu phu nhân	kinh_khau	nguoi_dan	209	NPC mới
+ong_lao_chai	Ông lão chài	Bãi sậy	xich_bich	nguoi_dan	208	NPC mới
+phan_thi	Phàn thị	Quả phụ	truong_sa@que_duong	hoi_thoai	209	NPC mới; chỉ nói trong lines, đứng gần NPC giao
+phap_chinh	Pháp Chính	Hiếu Trực	giang_lang	giao_nv	211	NPC cũ (gốc gia_manh_quan), thêm vị trí ở map này
+quan_vu_td	Quan Vũ	Vân Trường	giang_lang	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+quan_vu_td	Quan Vũ	Vân Trường	giang_lang@hoa_dung	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+quan_y_tao	Quân y Tào	Trại Bắc	xich_bich	nguoi_dan	208	NPC mới
+tao_thao	Tào Tháo	Thừa tướng	doc_truong_ban	giao_nv	208	NPC cũ (gốc doanh_trai_toan_tao), thêm vị trí ở map này
+tao_thao	Tào Tháo	Thừa tướng	dong_quan	giao_nv	211	NPC cũ (gốc doanh_trai_toan_tao), thêm vị trí ở map này
+tao_thao	Tào Tháo	Thừa tướng	kinh_khau	giao_nv	210	NPC cũ (gốc doanh_trai_toan_tao), thêm vị trí ở map này
+tao_thao	Tào Tháo	Thừa tướng	thanh_nghiep	giao_nv	210	NPC cũ (gốc doanh_trai_toan_tao), thêm vị trí ở map này
+tao_thao	Tào Tháo	Thừa tướng	tho_xuan	giao_nv	212	NPC cũ (gốc doanh_trai_toan_tao), thêm vị trí ở map này
+tao_thuc	Tào Thực	Tử Kiến	thanh_nghiep	giao_nv	210	NPC mới
+thanh_nghi	Thành Nghi	Tướng Quan Trung	luong_chau	giao_nv	211	NPC mới
+thi_ve_luu_ky	Thị vệ Lưu Kỳ	Giang Hạ	giang_lang	nguoi_dan	209	NPC mới
+tho_da	Thợ đá	Đồng Tước Đài	thanh_nghiep	nguoi_dan	210	NPC mới
+tho_dong_thuyen	Thợ đóng thuyền	Xưởng thuyền	sai_tang	nguoi_dan	208	NPC mới
+ton_quyen	Tôn Quyền	Ngô hầu	ben_song_hoai@giang_ha	giao_nv	208	NPC mới
+ton_quyen	Tôn Quyền	Ngô hầu	hop_phi	giao_nv	209	NPC mới
+ton_quyen	Tôn Quyền	Ngô hầu	kinh_khau	giao_nv	210	NPC mới
+ton_quyen	Tôn Quyền	Ngô hầu	nhu_tu	giao_nv	212	NPC mới
+ton_quyen	Tôn Quyền	Ngô hầu	sai_tang	giao_nv	208,210	NPC mới
+ton_thuong_huong	Tôn Thượng Hương	Tôn phu nhân	kinh_khau	giao_nv	209	NPC mới
+trieu_pham	Triệu Phạm	Thái thú Quế Dương	truong_sa@que_duong	giao_nv	209	NPC mới
+trieu_van_td	Triệu Vân	Tử Long	giang_lang	giao_nv	212	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+trieu_van_td	Triệu Vân	Tử Long	kinh_khau	giao_nv	209	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+trieu_van_td	Triệu Vân	Tử Long	sai_tang	giao_nv	210	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+trieu_van_td	Triệu Vân	Tử Long	truong_sa@que_duong	giao_nv	209	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+trieu_van_td	Triệu Vân	Tử Long	xich_bich	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+trinh_pho	Trình Phổ	Đức Mưu	giang_lang	giao_nv	209	NPC mới
+truong_chieu	Trương Chiêu	Tử Bố	hop_phi	giao_nv	209	NPC mới
+truong_chieu	Trương Chiêu	Tử Bố	sai_tang	giao_nv	208	NPC mới
+truong_phi_td	Trương Phi	Dực Đức	bac_vong_pha	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+truong_phi_td	Trương Phi	Dực Đức	doc_truong_ban	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+truong_phi_td	Trương Phi	Dực Đức	giang_lang	giao_nv	212	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+truong_phi_td	Trương Phi	Dực Đức	truong_sa@que_duong	giao_nv	210	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+truong_phi_td	Trương Phi	Dực Đức	truong_sa@vu_lang	giao_nv	209	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+truong_tuc	Trương Túc	Quan Ích Châu	thanh_do	giao_nv	212	NPC mới
+truong_tung	Trương Tùng	Biệt giá Ích Châu	giang_lang	giao_nv	211	NPC mới
+truong_tung	Trương Tùng	Biệt giá Ích Châu	hua_xuong	giao_nv	211	NPC mới
+tu_thu	Từ Thứ	Nguyên Trực	doc_truong_ban	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+tu_thu	Từ Thứ	Nguyên Trực	giang_lang	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+tu_thu	Từ Thứ	Nguyên Trực	xich_bich	giao_nv	208	NPC cũ (gốc thanh_tan_da), thêm vị trí ở map này
+tuan_uc	Tuân Úc	Lệnh quân	hua_xuong	giao_nv	212	NPC mới
+tuan_uc	Tuân Úc	Lệnh quân	tho_xuan	giao_nv	212	NPC mới
+tuong_can	Tưởng Cán	Tử Dực	sai_tang	giao_nv	208	NPC mới
+tuong_te	Tưởng Tế	Biệt giá Dương Châu	hop_phi	hoi_thoai	209	NPC mới; chỉ nói trong lines, đứng gần NPC giao
+vo_linh	Vợ lính	Công An	giang_lang	nguoi_dan	211	NPC mới
+vuong_san	Vương Sán	Văn sĩ	tuong_phan	hoi_thoai	208	NPC mới; chỉ nói trong lines, đứng gần NPC giao
+y_tich	Y Tịch	Cơ Bá	giang_lang	giao_nv	208	NPC mới
+y_tich	Y Tịch	Cơ Bá	tuong_phan	giao_nv	208	NPC mới

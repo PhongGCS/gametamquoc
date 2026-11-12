@@ -1,0 +1,17 @@
+id	name	desc	source	icon_lot
+lua_duyen_chau	Lúa Duyện Châu	Bông lúa non còn sót lại sau nạn châu chấu.	node lua_duyen_chau (boc_duong)	L8
+an_tu_chau	Ấn Từ Châu mục	Ấn đồng của Từ Châu mục, Mi Trúc theo di mệnh Đào Khiêm dâng Lưu Bị.	thưởng s194_05_4	L8
+lua_mi_cu_da	Lúa mì Cự Dã	Bó lúa mì vàng quân Tào gặt ở Cự Dã.	node lua_mi_cu_da (dong_lua_hoang)	L8
+mu_tru_ton_sach	Mũ trụ Tôn Sách	Mũ trụ Thái Sử Từ giật được ở Thần Đình, móp một bên.	thưởng s195_05_3	L8
+bao_gao_chu_du	Bao gạo Chu Du	Bao gạo Chu Du chở đến đón Tôn Sách ở Lịch Dương.	node bao_gao_chu_du (giang_dong)	L8
+ro_ga	Giỏ gà	Giỏ tre nhốt gà sơn tặc cướp của dân.	quái son_tac rơi (giang_dong)	L8
+rau_dai_lac_duong	Rau dại Lạc Dương	Nắm rau dại hái giữa tường cung đổ nát.	node rau_dai_lac_duong (lac_duong_chay)	L8
+thoc_don_dien	Thóc đồn điền	Bó lúa mùa đầu của đồn điền Hứa Hạ.	node thoc_don_dien (hua_xuong)	
+nong_cu_don_dien	Nông cụ đồn điền	Cuốc sắt và cày gỗ cho lưu dân về Hứa.	craft ở thợ rèn (cần công thức: sắt + gỗ)	L8
+kich_song_thiet	Song thiết kích	Đôi kích sắt nặng của Điển Vi.	vật đặt trong lều Điển Vi (uyen_thanh, cảnh e197_02), nhặt 1 lần	L8
+luong_moc_tho_xuan	Lương mốc Thọ Xuân	Gạo mốc trong bát đất nứt, dân Thọ Xuân vẫn phải ăn.	quái son_tac rơi (tho_xuan)	L8
+bao_cat_de	Bao cát đắp đê	Bao cát ướt buộc dây, dùng đắp đê.	node bao_cat_de (dong_ha_bi)	L8
+co_ngua_xich_tho	Cỏ cho Xích Thố	Bó cỏ non cắt trên gò chưa ngập.	vật đặt trên các gò cao (dong_ha_bi), nhặt	L8
+qua_mo_xanh	Mơ xanh	Cành mơ xanh còn chua trong vườn phủ Tào.	node qua_mo_xanh (hua_xuong)	L8
+y_doi_chieu	Y đới chiếu	Đai áo thêu, bên trong giấu mật chiếu.	vật đặt trong rương thư phòng phủ Đổng Thừa (hua_xuong), nhặt 1 lần	L8
+thung_nuoc_hoai_nam	Thùng nước Hoài Nam	Thùng gỗ nước suối đục gánh về làng.	node thung_nuoc_hoai_nam (tho_xuan)	L8

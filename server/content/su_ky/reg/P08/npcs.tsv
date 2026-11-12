@@ -1,0 +1,103 @@
+id	name	title	map	role	years	note
+linh_tram_giang_ha	Lính trạm	Giang Hạ	ben_song_hoai@giang_ha	nguoi_dan	226	
+tao_chan	Tào Chân	Đại tướng quân	lac_duong_nguy	giao_nv	226	
+tao_phi	Tào Phi	Ngụy hoàng đế	lac_duong_nguy	co_mat	226	chỉ nói trong hội thoại khi trả (lines), không cần đứng trên map
+tran_quan	Trần Quần	Thượng thư	lac_duong_nguy	giao_nv	226	
+tu_ma_y	Tư Mã Ý	Phiêu kỵ tướng quân	lac_duong_nguy	giao_nv	226	
+van_sinh	Văn Sính	Thái thú Giang Hạ	ben_song_hoai@giang_ha	giao_nv	226	
+gia_cat_luong	Gia Cát Lượng	Thừa tướng	han_trung	giao_nv	227,228,230,231,232,234	mã cũ đã có trong game, chỉ cần đặt thêm ở map này
+gia_cat_luong	Gia Cát Lượng	Thừa tướng	thanh_do	giao_nv	227	mã cũ đã có trong game, chỉ cần đặt thêm ở map này
+linh_gac_thuong_dung	Lính gác Thượng Dung	Lính gác	han_trung@thuong_dung	nguoi_dan	227	
+luu_thien	Lưu Thiện	Thục hoàng đế	thanh_do	giao_nv	227	
+ma_tac	Mã Tắc	Tham quân	thanh_nghiep	giao_nv	227	
+nguoi_dua_thu	Người đưa thư	Thượng Dung	han_trung@thuong_dung	nguoi_dan	227	
+tuong_uyen	Tưởng Uyển	Trưởng sử	thanh_do	giao_nv	227	
+bo_lao_thien_thuy	Bô lão Thiên Thủy	Dân Thiên Thủy	thien_thuy	nguoi_dan	228	
+can_tuong	Cận Tường	Sứ Thục	tran_thuong	co_mat	228	chỉ nói trong hội thoại khi trả (lines), không cần đứng trên map
+chu_phuong	Chu Phường	Thái thú Bà Dương	thach_dinh	giao_nv	228	
+dang_chi	Đặng Chi	Tướng Thục	ky_son	giao_nv	228	
+dang_hien	Đặng Hiền	Cháu Mạnh Đạt	han_trung@thuong_dung	giao_nv	228	
+dong_tu_tay_thanh	Đồng tử	Hầu thừa tướng	thien_thuy@tay_thanh	nguoi_dan	228	
+gia_cat_luong	Gia Cát Lượng	Thừa tướng	thien_thuy	giao_nv	228	mã cũ đã có trong game, chỉ cần đặt thêm ở map này
+gia_cat_luong	Gia Cát Lượng	Thừa tướng	thien_thuy@tay_thanh	giao_nv	228	mã cũ đã có trong game, chỉ cần đặt thêm ở map này
+hac_chieu	Hác Chiêu	Tướng giữ Trần Thương	tran_thuong	giao_nv	228	
+khuong_duy	Khương Duy	Trung lang tướng	ky_son	giao_nv	228,231	
+khuong_duy	Khương Duy	Trung lang tướng	thien_thuy	giao_nv	228	
+linh_gac_tran_thuong	Lính gác	Trần Thương	tran_thuong	nguoi_dan	228	
+linh_thuc_bi_thuong	Lính Thục bị thương	Nhai Đình	nhai_dinh	nguoi_dan	228	
+luc_ton	Lục Tốn	Đại đô đốc	thach_dinh	giao_nv	228	
+ma_tac	Mã Tắc	Tham quân	han_trung	giao_nv	228	
+ma_tac	Mã Tắc	Tham quân	nhai_dinh	giao_nv	228	
+ma_tuan	Mã Tuân	Thái thú Thiên Thủy	thien_thuy	giao_nv	228	
+me_khuong_duy	Mẹ Khương Duy	Thiên Thủy	thien_thuy	nguoi_dan	228	
+nguoi_chan_ngua_khuong	Người chăn ngựa	Người Khương	ky_son	nguoi_dan	228	
+nguy_dien	Ngụy Diên	Đốc tiền bộ	han_trung	giao_nv	228	
+tham_ma_nguy	Thám mã	Quân Ngụy	nhai_dinh	nguoi_dan	228	
+trieu_van_td	Triệu Vân	Lão tướng	ky_son	giao_nv	228	mã cũ đã có trong game, chỉ cần đặt thêm ở map này
+truong_cap	Trương Cáp	Tả tướng quân	nhai_dinh	giao_nv	228	
+tu_ma_y	Tư Mã Ý	Phiêu kỵ tướng quân	han_trung@thuong_dung	giao_nv	228	
+tuong_uyen	Tưởng Uyển	Trưởng sử	han_trung	giao_nv	228	
+vuong_binh	Vương Bình	Tướng Thục	nhai_dinh	giao_nv	228	
+doc_cong_kien_nghiep	Đốc công	Kiến Nghiệp	kien_nghiep	nguoi_dan	229	
+gia_cat_luong	Gia Cát Lượng	Thừa tướng	am_binh	giao_nv	229	mã cũ đã có trong game, chỉ cần đặt thêm ở map này
+linh_cu_truong_ban	Lính cũ Trường Bản	Thành Đô	thanh_do	nguoi_dan	229	
+luc_ton	Lục Tốn	Đại đô đốc	kien_nghiep@vu_xuong	giao_nv	229	
+nguy_dien	Ngụy Diên	Đốc tiền bộ	tran_thuong	giao_nv	229	
+su_gia_thanh_do	Sứ Thành Đô	Mang chiếu	am_binh	nguoi_dan	229	
+tho_thuyen_kien_nghiep	Thợ thuyền	Kiến Nghiệp	kien_nghiep	nguoi_dan	229	
+ton_quyen	Tôn Quyền	Ngô hoàng đế	kien_nghiep@vu_xuong	giao_nv	229	
+tran_chan	Trần Chấn	Sứ Thục	kien_nghiep@vu_xuong	giao_nv	229	
+tran_thuc	Trần Thức	Tướng Thục	am_binh	giao_nv	229	
+trieu_thong	Triệu Thống	Con Triệu Vân	thanh_do	giao_nv	229	
+truong_chieu	Trương Chiêu	Lão thần Ngô	kien_nghiep@vu_xuong	co_mat	229	chỉ nói trong hội thoại khi trả (lines), không cần đứng trên map
+gia_cat_truc	Gia Cát Trực	Tướng thủy Ngô	kien_nghiep	giao_nv	230	
+ly_nghiem	Lý Nghiêm	Đô hộ	han_trung	giao_nv	230,231	
+ngo_y	Ngô Ý	Tướng Thục	ky_son	giao_nv	230	
+nguy_dien	Ngụy Diên	Đốc tiền bộ	ky_son	giao_nv	230	
+phu_san_dao	Phu sạn đạo	Hán Trung	han_trung	nguoi_dan	230	
+thuy_thu_gia	Thủy thủ già	Kiến Nghiệp	kien_nghiep	nguoi_dan	230	
+ve_on	Vệ Ôn	Tướng thủy Ngô	kien_nghiep	giao_nv	230	
+ba_hang_nuoc_thuong_khue	Bà hàng nước	Thượng Khuê	ky_son	nguoi_dan	231	
+bo_nguyen	Bồ Nguyên	Thợ rèn	han_trung	giao_nv	231	
+gia_cat_luong	Gia Cát Lượng	Thừa tướng	ky_son	giao_nv	231	mã cũ đã có trong game, chỉ cần đặt thêm ở map này
+gia_tu	Giả Tự	Tướng Ngụy	ky_son	giao_nv	231	
+nong_dan_thuong_khue	Nông dân	Thượng Khuê	ky_son	nguoi_dan	231	
+tho_moc_thuc	Thợ mộc	Quân Thục	ky_son	nguoi_dan	231	
+truong_cap	Trương Cáp	Tả tướng quân	thach_dinh	giao_nv	231	
+tu_ma_y	Tư Mã Ý	Phiêu kỵ tướng quân	ky_son	giao_nv	231	
+tu_ma_y	Tư Mã Ý	Phiêu kỵ tướng quân	thach_dinh	giao_nv	231	
+vuong_binh	Vương Bình	Tướng Thục	ky_son	giao_nv	231	
+khuong_duy	Khương Duy	Trung lang tướng	han_trung	giao_nv	232	
+nguoi_hau_tao_thuc	Người hầu già	Phủ Trần Vương	lac_duong_nguy	nguoi_dan	232	
+nguoi_ke_su	Người kể sử	Sử Ký	han_trung	giao_nv	232	
+tao_due	Tào Duệ	Ngụy hoàng đế	lac_duong_nguy	giao_nv	232,234	
+cong_ton_uyen	Công Tôn Uyên	Chủ Liêu Đông	tuong_binh	giao_nv	233	
+hoang_cuong	Hoàng Cương	Người sứ đoàn Ngô	cao_cau_ly	giao_nv	233	
+hua_yen	Hứa Yến	Sứ Ngô	tuong_binh	co_mat	233	chỉ nói trong hội thoại khi trả (lines), không cần đứng trên map
+man_sung	Mãn Sủng	Đô đốc Dương Châu	hop_phi@tan_thanh	giao_nv	233,234	
+tan_dan	Tần Đán	Người sứ đoàn Ngô	cao_cau_ly	giao_nv	233	
+truong_di	Trương Di	Sứ Ngô	tuong_binh	giao_nv	233	
+duong_nghi	Dương Nghi	Trưởng sử	han_trung	giao_nv	234	
+duong_nghi	Dương Nghi	Trưởng sử	ngu_truong_nguyen	giao_nv	234	
+gia_cat_can	Gia Cát Cẩn	Đại tướng quân Ngô	tuong_phan	giao_nv	234	
+gia_cat_luong	Gia Cát Lượng	Thừa tướng	ngu_truong_nguyen	giao_nv	234	mã cũ đã có trong game, chỉ cần đặt thêm ở map này
+gia_cat_luong	Gia Cát Lượng	Thừa tướng	thuong_phuong_coc	giao_nv	234	mã cũ đã có trong game, chỉ cần đặt thêm ở map này
+khuong_duy	Khương Duy	Trung lang tướng	dinh_quan_son	giao_nv	234	
+khuong_duy	Khương Duy	Trung lang tướng	ngu_truong_nguyen	giao_nv	234	
+linh_thuc_gia	Lính Thục già	Thượng Phương Cốc	thuong_phuong_coc	nguoi_dan	234	
+linh_tram_lac_duong	Lính trạm	Lạc Dương	lac_duong_nguy	nguoi_dan	234	
+luc_ton	Lục Tốn	Đại đô đốc	tuong_phan	giao_nv	234	
+ly_phuc	Lý Phúc	Thượng thư lang	ngu_truong_nguyen	giao_nv	234	
+ma_dai	Mã Đại	Tướng Thục	han_trung	giao_nv	234	
+ma_dai	Mã Đại	Tướng Thục	thuong_phuong_coc	giao_nv	234	
+nguoi_ke_su	Người kể sử	Sử Ký	dinh_quan_son	giao_nv	234	
+nong_dan_vi_tan	Nông dân	Vị Tân	ngu_truong_nguyen	nguoi_dan	234	
+phi_y	Phí Y	Tư mã	han_trung	giao_nv	234	
+quach_hoai	Quách Hoài	Thứ sử Ung Châu	ngu_truong_nguyen	giao_nv	234	
+quan_y_thuc	Quân y	Quân Thục	ngu_truong_nguyen	nguoi_dan	234	
+su_thuc	Sứ Thục	Mang hộp lễ	ngu_truong_nguyen	nguoi_dan	234	
+tan_bi	Tân Bì	Cầm tiết trượng	ngu_truong_nguyen	giao_nv	234	
+tao_due	Tào Duệ	Ngụy hoàng đế	hop_phi@tan_thanh	giao_nv	234	
+truong_lang_vi_tan	Trưởng làng	Vị Tân	ngu_truong_nguyen	nguoi_dan	234	
+tu_ma_y	Tư Mã Ý	Phiêu kỵ tướng quân	ngu_truong_nguyen	giao_nv	234	
+vuong_binh	Vương Bình	Tướng Thục	han_trung	giao_nv	234	

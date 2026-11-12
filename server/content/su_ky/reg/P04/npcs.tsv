@@ -1,0 +1,90 @@
+id	name	title	map	role	years	note
+bang_duc	Bàng Đức	Tướng Tây Lương	ben_dien_tan	nguoi_dan	202	chỉ nói trong lines
+cam_phu_nhan	Cam phu nhân	Phu nhân Lưu Bị	ngu_quan	nguoi_dan	200	chỉ nói trong lines
+cam_phu_nhan	Cam phu nhân	Phu nhân Lưu Bị	ngu_quan@co_thanh	nguoi_dan	200	đích talk
+cat_binh	Cát Bình	Thái y	hua_xuong	nguoi_dan	200	đích talk
+chan_thi	Chân thị	Vợ Viên Hi	thanh_nghiep	nguoi_dan	204	đích talk
+chu_du	Chu Du	Trung hộ quân	giang_dong	giao_nv	200	đích talk
+chung_do	Chung Do	Tư lệ hiệu úy	ben_dien_tan	giao_nv	202	giao
+cong_ton_khang	Công Tôn Khang	Thái thú Liêu Đông	bach_lang_son	giao_nv	207	giao, đích talk
+cung_do	Cung Đô	Thủ lĩnh Nhữ Nam	nui_mang_dang	nguoi_dan	201	đích talk
+dan_ky_chau	Dân Ký Châu		ben_dien_tan	nguoi_dan	201	đích talk
+dan_ky_chau	Dân Ký Châu		thanh_nghiep	nguoi_dan	202	giao, đích talk
+dan_nghiep_doi	Dân Nghiệp đói		thanh_nghiep	giao_nv	204	giao
+dan_nhu_nam	Dân Nhữ Nam		nui_mang_dang	giao_nv	201	giao
+dan_pha_bang	Dân phá băng		thanh_nghiep@nam_bi	giao_nv	205	giao
+dien_phong	Điền Phong	Tù nhân	thanh_nghiep	tu_binh	200	đích talk
+dien_tru	Điền Trù	Người dẫn đường	bach_lang_son	nguoi_dan	207	đích talk
+dong_thua	Đổng Thừa	Quốc cữu	hua_xuong	giao_nv	200	giao
+dong_tu_long_trung	Đồng tử	Long Trung	long_trung	nguoi_dan	207	NPC cũ, thêm vị trí; đích NV cũ
+gia_cat_luong	Gia Cát Lượng	Ngọa Long	long_trung	giao_nv	207	NPC cũ, thêm vị trí; giao, đích NV cũ
+gia_cat_quan	Gia Cát Quân	Em Khổng Minh	long_trung	nguoi_dan	207	đích talk
+ho_ban	Hồ Ban	Tòng sự Huỳnh Dương	ngu_quan	giao_nv	200	giao
+ho_hoa	Hồ Hoa	Trang chủ	ngu_quan	giao_nv	200	giao
+hoang_thua_ngan	Hoàng Thừa Ngạn	Ẩn sĩ	long_trung@tuyet	nguoi_dan	207	đích talk
+lang_thao	Lăng Tháo	Tiên phong Ngô	ben_song_hoai@giang_ha	nguoi_dan	203	đích talk
+lang_thong	Lăng Thống	Con Lăng Tháo	ben_song_hoai@giang_ha	giao_nv	203	giao
+linh_dan_duong	Lính dẫn đường Lư Long		bach_lang_son	giao_nv	207	giao
+linh_ha_bac	Lính Hà Bắc bại trận		ben_dien_tan	giao_nv	201	giao
+linh_hau_can	Lính hậu cần	Kho lương	doanh_trai_quan_do	giao_nv	200	giao
+luu_bi_tc	Lưu Bị	Từ Châu	nui_mang_dang	giao_nv	201	NPC cũ, thêm vị trí; giao
+luu_bi_td	Lưu Bị	Tân Dã	bac_vong_pha@dan_khe	giao_nv	207	NPC cũ, thêm vị trí; giao
+luu_bieu	Lưu Biểu	Kinh Châu mục	thanh_tan_da	giao_nv	201–202	đích talk
+luu_diep	Lưu Diệp	Mưu sĩ	doanh_trai_quan_do	giao_nv	200	giao, đích talk
+luu_phu_nhan	Lưu phu nhân	Vợ Viên Thiệu	thanh_nghiep	giao_nv	204	giao, đích talk
+ly_dien	Lý Điển	Tướng Tào	ben_song_hoai	giao_nv	206	giao, đích talk
+ly_dien	Lý Điển	Tướng Tào	ho_lao_quan	giao_nv	206	đích talk
+mi_truc	Mi Trúc	Phú thương	thanh_tan_da	nguoi_dan	201	NPC cũ, thêm vị trí; đích talk
+ngu_dan_giang_ha	Ngư dân Giang Hạ		ben_song_hoai@giang_ha	giao_nv	203	giao
+ngu_dan_truong_quang	Ngư dân Trường Quảng		ben_song_hoai	giao_nv	206	giao
+nguc_tot	Ngục tốt	Ngục Nghiệp	thanh_nghiep	giao_nv	200	giao
+nhac_tien	Nhạc Tiến	Tướng Tào	ben_song_hoai	giao_nv	206	đích talk
+nhac_tien	Nhạc Tiến	Tướng Tào	ho_lao_quan	giao_nv	206	giao
+nong_phu_long_trung	Nông phu Long Trung		long_trung	giao_nv	207	giao
+pho_can	Phó Cán	Tòng sự	ben_dien_tan	giao_nv	202	giao, đích talk
+pho_tinh	Phổ Tĩnh	Sư chùa Trấn Quốc	ngu_quan	nguoi_dan	200	chỉ nói trong lines
+quach_do	Quách Đồ	Mưu sĩ Viên Đàm	ben_dien_tan	nguoi_dan	202	đích talk
+quach_gia	Quách Gia	Quân sư tế tửu	bach_lang_son	giao_nv	207	đích talk
+quach_gia	Quách Gia	Quân sư tế tửu	ben_dien_tan	giao_nv	203	giao, đích talk
+quach_gia	Quách Gia	Quân sư tế tửu	hua_xuong	giao_nv	200–207	chỉ nói trong lines, giao, đích talk
+quan_vu	Quan Vũ	Hán Thọ Đình Hầu	ngu_quan	giao_nv	200	NPC cũ, thêm vị trí; giao, đích talk
+quan_vu_qd	Quan Vũ	Hán Thọ Đình Hầu	ben_dien_tan	giao_nv	200	NPC cũ, thêm vị trí; đích talk
+quan_vu_td	Quan Vũ	Tân Dã	long_trung	nguoi_dan	207	NPC cũ, thêm vị trí; chỉ nói trong lines
+quan_y_qd	Quân y	Lều thương binh	doanh_trai_quan_do	giao_nv	200	giao
+sai_mao	Sái Mạo	Tướng Kinh Châu	thanh_tan_da	nguoi_dan	201	chỉ nói trong lines
+tan_bi	Tân Bì	Sứ Viên Đàm	ben_dien_tan	giao_nv	203	giao, đích talk
+tao_phi	Tào Phi	Ngũ quan trung lang tướng	thanh_nghiep	giao_nv	204	giao, đích talk
+tao_thao	Tào Tháo	Thừa tướng	bach_lang_son	giao_nv	207	NPC cũ, thêm vị trí; giao, đích talk
+tao_thao	Tào Tháo	Thừa tướng	ben_dien_tan	giao_nv	201–203	NPC cũ, thêm vị trí; giao, đích talk
+tao_thao	Tào Tháo	Thừa tướng	hua_xuong	giao_nv	200–207	NPC cũ, thêm vị trí; giao, đích talk
+tao_thao	Tào Tháo	Thừa tướng	o_sao	giao_nv	200	NPC cũ, thêm vị trí; giao
+tao_thao	Tào Tháo	Thừa tướng	thanh_nghiep	giao_nv	204	NPC cũ, thêm vị trí; giao, đích talk
+tao_thao	Tào Tháo	Thừa tướng	thanh_nghiep@nam_bi	giao_nv	205	NPC cũ, thêm vị trí; giao, đích talk
+tao_thuan	Tào Thuần	Hổ Báo kỵ	thanh_nghiep@nam_bi	giao_nv	205	giao
+tham_phoi	Thẩm Phối	Biệt giá Ký Châu	thanh_nghiep	giao_nv	204	giao
+tham_tu_tao	Thám tử quân Tào		thanh_nghiep	nguoi_dan	202	đích talk
+tho_dao_kenh	Thợ đào kênh		thanh_nghiep	giao_nv	204	giao
+tho_moc_trai_tao	Thợ mộc trại Tào	Thợ mộc	doanh_trai_quan_do	giao_nv	200	giao
+thoi_chau_binh	Thôi Châu Bình	Ẩn sĩ	long_trung	nguoi_dan	207	đích talk
+tieu_phu_nghiep	Tiều phu Nghiệp		thanh_nghiep	giao_nv	202	giao
+tieu_xuc	Tiêu Xúc	Tướng U Châu	dich_kinh	giao_nv	205	giao, đích talk
+ton_can	Tôn Càn	Mưu sĩ Lưu Bị	ngu_quan@co_thanh	giao_nv	200	giao
+ton_can	Tôn Càn	Mưu sĩ Lưu Bị	thanh_tan_da	giao_nv	201	giao
+ton_quyen	Tôn Quyền	Chủ Giang Đông	ben_song_hoai@giang_ha	giao_nv	203	đích talk
+ton_quyen	Tôn Quyền	Chủ Giang Đông	giang_dong	giao_nv	200–203	giao, đích talk
+ton_sach	Tôn Sách	Tiểu Bá Vương	giang_dong	giao_nv	200	giao, đích talk
+trinh_duc	Trình Dục	Mưu sĩ	ben_dien_tan	giao_nv	201	giao, đích talk
+truong_cap	Trương Cáp	Hàng tướng	doanh_trai_quan_do	nguoi_dan	200	đích talk
+truong_chieu	Trương Chiêu	Trưởng sử	giang_dong	giao_nv	200	giao, đích talk
+truong_lang_giang_dong	Trưởng làng Giang Đông		giang_dong	giao_nv	203	giao
+truong_lang_nhu_nam	Trưởng làng Nhữ Nam		nui_mang_dang	nguoi_dan	201	đích talk
+truong_lieu	Trương Liêu	Tướng Tào	bach_lang_son	giao_nv	207	NPC cũ, thêm vị trí; giao
+truong_lieu	Trương Liêu	Tướng Tào	thanh_nghiep	giao_nv	202	NPC cũ, thêm vị trí; giao, đích talk
+truong_lieu	Trương Liêu	Tướng Tào	thanh_tu_chau	giao_nv	200	NPC cũ, thêm vị trí; giao
+truong_phi	Trương Phi	Cổ Thành	ngu_quan@co_thanh	giao_nv	200	NPC cũ, thêm vị trí; giao
+truong_phi_td	Trương Phi	Tân Dã	long_trung@tuyet	nguoi_dan	207	NPC cũ, thêm vị trí; chỉ nói trong lines
+truong_yen	Trương Yên	Thủ lĩnh Hắc Sơn	nui_mang_dang	giao_nv	205	giao, đích talk
+tuan_du	Tuân Du	Mưu sĩ	ben_dien_tan	giao_nv	200–202	NPC cũ, thêm vị trí; giao, đích talk
+tuan_du	Tuân Du	Mưu sĩ	thanh_nghiep	giao_nv	204	NPC cũ, thêm vị trí; giao, đích talk
+vuong_tu	Vương Tu	Biệt giá Thanh Châu	thanh_nghiep@nam_bi	giao_nv	205	giao, đích talk
+y_tich	Y Tịch	Mưu sĩ Kinh Châu	bac_vong_pha@dan_khe	nguoi_dan	207	đích talk

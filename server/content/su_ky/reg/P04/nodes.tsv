@@ -1,0 +1,11 @@
+id	name	map	item
+bao_thoc_rach	Bao thóc rách	doanh_trai_quan_do	thoc_vun
+thao_duoc_quan_do	Cỏ thuốc ven bãi	doanh_trai_quan_do	thuoc_tri_thuong
+cay_kho_nghiep	Cây khô dưới tuyết	thanh_nghiep	bo_cui_kho
+doan_hao_nghiep	Đoạn hào dang đào	thanh_nghiep	cuoc_dao_hao
+ke_le_vat	Kệ lễ vật	thanh_nghiep	le_te_vien_thieu
+bang_song_nam_bi	Băng sông Nam Bì	thanh_nghiep@nam_bi	khoi_bang
+kho_luong_hua_xuong	Kho lương khô	hua_xuong	luong_kho_nhe
+gieng_sau_lu_long	Giếng sâu Lư Long	bach_lang_son	tui_nuoc_gieng
+thao_duoc_bac_dia	Thảo dược đất bắc	bach_lang_son	thuoc_quach_gia
+ruong_long_trung	Ruộng lúa Long Trung	long_trung	bo_lua_long_trung

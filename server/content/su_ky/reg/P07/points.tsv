@@ -1,0 +1,31 @@
+id	map	desc
+pt_lac_duong_nguy_cong_dong	lac_duong_nguy	Cổng đông thành Lạc Dương, nơi quân Thanh Châu gióng trống kéo ra
+pt_thanh_nghiep_dien_chinh	thanh_nghiep	Thềm chính điện Nghiệp, đủ rộng cho bảy bước đi; Tào Phi đứng trên điện
+pt_thuong_dung_ben_song_han	han_trung@thuong_dung	Bến sông Hán dưới chân thành Thượng Dung, nhìn sang bờ bên kia thấy cờ Ngụy
+pt_thien_vi_dan_thu_thien	hua_xuong@thien_vi	Chân đàn Thụ Thiện ba tầng ở Phồn Dương, cờ bốn phía
+pt_han_de_dan_vu_dam	thanh_do@han_de	Đàn tế phía nam núi Vũ Đảm, ngoài thành Thành Đô
+pt_gia_manh_quan_leu_truong_phi	gia_manh_quan	Lều lớn của Trương Phi trong doanh trại (dùng làm trại Lãng Trung), giáp trắng treo ngoài
+pt_di_lang_trai_ngu_khe	di_lang	Trại quân man Ngũ Khê ở rìa nam chuỗi trại Thục
+pt_di_lang_nha_dan_nui	di_lang	Ngôi nhà dân lẻ loi trong núi, có ánh đèn, cuối lối mòn
+pt_di_lang_trai_thuc	di_lang	Trại Thục đầu tiên trong rừng ven sông, rào gỗ khô
+pt_di_lang_duong_hep	di_lang	Đường núi hẹp vừa một xe, phía sau trại Thục cháy; vị trí giữ (defend)
+pt_ngu_phuc_pho_bai_da	ngu_phuc_pho	Giữa bãi đá xếp hàng (Bát Trận Đồ), sương dày
+pt_di_lang_rung_chay	di_lang	Khe đá trong rừng cháy phía tây map
+pt_nhu_tu_trung_chau	nhu_tu	Bãi Trung Châu giữa sông, có lều gia quyến lính Ngô; vị trí giữ (defend)
+pt_giang_lang_tuong_thanh	giang_lang	Đoạn tường thành đối diện núi đất quân Ngụy đắp; vị trí giữ (defend)
+pt_bach_de_thanh_cung_vinh_an	bach_de_thanh	Cửa cung Vĩnh An trong thành Bạch Đế
+pt_thanh_do_trai_trieu_van	thanh_do	Trại Triệu Vân ở cửa bắc Thành Đô
+pt_thanh_do_trai_nguy_dien	thanh_do	Trại Ngụy Diên ở cửa tây nam Thành Đô
+pt_thanh_do_phu_ly_nghiem	thanh_do	Phủ Lý Nghiêm trong thành
+pt_vu_xuong_ben_song	kien_nghiep@vu_xuong	Bến thuyền ngoài thành Vũ Xương
+pt_rung_nam_man_duong_vinh_xuong	rung_nam_man	Trại Ung Khải ở bìa rừng, cuối đường về Vĩnh Xương
+pt_quang_lang_thanh_cot	ben_song_hoai@quang_lang	Đoạn thành cót trên bờ nam; vị trí giữ (defend)
+pt_quang_lang_bai_nam	ben_song_hoai@quang_lang	Chân thành cót ở bờ nam, chỗ xuồng cập bến
+pt_thanh_do_cong_nam	thanh_do	Cổng nam Thành Đô (dùng ở s225_01_3 và s225_19_2)
+pt_lu_thuy_bo_nam	lu_thuy	Bờ nam sông Lô, bãi đất cắm cờ
+pt_rung_nam_man_trai_thuc	rung_nam_man	Giữa doanh trại Thục trong rừng (Mạnh Hoạch đi xem)
+pt_rung_nam_man_suoi_an_lac	rung_nam_man	Suối An Lạc sau am cỏ của Mạnh Tiết, nước trong
+pt_rung_nam_man_trai_bo_1	rung_nam_man	Trại Thục bỏ trống thứ nhất, phía bắc map
+pt_rung_nam_man_trai_bo_2	rung_nam_man	Trại Thục bỏ trống thứ hai, gần lối sang coc_ban_xa
+pt_coc_ban_xa_mieng_coc	coc_ban_xa	Cửa ra phía bên kia cốc Bàn Xà (chạy xuyên qua cốc)
+pt_lu_thuy_bo_te	lu_thuy	Bờ sông Lô nơi bày lễ tế, có bàn hương

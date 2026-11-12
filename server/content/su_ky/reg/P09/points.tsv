@@ -1,0 +1,46 @@
+id	map	desc
+pt_cao_binh_lang_cua_lang	lac_duong_nguy@cao_binh_lang	Cửa lăng Cao Bình
+pt_cao_binh_lang_trai_tao_sang	lac_duong_nguy@cao_binh_lang	Trại Tào Sảng dựng ngoài lăng (cảnh)
+pt_cao_cau_ly_loi_len	cao_cau_ly	Lối mòn lên thành núi Hoàn Đô (cảnh)
+pt_cao_cau_ly_mo_da	cao_cau_ly	Mỏ đá trên núi phía bắc Hoàn Đô (cảnh)
+pt_dong_hung_cau_phao	dong_hung	Đầu cầu phao trên hồ băng (cảnh)
+pt_dong_hung_dinh_nui	dong_hung	Sườn núi tuyết nhìn xuống trại Ngụy (cảnh)
+pt_dong_hung_thanh_dong	dong_hung	Thành đông đầu đê Đông Hưng (cảnh)
+pt_dong_hung_thanh_tay	dong_hung	Thành tây đầu đê Đông Hưng
+pt_hua_xuong_trai_ngoai	hua_xuong	Trại quân ngoài thành Hứa Xương
+pt_hung_the_cua_ai	rung_ba_thuc@hung_the	Cửa ải Hưng Thế (cảnh)
+pt_hung_the_dinh_nui	rung_ba_thuc@hung_the	Các đỉnh núi quanh ải Hưng Thế, cắm cờ (cảnh)
+pt_hung_the_trai_vuong_binh	rung_ba_thuc@hung_the	Trại Vương Bình sau ải
+pt_kien_nghiep_cua_cung	kien_nghiep	Cửa cung Kiến Nghiệp
+pt_ky_son_ai_thuc	ky_son	Ải Thục cuối lối mòn (cảnh)
+pt_ky_son_dich_dao	ky_son	Dưới thành Địch Đạo (cảnh)
+pt_ky_son_dinh_nui_dong_nam	ky_son	Đỉnh núi đông nam Địch Đạo, đốt lửa
+pt_ky_son_hem_lui	ky_son	Hẻm núi lối rút về nam (cảnh)
+pt_ky_son_khe_rut	ky_son	Khe núi phía nam map, lối rút về Thục
+pt_ky_son_khuc_son	ky_son	Cửa thành Khúc Sơn trên núi (cảnh)
+pt_ky_son_loi_mon	ky_son	Lối mòn núi phía nam, đường sang Thục (cảnh)
+pt_lac_duong_nguy_cau_song_lac	lac_duong_nguy	Đầu cầu phù sông Lạc ngoài thành (cảnh)
+pt_lac_duong_nguy_cua_cung	lac_duong_nguy	Cổng chính hoàng cung Lạc Dương
+pt_lac_duong_nguy_dien_thai_cuc	lac_duong_nguy	Thềm trước điện Thái Cực, giữa cung
+pt_lac_duong_nguy_kho_vu_khi	lac_duong_nguy	Kho vũ khí trong thành (cảnh)
+pt_lac_duong_nguy_phu_tu_ma	lac_duong_nguy	Phòng ngủ trong phủ Tư Mã Ý
+pt_luong_chau_trai_khuong	luong_chau	Trại lều người Khương giữa thảo nguyên (cảnh)
+pt_sai_tang_thuy_trai	sai_tang	Cầu tàu thủy trại Sài Tang
+pt_tan_thanh_trai_ngo	hop_phi@tan_thanh	Cửa trại Ngô ngoài thành (cảnh)
+pt_tan_thanh_tuong_dong	hop_phi@tan_thanh	Đoạn tường phía đông mới vá (cảnh)
+pt_tan_thanh_tuong_tay	hop_phi@tan_thanh	Tường thành phía tây Tân Thành (cảnh)
+pt_thanh_do_dien	thanh_do	Trước điện chính cung Thành Đô
+pt_thao_tay_ben	luong_chau@thao_tay	Bến sông Thao (cảnh)
+pt_thao_tay_bo_song	luong_chau@thao_tay	Bờ tây sông Thao, nhìn trận Vương Kinh (cảnh)
+pt_tho_xuan_bo_song	tho_xuan	Bến sông dưới thành Thọ Xuân
+pt_tho_xuan_cong_thanh	tho_xuan	Cổng thành và chợ Thọ Xuân
+pt_tho_xuan_duong_rut	tho_xuan	Khúc đường hẹp quân Hoài Nam rút (cảnh)
+pt_tho_xuan_ngoai_trai_su	tho_xuan	Gò ngoài trại Tư Mã Sư, chỗ đánh trống (cảnh)
+pt_tho_xuan_nhac_gia	tho_xuan	Bãi đất Nhạc Gia, dựng trại (cảnh)
+pt_tho_xuan_trai_nhac_gia	tho_xuan	Cổng trại Nhạc Gia (cảnh)
+pt_tuong_binh_bo_song_lieu	tuong_binh	Bờ sông Liêu phía nam map, thấy lũy dài của quân Uyên
+pt_tuong_binh_duong_vong_bac	tuong_binh	Bến cạn phía bắc, chỗ vượt sông vòng sau lũy
+pt_tuong_binh_trai_mua	tuong_binh	Cửa trại Ngụy dưới mưa, nước ngập (cảnh)
+pt_tuong_phan_ben_rut	tuong_phan	Bến thuyền quân Ngô bên sông Hán (cảnh)
+pt_tuong_phan_chan_thanh	tuong_phan	Bờ sông dưới chân tường Phàn Thành (cảnh)
+pt_vu_xuong_phu_thua_tuong	kien_nghiep@vu_xuong	Cổng phủ Thừa tướng Lục Tốn

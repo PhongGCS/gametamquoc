@@ -9,7 +9,7 @@ pub fn exp_need(lv: u32) -> u64 {
 }
 
 /// Thưởng nhiệm vụ theo kiểu (KICH_BAN_NHIEM_VU §1): (EXP, vàng).
-fn reward(kind: &str, lv: u32) -> (u64, u64) {
+pub(crate) fn reward(kind: &str, lv: u32) -> (u64, u64) {
     let e = exp_need(lv) as f64;
     let l = lv as u64;
     match kind {
@@ -69,6 +69,14 @@ fn mon(id: &str, name: &str, lv: u32, rank: Rank, color: &str, speed: f32, range
     }
 }
 
+/// Sử Ký: quái mới chưa có trong game (mã trong danh mục `00_DANH_MUC.md` 4.2 / boss) — TẠM: chỉ số theo công thức chung,
+/// tên = mã viết hoa, màu xám. `rank`: "boss" | "elite" | khác = thường.
+pub(crate) fn placeholder_mon(id: &str, lv: u32, rank: &str) -> MonDef {
+    let r = match rank { "boss" => Rank::Boss, "elite" => Rank::Elite, _ => Rank::Normal };
+    let name: String = id.split('_').map(|w| { let mut c = w.chars(); c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default() }).collect::<Vec<_>>().join(" ");
+    mon(id, &name, lv.max(1), r, "#7A7A7A", 120.0, "", 1.0, 1.0, vec![])
+}
+
 fn dr(v: &[(&str, f32, u32, u32)]) -> Vec<DropDef> {
     v.iter().map(|(i, c, a, b)| DropDef { item: i.to_string(), chance: *c, min: *a, max: *b }).collect()
 }
@@ -93,6 +101,13 @@ impl Data {
             let color = [C_COMMON, C_COMMON, C_GREEN, C_BLUE, C_BLUE, C_PURPLE, C_GOLD][p as usize];
             self.item(&format!("ruong_p{p}"), &format!("Rương {name}"), "box", None, 1, 0, z, color,
                 &format!("Mở ra 1 món trang bị phẩm {p} đúng hệ của bạn (cấp gần cấp bạn)."));
+        }
+        // Rương P7–P10 (thưởng nhiệm vụ Sử Ký vùng 8–11). TODO: khi có đồ / nguyên liệu P7–P10 thì mở đúng phẩm;
+        // tạm thời box_loot kẹp về phẩm cao nhất đang có (P6) và mượn icon rương P6.
+        for p in 7..=10u32 {
+            self.item(&format!("ruong_p{p}"), &format!("Rương Phẩm {p}"), "box", None, 1, 0, z, C_GOLD,
+                &format!("Rương phẩm {p} — tạm thời mở ra như Rương Thiên Tướng (phẩm 6) đến khi có đồ phẩm {p}."));
+            self.items.get_mut(&format!("ruong_p{p}")).unwrap().icon = "icon_ruong_p6".into();
         }
     }
 
