@@ -96,13 +96,13 @@ func _draw() -> void:
 	# bóng chân
 	draw_set_transform(feet, 0.0, Vector2(_k, _k * 0.36))
 	draw_circle(Vector2.ZERO, 26.0, Color(Pal.OUTLINE, 0.45))
-	# vòng sáng độ hiếm (giống entity_view._draw_rarity_aura): Hiếm xanh / Sử thi tím + hạt / Huyền thoại cam + nhiều hạt
+	# vòng sáng phẩm chất (giống entity_view._draw_rarity_aura): Xanh / Cam + hạt / Hoàn Mỹ (xanh lá) + nhiều hạt
 	var g := _glow()
 	if g.a > 0.0:
 		draw_circle(Vector2.ZERO, 28.0, Color(g, 0.16 * g.a))
 		draw_arc(Vector2.ZERO, 28.0, 0.0, TAU, 40, Color(g, 0.6 * g.a), 1.5)
 		draw_set_transform(feet, 0.0, Vector2(_k, _k))
-		var n := int({"#B36BFF": 3, "#FF9A2E": 6}.get(str(gear.r).to_upper(), 0))
+		var n := int({"#FF9A2E": 3, "#5FC95F": 6}.get(str(gear.r).to_upper(), 0))
 		for i in n:
 			var ph := fmod(_life * 0.6 + float(i) / n, 1.0)
 			var ang := TAU * float(i) / n + _life * 0.8

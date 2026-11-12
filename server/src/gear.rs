@@ -9,7 +9,6 @@
 
 use crate::data::{Data, St, C_BLUE, C_COMMON, C_GOLD, C_PURPLE};
 use crate::player::Stack;
-use rand::Rng;
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 
@@ -45,18 +44,9 @@ fn rarity_color(r: usize) -> &'static str {
     [C_COMMON, C_BLUE, C_PURPLE, C_GOLD][r.min(3)]
 }
 
-fn rarity_rank(color: &str) -> usize {
-    match color {
-        C_GOLD => 4,
-        C_PURPLE => 3,
-        C_BLUE => 2,
-        "#5FC95F" => 1,
-        _ => 0,
-    }
-}
 
 fn st(atk: f32, def: f32, hp: f32, mp: f32, crit: f32, spd: f32) -> St {
-    St { atk, def, hp, mp, crit, spd }
+    St { atk, def, hp, mp, crit, spd, ..St::default() }
 }
 
 /// Base stats for a slot at a level (before the rarity multiplier). `wb` = weapon B variant.
@@ -179,7 +169,9 @@ fn add(d: &mut Data, id: String, slot: &str, cls: Option<&str>, lv: u32, wtype: 
         None => "mọi hệ",
     };
     let desc = format!("Phẩm {} ({}), bậc cấp {}, dùng cho {}.", pham, PHAM_NAMES[pham as usize], lv, cname);
-    d.item(&id, &name, slot, cls, lv, price(slot, lv), scaled(stats, k), rarity_color(r), &desc);
+    // màu đồ = phẩm chất của từng chiếc (craft.rs); bậc trong phẩm chỉ còn trong tên (I/II/III) và chỉ số
+    let _ = rarity_color(r);
+    d.item(&id, &name, slot, cls, lv, price(slot, lv), scaled(stats, k), C_COMMON, &desc);
     let (icon, icon_alt) = icons(slot, cls.unwrap_or(""), pham, wtype);
     let it = d.items.get_mut(&id).unwrap();
     it.tier = pham;
@@ -230,33 +222,14 @@ pub fn full_set(cls: &str, lv: u32, b: bool) -> Vec<(&'static str, String)> {
     v
 }
 
-/// Gear drop for a monster: chance 3% (lv ≥ 5), boss always 1 piece; tiers ≤ the monster's level band
-/// (band = level rounded up to 10) and ≥ band − 20.
-pub fn roll_drop(d: &Data, mon_lv: u32, boss: bool, rng: &mut impl Rng) -> Option<String> {
-    if mon_lv < 5 {
-        return None;
-    }
-    let chance = if boss { 1.0 } else { 0.03 };
-    if rng.gen::<f32>() >= chance {
-        return None;
-    }
-    let band = mon_lv.div_ceil(10) * 10;
-    let c: Vec<&String> =
-        d.gear_list.iter().filter(|(l, _)| *l <= band && *l + 20 >= band).map(|(_, id)| id).collect();
-    if c.is_empty() {
-        return None;
-    }
-    Some(c[rng.gen_range(0..c.len())].clone())
-}
-
 /// Compact visual gear for entity snapshots: {"w": "<type>_p<n>", "a": n, "h": n, "c": n, "r": "#color"}
-/// (only non-empty fields; `r` = best rarity among visible new gear, omitted when Thường). Null = base look.
+/// (only non-empty fields; `r` = màu phẩm chất cao nhất trong các món hiện hình, bỏ khi đều Trắng). Null = base look.
 pub fn visual(d: &Data, equip: &BTreeMap<String, Stack>) -> Value {
     let mut o = Map::new();
-    let mut best = 0usize;
-    let mut best_c = "";
+    let mut best = 0u8;
     for slot in ["weapon", "armor", "helmet", "cape"] {
-        let Some(def) = equip.get(slot).and_then(|s| d.items.get(&s.item)) else { continue };
+        let Some(st) = equip.get(slot) else { continue };
+        let Some(def) = d.items.get(&st.item) else { continue };
         if def.tier == 0 {
             continue;
         }
@@ -275,14 +248,10 @@ pub fn visual(d: &Data, equip: &BTreeMap<String, Stack>) -> Value {
             }
             _ => {}
         }
-        let rk = rarity_rank(&def.color);
-        if rk > best {
-            best = rk;
-            best_c = &def.color;
-        }
+        best = best.max(st.q.min(3));
     }
-    if best >= 2 {
-        o.insert("r".into(), json!(best_c));
+    if best >= 1 {
+        o.insert("r".into(), json!(crate::craft::QUALITY_COLORS[best as usize]));
     }
     if o.is_empty() {
         Value::Null
@@ -320,8 +289,9 @@ mod tests {
         // old items stay phẩm 0
         assert_eq!(d.items["dao_sat"].tier, 0);
         // shop sells the lv10 tier
+        // đồ không bán ở thợ rèn nữa (chỉ chế tạo, craft.rs)
         let shop = &d.shops.iter().find(|(id, _)| id == "tho_ren").unwrap().1;
-        assert_eq!(shop.len(), 27);
+        assert!(shop.iter().all(|i| !d.items[i].is_gear()));
         for (slot, id) in full_set("cung", 64, true) {
             assert_eq!(d.items[&id].kind, slot, "{id}");
         }
@@ -337,18 +307,9 @@ mod tests {
         eq.insert("weapon".to_string(), Stack::new("eq_thuong_70", 1));
         eq.insert("armor".to_string(), Stack::new("eq_armor_chien_60", 1));
         eq.insert("helmet".to_string(), Stack::new("eq_helmet_chien_10", 1));
-        let v = visual(&d, &eq);
-        assert_eq!(v, json!({"w": "thuong_p3", "a": 3, "h": 1, "r": C_BLUE}));
+        assert_eq!(visual(&d, &eq), json!({"w": "thuong_p3", "a": 3, "h": 1}));
+        eq.get_mut("armor").unwrap().q = 2;
+        assert_eq!(visual(&d, &eq)["r"], json!(C_GOLD));
     }
 
-    #[test]
-    fn drops_in_band() {
-        let d = Data::new();
-        let mut rng = rand::thread_rng();
-        for _ in 0..50 {
-            let id = roll_drop(&d, 12, true, &mut rng).unwrap();
-            assert!(d.items[&id].lv <= 20, "{id}");
-        }
-        assert!(roll_drop(&d, 3, true, &mut rng).is_none());
-    }
 }

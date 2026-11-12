@@ -105,14 +105,21 @@ impl Monster {
 }
 
 /// Raw damage from attacker atk vs defender def (PROTOCOL §5).
-fn calc_dmg(rng: &mut impl Rng, atk: f32, mult: f32, slv: u32, crit: f32, def: f32) -> (f32, bool) {
+/// `cdmg` = % sát thương chí mạng cộng thêm, `pierce` = % bỏ qua phòng thủ (dòng phụ đồ chế).
+fn calc_dmg(rng: &mut impl Rng, atk: f32, mult: f32, slv: u32, crit: f32, def: f32, cdmg: f32, pierce: f32) -> (f32, bool) {
     let base = atk * mult * (1.0 + 0.12 * (slv.max(1) - 1) as f32) * rng.gen_range(0.9..1.1);
+    let def = def * (1.0 - pierce / 100.0).max(0.0);
     let mut d = (base - def * 0.6).max(1.0);
     let is_crit = rng.gen_range(0.0..100.0) < crit;
     if is_crit {
-        d *= 1.8;
+        d *= 1.8 + cdmg / 100.0;
     }
     (d.round(), is_crit)
+}
+
+/// Giảm sát thương nhận vào theo dòng phụ (vật lý / phép), % đã có trần ở recalc.
+fn reduce(dmg: f32, red: f32) -> f32 {
+    (dmg * (1.0 - red / 100.0)).max(1.0).round()
 }
 
 /// Monster → player damage uses percentage mitigation so armor never zeroes damage.
@@ -427,9 +434,12 @@ impl World {
                 let m = &self.chans[c].monsters[mi];
                 (m.x, m.y, m.eid, m.def.proj.as_str())
             };
-            let info = self.players.get(&pid).map(|p| (p.st.def, p.s.x, p.s.y));
-            if let Some((def, px, py)) = info {
-                let dmg = (raw * 100.0 / (100.0 + def)).max(1.0).round();
+            let info = self.players.get(&pid).map(|p| (p.st.def, p.s.x, p.s.y, p.st.red_phys, p.st.reflect));
+            if let Some((def, px, py, red, refl)) = info {
+                let dmg = reduce(raw * 100.0 / (100.0 + def), red);
+                if refl > 0.0 && !self.chans[c].monsters[mi].dead {
+                    self.damage_monster(c, mi, pid, (dmg * refl / 100.0).max(1.0).round(), false);
+                }
                 let mut fx = json!({"t": "fx", "k": "skill", "src": eid, "skill": "mon_atk", "x": px.round(), "y": py.round(), "tid": pid});
                 if !proj.is_empty() {
                     fx["proj"] = json!(proj);
@@ -457,14 +467,14 @@ impl World {
             let map = &data.maps[self.chans[c].map];
             let mut ids = Vec::new();
             self.chans[c].pgrid.query(mx, my, BOSS_SLAM_R, &mut ids);
-            let targets: Vec<(u32, f32)> = ids
+            let targets: Vec<(u32, f32, f32)> = ids
                 .into_iter()
                 .filter_map(|pid| self.players.get(&pid))
                 .filter(|p| !p.dead && !map.in_safe(p.s.x, p.s.y) && dist(mx, my, p.s.x, p.s.y) <= BOSS_SLAM_R)
-                .map(|p| (p.eid, p.st.def))
+                .map(|p| (p.eid, p.st.def, p.st.red_phys))
                 .collect();
-            for (pid, def) in targets {
-                let dmg = mon_dmg(&mut self.rng, atk, 1.5, def);
+            for (pid, def, red) in targets {
+                let dmg = reduce(mon_dmg(&mut self.rng, atk, 1.5, def), red);
                 self.damage_player(pid, dmg);
             }
         }
@@ -548,14 +558,14 @@ impl World {
             let map = &data.maps[self.chans[c].map];
             let mut ids = Vec::new();
             self.chans[c].pgrid.query(x, y, r, &mut ids);
-            let targets: Vec<(u32, f32)> = ids
+            let targets: Vec<(u32, f32, f32)> = ids
                 .into_iter()
                 .filter_map(|pid| self.players.get(&pid))
                 .filter(|p| p.ch == c && !p.dead && !map.in_safe(p.s.x, p.s.y) && dist(x, y, p.s.x, p.s.y) <= r)
-                .map(|p| (p.eid, p.st.def))
+                .map(|p| (p.eid, p.st.def, p.st.red_mag))
                 .collect();
-            for (pid, def) in targets {
-                let dmg = mon_dmg(&mut self.rng, raw, 1.0, def);
+            for (pid, def, red) in targets {
+                let dmg = reduce(mon_dmg(&mut self.rng, raw, 1.0, def), red);
                 self.damage_player(pid, dmg);
             }
         }
@@ -684,7 +694,10 @@ impl World {
         let cd_until = p.cds.get(sid).copied().unwrap_or(0);
         skillbar::precheck(sk, &p.s.cls, p.dead, p.s.lv, slv, cd_until, p.s.mp, now)?;
         let (px, py, ch) = (p.s.x, p.s.y, p.ch);
-        let (atk, crit) = (p.st.atk, p.st.crit);
+        let (atk, crit, cdmg, pierce) = (p.st.atk, p.st.crit, p.st.crit_dmg, p.st.pierce);
+        // dòng phụ "Cộng cấp kỹ năng": tính như kỹ năng cao hơn khi ra đòn
+        let slv_eff = slv + p.st.skill.round() as u32;
+        let magic = p.s.cls == "muu";
         let reach = sk.range + 40.0;
         // resolve target: a given living monster of this instance must be within reach (no silent retarget)
         let tid = vu(v, "target").map(|t| t as u32);
@@ -835,14 +848,21 @@ impl World {
         };
         let dmg_mul = self.players.get(&eid).map(|p| p.dmg_mul).unwrap_or(1.0);
         for q in phits {
-            let def = self.players[&q].st.def;
-            let (dmg, is_crit) = calc_dmg(&mut self.rng, atk, sk.mult, slv, crit, def);
-            let dmg = (dmg * dmg_mul * crate::pk::PVP_DMG_PCT / 100.0).max(1.0).round();
+            let (def, red, refl) = {
+                let o = &self.players[&q].st;
+                (o.def, if magic { o.red_mag } else { o.red_phys }, o.reflect)
+            };
+            let (dmg, is_crit) = calc_dmg(&mut self.rng, atk, sk.mult, slv_eff, crit, def, cdmg, pierce);
+            let dmg = reduce(dmg * dmg_mul * crate::pk::PVP_DMG_PCT / 100.0, red);
             self.damage_player_by(q, dmg, Some(eid), is_crit);
+            if refl > 0.0 {
+                // phản sát thương: không tính là PK của người bị đánh, không phản lại lần nữa
+                self.damage_player(eid, (dmg * refl / 100.0).max(1.0).round());
+            }
         }
         for i in hits {
             let def = self.chans[ch].monsters[i].def.def;
-            let (dmg, is_crit) = calc_dmg(&mut self.rng, atk, sk.mult, slv, crit, def);
+            let (dmg, is_crit) = calc_dmg(&mut self.rng, atk, sk.mult, slv_eff, crit, def, cdmg, pierce);
             let dmg = (dmg * dmg_mul).round();
             if sk.slow {
                 self.chans[ch].monsters[i].slow_until = now + 3000;
@@ -911,13 +931,11 @@ impl World {
                 got.push((d.item.clone(), q));
             }
         }
-        // drop ×: roll the gear drop round(×) times (max 5); × < 1 → one roll kept with that probability
+        // trang bị không rơi (chỉ chế tạo): quái rơi nguyên liệu sơ cấp đúng cấp vùng (craft.rs)
         let rolls = if drop_mul >= 1.0 { (drop_mul.round() as u32).min(5) } else { 1 };
         for _ in 0..rolls {
-            if let Some(g) = crate::gear::roll_drop(data, def.lv, def.boss, &mut self.rng) {
-                if drop_mul >= 1.0 || self.rng.gen::<f32>() < drop_mul {
-                    got.push((g, 1));
-                }
+            if drop_mul >= 1.0 || self.rng.gen::<f32>() < drop_mul {
+                got.extend(crate::craft::mon_loot(&mut self.rng, def.lv, def.boss));
             }
         }
         let p = self.players.get_mut(&winner).unwrap();

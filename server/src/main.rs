@@ -5,6 +5,7 @@ pub const VERSION: &str = env!("TAMQUOC_VERSION");
 mod admin;
 mod auth;
 mod combat;
+mod craft;
 mod data;
 mod db;
 mod gear;

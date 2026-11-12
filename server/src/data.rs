@@ -20,6 +20,15 @@ pub struct St {
     pub mp: f32,
     pub crit: f32,
     pub spd: f32,
+    // dòng thuộc tính phụ của đồ chế (craft.rs AFFIXES), đơn vị % trừ `skill` (cấp kỹ năng cộng thêm)
+    pub atk_pct: f32,
+    pub def_pct: f32,
+    pub crit_dmg: f32,
+    pub pierce: f32,
+    pub reflect: f32,
+    pub red_phys: f32,
+    pub red_mag: f32,
+    pub skill: f32,
 }
 
 impl St {
@@ -31,17 +40,39 @@ impl St {
         self.crit += o.crit * k;
         self.spd += o.spd * k;
     }
+    /// Cộng 1 dòng thuộc tính phụ (không nhân cường hoá).
+    pub fn add_affix(&mut self, code: &str, v: f32) {
+        match code {
+            "atk_pct" => self.atk_pct += v,
+            "def_pct" => self.def_pct += v,
+            "crit" => self.crit += v,
+            "crit_dmg" => self.crit_dmg += v,
+            "pierce" => self.pierce += v,
+            "reflect" => self.reflect += v,
+            "red_phys" => self.red_phys += v,
+            "red_mag" => self.red_mag += v,
+            "skill" => self.skill += v,
+            _ => {}
+        }
+    }
     pub fn to_json(&self) -> Value {
-        json!({
+        let mut v = json!({
             "atk": self.atk.round() as i64, "def": self.def.round() as i64,
             "hp": self.hp.round() as i64, "mp": self.mp.round() as i64,
             "crit": self.crit.round() as i64, "spd": self.spd.round() as i64,
-        })
+        });
+        for (k, x) in [("atk_pct", self.atk_pct), ("def_pct", self.def_pct), ("crit_dmg", self.crit_dmg), ("pierce", self.pierce),
+            ("reflect", self.reflect), ("red_phys", self.red_phys), ("red_mag", self.red_mag), ("skill", self.skill)] {
+            if x != 0.0 {
+                v[k] = json!((x * 10.0).round() / 10.0);
+            }
+        }
+        v
     }
 }
 
 fn st(atk: f32, def: f32, hp: f32, mp: f32, crit: f32, spd: f32) -> St {
-    St { atk, def, hp, mp, crit, spd }
+    St { atk, def, hp, mp, crit, spd, ..St::default() }
 }
 
 pub struct ItemDef {
@@ -495,6 +526,7 @@ impl Data {
             let lvs: Vec<u32> = d.maps[i].spawns.iter().filter_map(|s| d.monsters.get(&s.mon)).map(|m| m.lv).collect();
             d.maps[i].lv_range = (lvs.iter().copied().min().unwrap_or(0), lvs.iter().copied().max().unwrap_or(0));
         }
+        crate::craft::finalize(&mut d);
         d.defs_json = d.build_defs_json();
         d.map_json = d.maps.iter().map(build_map_json).collect();
         d.maps_index = Value::Array(
@@ -990,6 +1022,7 @@ impl Data {
             "quests": quests,
             "quest_order": self.quest_order,
             "recipes": recipes,
+            "craft": crate::craft::defs_json(),
             "shops": shops,
             "nodes_kinds": nk,
             "enhance": {"max": ENH_MAX, "rates": ENH_RATES, "stone": ENH_STONE, "stone_high": ENH_STONE_HIGH, "high_from": ENH_HIGH_FROM, "gold": ENH_GOLD, "pct_per_plus": ENH_PCT},

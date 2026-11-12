@@ -191,7 +191,7 @@ func _draw_player(dead: bool) -> float:
 		glow = Pal.rarity_of(gear.r)
 		glow.a = 0.75 + 0.25 * sin(life * 3.0)
 		if not dead:
-			_draw_rarity_aura(glow, {"#B36BFF": 3, "#FF9A2E": 6}.get(str(gear.r).to_upper(), 0))
+			_draw_rarity_aura(glow, {"#FF9A2E": 3, "#5FC95F": 6}.get(str(gear.r).to_upper(), 0))
 	if _has_sprite(code):
 		var sanim := anim
 		var off := Vector2.ZERO
@@ -215,7 +215,7 @@ func _draw_player(dead: bool) -> float:
 	return H_HUMAN - lift
 
 
-## Vòng sáng dưới chân theo độ hiếm trang bị (Hiếm xanh / Sử thi tím + hạt sáng / Huyền thoại cam + nhiều hạt).
+## Vòng sáng dưới chân theo phẩm chất đồ chế (Xanh / Cam + hạt sáng / Hoàn Mỹ xanh lá + nhiều hạt).
 func _draw_rarity_aura(col: Color, n: int) -> void:
 	var k := col.a
 	_ellipse(Vector2.ZERO, 27, 10, Color(col, 0.13 * k * _a))

@@ -591,7 +591,7 @@ impl World {
         if p.s.gold < l.price {
             return p.toast("Không đủ vàng", "bad");
         }
-        if !items::add_all(&mut p.s.bag, data, &[(l.item.item.clone(), l.item.qty, l.item.plus)]) {
+        if !(items::add_stack(&mut p.s.bag.clone(), data, &l.item) == 0 && items::add_stack(&mut p.s.bag, data, &l.item) == 0) {
             return p.toast("Túi đồ đã đầy", "bad");
         }
         p.s.gold -= l.price;
@@ -624,7 +624,7 @@ impl World {
         };
         let l = self.market.listings[li].clone();
         let p = self.players.get_mut(&eid).unwrap();
-        if !items::add_all(&mut p.s.bag, data, &[(l.item.item.clone(), l.item.qty, l.item.plus)]) {
+        if !(items::add_stack(&mut p.s.bag.clone(), data, &l.item) == 0 && items::add_stack(&mut p.s.bag, data, &l.item) == 0) {
             return p.toast("Túi đồ đã đầy", "bad");
         }
         p.dirty = true;

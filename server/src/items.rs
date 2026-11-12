@@ -17,7 +17,7 @@ pub fn add(slots: &mut Slots, data: &Data, item: &str, mut qty: u32, plus: u32) 
             if qty == 0 {
                 break;
             }
-            if s.item == item && s.plus == plus && s.qty < max {
+            if s.item == item && s.plus == plus && !s.has_ext() && s.qty < max {
                 let n = (max - s.qty).min(qty);
                 s.qty += n;
                 qty -= n;
@@ -30,7 +30,7 @@ pub fn add(slots: &mut Slots, data: &Data, item: &str, mut qty: u32, plus: u32) 
         }
         if s.is_none() {
             let n = max.min(qty);
-            *s = Some(Stack { item: item.into(), qty: n, plus });
+            *s = Some(Stack { plus, ..Stack::new(item, n) });
             qty -= n;
         }
     }
@@ -86,10 +86,25 @@ pub fn take_slot(slots: &mut Slots, slot: usize, qty: u32) -> Option<Stack> {
     let s = slots.get_mut(slot)?;
     let st = s.as_mut()?;
     let qty = if qty == 0 { st.qty } else { qty.min(st.qty) };
-    let out = Stack { item: st.item.clone(), qty, plus: st.plus };
+    let mut out = st.clone();
+    out.qty = qty;
     st.qty -= qty;
     if st.qty == 0 {
         *s = None;
     }
     Some(out)
+}
+
+/// Thêm nguyên một chồng (giữ phẩm chất / dòng phụ). Trả số lượng KHÔNG vừa túi.
+pub fn add_stack(slots: &mut Slots, data: &Data, st: &Stack) -> u32 {
+    if !st.has_ext() {
+        return add(slots, data, &st.item, st.qty, st.plus);
+    }
+    match slots.iter_mut().find(|s| s.is_none()) {
+        Some(s) => {
+            *s = Some(st.clone());
+            0
+        }
+        None => st.qty,
+    }
 }

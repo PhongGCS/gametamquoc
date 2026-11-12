@@ -16,14 +16,37 @@ pub struct Stack {
     pub qty: u32,
     #[serde(default)]
     pub plus: u32,
+    /// Phẩm chất đồ chế (craft.rs): 0 Trắng, 1 Xanh, 2 Cam, 3 Hoàn Mỹ.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub q: u8,
+    /// Cấp phẩm trong phẩm chất: 1..5 (Nhất → Ngũ phẩm; Hoàn Mỹ 1..4).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub g: u8,
+    /// Dòng thuộc tính phụ [(mã, giá trị)].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub aff: Vec<(String, f32)>,
+}
+
+fn is_zero(v: &u8) -> bool {
+    *v == 0
 }
 
 impl Stack {
     pub fn new(item: &str, qty: u32) -> Stack {
-        Stack { item: item.into(), qty, plus: 0 }
+        Stack { item: item.into(), qty, plus: 0, q: 0, g: 0, aff: vec![] }
+    }
+    /// Đồ mang phẩm chất / dòng phụ: không gộp chồng, phải chuyển nguyên chiếc (items::add_stack).
+    pub fn has_ext(&self) -> bool {
+        self.q > 0 || !self.aff.is_empty()
     }
     pub fn to_json(&self) -> Value {
-        json!({"item": self.item, "qty": self.qty, "plus": self.plus})
+        let mut v = json!({"item": self.item, "qty": self.qty, "plus": self.plus});
+        if self.has_ext() {
+            v["q"] = json!(self.q);
+            v["g"] = json!(self.g);
+            v["aff"] = json!(self.aff.iter().map(|(k, x)| json!([k, x])).collect::<Vec<_>>());
+        }
+        v
     }
 }
 
@@ -94,6 +117,9 @@ impl PlayerSave {
             }
         }
         self.skills.retain(|k, _| data.skills.get(k).map(|s| s.cls == self.cls).unwrap_or(false));
+        // id nguyên liệu cũ đã bỏ (quặng đồng → Ngọc cấp 1)
+        crate::craft::migrate_slots(&mut self.bag);
+        crate::craft::migrate_slots(&mut self.storage);
         // drop unknown items
         for s in self.bag.iter_mut().chain(self.storage.iter_mut()) {
             if let Some(st) = s {
@@ -249,6 +275,9 @@ impl Player {
                         is.spd = 0.0;
                     }
                     st.add(&is, k);
+                    for (c, x) in &stack.aff {
+                        st.add_affix(c, *x);
+                    }
                 }
             }
         }
@@ -260,6 +289,14 @@ impl Player {
             def_pct += b.def_pct / 100.0;
             st.crit += b.crit;
         }
+        // dòng phụ % công / % thủ; giảm sát thương, phản, xuyên giáp có trần để PK không bất tử
+        atk_pct += st.atk_pct / 100.0;
+        def_pct += st.def_pct / 100.0;
+        st.red_phys = st.red_phys.min(crate::craft::CAP_RED);
+        st.red_mag = st.red_mag.min(crate::craft::CAP_RED);
+        st.reflect = st.reflect.min(crate::craft::CAP_REFLECT);
+        st.pierce = st.pierce.min(crate::craft::CAP_PIERCE);
+        st.skill = st.skill.min(crate::craft::CAP_SKILL);
         st.atk *= 1.0 + atk_pct;
         st.def *= 1.0 + def_pct;
         self.st = st;
@@ -272,7 +309,8 @@ impl Player {
     pub fn power(&self) -> u64 {
         let sk: u32 = self.s.skills.values().sum();
         let st = &self.st;
-        (st.atk * 2.0 + st.def * 2.0 + st.hp / 5.0 + st.mp / 10.0 + st.crit * 20.0 + sk as f32 * 30.0).round() as u64
+        let extra = (st.crit_dmg / 2.0 + st.pierce + st.reflect + st.red_phys + st.red_mag) * 15.0 + st.skill * 60.0;
+        (st.atk * 2.0 + st.def * 2.0 + st.hp / 5.0 + st.mp / 10.0 + st.crit * 20.0 + sk as f32 * 30.0 + extra).round() as u64
     }
 
     pub fn in_combat(&self, now: u64) -> bool {

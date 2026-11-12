@@ -1026,9 +1026,9 @@ async fn gear_tests(url: &str, suffix: u128, t: &mut T) {
     t.check(ok, "gear: other player sees compact gear in `ent`");
     g.cheat("/gear 20").await;
     let ok = h
-        .wait_for(3000, move |b| b.statics.get(&gid).map(|e| e["gear"]["w"] == "quat_p1" && e["gear"]["r"] == "#B36BFF").unwrap_or(false))
+        .wait_for(3000, move |b| b.statics.get(&gid).map(|e| e["gear"]["w"] == "quat_p1" && e["gear"].get("r").is_none()).unwrap_or(false))
         .await;
-    t.check(ok, "gear: change re-sends `ent` (P1 quạt, Sử thi)");
+    t.check(ok, "gear: change re-sends `ent` (P1 quạt, đồ Trắng không có vòng sáng)");
 }
 
 async fn pk_tests(url: &str, suffix: u128, t: &mut T) {

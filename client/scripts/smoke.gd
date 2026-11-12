@@ -139,8 +139,17 @@ func run(m) -> void:
 	_emit({"t": "npc_open", "npc": "tho_ren"})
 	await _wait(0.1)
 	var fp = hud.current_panel
-	fp.tabs.current_tab = 1
-	var ft = fp.tabs.get_child(1)
+	var ft = null
+	for i in fp.tabs.get_tab_count():
+		var tc = fp.tabs.get_child(i)
+		if tc.get("mode") == "enhance":
+			ft = tc
+			fp.tabs.current_tab = i
+		elif tc.get("mode") in ["craft", "merge", "refine"]:
+			fp.tabs.current_tab = i  # dựng thử từng tab lò rèn (không có defs.craft vẫn không lỗi)
+			tc.refresh()
+	assert(ft != null, "tab cường hóa")
+	fp.tabs.current_tab = ft.get_index()
 	ft.sel = 2
 	ft.refresh()
 	assert(ft.info.text.contains("Đá Cường Hóa Cao"), "stone_high not used")

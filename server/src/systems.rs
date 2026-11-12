@@ -88,28 +88,21 @@ impl World {
                 p.toast(&format!("Đã trang bị {}", def.name), "good");
             }
             "box" => {
-                // Rương phẩm N: 1 món trang bị phẩm N đúng hệ, cấp cao nhất ≤ cấp người chơi (thấp nhất của phẩm nếu chưa tới)
+                // Rương phẩm N: nguyên liệu cấp N (+ cao cấp, đá Ngũ Hợp) — đồ chỉ có từ chế tạo
                 let pham: u32 = def.id.trim_start_matches("ruong_p").parse().unwrap_or(1);
-                let cands: Vec<&(u32, String)> = data
-                    .gear_list
-                    .iter()
-                    .filter(|(lv, id)| crate::gear::pham_of(*lv) == pham && data.items[id].cls.as_deref().map(|c| c == p.s.cls).unwrap_or(true))
-                    .collect();
-                let best_lv = cands.iter().map(|c| c.0).filter(|l| *l <= p.s.lv.max(10)).max().or_else(|| cands.iter().map(|c| c.0).min());
-                let pool: Vec<&String> = cands.iter().filter(|c| Some(c.0) == best_lv).map(|c| &c.1).collect();
-                if pool.is_empty() {
-                    return p.toast("Rương rỗng", "info");
-                }
-                let pick = pool[(self.now as usize ^ (eid as usize * 2654435761)) % pool.len()].clone();
+                let loot = crate::craft::box_loot(&mut self.rng, pham);
+                let p = self.players.get_mut(&eid).unwrap();
                 let mut bag = p.s.bag.clone();
                 items::take_slot(&mut bag, slot, 1);
-                if !items::add_all(&mut bag, data, &[(pick.clone(), 1, 0)]) {
+                let add: Vec<(String, u32, u32)> = loot.iter().map(|(i, q)| (i.clone(), *q, 0)).collect();
+                if !items::add_all(&mut bag, data, &add) {
                     return p.toast("Túi đồ đầy", "bad");
                 }
                 p.s.bag = bag;
                 p.dirty = true;
-                p.toast(&format!("Mở rương được {}", data.items[&pick].name), "good");
-                p.send(&json!({"t": "loot", "items": [[pick, 1]], "gold": 0}));
+                p.toast(&format!("Mở {} được {} loại nguyên liệu", def.name, loot.len()), "good");
+                let got: Vec<Value> = loot.iter().map(|(i, q)| json!([i, q])).collect();
+                p.send(&json!({"t": "loot", "items": got, "gold": 0}));
             }
             "quest" => p.toast("Vật phẩm nhiệm vụ", "info"),
             _ => p.toast("Vật phẩm này không dùng trực tiếp được", "info"),
@@ -125,7 +118,7 @@ impl World {
             return p.toast("Không thể tháo vũ khí — hãy trang bị vũ khí khác để đổi", "bad");
         }
         let Some(st) = p.s.equip.get(&slot).cloned() else { return };
-        if items::add(&mut p.s.bag, data, &st.item, 1, st.plus) > 0 {
+        if items::add_stack(&mut p.s.bag, data, &st) > 0 {
             return p.toast("Túi đồ đã đầy", "bad");
         }
         p.s.equip.remove(&slot);
@@ -237,13 +230,20 @@ impl World {
             }
             return;
         }
+        // nguyên liệu sơ cấp ra đúng cấp của vùng (không thấp hơn cấp gốc của điểm hiếm)
+        let ztier = crate::craft::tier_for_lv(self.map_of(ch).lv_range.0);
+        let up = |id: &String| match crate::craft::mat_of(id) {
+            Some((f, t)) => crate::craft::mat_id(f, t.max(ztier)),
+            None => id.clone(),
+        };
+        let main = up(&kind.item);
         let bonus: Vec<String> =
-            kind.bonus.iter().filter_map(|(it, c)| (self.rng.gen::<f32>() < *c).then(|| it.clone())).collect();
+            kind.bonus.iter().filter_map(|(it, c)| (self.rng.gen::<f32>() < *c).then(|| up(it))).collect();
         let Some(p) = self.players.get_mut(&eid) else { return };
-        if items::add(&mut p.s.bag, data, &kind.item, 1, 0) > 0 {
+        if items::add(&mut p.s.bag, data, &main, 1, 0) > 0 {
             return p.toast("Túi đồ đã đầy", "bad");
         }
-        let mut got = vec![json!([kind.item, 1])];
+        let mut got = vec![json!([main, 1])];
         for it in bonus {
             if items::add(&mut p.s.bag, data, &it, 1, 0) == 0 {
                 got.push(json!([it, 1]));
@@ -618,9 +618,11 @@ impl World {
             (&mut p.s.storage, &mut p.s.bag)
         };
         let Some(st) = items::take_slot(from, slot, qty) else { return };
-        let left = items::add(to, data, &st.item, st.qty, st.plus);
+        let left = items::add_stack(to, data, &st);
         if left > 0 {
-            items::add(from, data, &st.item, left, st.plus);
+            let mut back = st.clone();
+            back.qty = left;
+            items::add_stack(from, data, &back);
             p.toast(if put { "Kho đã đầy" } else { "Túi đồ đã đầy" }, "bad");
         }
         p.dirty = true;

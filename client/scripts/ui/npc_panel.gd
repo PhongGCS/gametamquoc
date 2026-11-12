@@ -33,7 +33,9 @@ func build() -> void:
 	if "shop" in services:
 		_add(ShopTab.new(npc_id, "sell"), "Bán")
 	if "forge" in services:
-		_add(ForgeTab.new("craft"), "Đúc đồ")
+		_add(ForgeTab.new("craft"), "Chế đồ")
+		_add(ForgeTab.new("merge"), "Hợp thành")
+		_add(ForgeTab.new("refine"), "Nâng phẩm")
 		_add(ForgeTab.new("enhance"), "Cường hóa")
 	if "storage" in services:
 		_add(StorageTab.new(), "Kho đồ")

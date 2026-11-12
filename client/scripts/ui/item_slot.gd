@@ -54,7 +54,7 @@ func _draw() -> void:
 			draw_rect(r.grow(-1), Pal.UI_TITLE, false, 3)
 		return
 	var id := str(stack.get("item", ""))
-	var rc := G.item_color(id)
+	var rc := G.stack_color(stack)  # đồ chế: màu phẩm chất của chiếc này
 	var tex := G.item_icon(id)
 	if tex != null:
 		# icon vuông 64; sprite vũ khí (32×112) giữ tỉ lệ, căn giữa

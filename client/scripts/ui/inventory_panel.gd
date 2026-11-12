@@ -256,7 +256,7 @@ func _update_view() -> void:
 	elif int(d.get("tier", 0)) <= 0:
 		_set_sub("Đồ thường · không đổi hình", Pal.UI_TEXT_DIM, false)
 	else:
-		_set_sub(iname, G.item_color(st.get("item", "")), false)
+		_set_sub(iname, G.stack_color(st), false)
 
 
 ## "So với đang mặc": chênh lệch chỉ số (đã tính cường hoá) giữa món trong túi và món cùng ô đang mặc.
@@ -287,7 +287,7 @@ func _refresh_detail() -> void:
 		return
 	var txt := G.item_detail_text(stck).replace("#B9A27E", "#5A3A22").replace("#FFD34D", "#8A5A34")
 	# nền giấy sáng: màu độ hiếm nhạt (Thường = trắng ngà) không đọc được → đổi tên sang nâu đậm
-	var nc := G.item_color(str(stck.get("item", "")))
+	var nc := G.stack_color(stck)
 	if nc.get_luminance() > 0.7:
 		txt = txt.replace("[color=#%s]" % nc.to_html(false), "[color=#3A2A1A]")
 	var d := G.item_def(stck.get("item", ""))

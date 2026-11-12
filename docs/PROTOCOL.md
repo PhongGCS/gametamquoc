@@ -48,6 +48,11 @@ Server: `ws://HOST:7777/` (env `PORT`, mặc định 7777). Server-authoritative
   "recipes": [ {"id":"r_ao_giap_da","out":"ao_giap_da","qty":1,"gold":100,"need":[["da_thu",8]],"lv":1} ],
   "shops":   { "tap_hoa": ["binh_hp","binh_mp",...], "ma_phu": ["ngua_nau"] },
   "nodes_kinds": { "quang_sat": {"name":"Mỏ Sắt","item":"quang_sat","color":"#7d8590"} },
+  "craft": { "families":[{"id":"sat","name":"Sắt","premium":"bac","tiers":["quang_sat","nl_sat_2",...]}], "premium":[...],
+             "merge":[[3,50],[4,70],[5,100]], "qualities":["Trắng","Xanh","Cam","Hoàn Mỹ"], "quality_colors":[...],
+             "grades":["","Nhất phẩm",...], "stones":["da_ngu_hop","da_ngu_hop_cao","da_ngu_hop_tk"], "refine_rates":[100,75,50],
+             "affixes":[["atk_pct","Tấn công","%"], ...] },
+  // Ô đồ (bag/equip/storage/market): {"item","qty","plus"} + đồ chế có phẩm chất: "q" (0..3), "g" (cấp phẩm), "aff" [[mã, giá trị]]
   "enhance": { "max":10, "rates":[100,95,90,80,70,60,50,40,30,20], "stone":"da_cuong_hoa", "stone_high":"da_cuong_hoa_cao", "high_from":5,  // plus>=high_from dùng stone_high
               
                "gold":[50,200,450,800,1250,1800,2450,3200,4050,5000], "pct_per_plus":8 },
@@ -132,6 +137,8 @@ Bố cục trực quan: `docs/map_layout_<map_id>.svg` / `.png` cho từng map (
 | `shop_sell` | `slot, qty` | Bán cho NPC (phải đứng gần NPC có shop) |
 | `craft` | `recipe` | Tại NPC forge |
 | `enhance` | `slot` | `slot` là index túi (số) hoặc tên ô trang bị (string). Tại NPC forge |
+| `merge` | `item`, `n` | Hợp thành `n` (3/4/5) viên nguyên liệu sơ cấp cùng loại cùng cấp → 1 viên cấp trên (50/70/100 %). Tại NPC forge (docs/CHE_TAO.md) |
+| `refine` | `from` (`bag`\|`equip`), `slot`, `reroll` | Nâng phẩm chất đồ chế bằng đá Ngũ Hợp; `reroll: true` = luyện lại cấp phẩm + dòng phụ. Tại NPC forge |
 | `skill_up` | `skill` | Dùng 1 điểm kỹ năng |
 | `storage_put` | `slot, qty` | Túi → kho (tại NPC storage) |
 | `storage_take` | `slot, qty` | Kho → túi |

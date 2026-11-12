@@ -26,6 +26,8 @@ pub struct GroundItem {
     pub owner: String,
     pub owner_until: u64,
     pub expire: u64,
+    /// Đồ chế có phẩm chất / dòng phụ: giữ nguyên chiếc để nhặt lại đúng như cũ.
+    pub meta: Option<crate::player::Stack>,
 }
 
 fn vu(v: &Value, k: &str) -> Option<u64> {
@@ -54,6 +56,7 @@ impl World {
             owner: owner.into(),
             owner_until: if owner.is_empty() { 0 } else { now + GROUND_OWNER_MS },
             expire: now + GROUND_LIFE_MS,
+            meta: None,
         });
         c.ground_ver += 1;
     }
@@ -78,6 +81,11 @@ impl World {
         let (ch, x, y) = (p.ch, p.s.x, p.s.y);
         p.toast("Đã vứt xuống đất (2 phút sau biến mất)", "info");
         self.ground_add(ch, &st.item, qty, st.plus, x, y, "");
+        if st.has_ext() {
+            if let Some(g) = self.chans[ch].ground.last_mut() {
+                g.meta = Some(st.clone());
+            }
+        }
     }
 
     /// "pickup" {id}: nhặt một món trên đất (phải đứng gần).
@@ -98,7 +106,10 @@ impl World {
         if !g.owner.is_empty() && g.owner != p.s.name && now < g.owner_until {
             return p.toast(&format!("Đồ của {} — {} giây nữa mới nhặt được", g.owner, (g.owner_until - now) / 1000 + 1), "bad");
         }
-        let left = items::add(&mut p.s.bag, data, &g.item, g.qty, g.plus);
+        let left = match &g.meta {
+            Some(m) => items::add_stack(&mut p.s.bag, data, m),
+            None => items::add(&mut p.s.bag, data, &g.item, g.qty, g.plus),
+        };
         let got = g.qty - left;
         if got == 0 {
             return p.toast("Túi đồ đã đầy", "bad");

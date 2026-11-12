@@ -514,6 +514,8 @@ impl World {
             "shop_buy" => self.shop_buy(eid, v),
             "shop_sell" => self.shop_sell(eid, v),
             "craft" => self.craft(eid, v),
+            "merge" => self.merge(eid, v),
+            "refine" => self.refine(eid, v),
             "enhance" => self.enhance(eid, v),
             "skill_up" => self.skill_up(eid, v),
             "storage_put" => self.storage_move(eid, v, true),

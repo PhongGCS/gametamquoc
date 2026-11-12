@@ -242,6 +242,52 @@ func item_color(id) -> Color:
 	return Pal.rarity_of(item_def(id).get("color", null))
 
 
+## Màu của một chồng đồ: đồ chế có phẩm chất (q ≥ 1: Xanh / Cam / Hoàn Mỹ) → màu phẩm chất, không thì màu vật phẩm.
+func stack_color(st) -> Color:
+	if st is Dictionary and int(st.get("q", 0)) > 0:
+		var qc = defs.get("craft", {}).get("quality_colors", [])
+		var q := int(st.q)
+		if qc is Array and q < qc.size():
+			return Pal.rarity_of(qc[q])
+	return item_color(st.get("item", "") if st is Dictionary else "")
+
+
+## "Cam · Tam phẩm" (rỗng nếu đồ không có phẩm chất).
+func quality_label(st) -> String:
+	if not (st is Dictionary):
+		return ""
+	var cr = defs.get("craft", {})
+	var d := item_def(st.get("item", ""))
+	if not (cr is Dictionary) or int(d.get("tier", 0)) <= 0 or not is_equip_kind(str(d.get("kind", ""))) or str(d.kind) == "mount":
+		return ""
+	var q := int(st.get("q", 0))
+	var qn: Array = cr.get("qualities", ["Trắng"])
+	var s := str(qn[q]) if q < qn.size() else ""
+	if q > 0:
+		var gn: Array = cr.get("grades", [])
+		var g := int(st.get("g", 0))
+		if g > 0 and g < gn.size():
+			s += " · " + str(gn[g])
+	return s
+
+
+## Các dòng phụ dạng chữ: ["Tấn công +4.2%", …].
+func affix_lines(st) -> Array:
+	var out: Array = []
+	if not (st is Dictionary) or not (st.get("aff", null) is Array):
+		return out
+	var names := {}
+	for a in defs.get("craft", {}).get("affixes", []):
+		if a is Array and a.size() >= 3:
+			names[str(a[0])] = [str(a[1]), str(a[2])]
+	for a in st.aff:
+		if a is Array and a.size() >= 2:
+			var nm: Array = names.get(str(a[0]), [str(a[0]), ""])
+			var v := float(a[1])
+			out.append("%s +%s%s" % [nm[0], str(int(v)) if v == floorf(v) else "%.1f" % v, nm[1]])
+	return out
+
+
 ## Vũ khí 2 loại mỗi hệ (server gear::weapon_types) + tên hiển thị.
 const WEAPON_TYPES := {"chien": ["dao", "thuong"], "muu": ["quat", "truong"], "cung": ["cung", "no"]}
 const WEAPON_TYPE_NAMES := {"dao": "Đại Đao", "thuong": "Trường Thương", "quat": "Quạt", "truong": "Pháp Trượng",
@@ -250,15 +296,14 @@ const WEAPON_TYPE_NAMES := {"dao": "Đại Đao", "thuong": "Trường Thương"
 const PHAM_LV := [[0, 0], [10, 29], [30, 59], [60, 89], [90, 119], [120, 149], [150, 180]]
 ## Ô có hình trên người (server gear::visual).
 const VISUAL_SLOTS := ["weapon", "armor", "helmet", "cape"]
-const _RARITY_RANK := {"#FF9A2E": 4, "#B36BFF": 3, "#4AA3FF": 2, "#5FC95F": 1}
 
 
 ## Trang bị nhìn thấy, giống hệt server gear::visual: {w: "<loại>_p<n>", a, h, c, r}; {} = dáng gốc.
+## r = màu phẩm chất cao nhất (Xanh / Cam / Hoàn Mỹ) trong các món hiện hình.
 ## Dùng để xem trước (mặc thử / xem bộ) mà không cần chờ server.
 func visual_gear(eq: Dictionary) -> Dictionary:
 	var o := {}
 	var best := 0
-	var best_c := ""
 	for slot in VISUAL_SLOTS:
 		var st = eq.get(slot, null)
 		if not (st is Dictionary):
@@ -277,13 +322,10 @@ func visual_gear(eq: Dictionary) -> Dictionary:
 				o["h"] = tier
 			"cape":
 				o["c"] = tier
-		var col := str(d.get("color", "")).to_upper()
-		var rk := int(_RARITY_RANK.get(col, 0))
-		if rk > best:
-			best = rk
-			best_c = col
-	if best >= 2:
-		o["r"] = best_c
+		best = maxi(best, mini(3, int(st.get("q", 0))))
+	var qc = defs.get("craft", {}).get("quality_colors", [])
+	if best >= 1 and qc is Array and best < qc.size():
+		o["r"] = str(qc[best]).to_upper()
 	return o
 
 
@@ -602,12 +644,17 @@ func item_detail_text(st) -> String:
 	var d := item_def(id)
 	var plus := int(st.get("plus", 0))
 	var lines: Array = []
-	lines.append("[b][color=#%s]%s%s[/color][/b]" % [item_color(id).to_html(false), item_name(id), (" +%d" % plus) if plus > 0 else ""])
+	lines.append("[b][color=#%s]%s%s[/color][/b]" % [stack_color(st).to_html(false), item_name(id), (" +%d" % plus) if plus > 0 else ""])
 	var kind := str(d.get("kind", ""))
 	var meta := str(KIND_NAMES.get(kind, kind))
 	var tier := int(d.get("tier", 0))
-	if tier > 0 and tier < PHAM_NAMES.size():
+	if tier > 0 and tier < PHAM_NAMES.size() and is_equip_kind(kind):
 		meta += " · Phẩm %s" % PHAM_NAMES[tier]
+	elif tier > 0 and kind == "material":
+		meta += " · Cấp %d" % tier
+	var ql := quality_label(st)
+	if ql != "":
+		meta += " · [color=#%s]%s[/color]" % [stack_color(st).to_html(false), ql]
 	lines.append("[color=#B9A27E]%s[/color]" % meta)
 	if is_equip_kind(kind):
 		# yêu cầu cấp / hệ: đỏ khi mình chưa đạt
@@ -636,6 +683,8 @@ func item_detail_text(st) -> String:
 				if bonus > 0:
 					s += " [color=#5FC95F](+%d)[/color]" % bonus
 				lines.append(s)
+	for a in affix_lines(st):
+		lines.append("[color=#%s]◆ %s[/color]" % [stack_color(st).to_html(false), a])
 	if int(d.get("heal_hp", 0)) > 0:
 		lines.append("Hồi %d máu" % int(d.get("heal_hp", 0)))
 	if float(d.get("heal_pct", 0)) > 0:
