@@ -110,9 +110,10 @@ static func _plan(cls: String, gender: String, gear: Dictionary, dir: String) ->
 		var wtex := SpriteSheets.tex(wc) if wc != "" else null
 		var grip := Vector2(16, 78)
 		var rot := 0.0
+		var wtype := ""
 		if wtex != null:
 			var wm := SpriteSheets.meta(wc)
-			var wtype := str(wm.get("type", wc.trim_prefix("weapon_").get_slice("_p", 0)))
+			wtype = str(wm.get("type", wc.trim_prefix("weapon_").get_slice("_p", 0)))
 			var tdef = anchor().get("types", {}).get(wtype, {})
 			if not (tdef is Dictionary):
 				tdef = {}
@@ -125,9 +126,14 @@ static func _plan(cls: String, gender: String, gear: Dictionary, dir: String) ->
 			var dr = wm.get("dir_rot", tdef.get("dir_rot", {}))
 			if dr is Dictionary:
 				rot = float(dr.get(dir, 0.0))
+		# áo choàng riêng theo hệ nếu có (cape_cung_p5: xanh lá cho Xạ Thủ), không thì bản chung
+		var cape: Texture2D = null
+		if c > 0:
+			cape = SpriteSheets.tex("cape_%s_p%d_%s" % [cls, c, dir])
+			if cape == null:
+				cape = SpriteSheets.tex("cape_p%d_%s" % [c, dir])
 		plan = {"code": code, "armor": armor, "head": head, "fg": SpriteSheets.tex("%s_fg_%s" % [code, dir]),
-			"cape": SpriteSheets.tex("cape_p%d_%s" % [c, dir]) if c > 0 else null,
-			"weapon": wtex, "wcode": wc, "grip": grip, "rot": rot, "c": c}
+			"cape": cape, "weapon": wtex, "wcode": wc, "wtype": wtype, "grip": grip, "rot": rot, "c": c}
 	_plans[key] = plan
 	return plan
 
@@ -203,8 +209,9 @@ static func draw(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, 
 	if not hov and not cape_up:
 		ci.draw_texture_rect_region(plan.head, dst, src, modulate)
 	var wtex: Texture2D = plan.weapon
-	# vũ khí P5 / P6 tự có viền sáng (vàng kim / đỏ son) khi không có màu phẩm chất riêng — lên phẩm cao nhìn thấy ngay
-	if glow.a <= 0.0:
+	# vũ khí P5 / P6 tự có viền sáng (vàng kim / đỏ son) khi không có màu phẩm chất riêng — lên phẩm cao nhìn thấy ngay.
+	# Cung / nỏ thì không: viền ôm cả dây cung thành khung chữ nhật (như cái khiên), nỏ nghiêng thành chữ thập.
+	if glow.a <= 0.0 and not (str(plan.get("wtype", "")) in ["cung", "no"]):
 		var wt := int(str(plan.wcode).get_slice("_p", 1)) if str(plan.wcode).contains("_p") else 0
 		if wt >= 6:
 			glow = Color(1.0, 0.42, 0.25, 0.85)

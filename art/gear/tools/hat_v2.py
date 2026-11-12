@@ -25,14 +25,18 @@ RAW = ROOT / "art/gear/source/raw"
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else SPR
 CELL = 128
 DIRS = ["down", "side", "up"]
-# lưới → phẩm của từng hàng
-GRIDS = {"chien": ("hat_chien_v2.png", [1, 3, 4, 5, 6]), "muu": ("hat_muu_v2.png", [3, 4, 5, 6]),
-         "cung": ("hat_cung_v2.png", [3, 4, 5, 6])}
+# lưới → phẩm của từng hàng (None = bỏ hàng đó, đã có lưới mới hơn), lật cột nghiêng (GPT vẽ quay trái)
+GRIDS = {"chien": [("hat_chien_v2.png", [1, 3, 4, 5, 6], True)], "muu": [("hat_muu_v2.png", [3, 4, 5, 6], True)],
+         "cung": [("hat_cung_v2.png", [3, 4, 5, 6], True)]}
 RIM_K = {"down": 1.06}
 VIEW_K = {"down": 1.0, "side": 1.0, "up": 1.0}
 RIM_DY = {"down": 3, "side": 3, "up": 3}
 # chỉnh tay từng mũ (AD xem bảng review): (hệ, phẩm) → (tỉ lệ thêm, dời x hướng nghiêng, dời y)
-TWEAK = {("chien", 1): (0.72, 0, 1), ("muu", 3): (0.8, 0, 1), ("cung", 3): (0.74, 0, 1), ("cung", 4): (0.74, 0, 2)}
+TWEAK = {("chien", 1): (0.72, 0, 1), ("muu", 3): (0.8, 0, 1), ("cung", 3): (0.66, 0, 2), ("cung", 4): (0.62, 0, 3),
+         ("cung", 5): (0.8, 0, 2), ("cung", 6): (0.8, 0, 2)}
+# chỉnh riêng hướng nghiêng: (hệ, phẩm) → (tỉ lệ so với hướng thẳng, dời x về trước mặt, dời y)
+SIDE_TWEAK = {("cung", 3): (0.8, 7, 3), ("cung", 4): (1.0, 4, 2)}
+TOP_PAD = 4  # đỉnh mũ (cả lông vũ) cách mép trên ô ≥ TOP_PAD px ở khung idle#0 — chừa nhịp nhún, không cụt
 BROW = 5  # cửa sổ mặt: bỏ điểm ảnh mũ trên da mặt từ đường cắt trán + BROW trở xuống (lòng mũ / hàm rồng không che mắt)
 
 
@@ -224,33 +228,42 @@ def over(dst, src):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for cls, (fn, tiers) in GRIDS.items():
+    for cls, fn, tiers, flip in [(c, *g) for c, gs in GRIDS.items() for g in gs]:
         grid = Image.open(RAW / fn)
         cw, chh = grid.width / 3, grid.height / len(tiers)
         for ri, tier in enumerate(tiers):
+            if tier is None:
+                continue
             hats = {}
             for ci, d in enumerate(DIRS):
                 box = (int(ci * cw), int(ri * chh), int((ci + 1) * cw), int((ri + 1) * chh))
                 a = cut_hat(key(grid.crop(box)))
-                if d == "side":
+                if d == "side" and flip:
                     a = a[:, ::-1]
                 hats[d] = a
             # vành đo trên hình nhìn thẳng (tin nhất); nghiêng / sau dùng cùng tỉ lệ + cùng vị trí vành tương đối
             ry_d, _, rw_d = rim(hats["down"])
             frac = ry_d / hats["down"].shape[0]
+            tk, tdx, tdy = TWEAK.get((cls, tier), (1.0, 0, 0))
             for g in ["nam", "nu"]:
-                down_top_cut = None
-                s_down = None
+                # tỉ lệ chung 3 hướng = nhỏ nhất sau khi chặn đỉnh (mũ cao vượt mép trên ô thì co, cả 3 hướng cùng cỡ)
+                hm = {d: head_metrics(cls, g, d) for d in DIRS}
+                _, dtop, dhw, _, dcut = hm["down"]
+                s_g = dhw * RIM_K["down"] / rw_d * tk
                 for d in DIRS:
-                    hair, top, hw, hcx, cut = head_metrics(cls, g, d)
-                    if d == "down":
-                        down_top_cut = (top, cut)
-                        s_down = hw * RIM_K["down"] / rw_d
+                    cut = hm[d][4] if hm[d][4] is not None else hm[d][1] + (dcut - dtop)
+                    ry = min(hats[d].shape[0] - 1, int(round(frac * hats[d].shape[0])))
+                    room = cut + RIM_DY[d] + tdy - TOP_PAD
+                    if ry * s_g * VIEW_K[d] > room > 0:
+                        s_g = room / (ry * VIEW_K[d])
+                down_top_cut = (dtop, dcut)
+                for d in DIRS:
+                    hair, top, hw, hcx, cut = hm[d]
                     if cut is None:  # hướng up: cùng khoảng đỉnh đầu → trán như hướng down
                         cut = top + (down_top_cut[1] - down_top_cut[0])
                     a = hats[d]
-                    tk, tdx, tdy = TWEAK.get((cls, tier), (1.0, 0, 0))
-                    s = s_down * VIEW_K[d] * tk
+                    sk, sdx, sdy = SIDE_TWEAK.get((cls, tier), (1.0, 0, 0)) if d == "side" else (1.0, 0, 0)
+                    s = s_g * VIEW_K[d] * sk
                     ry = min(a.shape[0] - 1, int(round(frac * a.shape[0])))
                     rcx = row_centre(a, ry)
                     rw = rw_d
@@ -266,8 +279,8 @@ def main():
                         wide = max(range(int(a.shape[0] * 0.4), a.shape[0]), key=lambda y: row_run(a, y)[1])
                         rs, _ = row_run(a, wide)
                         if bx is not None:
-                            ox = int(round(bx - 1 - rs * s)) + tdx
-                    oy = int(round(cut + RIM_DY[d] + tdy - ry * s))
+                            ox = int(round(bx - 1 - rs * s)) + tdx + sdx
+                    oy = int(round(cut + RIM_DY[d] + tdy + sdy - ry * s))
                     ys0, xs0 = max(0, oy), max(0, ox)
                     ys1, xs1 = min(CELL, oy + h.shape[0]), min(CELL, ox + h.shape[1])
                     hat0[ys0:ys1, xs0:xs1] = h[ys0 - oy:ys1 - oy, xs0 - ox:xs1 - ox]
