@@ -255,9 +255,6 @@ func _update_view() -> void:
 		_set_sub("%s · không hiện trên người" % str(G.EQUIP_NAMES.get(kind, kind)), Pal.UI_TEXT_DIM, false)
 	elif int(d.get("tier", 0)) <= 0:
 		_set_sub("Đồ thường · không đổi hình", Pal.UI_TEXT_DIM, false)
-	elif int(g2.get("a", 0)) <= 0:
-		# GearDraw chỉ ghép lớp khi đang mặc giáp phẩm; chưa có thì mũ / vũ khí / áo choàng chưa hiện
-		_set_sub("Mặc giáp phẩm mới thấy món này", Pal.UI_TEXT_DIM, false)
 	else:
 		_set_sub(iname, G.item_color(st.get("item", "")), false)
 

@@ -204,8 +204,9 @@ func _draw_player(dead: bool) -> float:
 			off = saddle - hip
 		var flip := facing < 0 and dir == "side"
 		var fps := 12.0 if anim in ["atk", "cast"] else 10.0
-		if not (gear is Dictionary and GearDraw.draw(self, cls, gender, gear, dir, sanim, t, flip, anim != "dead", fps,
-				Color(1, 1, 1, _a), off, glow)):
+		# chưa có đồ hiện hình (gear = null) vẫn ghép lớp: thân P0 áo lót + tóc + vũ khí mặc định
+		if not GearDraw.draw(self, cls, gender, gear if gear is Dictionary else {}, dir, sanim, t, flip, anim != "dead", fps,
+				Color(1, 1, 1, _a), off, glow):
 			SpriteSheets.draw_frame(self, code, dir, sanim, t, flip, anim != "dead", fps, Color(1, 1, 1, _a), off)
 		if riding:
 			_draw_mount_fg(str(mount), moving)

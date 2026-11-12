@@ -5,8 +5,8 @@ extends RefCounted
 ##   → vũ khí weapon_<loại>_p<n> đặt theo hand_anchor.json → lớp fg hero_<hệ>_<giới>_p<a>_fg → [mũ/tóc nếu true].
 ## Sheet giáp bị cắt phẳng đầu nên LUÔN chồng mũ (helm_<hệ>_p<h>[_<giới>]) hoặc tóc (hair_<hệ>_<giới>).
 ## Điểm tay: hand_anchor.json classes.<hệ>_<giới> (vd cung_nu) nếu có, không thì classes.<hệ>.
-## Thiếu sheet giáp / lớp đầu cho (hệ, giới, phẩm, hướng) → draw() trả false, entity_view vẽ sheet hero gốc
-## (đầu + vũ khí vẽ sẵn). Mọi texture tra 1 lần rồi cache theo khoá; không xử lý ảnh mỗi frame
+## Chưa mặc giáp phẩm (a = 0) → thân P0 "áo lót" (hero_<hệ>_<giới>_p0), vẫn ghép tóc/mũ, vũ khí, áo choàng:
+## người mới cũng thấy từng món mặc vào. Thiếu sheet / lớp đầu → draw() trả false, entity_view vẽ sheet hero gốc. Mọi texture tra 1 lần rồi cache theo khoá; không xử lý ảnh mỗi frame
 ## (viền vũ khí theo độ hiếm dựng 1 lần / vũ khí).
 
 const ANCHOR := "res://assets/sprites/hand_anchor.json"
@@ -87,7 +87,7 @@ static func _plan(cls: String, gender: String, gear: Dictionary, dir: String) ->
 	# phẩm chưa có ảnh → lùi về phẩm thấp hơn gần nhất đã có (P2 → P1, P4 → P3); hết → sheet gốc
 	var code := ""
 	var armor: Texture2D = null
-	for pa in range(a, 0, -1):
+	for pa in range(a, -1, -1):  # … → P1 → P0 áo lót
 		code = "hero_%s_%s_p%d" % [cls, gender, pa]
 		armor = SpriteSheets.tex("%s_%s" % [code, dir])
 		if armor != null:
@@ -156,8 +156,6 @@ static func outline_tex(code: String, tx: Texture2D) -> Texture2D:
 ## glow.a > 0: viền vũ khí màu độ hiếm.
 static func draw(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, dir: String, anim: String, t: float,
 		flip: bool, loop: bool, fps: float, modulate: Color, offset: Vector2, glow: Color) -> bool:
-	if int(gear.get("a", 0)) <= 0:
-		return false
 	var plan := _plan(cls, gender, gear, dir)
 	if plan.is_empty():
 		return false

@@ -168,7 +168,8 @@ func run(m) -> void:
 	ip._select("bag", 2)  # Đại Đao Sắt +6 so với Đại Đao Sắt +3 đang cầm
 	assert(ip.detail.text.contains("So với đang mặc: [color=#2E7D32]Công +"), "so chỉ số có cường hoá")
 	ip._select("bag", 11)
-	assert(ip.view_sub.text.contains("giáp phẩm") and ip.preview.gear.get("w", "") == "dao_p3", "vũ khí phẩm khi chưa có giáp")
+	assert(ip.view_sub.text == "Đại Đao Thiết Giáp I" and ip.preview.gear.get("w", "") == "dao_p3", "vũ khí phẩm khi chưa có giáp (thân P0)")
+	assert(not GearDraw._plan("cung", "nu", {}, "side").is_empty(), "chưa có đồ → ghép lớp thân P0")
 	ip._select("bag", 12)
 	assert(ip.view_sub.text.contains("Khác hệ"), "mũ khác hệ")
 	ip._cycle_view(1)
