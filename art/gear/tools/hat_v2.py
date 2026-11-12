@@ -32,7 +32,7 @@ RIM_K = {"down": 1.06}
 VIEW_K = {"down": 1.0, "side": 1.0, "up": 1.0}
 RIM_DY = {"down": 3, "side": 3, "up": 3}
 # chỉnh tay từng mũ (AD xem bảng review): (hệ, phẩm) → (tỉ lệ thêm, dời x hướng nghiêng, dời y)
-TWEAK = {("chien", 1): (0.72, 0, 1), ("muu", 3): (0.8, -2, 1), ("cung", 3): (0.74, -1, 1), ("cung", 4): (0.74, -4, 2)}
+TWEAK = {("chien", 1): (0.72, 0, 1), ("muu", 3): (0.8, 0, 1), ("cung", 3): (0.74, 0, 1), ("cung", 4): (0.74, 0, 2)}
 BROW = 5  # cửa sổ mặt: bỏ điểm ảnh mũ trên da mặt từ đường cắt trán + BROW trở xuống (lòng mũ / hàm rồng không che mắt)
 
 
@@ -78,7 +78,9 @@ def cut_hat(a, keep_frac=0.06):
     if not sizes:
         return None
     big = max(sizes)
-    keep = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= big * keep_frac])
+    # mảnh phụ chạm mép ô = phần của ô bên cạnh lấn sang (sừng / lông của hình kế bên) → bỏ
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    keep = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s == big or (s >= big * keep_frac and (i + 1) not in edge)])
     keep = np.kron(keep, np.ones((4, 4), bool))[: a.shape[0], : a.shape[1]]
     a = a.copy()
     a[~keep, 3] = 0
@@ -108,6 +110,31 @@ def rim(a):
         if runs[y][0] >= rw * 0.9:
             return y, runs[y][1] + runs[y][0] / 2, runs[y][0]
     return len(runs) - 1, a.shape[1] / 2, a.shape[1]
+
+
+def row_run(a, y):
+    """(x đầu, bề dài) đoạn alpha liền dài nhất quanh hàng y (±6 hàng)."""
+    m = a[..., 3] > 0
+    best = (0, 0)
+    for yy in range(max(0, y - 6), min(a.shape[0], y + 7)):
+        cur, s0 = 0, 0
+        for x, v in enumerate(m[yy]):
+            if v:
+                if cur == 0:
+                    s0 = x
+                cur += 1
+                if cur > best[1]:
+                    best = (s0, cur)
+            else:
+                cur = 0
+    return best
+
+
+def back_of_head(cls, cut):
+    """x gáy (mép trái lớp tóc nam, hướng nghiêng nhìn sang phải) quanh đường trán — nữ có đuôi tóc nên đo trên nam."""
+    hair = frame(np.asarray(Image.open(SPR / f"hair_{cls}_nam_side.png").convert("RGBA")), 0, 0)[..., 3] > 40
+    xs = [np.argmax(hair[y]) for y in range(max(0, cut - 8), cut + 1) if hair[y].any()]
+    return int(np.median(xs)) if xs else None
 
 
 def row_centre(a, y):
@@ -232,6 +259,14 @@ def main():
                     h[..., 3] = np.where(h[..., 3] > 110, 255, 0)
                     hat0 = np.zeros((CELL, CELL, 4), np.uint8)
                     ox = int(round(hcx - rcx * s)) + (tdx if d == "side" else 0)
+                    if d == "side":
+                        # nghiêng: mép sau vành mũ áp vào gáy (lưỡi trai / vành trước không đẩy mũ nhô ra trán)
+                        bx = back_of_head(cls, cut)
+                        # hàng rộng nhất ở 60% dưới của chính hình nghiêng = thân mũ + vành (không phải mũi lưỡi trai / dải lụa)
+                        wide = max(range(int(a.shape[0] * 0.4), a.shape[0]), key=lambda y: row_run(a, y)[1])
+                        rs, _ = row_run(a, wide)
+                        if bx is not None:
+                            ox = int(round(bx - 1 - rs * s)) + tdx
                     oy = int(round(cut + RIM_DY[d] + tdy - ry * s))
                     ys0, xs0 = max(0, oy), max(0, ox)
                     ys1, xs1 = min(CELL, oy + h.shape[0]), min(CELL, ox + h.shape[1])
