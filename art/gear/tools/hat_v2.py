@@ -11,7 +11,8 @@ dựng sheet mũ 6×9 khung (128 px) cho game, KHÔNG cần rig:
    Co để vành rộng = bề ngang đầu × RIM_K; đặt giữa vành ở giữa đầu, đáy vành ở đường cắt trán của sheet giáp + RIM_DY.
 3. Mỗi khung: đo phép quay + dời của đầu (lớp tóc hair_<hệ>_<giới>) so với khung idle#0 (dò góc theo IoU),
    áp cùng phép đó cho mũ. Khung = tóc (bỏ phần trên vành, khỏi lòi búi) + mũ → đầu không bao giờ cụt, nữ lộ đuôi tóc.
-Ra helm_<hệ>_p<n>_<dir>.png (nam) và helm_<hệ>_p<n>_nu_<dir>.png (nữ).
+Ra helm_<hệ>_p<n>_<dir>.png (nam) và helm_<hệ>_p<n>_nu_<dir>.png (nữ) — CHỈ mũ (chuẩn ghép lớp 2026-11-13:
+thân đầu trọc, đội mũ thì không vẽ lớp tóc). Soát từng bộ: art/gear/tools/hat_review.py.
 """
 import sys
 from pathlib import Path
@@ -27,16 +28,26 @@ CELL = 128
 DIRS = ["down", "side", "up"]
 # lưới → phẩm của từng hàng (None = bỏ hàng đó, đã có lưới mới hơn), lật cột nghiêng (GPT vẽ quay trái)
 GRIDS = {"chien": [("hat_chien_v2.png", [1, 3, 4, 5, 6], True)], "muu": [("hat_muu_v2.png", [3, 4, 5, 6], True)],
-         "cung": [("hat_cung_v2.png", [3, 4, 5, 6], True)]}
+         "cung": [("hat_cung_v2.png", [3, None, 5, 6], True),
+                  ("hat_cung_p4_v3.png", [4], True)]}  # P4 vẽ lại ôm sọ + vạt che gáy (GPT edit, ref = mũ cũ + đầu trọc)
 RIM_K = {"down": 1.06}
 VIEW_K = {"down": 1.0, "side": 1.0, "up": 1.0}
 RIM_DY = {"down": 3, "side": 3, "up": 3}
 # chỉnh tay từng mũ (AD xem bảng review): (hệ, phẩm) → (tỉ lệ thêm, dời x hướng nghiêng, dời y)
-TWEAK = {("chien", 1): (0.72, 0, 1), ("muu", 3): (0.8, 0, 1), ("cung", 3): (0.66, 0, 2), ("cung", 4): (0.62, 0, 3),
+TWEAK = {("chien", 1): (0.72, 0, 1), ("muu", 3): (0.8, 0, 1), ("cung", 3): (0.66, 0, 2),
          ("cung", 5): (0.8, 0, 2), ("cung", 6): (0.8, 0, 2)}
-# chỉnh riêng hướng nghiêng: (hệ, phẩm) → (tỉ lệ so với hướng thẳng, dời x về trước mặt, dời y)
-SIDE_TWEAK = {("cung", 3): (0.8, 7, 3), ("cung", 4): (1.0, 4, 2)}
+# chỉnh riêng TỪNG BỘ (soát bằng art/gear/tools/hat_review.py): (hệ, phẩm, giới, hướng) → (tỉ lệ thêm, dời x, dời y)
+# dời x hướng nghiêng: + = về phía mặt; dời y: + = xuống; [tỉ lệ dọc] (mặc định 1). Áp sau TWEAK của (hệ, phẩm).
+FIT = {
+}
+# nghiêng: bề ngang thân mũ = bề ngang đầu CHÍNH GIỚI ĐÓ ở đường trán (gáy → trán) × SIDE_COVER;
+# chiều cao trên vành ≤ chiều cao hướng thẳng × SIDE_H_MAX (nón / chóp không vổng cao hơn khi quay nghiêng)
+SIDE_COVER = 0.9
+SIDE_H_MAX = 1.08
+ONLY = set(filter(None, __import__("os").environ.get("ONLY", "").split(",")))  # ONLY=cung → chỉ dựng hệ đó
 TOP_PAD = 4  # đỉnh mũ (cả lông vũ) cách mép trên ô ≥ TOP_PAD px ở khung idle#0 — chừa nhịp nhún, không cụt
+SKULL_OK = 3  # số điểm sọ trọc được phép lộ phía trên vành (mép khử răng cưa)
+NAPE_HAIR = __import__("os").environ.get("NAPE_HAIR", "1") == "1"  # giữ tóc gáy DƯỚI vành (AD: "hiện tóc che cũng được"); 0 = ẩn hẳn
 BROW = 5  # cửa sổ mặt: bỏ điểm ảnh mũ trên da mặt từ đường cắt trán + BROW trở xuống (lòng mũ / hàm rồng không che mắt)
 
 
@@ -169,16 +180,27 @@ def head_metrics(cls, g, d):
     ys, xs = np.nonzero(f0[..., 3] > 40)
     top, x0, x1 = ys.min(), xs.min(), xs.max()
     cx = (x0 + x1) / 2
-    arm = np.asarray(Image.open(SPR / f"hero_{cls}_{g}_p1_{d}.png").convert("RGBA"))
-    a0 = frame(arm, 0, 0)[..., 3] > 40
-    col = a0[:, int(cx) - 4:int(cx) + 5].any(axis=1)
-    cut = int(np.argmax(col)) if col.any() and d != "up" else None
+    # thân P1 đầu TRỌC + lớp tóc = dáng gốc; đường trán = mép trên da mặt − 2 (đo trên thân trọc sẽ ra đỉnh sọ)
+    arm = Image.fromarray(frame(np.asarray(Image.open(SPR / f"hero_{cls}_{g}_p1_{d}.png").convert("RGBA")), 0, 0))
+    arm.alpha_composite(Image.fromarray(np.ascontiguousarray(f0)))
+    arm = np.asarray(arm)
+    a = arm.astype(int)
+    skin = (a[..., 3] > 200) & (a[..., 0] > 170) & (a[..., 1] > 105) & (a[..., 2] > 60) & (a[..., 0] > a[..., 1]) & (a[..., 1] > a[..., 2])
+    col = skin[:, int(cx) - 6:int(cx) + 7].any(axis=1)
+    if d != "up" and col.any():
+        cut = int(np.argmax(col)) - 2
+    else:
+        col = (arm[..., 3] > 40)[:, int(cx) - 4:int(cx) + 5].any(axis=1)
+        cut = int(np.argmax(col)) if col.any() and d != "up" else None
     return hair, top, x1 - x0 + 1, cx, cut
 
 
 def face_window(cls, g, d, y0):
-    """Vùng da mặt (khung idle#0 của sheet giáp P1) từ hàng y0 trở xuống, nở 1 px."""
-    a = frame(np.asarray(Image.open(SPR / f"hero_{cls}_{g}_p1_{d}.png").convert("RGBA")), 0, 0).astype(int)
+    """Vùng da mặt (khung idle#0: thân P1 + lớp tóc — da còn lộ khi có tóc, KHÔNG tính da đầu trọc) từ hàng y0, nở 1 px."""
+    arm = Image.fromarray(frame(np.asarray(Image.open(SPR / f"hero_{cls}_{g}_p1_{d}.png").convert("RGBA")), 0, 0))
+    hair = frame(np.asarray(Image.open(SPR / f"hair_{cls}_{g}_{d}.png").convert("RGBA")), 0, 0)
+    arm.alpha_composite(Image.fromarray(np.ascontiguousarray(hair)))
+    a = np.asarray(arm).astype(int)
     r, gg, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
     skin = (al > 200) & (r > 170) & (gg > 105) & (b > 60) & (r > gg) & (gg > b)
     skin[:y0] = False
@@ -228,7 +250,7 @@ def over(dst, src):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for cls, fn, tiers, flip in [(c, *g) for c, gs in GRIDS.items() for g in gs]:
+    for cls, fn, tiers, flip in [(c, *g) for c, gs in GRIDS.items() for g in gs if not ONLY or c in ONLY]:
         grid = Image.open(RAW / fn)
         cw, chh = grid.width / 3, grid.height / len(tiers)
         for ri, tier in enumerate(tiers):
@@ -262,54 +284,112 @@ def main():
                     if cut is None:  # hướng up: cùng khoảng đỉnh đầu → trán như hướng down
                         cut = top + (down_top_cut[1] - down_top_cut[0])
                     a = hats[d]
-                    sk, sdx, sdy = SIDE_TWEAK.get((cls, tier), (1.0, 0, 0)) if d == "side" else (1.0, 0, 0)
-                    s = s_g * VIEW_K[d] * sk
+                    fit = FIT.get((cls, tier, g, d), ())
+                    sk, sdx, sdy, syk = (tuple(fit) + (1.0, 0, 0, 1.0)[len(fit):])
                     ry = min(a.shape[0] - 1, int(round(frac * a.shape[0])))
-                    rcx = row_centre(a, ry)
-                    rw = rw_d
-                    im = Image.fromarray(a).resize((max(1, round(a.shape[1] * s)), max(1, round(a.shape[0] * s))), Image.LANCZOS)
-                    h = np.asarray(im).copy()
-                    h[..., 3] = np.where(h[..., 3] > 110, 255, 0)
-                    hat0 = np.zeros((CELL, CELL, 4), np.uint8)
-                    ox = int(round(hcx - rcx * s)) + (tdx if d == "side" else 0)
+                    room = cut + RIM_DY[d] + tdy + sdy - TOP_PAD
+                    sy = syk
                     if d == "side":
-                        # nghiêng: mép sau vành mũ áp vào gáy (lưỡi trai / vành trước không đẩy mũ nhô ra trán)
-                        bx = back_of_head(cls, cut)
-                        # hàng rộng nhất ở 60% dưới của chính hình nghiêng = thân mũ + vành (không phải mũi lưỡi trai / dải lụa)
+                        # nghiêng: thân mũ (hàng rộng nhất ở 60% dưới — không tính mũi lưỡi trai / dải lụa) phủ gáy → trán
+                        hf0 = frame(hair, 0, 0)[..., 3] > 40
+                        rows = [y for y in range(max(0, cut - 6), cut + 1) if hf0[y].any()]
+                        hx0 = min(int(np.argmax(hf0[y])) for y in rows)
+                        hx1 = max(CELL - 1 - int(np.argmax(hf0[y][::-1])) for y in rows)
+                        if g == "nu":  # đuôi tóc / búi sau gáy không tính là đầu: gáy nữ ≤ gáy nam lùi 3 px
+                            nb = back_of_head(cls, cut)
+                            if nb is not None:
+                                hx0 = max(hx0, nb - 3)
                         wide = max(range(int(a.shape[0] * 0.4), a.shape[0]), key=lambda y: row_run(a, y)[1])
-                        rs, _ = row_run(a, wide)
-                        if bx is not None:
-                            ox = int(round(bx - 1 - rs * s)) + tdx + sdx
-                    oy = int(round(cut + RIM_DY[d] + tdy + sdy - ry * s))
-                    ys0, xs0 = max(0, oy), max(0, ox)
-                    ys1, xs1 = min(CELL, oy + h.shape[0]), min(CELL, ox + h.shape[1])
-                    hat0[ys0:ys1, xs0:xs1] = h[ys0 - oy:ys1 - oy, xs0 - ox:xs1 - ox]
+                        rstart, rlen = row_run(a, wide)
+                        s = (hx1 - hx0 + 1) * SIDE_COVER / max(1, rlen) * sk
+                        if ry * s * sy > h_down * SIDE_H_MAX:
+                            sy *= h_down * SIDE_H_MAX / (ry * s * sy)
+                    else:
+                        s = s_g * VIEW_K[d] * sk
+                    if ry * s * sy > room > 0:  # không cho vượt mép trên ô
+                        if d == "side":
+                            sy = room / (ry * s)
+                        else:
+                            s = room / (ry * sy)
+                    if d == "down":
+                        h_down = ry * s * sy
+                    rcx = row_centre(a, ry)
+                    # sọ trọc phía trên vành (thân P1, quanh bóng đầu) — mũ phải che kín (đội mũ là ẩn tóc, không lộ sọ)
+                    body0 = frame(np.asarray(Image.open(SPR / f"hero_{cls}_{g}_p1_{d}.png").convert("RGBA")), 0, 0)[..., 3] > 0
+                    hm0 = frame(hair, 0, 0)[..., 3] > 40
+                    near = hm0.copy()
+                    for _ in range(3):
+                        near[1:] |= near[:-1]; near[:-1] |= near[1:]; near[:, 1:] |= near[:, :-1]; near[:, :-1] |= near[:, 1:]
+                    skull = body0 & near
+                    skull[cut + RIM_DY[d]:] = False
+
+                    def build(k):
+                        sk2 = s * k
+                        im = Image.fromarray(a).resize((max(1, round(a.shape[1] * sk2)), max(1, round(a.shape[0] * sk2 * sy))), Image.LANCZOS)
+                        hh = np.asarray(im).copy()
+                        hh[..., 3] = np.where(hh[..., 3] > 110, 255, 0)
+                        if d == "side":
+                            x = int(round(hx0 - 1 - rstart * sk2)) + tdx + sdx
+                        else:
+                            x = int(round(hcx - rcx * sk2)) + sdx
+                        y = int(round(cut + RIM_DY[d] + tdy + sdy - ry * sk2 * sy))
+                        return hh, x, y
+
+                    def paste(hh, x, y):
+                        out = np.zeros((CELL, CELL, 4), np.uint8)
+                        ys0, xs0 = max(0, y), max(0, x)
+                        ys1, xs1 = min(CELL, y + hh.shape[0]), min(CELL, x + hh.shape[1])
+                        if ys1 > ys0 and xs1 > xs0:
+                            out[ys0:ys1, xs0:xs1] = hh[ys0 - y:ys1 - y, xs0 - x:xs1 - x]
+                        return out
+
+                    # dò từng bộ: cỡ nhỏ nhất (k ≥ 1) + dời ít nhất để sọ lộ ≤ SKULL_OK px; đỉnh mũ không vượt mép trên ô
+                    best = None
+                    for k in np.arange(1.0, 1.51, 0.03):
+                        hh, x, y = build(k)
+                        for ddy in range(0, 7):
+                            if y + ddy < 1:
+                                continue
+                            for ddx in range(-4, 5):
+                                m = paste(hh, x + ddx, y + ddy)[..., 3] > 0
+                                exp = int((skull & ~m).sum())
+                                rank = (max(exp, SKULL_OK), k, abs(ddx) + abs(ddy))
+                                if best is None or rank < best[0]:
+                                    best = (rank, k, ddx, ddy, exp)
+                    _, kbest, ddx, ddy, exposed = best
+                    hh, x, y = build(kbest)
+                    s = s * kbest
+                    ox, oy = x + ddx, y + ddy
+                    hat0 = paste(hh, ox, oy)
                     if d != "up":
                         win = face_window(cls, g, d, cut + BROW)
                         hat0[win, 3] = 0
-                    rim_y = cut + RIM_DY[d] - 1
-                    keep0 = np.zeros((CELL, CELL), bool)
-                    keep0[rim_y:, :] = True
+                    # chuẩn ghép lớp: sheet mũ CHỈ có mũ (đội mũ = không vẽ lớp tóc; thân là đầu trọc).
+                    # Mỗi khung: phép quay + dời của đầu (đo trên lớp tóc) áp cho mũ.
                     sheet = np.zeros_like(hair)
                     ref = frame(hair, 0, 0)[..., 3] > 40
                     ry0, rx0 = np.nonzero(ref)
                     c0 = (rx0.mean(), ry0.mean())
                     for r in range(hair.shape[0] // CELL):
                         for c in range(hair.shape[1] // CELL):
-                            hf = frame(hair, r, c)
-                            cur = hf[..., 3] > 40
+                            cur = frame(hair, r, c)[..., 3] > 40
                             if cur.sum() < 20:
                                 continue
                             ang, dx, dy = register(ref, cur)
-                            keep = rot_mask(keep0, ang, c0)
-                            keep = np.roll(np.roll(keep, int(round(dy)), 0), int(round(dx)), 1)
-                            out = hf.copy()
-                            out[~keep, 3] = 0
-                            over(out, place(hat0, ang, c0, (dx, dy)))
-                            sheet[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL] = out
+                            hatf = place(hat0, ang, c0, (dx, dy))
+                            if NAPE_HAIR:  # tóc gáy dưới vành (đường vành theo đầu), mũ đè lên
+                                keep = np.zeros((CELL, CELL), bool)
+                                keep[cut + RIM_DY[d]:] = True
+                                keep = rot_mask(keep, ang, c0)
+                                keep = np.roll(np.roll(keep, int(round(dy)), 0), int(round(dx)), 1)
+                                hf = frame(hair, r, c).copy()
+                                hf[~keep, 3] = 0
+                                over(hf, hatf)
+                                hatf = hf
+                            sheet[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL] = hatf
                     name = f"helm_{cls}_p{tier}_{d}.png" if g == "nam" else f"helm_{cls}_p{tier}_nu_{d}.png"
                     Image.fromarray(sheet).save(OUT / name)
-                    print(name, f"scale {s:.3f}")
+                    print(name, f"scale {s:.3f} (k {kbest:.2f}, dời {ddx},{ddy}) sy {sy:.2f} sọ lộ {exposed}")
 
 
 if __name__ == "__main__":

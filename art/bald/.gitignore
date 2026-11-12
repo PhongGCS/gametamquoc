@@ -1,0 +1,7 @@
+raw/
+ref/
+aligned/
+src/
+out/
+godot/
+log_*.txt

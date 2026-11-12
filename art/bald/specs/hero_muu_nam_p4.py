@@ -1,0 +1,12 @@
+"""Thân đầu trọc — muu_nam p4 (xem bald_common.py)."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from bald_common import make  # noqa: E402
+
+_m, DIRS = make("muu_nam", "p4")
+CODE = "hero_muu_nam_p4"
+ANIMS = _m.ANIMS
+ANIM_LIST = _m.ANIM_LIST
+RIDE_COLORS = getattr(_m, "RIDE_COLORS", None)
