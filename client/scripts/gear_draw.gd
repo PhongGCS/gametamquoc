@@ -17,6 +17,8 @@ const ROW_KEY := {"idle": "idle", "walk": "walk", "atk": "attack", "cast": "cast
 	"gather": "gather", "ride_idle": "ride_idle", "ride_walk": "ride_walk"}
 ## Vũ khí mặc định khi mặc giáp phẩm mà vũ khí là đồ cũ (sheet giáp không có vũ khí vẽ sẵn)
 const WEAPON_A := {"chien": "dao", "muu": "quat", "cung": "cung"}
+## Áo choàng P5 / P6 nhìn thẳng: giãn ngang quanh điểm cổ áo để mép áo lộ hai bên vai
+const CAPE_FRONT_K := 1.45
 
 static var _anchor = null
 static var _cape_anchor = null
@@ -67,8 +69,9 @@ static func _weapon_code(cls: String, w: String, a: int) -> String:
 	if w != "" and SpriteSheets.tex("weapon_" + w) != null:
 		return "weapon_" + w
 	var t := str(WEAPON_A.get(cls, "dao"))
+	# chưa trang bị vũ khí: người mới (a = 0) cầm vũ khí P0 (đao gỗ / quạt giấy / cung tre), có giáp thì theo phẩm giáp
 	for p in [a, 1]:
-		var c := "weapon_%s_p%d" % [t, maxi(1, p)]
+		var c := "weapon_%s_p%d" % [t, p]
 		if SpriteSheets.tex(c) != null:
 			return c
 	return ""
@@ -124,7 +127,7 @@ static func _plan(cls: String, gender: String, gear: Dictionary, dir: String) ->
 				rot = float(dr.get(dir, 0.0))
 		plan = {"code": code, "armor": armor, "head": head, "fg": SpriteSheets.tex("%s_fg_%s" % [code, dir]),
 			"cape": SpriteSheets.tex("cape_p%d_%s" % [c, dir]) if c > 0 else null,
-			"weapon": wtex, "wcode": wc, "grip": grip, "rot": rot}
+			"weapon": wtex, "wcode": wc, "grip": grip, "rot": rot, "c": c}
 	_plans[key] = plan
 	return plan
 
@@ -186,6 +189,11 @@ static func draw(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, 
 	ci.draw_set_transform_matrix(base)
 	# áo choàng: down / side vẽ đầu tiên (sau lưng); up vẽ sau fg, dưới mũ / tóc (cape_anchor.json "layer")
 	var cxf = _cape_xf(cls, gender, dir, anim, f, cell) if plan.cape != null else null
+	if cxf != null and dir == "down" and int(plan.get("c", 0)) >= 5:
+		# áo choàng P5 / P6 rộng ra hai bên khi nhìn thẳng: mép áo lộ sau vai (món "khoe" của phẩm cao)
+		var an = cape_anchor().get("image", {}).get("anchor", {}).get("down", [32, 7])
+		var ax := Vector2(float(an[0]), float(an[1]))
+		cxf = cxf * Transform2D(0.0, ax) * Transform2D(0.0, Vector2(CAPE_FRONT_K, 1.0), 0.0, Vector2.ZERO) * Transform2D(0.0, -ax)
 	var cape_up: bool = cxf != null and dir == "up"
 	if cxf != null and not cape_up:
 		ci.draw_set_transform_matrix(base * cxf)
@@ -195,6 +203,13 @@ static func draw(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, 
 	if not hov and not cape_up:
 		ci.draw_texture_rect_region(plan.head, dst, src, modulate)
 	var wtex: Texture2D = plan.weapon
+	# vũ khí P5 / P6 tự có viền sáng (vàng kim / đỏ son) khi không có màu phẩm chất riêng — lên phẩm cao nhìn thấy ngay
+	if glow.a <= 0.0:
+		var wt := int(str(plan.wcode).get_slice("_p", 1)) if str(plan.wcode).contains("_p") else 0
+		if wt >= 6:
+			glow = Color(1.0, 0.42, 0.25, 0.85)
+		elif wt == 5:
+			glow = Color(1.0, 0.82, 0.3, 0.7)
 	if wtex != null and fr is Dictionary and fr.get("visible", true) == true:
 		var m = fr.get("m", [1.0, 0.0, 0.0, 1.0])
 		var tw := Transform2D(Vector2(float(m[0]), float(m[2])), Vector2(float(m[1]), float(m[3])),
