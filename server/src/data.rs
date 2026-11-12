@@ -726,11 +726,12 @@ impl Data {
     }
 
     fn skills_init(&mut self) {
-        self.skill("c_basic", "Chém", "chien", 1, 0.0, 700, 70.0, "melee", 0.0, 1.0, "#FFE2B0", "Đòn chém thường.");
-        self.skill("c_1", "Cuồng Phong Trảm", "chien", 1, 15.0, 5000, 0.0, "aoe_self", 120.0, 1.6, "#FF7A2A", "Xoay đao chém lửa hai vòng, gây 160% công cho kẻ địch xung quanh.");
+        // Mọi hệ đều đánh xa (Chiến: đao khí 240, Mưu: 260, Cung: 300). Chỉ khai thác mỏ / thảo dược mới phải đứng sát (GATHER_RANGE).
+        self.skill("c_basic", "Đao Khí", "chien", 1, 0.0, 700, 240.0, "single", 0.0, 1.0, "#FFE2B0", "Vung đao phóng luồng đao khí bay tới mục tiêu.");
+        self.skill("c_1", "Cuồng Phong Trảm", "chien", 1, 15.0, 5000, 260.0, "aoe_target", 120.0, 1.6, "#FF7A2A", "Phóng lốc đao lửa xoáy hai vòng tại vùng mục tiêu, gây 160% công cho kẻ địch trong vùng.");
         self.skill("c_2", "Trảm Kích", "chien", 3, 20.0, 8000, 320.0, "single", 0.0, 2.2, "#FF7A2A", "Chém ra đao khí lửa bay tới mục tiêu ở xa, gây 220% công.");
         self.skill("c_3", "Chiến Thần Giáng Lâm", "chien", 6, 25.0, 20000, 0.0, "buff", 0.0, 0.0, "#FFD34D", "Chiến thần nhập thể, tăng 50% phòng thủ trong 8 giây.");
-        self.skill("c_4", "Vẫn Thạch Hỏa Vũ", "chien", 10, 40.0, 25000, 0.0, "aoe_self", 180.0, 3.5, "#FF7A2A", "Gọi mưa thiên thạch lửa quanh thân, gây 350% công trong vùng lớn.");
+        self.skill("c_4", "Vẫn Thạch Hỏa Vũ", "chien", 10, 40.0, 25000, 280.0, "aoe_target", 180.0, 3.5, "#FF7A2A", "Gọi mưa thiên thạch lửa xuống vùng mục tiêu, gây 350% công trong vùng lớn.");
         self.skill("m_basic", "Băng Châm", "muu", 1, 0.0, 900, 260.0, "single", 0.0, 1.0, "#8FD3FF", "Phóng mũi băng.");
         self.skill("m_1", "Tam Long Băng Phá", "muu", 1, 20.0, 6000, 260.0, "aoe_target", 110.0, 1.8, "#8FD3FF", "Ba rồng băng bổ xuống, gai băng trồi lên một vùng, gây 180% công.");
         self.skill("m_2", "Băng Long Xuất Hải", "muu", 3, 25.0, 7000, 260.0, "single", 0.0, 2.8, "#8FD3FF", "Gọi rồng băng bổ xuống một mục tiêu, gây 280% công.");

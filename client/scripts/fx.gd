@@ -29,6 +29,9 @@ const FX_NORMAL := ["fx_boss_slam"]
 ## charge_t: giây chờ sau ảnh tụ lực; arc: độ vồng (px); speed: px/giây, kẹp trong [tmin, tmax];
 ## lead: mũi đạn nằm trước tâm ô bao nhiêu px (vẽ lùi lại để mũi/mõm chạm đúng mục tiêu).
 const FX_CHAIN := {
+	# Đao Khí (đòn thường hệ Chiến, đánh xa): đạn đao khí của Trảm Kích thu nhỏ, chém trúng tại mục tiêu
+	"c_basic": {"charge": "", "charge_t": 0.0, "proj": "fx_tram_kich_bay", "impact": "fx_slash",
+		"arc": 0.0, "speed": 1100.0, "tmin": 0.12, "tmax": 0.26, "lead": 26.0, "scale": 0.6},
 	"c_2": {"charge": "fx_tram_kich_tu", "charge_t": 0.12, "proj": "fx_tram_kich_bay", "impact": "fx_tram_kich_no",
 		"arc": 0.0, "speed": 900.0, "tmin": 0.18, "tmax": 0.36, "lead": 42.0},
 	"k_4": {"charge": "fx_thien_tien_tu", "charge_t": 0.35, "proj": "fx_xuyen_van", "impact": "fx_thien_tien_no",
@@ -271,7 +274,7 @@ func _chain(cfg: Dictionary, sp: Vector2, at: Vector2, tid, src_id) -> bool:
 	var life: float = clamp(from.distance_to(to) / float(cfg.speed), float(cfg.tmin), float(cfg.tmax))
 	var tid_i := int(tid) if tid != null else -1
 	var e := {"type": "arcproj", "name": str(cfg.proj), "info": info, "from": from, "to": to, "t": -delay, "life": life,
-		"arc": float(cfg.arc), "lead": float(cfg.get("lead", 0.0)), "tid": tid_i}
+		"arc": float(cfg.arc), "lead": float(cfg.get("lead", 0.0)), "tid": tid_i, "scale": float(cfg.get("scale", 1.0))}
 	var imp := SpriteSheets.fx_info(str(cfg.impact))
 	if not imp.is_empty():
 		e["then"] = {"type": "sheet", "name": str(cfg.impact), "info": imp, "pos": at, "t": 0.0, "ang": 0.0, "loop": false,
@@ -550,7 +553,7 @@ func _draw_texts() -> void:
 	for e in fx:
 		if e.type == "arcproj" and e.t >= 0:
 			var ka: float = clamp(e.t / e.life, 0.0, 1.0)
-			var grow: float = lerp(0.6, 1.0, min(1.0, ka / 0.15))
+			var grow: float = lerp(0.6, 1.0, min(1.0, ka / 0.15)) * float(e.get("scale", 1.0))
 			# 2 bóng mờ phía sau cho chuyển động mượt
 			for g in [[0.12, 0.22], [0.06, 0.45]]:
 				if ka - g[0] > 0.0:
