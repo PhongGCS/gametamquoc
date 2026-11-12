@@ -6,6 +6,8 @@ signal released
 
 var text := ""
 var sub := ""  # chữ nhỏ dưới (vd "Lv3", số lượng)
+var sub_size := 13  # cỡ chữ dòng dưới (bình máu: 18 cho dễ đọc số lượng trên điện thoại)
+var sub_color := Color(0, 0, 0, 0)  # a = 0 → màu mờ mặc định
 var accent: Color = Pal.UI_GOLD
 var cd_frac := 0.0  # 0..1 phần còn lại của hồi chiêu
 var cd_text := ""
@@ -75,8 +77,9 @@ func _draw() -> void:
 		draw_string_outline(G.font, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, w, font_size, 4, Pal.OUTLINE)
 		draw_string(G.font, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, w, font_size, tc)
 	if sub != "":
-		draw_string_outline(G.font, Vector2(0, ty + 18), sub, HORIZONTAL_ALIGNMENT_CENTER, w, 13, 3, Pal.OUTLINE)
-		draw_string(G.font, Vector2(0, ty + 18), sub, HORIZONTAL_ALIGNMENT_CENTER, w, 13, Pal.UI_TEXT_DIM if not locked else Pal.UI_LOCKED)
+		var sy := ty + 18 + (sub_size - 13)
+		draw_string_outline(G.font, Vector2(0, sy), sub, HORIZONTAL_ALIGNMENT_CENTER, w, sub_size, 3, Pal.OUTLINE)
+		draw_string(G.font, Vector2(0, sy), sub, HORIZONTAL_ALIGNMENT_CENTER, w, sub_size, (sub_color if sub_color.a > 0 else Pal.UI_TEXT_DIM) if not locked else Pal.UI_LOCKED)
 	if cd_frac > 0.0:
 		var pts := PackedVector2Array([c])
 		var steps := 32
@@ -114,8 +117,9 @@ func _draw_tex(btn_tex: Texture2D, c: Vector2) -> void:
 		draw_string_outline(G.font, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, 4, Pal.OUTLINE)
 		draw_string(G.font, Vector2(0, ty), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, tc)
 	if sub != "":
-		draw_string_outline(G.font, Vector2(0, ty + 17), sub, HORIZONTAL_ALIGNMENT_CENTER, w, 13, 3, Pal.OUTLINE)
-		draw_string(G.font, Vector2(0, ty + 17), sub, HORIZONTAL_ALIGNMENT_CENTER, w, 13, Pal.UI_TEXT_DIM if not locked else Pal.UI_LOCKED)
+		var sy := ty + 17 + (sub_size - 13)
+		draw_string_outline(G.font, Vector2(0, sy), sub, HORIZONTAL_ALIGNMENT_CENTER, w, sub_size, 3, Pal.OUTLINE)
+		draw_string(G.font, Vector2(0, sy), sub, HORIZONTAL_ALIGNMENT_CENTER, w, sub_size, (sub_color if sub_color.a > 0 else Pal.UI_TEXT_DIM) if not locked else Pal.UI_LOCKED)
 	if cd_frac > 0.0:
 		var cd_tex := UI.ui_tex("ui_skill_cd")
 		var pts := PackedVector2Array([c])

@@ -704,10 +704,12 @@ func _draw_overhead(height: float, dead: bool) -> void:
 	var top := -height - 10
 	var name := str(info.get("n", ""))
 	if kind == "n":
-		_text(Vector2(0, top - 4), name, 16, Pal.UI_TITLE)
-		var title := str(info.get("title", ""))
-		if title != "":
-			_text(Vector2(0, top + 14), "‹%s›" % title, 13, Pal.UI_TEXT)
+		# NPC ở xa: chỉ còn dấu nhiệm vụ (!/?), tên + danh xưng hiện khi lại gần (world đặt show_name)
+		if show_name:
+			_text(Vector2(0, top - 4), name, 16, Pal.UI_TITLE)
+			var title := str(info.get("title", ""))
+			if title != "":
+				_text(Vector2(0, top + 14), "‹%s›" % title, 13, Pal.UI_TEXT)
 		if marker != "":
 			var mc := Pal.UI_TITLE if marker != "…" else Pal.UI_LOCKED
 			_text(Vector2(0, top - 28 + sin(life * 4) * 4), marker, 32, mc)

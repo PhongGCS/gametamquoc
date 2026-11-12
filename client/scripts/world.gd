@@ -473,6 +473,7 @@ func _apply_visibility() -> void:
 	if G.hide_others:
 		for ev in others:
 			ev.visible = ev.id == target_id
+		_npc_names(me_p)
 		return
 	if others.size() > MAX_OTHERS:
 		others.sort_custom(func(a, b): return a.position.distance_squared_to(me_p) < b.position.distance_squared_to(me_p))
@@ -487,6 +488,20 @@ func _apply_visibility() -> void:
 	var names := vis_count <= MAX_NAMES
 	for ev in others:
 		ev.show_name = names or ev.id == target_id
+	_npc_names(me_p)
+
+
+const NPC_NAME_DIST := 280.0
+
+
+## Tên NPC chỉ hiện khi ở gần (đỡ chồng nhãn); dấu !/? vẫn luôn hiện.
+func _npc_names(me_p: Vector2) -> void:
+	for nid in npc_views:
+		var nv = npc_views[nid]
+		var near: bool = nv.position.distance_to(me_p) <= NPC_NAME_DIST
+		if nv.show_name != near:
+			nv.show_name = near
+			nv.queue_redraw()
 
 
 func _on_my_snap(ev, e: Dictionary) -> void:

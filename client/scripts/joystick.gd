@@ -3,8 +3,8 @@ extends Control
 
 signal changed(v: Vector2)
 
-const BASE_R := 100.0
-const KNOB_R := 45.0
+const BASE_R := 88.0  # điện thoại: nhỏ hơn ~12% để nhường chỗ cảnh chơi
+const KNOB_R := 40.0
 
 var value := Vector2.ZERO
 var _touch := -1
@@ -14,6 +14,7 @@ var _knob := Vector2.ZERO
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	modulate.a = 0.85  # hơi trong để không che cảnh
 	_center = _home()
 
 
