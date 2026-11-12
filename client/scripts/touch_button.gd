@@ -19,6 +19,8 @@ var icon: Texture2D = null  # skill_<id>.png nếu có
 var hotkey := ""  # số phím tắt ở góc trên-trái (thanh kỹ năng 1–4)
 var badge := ""  # chữ nhỏ góc trên-phải (vd "A" = ô bật AUTO)
 var glow := false  # viền sáng khi sẵn sàng / AUTO đang bật
+var sub_below := false  # kiểu caption: `sub` vẽ dưới nút (AUTO / PK) thay vì góc
+var caption := false  # nút tiện ích: icon phía trên + chữ nhỏ dưới, `sub` thành nhãn góc dưới-phải (vd bình "x7", PK "BẬT")
 var _touch := -1
 
 
@@ -30,7 +32,7 @@ func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
 	if event is InputEventScreenTouch:
-		if event.pressed and _touch == -1 and _inside(event.position):
+		if event.pressed and _touch == -1 and _inside(event.position) and not (G.hud and G.hud.has_method("blocks_touch") and G.hud.blocks_touch(event.position)):
 			_touch = event.index
 			held = true
 			pressed_down.emit()
@@ -52,6 +54,9 @@ func _inside(screen_pos: Vector2) -> bool:
 func _draw() -> void:
 	var c := size / 2
 	var r: float = min(size.x, size.y) / 2 - 3
+	if caption and icon != null:
+		_draw_caption(c, r)
+		return
 	var btn_tex := UI.ui_tex("ui_skill_btn")
 	if btn_tex != null:
 		_draw_tex(btn_tex, c)
@@ -152,3 +157,42 @@ func _draw_overlay(c: Vector2, r: float) -> void:
 		var bp := c + Vector2(r * 0.78, -r * 0.62)
 		draw_circle(bp, 11, Color(Pal.UI_GOOD, 0.95))
 		draw_string(G.font, bp + Vector2(-11, 5), badge, HORIZONTAL_ALIGNMENT_CENTER, 22, 13, Pal.OUTLINE)
+
+
+## Kiểu nút tiện ích (AUTO / PK / Cưỡi / bình thuốc): nền tròn như nút thường, icon lớn ở trên,
+## chữ ngắn sát đáy, `sub` là nhãn nhỏ ở góc dưới-phải.
+func _draw_caption(c: Vector2, r: float) -> void:
+	var ic := icon
+	var t := text
+	var sb := sub
+	icon = null
+	text = ""
+	sub = ""
+	var btn_tex := UI.ui_tex("ui_skill_btn")
+	if btn_tex != null:
+		_draw_tex(btn_tex, c)
+	else:
+		draw_circle(c, r + 3, Pal.OUTLINE)
+		draw_circle(c, r, Color(Pal.UI_WOOD if not held else Pal.UI_WOOD_LIGHT, 0.92))
+		draw_arc(c, r, 0, TAU, 40, Pal.UI_GOLD, 3)
+	icon = ic
+	text = t
+	sub = sb
+	var mod := Color.WHITE if not (locked or dim) else Color(0.5, 0.5, 0.5)
+	var ir := r * (0.5 if t != "" else 0.62)
+	var icc := c + Vector2(0, -r * 0.16 if t != "" else 0.0)
+	draw_texture_rect(icon, Rect2(icc - Vector2(ir, ir), Vector2(ir, ir) * 2), false, mod)
+	if t != "":
+		var ty := c.y + r * 0.72
+		draw_string_outline(G.font, Vector2(0, ty), t, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, 4, Pal.OUTLINE)
+		draw_string(G.font, Vector2(0, ty), t, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, Pal.UI_TEXT if not (locked or dim) else Pal.UI_LOCKED)
+	if sb != "" and sub_below:
+		# trạng thái (BẬT / TẮT / đếm ngược) dưới nút, không đè chữ
+		var by := size.y + sub_size + 1
+		draw_string_outline(G.font, Vector2(0, by), sb, HORIZONTAL_ALIGNMENT_CENTER, size.x, sub_size, 4, Pal.OUTLINE)
+		draw_string(G.font, Vector2(0, by), sb, HORIZONTAL_ALIGNMENT_CENTER, size.x, sub_size, sub_color if sub_color.a > 0 else Pal.UI_TEXT)
+	elif sb != "":
+		var sp := Vector2(c.x + r * 0.15, c.y + r + 2)
+		draw_string_outline(G.font, sp, sb, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_size, 4, Pal.OUTLINE)
+		draw_string(G.font, sp, sb, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_size, sub_color if sub_color.a > 0 else Pal.UI_TEXT)
+	_draw_overlay(c, r)

@@ -24,9 +24,9 @@ var minimap: Control
 var menu: GridContainer
 var more_box: PanelContainer  # bảng Menu: mọi chức năng (Túi đồ, Kỹ năng, N.vụ, Bang, Chợ, Chat, Bản đồ, Kênh, Nhạc, Đăng xuất)
 var more_btn: Button  # nút "☰ Menu" duy nhất thường trực
-var talk_btn: Button  # "Nói chuyện: <NPC>" khi đứng gần NPC
+var talk_btn: Control  # NpcCard: thẻ NPC gần nhất + nút TƯƠNG TÁC
 var _talk_npc := ""
-var tracker: VBoxContainer
+var tracker: Control  # QuestCard: thẻ "Nhiệm vụ hiện tại" (gập được)
 var toasts: VBoxContainer
 var ticker: RichTextLabel
 var chat_btn: Button
@@ -77,46 +77,42 @@ func setup() -> void:
 	minimap = Minimap.new()
 	minimap.gui_input.connect(_minimap_input)  # chạm bản đồ nhỏ = tự đi tới; nút "Bản đồ" mở bản đồ thế giới
 	root.add_child(minimap)
-	# Bảng Menu (mở/đóng bằng nút ☰): gom mọi chức năng, không còn hàng nút cố định bên phải
+	# Bảng Menu (mở/đóng bằng nút ☰): ô icon 3 cột + hàng Nhạc nền / Đăng xuất — gom mọi chức năng
 	more_box = PanelContainer.new()
 	var msb := StyleBoxFlat.new()
 	msb.bg_color = Color(Pal.UI_PANEL_SOLID, 0.94)
 	msb.border_color = Pal.UI_GOLD
 	msb.set_border_width_all(2)
 	msb.set_corner_radius_all(14)
-	msb.set_content_margin_all(12)
+	msb.set_content_margin_all(10)
 	msb.shadow_color = Color(0, 0, 0, 0.45)
 	msb.shadow_size = 10
 	more_box.add_theme_stylebox_override("panel", msb)
 	more_box.visible = false
-	var mv := UI.vbox(8)
+	var mv := UI.vbox(6)
 	more_box.add_child(mv)
-	mv.add_child(UI.title("MENU", 20))
 	var mg := GridContainer.new()
 	mg.columns = 3
-	mg.add_theme_constant_override("h_separation", 8)
-	mg.add_theme_constant_override("v_separation", 8)
+	mg.add_theme_constant_override("h_separation", 6)
+	mg.add_theme_constant_override("v_separation", 6)
 	mv.add_child(mg)
-	for m in [["Túi đồ", "inventory"], ["Kỹ năng", "skills"], ["Nhiệm vụ", "quests"], ["Bang hội", "guild"], ["Chợ", "market"], ["Chat", "chat"], ["Bản đồ", "worldmap"], ["Kênh", "channels"]]:
-		var b := UI.btn(m[0], _more.bind(open_panel.bind(m[1])), 128, 60)
-		b.add_theme_font_size_override("font_size", 19)
+	for m in [["Túi đồ", "inventory", "ic_bag"], ["Kỹ năng", "skills", "ic_skill"], ["Nhiệm vụ", "quests", "ic_quest"],
+			["Bang hội", "guild", "ic_guild"], ["Chợ", "market", "ic_market"], ["Chat", "chat", "ic_chat"],
+			["Bản đồ", "worldmap", "ic_map"], ["Cài đặt", "channels", "ic_gear"]]:
+		var b := _tile(m[0], m[2], _more.bind(open_panel.bind(m[1])))
 		mg.add_child(b)
 		if m[1] == "chat":
 			chat_btn = b
 		elif m[1] == "worldmap":
 			map_btn = b
-	music_btn = UI.btn("", _toggle_music, 128, 60)
-	music_btn.add_theme_font_size_override("font_size", 17)
-	mg.add_child(music_btn)
+	music_btn = _row_btn("Nhạc nền", "ic_music", _toggle_music)
+	mv.add_child(music_btn)
 	_music_label()
-	logout_btn = UI.btn("Đăng xuất", _logout, 0, 48)
-	logout_btn.add_theme_font_size_override("font_size", 16)
-	logout_btn.add_theme_color_override("font_color", Pal.UI_HP)
+	logout_btn = _row_btn("Đăng xuất", "ic_logout", _logout)
 	mv.add_child(logout_btn)
 
-	tracker = UI.vbox(2)
-	tracker.mouse_filter = Control.MOUSE_FILTER_STOP
-	tracker.gui_input.connect(_tap_to.bind("quests"))
+	tracker = QuestCard.new()
+	tracker.open_quests = open_panel.bind("quests")
 	root.add_child(tracker)
 
 	ch_btn = UI.btn("Kênh 1", open_panel.bind("channels"), 110, 40)  # giữ cho _update_channel_label; kênh nằm ở header bản đồ nhỏ
@@ -124,13 +120,13 @@ func setup() -> void:
 	root.add_child(ch_btn)
 	G.channels_changed.connect(_update_channel_label)
 	G.map_changed.connect(_on_map_changed)
-	more_btn = UI.btn("☰ Menu", func(): more_box.visible = not more_box.visible, 96, 52)
-	more_btn.add_theme_font_size_override("font_size", 19)
+	more_btn = UI.btn("☰ Menu", func(): more_box.visible = not more_box.visible, 96, 48)
+	more_btn.add_theme_font_size_override("font_size", 18)
 	root.add_child(more_btn)
 	menu = GridContainer.new()  # còn giữ biến cho mã cũ, không dùng
 	root.add_child(more_box)
-	talk_btn = UI.btn("", _talk, 220, 60)
-	talk_btn.add_theme_font_size_override("font_size", 19)
+	talk_btn = NpcCard.new()
+	talk_btn.talk = _talk
 	talk_btn.visible = false
 	root.add_child(talk_btn)
 	pm_btn = UI.btn("Nhắn riêng", _pm_target, 120, 40)
@@ -183,8 +179,11 @@ func setup() -> void:
 	add_child(auto)
 	auto_btn = TouchButton.new()
 	auto_btn.text = "AUTO"
-	auto_btn.font_size = 17
-	auto_btn.sub_size = 14
+	auto_btn.font_size = 14
+	auto_btn.sub_size = 13
+	auto_btn.caption = true
+	auto_btn.sub_below = true
+	auto_btn.icon = UI.ui_tex("ic_auto")
 	auto_btn.accent = Pal.UI_GOOD
 	auto_btn.tooltip_text = "Tự động chiến đấu (phím R)"
 	auto_btn.pressed_down.connect(func(): auto.toggle())
@@ -197,15 +196,24 @@ func setup() -> void:
 	_build_skill_btns()
 	hp_btn = _small_btn("Máu", Pal.UI_HP, _use_potion.bind("hp"))
 	mp_btn = _small_btn("N.lực", Pal.UI_MP, _use_potion.bind("mp"))
+	hp_btn.icon = SpriteSheets.icon("binh_hp")
+	mp_btn.icon = SpriteSheets.icon("binh_mp")
 	for b in [hp_btn, mp_btn]:
-		b.font_size = 18
-		b.sub_size = 17
+		b.font_size = 14
+		b.sub_size = 18
 		b.sub_color = Pal.UI_TEXT
+		b.caption = true
+		b.text = ""
 	ride_btn = _small_btn("Cưỡi", Pal.UI_GOLD, func(): Net.send("ride"))
 	pk_btn = _small_btn("PK", Pal.UI_TEXT_DIM, _toggle_pk)
-	ride_btn.font_size = 16
-	pk_btn.font_size = 16
-	pk_btn.sub_size = 14
+	ride_btn.font_size = 14
+	pk_btn.font_size = 14
+	pk_btn.sub_size = 13
+	ride_btn.caption = true
+	pk_btn.caption = true
+	pk_btn.sub_below = true
+	ride_btn.icon = UI.ui_tex("ic_ride")
+	pk_btn.icon = UI.ui_tex("ic_pk")
 	pk_btn.tooltip_text = "Bật/tắt PK (đánh người chơi cũng bật PK, ngoài thành)"
 	pk_safe_lbl = UI.label("Vùng an toàn", 14, Pal.UI_GOOD)
 	pk_safe_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -283,6 +291,34 @@ func _update_pk_btn() -> void:
 	pk_safe_lbl.visible = on and G.in_town()
 
 
+## Ô chức năng trong Menu: icon trên, chữ dưới.
+func _tile(t: String, ic: String, cb: Callable) -> Button:
+	var b := UI.btn(t, cb, 78, 80)
+	b.icon = UI.ui_tex(ic)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.expand_icon = true
+	b.add_theme_constant_override("icon_max_width", 42)
+	b.add_theme_font_size_override("font_size", 15)
+	return b
+
+
+## Hàng ngang trong Menu (Nhạc nền / Đăng xuất): icon trái, chữ trái.
+func _row_btn(t: String, ic: String, cb: Callable) -> Button:
+	var b := UI.btn(t, cb, 0, 42)
+	b.icon = UI.ui_tex(ic)
+	b.expand_icon = true
+	b.add_theme_constant_override("icon_max_width", 26)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_font_size_override("font_size", 16)
+	return b
+
+
+## Nút chạm (TouchButton) bỏ qua chạm rơi vào Menu đang mở (Menu nằm đè lên cụm kỹ năng).
+func blocks_touch(screen_pos: Vector2) -> bool:
+	return more_box != null and more_box.visible and more_box.get_global_rect().has_point(screen_pos)
+
+
 ## Nút trong menu "Thêm": làm xong thì đóng menu.
 func _more(cb: Callable) -> void:
 	more_box.visible = false
@@ -296,7 +332,7 @@ func _toggle_music() -> void:
 
 
 func _music_label() -> void:
-	music_btn.text = "♪ Nhạc: Bật" if Snd.music_on and Snd.music_vol > 0.001 else "♪ Nhạc: Tắt"
+	music_btn.text = "Nhạc nền: Bật" if Snd.music_on and Snd.music_vol > 0.001 else "Nhạc nền: Tắt"
 
 
 func _small_btn(t: String, accent: Color, cb: Callable) -> Control:
@@ -317,15 +353,20 @@ func _minimap_input(event: InputEvent) -> void:
 		pos = event.position
 	if pos == null or G.world == null:
 		return
-	if pos.y <= Minimap.HEAD_H:  # header: trái = bản đồ thế giới, chip phải = đổi kênh
-		open_panel("channels" if pos.x >= minimap.size.x - 70 else "worldmap")
+	if pos.y <= Minimap.HEAD_H:  # header (tên bản đồ · kênh) → Kênh & cài đặt
+		open_panel("channels")
 		minimap.accept_event()
 		return
-	pos.y -= Minimap.HEAD_H
+	if pos.y >= minimap.size.y - Minimap.FOOT_H:  # "Chạm để mở bản đồ" → bản đồ thế giới
+		open_panel("worldmap")
+		minimap.accept_event()
+		return
+	var mo: Vector2 = minimap.map_origin()
+	pos -= mo
 	var w := float(G.map.get("w", 4800))
 	var h := float(G.map.get("h", 3600))
 	var sc: float = min(minimap.size.x / w, minimap.size.y / h)
-	sc = min(minimap.size.x / w, (minimap.size.y - Minimap.HEAD_H) / h)
+	sc = minimap.map_scale()
 	if sc <= 0.0 or pos.x > w * sc or pos.y > h * sc:
 		return
 	G.world.minimap_goto(pos / sc)
@@ -369,16 +410,18 @@ func _build_skill_btns() -> void:
 		_layout()
 
 
-## Bố cục điện thoại ngang (viewport logic 1280×720 trở lên, stretch expand; 1 px logic ≈ 0,55 dp trên máy 19,5:9):
-## trái trên: khung nhân vật gọn + theo dõi nhiệm vụ · phải trên: bản đồ nhỏ (header tên/kênh/FPS) + nút ☰ Menu
-## trái dưới: joystick · phải dưới: Đánh (to nhất) + 4 kỹ năng trên cung · nhóm hỗ trợ nhỏ:
-## bình Máu/N.lực sát cụm kỹ năng (ngón cái với tới), AUTO/PK/Cưỡi thành hàng nút nhỏ phía trên cụm.
+## Bố cục điện thoại ngang (viewport logic 1280×720 trở lên, stretch expand; 1 px logic ≈ 0,55 dp trên máy 19,5:9).
+## Trái: khung nhân vật · thẻ nhiệm vụ · thẻ NPC gần (TƯƠNG TÁC) · joystick.
+## Phải trên: ☰ Menu + bản đồ nhỏ (header tên · kênh · Online, footer FPS · chạm mở bản đồ); Menu mở ngay dưới bản đồ.
+## Phải dưới: Đánh to nhất ở góc, 4 kỹ năng trên cung 180°→270°, 2 bình thuốc bên trái cung,
+## hàng AUTO · PK · Cưỡi sát đáy bên trái cụm (nhỏ hơn kỹ năng).
 const FRAME_K := 1.0
-const FRAME_SIZE := Vector2(330, 104)
-const UTIL := 68.0  # nút hỗ trợ (AUTO / PK / Cưỡi) ≈ 38 dp
-const POT := 84.0  # bình thuốc ≈ 46 dp
-const SKILL := 112.0  # kỹ năng ≈ 62 dp
-const ATK := 150.0  # Đánh ≈ 82 dp
+const FRAME_SIZE := Vector2(372, 112)
+const UTIL := 76.0
+const POT := 78.0
+const SKILL := 100.0
+const ATK := 140.0
+const ARC_R := 196.0
 
 
 func _layout() -> void:
@@ -388,54 +431,57 @@ func _layout() -> void:
 	player_frame.position = Vector2(10, 10)
 	player_frame.size = FRAME_SIZE
 	player_frame.scale = Vector2.ONE
-	tracker.position = Vector2(10, 10 + FRAME_SIZE.y + 8)
-	tracker.size = Vector2(300, 10)
+	tracker.position = Vector2(12, 10 + FRAME_SIZE.y + 10)
+	tracker.size = Vector2(270, tracker.call("want_h"))
+	talk_btn.size = Vector2(270, 122)
+	talk_btn.position = Vector2(12, tracker.position.y + (tracker.size.y + 10 if tracker.visible else 0))
 	target_frame.size = Vector2(320, 84 if UI.ui_tex("ui_panel_dark") != null else 64)
 	target_frame.position = Vector2((vs.x - 320) / 2, 10)
 	pm_btn.size = Vector2(120, 40)
 	pm_btn.position = Vector2((vs.x - 120) / 2, target_frame.position.y + target_frame.size.y + 6)
-	minimap.size = Vector2(196, 160)
-	minimap.position = Vector2(vs.x - 206, 10)
-	more_btn.size = Vector2(96, 52)
+	minimap.size = Vector2(230, 176)
+	minimap.position = Vector2(vs.x - 240, 10)
+	more_btn.size = Vector2(96, 48)
 	more_btn.position = Vector2(minimap.position.x - 106, 10)
 	var mbs := more_box.get_combined_minimum_size()
-	more_box.size = mbs
-	more_box.position = Vector2(vs.x - mbs.x - 10, 72)
+	more_box.size = Vector2(maxf(mbs.x, 240), mbs.y)
+	more_box.position = Vector2(vs.x - more_box.size.x - 10, minimap.position.y + minimap.size.y + 8)
 	toasts.position = Vector2(vs.x / 2 - 260, 84)
 	toasts.size = Vector2(520, 10)
-	ticker.size = Vector2(420, 70)
-	ticker.position = Vector2((vs.x - 420) / 2 - 40, vs.y - 80)
-	joystick.size = Vector2(min(400.0, vs.x * 0.32), 320)
-	joystick.position = Vector2(0, vs.y - 320)
-	var c := Vector2(vs.x - 118, vs.y - 112)
+	joystick.size = Vector2(min(400.0, vs.x * 0.3), 300)
+	joystick.position = Vector2(0, vs.y - 300)
+	var c := Vector2(vs.x - 96, vs.y - 96)
 	atk_btn.size = Vector2(ATK, ATK)
 	atk_btn.position = c - atk_btn.size / 2
-	# 4 kỹ năng trên cung bán kính 190 quanh Đánh, 170°→275° (dây cung ≈ 120 > 112: không chạm nhau)
+	# 4 kỹ năng trên cung 180°→270° quanh Đánh (dây cung ≈ 101 ≥ 100: không chạm nhau)
 	for i in skill_btns.size():
 		var b: Control = skill_btns[i][0]
 		b.size = Vector2(SKILL, SKILL)
-		var ang := deg_to_rad(170.0 + 35.0 * i)
-		var bp := c + Vector2.from_angle(ang) * 190.0 - b.size / 2
+		var ang := deg_to_rad(180.0 + 30.0 * i)
+		var bp := c + Vector2.from_angle(ang) * ARC_R - b.size / 2
 		bp.x = clampf(bp.x, 4.0, vs.x - b.size.x - 4.0)
 		bp.y = clampf(bp.y, 4.0, vs.y - b.size.y - 4.0)
 		b.position = bp
-	# bình thuốc: cột ngay bên trái cụm kỹ năng, Máu dưới (gần ngón cái nhất)
+	# bình thuốc: bên trái cung kỹ năng, Máu thấp hơn (gần ngón cái)
 	hp_btn.size = Vector2(POT, POT)
 	mp_btn.size = Vector2(POT, POT)
-	hp_btn.position = c + Vector2(-318, 58) - hp_btn.size / 2
-	mp_btn.position = c + Vector2(-318, -36) - mp_btn.size / 2
-	# hàng hỗ trợ nhỏ phía trên cụm: AUTO · PK · Cưỡi (không to bằng kỹ năng)
-	var uy := c.y - 190.0 - SKILL / 2 - UTIL - 14
-	auto_btn.size = Vector2(UTIL, UTIL)
-	pk_btn.size = Vector2(UTIL, UTIL)
+	hp_btn.position = c + Vector2(-288, -82) - hp_btn.size / 2
+	mp_btn.position = c + Vector2(-236, -178) - mp_btn.size / 2
+	# hàng AUTO · PK · Cưỡi sát đáy, bên trái cụm kỹ năng
+	var uy := vs.y - UTIL - 22
 	ride_btn.size = Vector2(UTIL, UTIL)
-	auto_btn.position = Vector2(vs.x - UTIL - 10, uy)
-	pk_btn.position = Vector2(vs.x - 2 * UTIL - 18, uy)
-	ride_btn.position = Vector2(vs.x - 3 * UTIL - 26, uy)
+	pk_btn.size = Vector2(UTIL, UTIL)
+	auto_btn.size = Vector2(UTIL, UTIL)
+	ride_btn.position = Vector2(c.x - ARC_R - SKILL / 2 - UTIL - 16, uy)
+	pk_btn.position = ride_btn.position - Vector2(UTIL + 12, 0)
+	auto_btn.position = pk_btn.position - Vector2(UTIL + 12, 0)
 	pk_safe_lbl.size = Vector2(120, 20)
-	pk_safe_lbl.position = Vector2(pk_btn.position.x + UTIL / 2 - 60, uy - 22)
-	talk_btn.size = Vector2(260, 60)
-	talk_btn.position = Vector2(vs.x / 2 - 210, vs.y - 170)
+	pk_safe_lbl.position = Vector2(pk_btn.position.x + UTIL / 2 - 60, uy - 24)
+	# chat cuộn: giữa joystick và hàng AUTO
+	var tx0 := joystick.size.x + 10
+	var tw := clampf(auto_btn.position.x - 14 - tx0, 200, 460)
+	ticker.size = Vector2(tw, 70)
+	ticker.position = Vector2(tx0, vs.y - 80)
 	respawn_box.position = (vs - Vector2(460, 200)) / 2
 	respawn_box.size = Vector2(460, 200)
 	root.move_child(more_box, -1)
@@ -500,6 +546,10 @@ func _process(delta: float) -> void:
 	ping_label.text = ("Ping %d ms\n%s" % [Net.latency_ms, fps]) if Net.latency_ms >= 0 else fps
 	player_frame.queue_redraw()
 	_update_talk_btn()
+	var th: float = tracker.call("want_h")
+	if not is_equal_approx(tracker.size.y, th) or not is_equal_approx(talk_btn.position.y, tracker.position.y + (th + 10 if tracker.visible else 0)):
+		_layout()
+	tracker.queue_redraw()
 	_update_pm_btn()
 	target_frame.queue_redraw()
 	minimap.queue_redraw()
@@ -523,14 +573,8 @@ func _update_talk_btn() -> void:
 				best = str(n.get("id", ""))
 	if best != _talk_npc:
 		_talk_npc = best
-		if best != "":
-			var nm := str(G.npc_def(best).get("name", best))
-			var mk := ""
-			if G.turnin_quests(best).size() > 0:
-				mk = "  ?"
-			elif G.available_quests(best).size() > 0:
-				mk = "  !"
-			talk_btn.text = "Nói chuyện · %s%s" % [nm, mk]
+		talk_btn.npc = best
+		talk_btn.queue_redraw()
 	talk_btn.visible = _talk_npc != ""
 
 
@@ -581,46 +625,8 @@ func _on_me() -> void:
 
 
 func _refresh_tracker() -> void:
-	UI.clear(tracker)
-	var qs: Array = []
-	for a in G.active_quests():
-		if a is Dictionary:
-			qs.append(a)
-	if qs.is_empty():
-		return
-	var box := PanelContainer.new()
-	box.mouse_filter = Control.MOUSE_FILTER_PASS
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(Pal.UI_PANEL_SOLID, 0.55)
-	sb.border_color = Color(Pal.UI_GOLD, 0.6)
-	sb.border_width_left = 3
-	sb.set_corner_radius_all(8)
-	sb.set_content_margin_all(8)
-	box.add_theme_stylebox_override("panel", sb)
-	tracker.add_child(box)
-	var v := UI.vbox(2)
-	v.mouse_filter = Control.MOUSE_FILTER_PASS
-	box.add_child(v)
-	var hd := UI.label("NHIỆM VỤ" + ("  (+%d)" % (qs.size() - 2) if qs.size() > 2 else ""), 13, Pal.UI_GOLD)
-	hd.mouse_filter = Control.MOUSE_FILTER_PASS
-	v.add_child(hd)
-	for i in min(2, qs.size()):
-		var a: Dictionary = qs[i]
-		var q := G.quest_def(a.get("id", ""))
-		var l := UI.label("", 16)
-		l.mouse_filter = Control.MOUSE_FILTER_PASS
-		l.autowrap_mode = TextServer.AUTOWRAP_OFF
-		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		l.custom_minimum_size.x = 280
-		l.add_theme_color_override("font_outline_color", Pal.OUTLINE)
-		l.add_theme_constant_override("outline_size", 3)
-		if a.get("done", false):
-			l.text = "✔ %s — trả nhiệm vụ" % str(q.get("name", ""))
-			l.add_theme_color_override("font_color", Pal.UI_GOOD)
-		else:
-			l.text = "%s  %s" % [str(q.get("name", "")), G.quest_progress_text(a.get("id", ""))]
-			l.add_theme_color_override("font_color", Pal.UI_TEXT)
-		v.add_child(l)
+	tracker.visible = G.active_quests().size() > 0
+	tracker.queue_redraw()
 
 
 func _refresh_ticker() -> void:
@@ -821,58 +827,84 @@ class PlayerFrame extends Control:
 			draw_string_outline(G.font, Vector2(r.position.x, r.end.y - 2), txt, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, 3, Pal.OUTLINE)
 			draw_string(G.font, Vector2(r.position.x, r.end.y - 2), txt, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, Pal.UI_TEXT)
 
-	## Khung gọn 330×104: chân dung 76 + vòng cấp · tên + lực chiến · thanh Máu / Nội lực có số
-	## · dòng phụ EXP / vàng / điểm KN · viền EXP mảnh ở đáy. Chạm → Túi đồ (chi tiết nhân vật).
+	## Khung gọn 340×112: chân dung tròn 92 + vòng cấp · tên + ⚔ lực chiến · thanh HP / MP có nhãn
+	## · dòng phụ vàng (đồng xu) / EXP / điểm KN. Chạm → Túi đồ (chi tiết nhân vật).
 	func _draw() -> void:
 		var me := G.me
 		var cls := str(me.get("cls", "chien"))
-		var r := Rect2(Vector2.ZERO, size)
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(Pal.UI_PANEL_SOLID, 0.72)
-		sb.border_color = Color(Pal.UI_GOLD, 0.7)
-		sb.set_border_width_all(1)
-		sb.set_corner_radius_all(12)
-		draw_style_box(sb, r)
-		var ac := Vector2(48, 48)
+		sb.bg_color = Color(Pal.UI_PANEL_SOLID, 0.78)
+		sb.border_color = Pal.UI_GOLD
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(14)
+		draw_style_box(sb, Rect2(Vector2(40, 6), size - Vector2(40, 12)))
+		var ac := Vector2(54, 54)
 		var avatar := UI.ui_tex("ui_avatar_" + cls)
-		draw_circle(ac, 40, Pal.OUTLINE)
+		draw_circle(ac, 50, Pal.OUTLINE)
+		draw_circle(ac, 47, Pal.UI_WOOD)
 		if avatar != null:
-			draw_texture_rect(avatar, Rect2(ac - Vector2(38, 38), Vector2(76, 76)), false)
+			draw_texture_rect(avatar, Rect2(ac - Vector2(44, 44), Vector2(88, 88)), false)
 		else:
-			var cc: Array = Pal.cls_colors(cls)
-			draw_circle(ac, 37, cc[0])
-		draw_arc(ac, 39, 0, TAU, 40, Pal.UI_GOLD, 2.5)
-		# vòng cấp
-		var lc := Vector2(80, 80)
-		draw_circle(lc, 15, Pal.OUTLINE)
-		draw_circle(lc, 13, Pal.UI_WOOD)
-		draw_arc(lc, 13, 0, TAU, 24, Pal.UI_GOLD, 2)
-		draw_string(G.font, lc + Vector2(-16, 6), str(int(me.get("lv", 1))), HORIZONTAL_ALIGNMENT_CENTER, 32, 15, Pal.UI_TITLE)
-		var x := 104.0
-		var bw := size.x - x - 12
+			draw_circle(ac, 44, Pal.cls_colors(cls)[0])
+		draw_arc(ac, 47, 0, TAU, 48, Pal.UI_GOLD, 3)
+		var lc := Vector2(84, 90)
+		draw_circle(lc, 17, Pal.OUTLINE)
+		draw_circle(lc, 15, Pal.UI_WOOD)
+		draw_arc(lc, 15, 0, TAU, 24, Pal.UI_GOLD, 2)
+		draw_string(G.font, lc + Vector2(-16, 6), str(int(me.get("lv", 1))), HORIZONTAL_ALIGNMENT_CENTER, 32, 17, Pal.UI_TITLE)
+		var x := 112.0
+		var bw := size.x - x - 14
 		var nm := str(me.get("name", ""))
-		draw_string_outline(G.font, Vector2(x, 24), nm, HORIZONTAL_ALIGNMENT_LEFT, bw - 80, 17, 4, Pal.OUTLINE)
-		draw_string(G.font, Vector2(x, 24), nm, HORIZONTAL_ALIGNMENT_LEFT, bw - 80, 17, Pal.UI_TITLE)
-		draw_string(G.font, Vector2(x, 24), "LC %d" % int(me.get("power", 0)), HORIZONTAL_ALIGNMENT_RIGHT, bw, 14, Pal.FX_FIRE[1])
+		draw_string_outline(G.font, Vector2(x, 32), nm, HORIZONTAL_ALIGNMENT_LEFT, bw - 90, 19, 4, Pal.OUTLINE)
+		draw_string(G.font, Vector2(x, 32), nm, HORIZONTAL_ALIGNMENT_LEFT, bw - 90, 19, Pal.UI_TITLE)
+		var lct := "⚔ LC %d" % int(me.get("power", 0))
+		draw_string_outline(G.font, Vector2(x, 31), lct, HORIZONTAL_ALIGNMENT_RIGHT, bw, 14, 3, Pal.OUTLINE)
+		draw_string(G.font, Vector2(x, 31), lct, HORIZONTAL_ALIGNMENT_RIGHT, bw, 14, Pal.UI_TITLE)
 		var hp := float(me.get("hp", 0))
 		var mhp: float = max(1.0, float(me.get("mhp", 1)))
 		var mp := float(me.get("mp", 0))
 		var mmp: float = max(1.0, float(me.get("mmp", 1)))
 		var ex := float(me.get("exp", 0))
 		var exn: float = max(1.0, float(me.get("exp_next", 1)))
-		_bar(Rect2(x, 33, bw, 20), hp / mhp, Pal.UI_HP, "%d / %d" % [int(hp), int(mhp)], 14)
-		_bar(Rect2(x, 58, bw, 15), mp / mmp, Pal.UI_MP, "%d / %d" % [int(mp), int(mmp)], 12)
-		var sub := "EXP %.1f%%   Vàng %d" % [ex / exn * 100.0, int(me.get("gold", 0))]
-		draw_string_outline(G.font, Vector2(x, 93), sub, HORIZONTAL_ALIGNMENT_LEFT, bw, 13, 3, Pal.OUTLINE)
-		draw_string(G.font, Vector2(x, 93), sub, HORIZONTAL_ALIGNMENT_LEFT, bw, 13, Pal.UI_TEXT_DIM)
+		_lbar(Rect2(x, 40, bw, 20), hp / mhp, Pal.UI_HP, "HP", "%d / %d" % [int(hp), int(mhp)])
+		_lbar(Rect2(x, 65, bw, 18), mp / mmp, Pal.UI_MP, "MP", "%d / %d" % [int(mp), int(mmp)])
+		var coin := UI.ui_tex("ic_coin")
+		var gx := x
+		if coin != null:
+			draw_texture_rect(coin, Rect2(x, 89, 16, 16), false)
+			gx += 19
+		var gt := "Vàng %d   EXP %.0f%%" % [int(me.get("gold", 0)), ex / exn * 100.0]
+		draw_string_outline(G.font, Vector2(gx, 102), gt, HORIZONTAL_ALIGNMENT_LEFT, bw, 13, 3, Pal.OUTLINE)
+		draw_string(G.font, Vector2(gx, 102), gt, HORIZONTAL_ALIGNMENT_LEFT, bw, 13, Pal.UI_TEXT)
 		var sp := int(me.get("sp", 0))
 		if sp > 0:
-			draw_string_outline(G.font, Vector2(x, 93), "+%d KN" % sp, HORIZONTAL_ALIGNMENT_RIGHT, bw, 13, 3, Pal.OUTLINE)
-			draw_string(G.font, Vector2(x, 93), "+%d KN" % sp, HORIZONTAL_ALIGNMENT_RIGHT, bw, 13, Pal.UI_GOOD)
-		# EXP: vạch mảnh dọc đáy khung
-		var er := Rect2(14, size.y - 5, size.x - 28, 3)
-		draw_rect(er, Color(0, 0, 0, 0.5))
-		draw_rect(Rect2(er.position, Vector2(er.size.x * clampf(ex / exn, 0, 1), 3)), Pal.UI_EXP)
+			draw_string_outline(G.font, Vector2(x, 102), "+%d điểm KN" % sp, HORIZONTAL_ALIGNMENT_RIGHT, bw, 13, 3, Pal.OUTLINE)
+			draw_string(G.font, Vector2(x, 102), "+%d điểm KN" % sp, HORIZONTAL_ALIGNMENT_RIGHT, bw, 13, Pal.UI_GOOD)
+
+	## Thanh có nhãn trái (HP / MP) + số ở giữa.
+	func _lbar(r: Rect2, frac: float, col: Color, tag: String, txt: String) -> void:
+		var rr := Rect2(r.position, r.size)
+		var bg := StyleBoxFlat.new()
+		bg.bg_color = Color(0, 0, 0, 0.55)
+		bg.border_color = Color(Pal.UI_GOLD, 0.8)
+		bg.set_border_width_all(1)
+		bg.set_corner_radius_all(int(r.size.y / 2))
+		draw_style_box(bg, rr)
+		var fw := maxf(r.size.y, (r.size.x - 2) * clampf(frac, 0, 1))
+		if frac > 0.0:
+			var fl := StyleBoxFlat.new()
+			fl.bg_color = col
+			fl.set_corner_radius_all(int(r.size.y / 2) - 1)
+			draw_style_box(fl, Rect2(r.position + Vector2(1, 1), Vector2(fw, r.size.y - 2)))
+			var hl := StyleBoxFlat.new()
+			hl.bg_color = Color(1, 1, 1, 0.18)
+			hl.set_corner_radius_all(int(r.size.y / 4))
+			draw_style_box(hl, Rect2(r.position + Vector2(4, 2), Vector2(maxf(0, fw - 6), r.size.y * 0.32)))
+		var fs := int(r.size.y * 0.68)
+		draw_string_outline(G.font, Vector2(r.position.x + 8, r.end.y - r.size.y * 0.24), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Pal.OUTLINE)
+		draw_string(G.font, Vector2(r.position.x + 8, r.end.y - r.size.y * 0.24), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Pal.UI_TEXT)
+		draw_string_outline(G.font, Vector2(r.position.x, r.end.y - r.size.y * 0.24), txt, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, 3, Pal.OUTLINE)
+		draw_string(G.font, Vector2(r.position.x, r.end.y - r.size.y * 0.24), txt, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, Pal.UI_TEXT)
 
 	func _txt(r: Rect2, t: String) -> void:
 		draw_string_outline(G.font, Vector2(r.position.x, r.end.y - 2), t, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, 3, Pal.OUTLINE)
@@ -971,7 +1003,18 @@ class TargetFrame extends Control:
 class Minimap extends Control:
 	## Bản đồ hiện tại thu nhỏ: vùng, suối, đường, thành, cổng, NPC, quái/người chơi trong tầm nhìn, vị trí mình;
 	## dải tên bản đồ + kênh ở trên. Chạm để tự đi tới điểm đó (cờ đích vẽ trên bản đồ nhỏ).
-	const HEAD_H := 26.0
+	const HEAD_H := 28.0
+	const FOOT_H := 22.0
+
+	func map_scale() -> float:
+		var w := float(G.map.get("w", 4800))
+		var h := float(G.map.get("h", 3600))
+		return min((size.x - 8) / w, (size.y - HEAD_H - FOOT_H) / h)
+
+	## Góc trên-trái vùng bản đồ (căn giữa ngang giữa header và footer).
+	func map_origin() -> Vector2:
+		var w := float(G.map.get("w", 4800))
+		return Vector2((size.x - w * map_scale()) / 2, HEAD_H)
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -998,10 +1041,16 @@ class Minimap extends Control:
 		var m := G.map
 		var w := float(m.get("w", 4800))
 		var h := float(m.get("h", 3600))
-		var sc: float = min(size.x / w, (size.y - HEAD_H) / h)
+		var sc := map_scale()
 		var r := Rect2(Vector2.ZERO, Vector2(w, h) * sc)
-		_header(r.size.x)
-		draw_set_transform(Vector2(0, HEAD_H))
+		var bgsb := StyleBoxFlat.new()
+		bgsb.bg_color = Color(Pal.UI_PANEL_SOLID, 0.85)
+		bgsb.border_color = Pal.UI_GOLD
+		bgsb.set_border_width_all(2)
+		bgsb.set_corner_radius_all(12)
+		draw_style_box(bgsb, Rect2(Vector2.ZERO, size))
+		_header(size.x)
+		draw_set_transform(map_origin())
 		draw_rect(r.grow(2), Pal.UI_WOOD)
 		draw_rect(r, Pal.GRASS[1])
 		var MR = preload("res://scripts/map_renderer.gd")
@@ -1055,29 +1104,28 @@ class Minimap extends Control:
 			draw_circle(me_p, 3, Pal.UI_PAPER)
 		draw_rect(r, Pal.UI_GOLD, false, 2)
 		draw_set_transform(Vector2.ZERO)
-		# FPS / ping nhỏ ở góc dưới
-		var fps := "FPS %d" % int(Engine.get_frames_per_second())
+		# footer: FPS (ping) | Chạm để mở bản đồ
+		var fy := size.y - 7
+		var fps := "FPS: %d" % int(Engine.get_frames_per_second())
 		if Net.latency_ms >= 0:
-			fps = "%d ms · %s" % [Net.latency_ms, fps]
-		draw_string_outline(G.font, Vector2(4, HEAD_H + r.size.y - 4), fps, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, 11, 3, Pal.OUTLINE)
-		draw_string(G.font, Vector2(4, HEAD_H + r.size.y - 4), fps, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, 11, Pal.UI_TEXT_DIM)
+			fps += " · %dms" % Net.latency_ms
+		draw_string(G.font, Vector2(10, fy), fps, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Pal.UI_GOOD)
+		draw_string(G.font, Vector2(0, fy), "Chạm để mở bản đồ", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 12, Pal.UI_TEXT_DIM)
 
-	## Header: tên bản đồ (chạm → bản đồ thế giới) · chip "K1" (chạm → đổi kênh).
+	## Header: "Tên bản đồ · Kênh N" + chấm Online (chạm → Kênh & cài đặt).
 	func _header(w: float) -> void:
-		var hr := Rect2(0, 0, w, HEAD_H - 2)
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(Pal.UI_PANEL_SOLID, 0.85)
-		sb.border_color = Color(Pal.UI_GOLD, 0.7)
-		sb.set_border_width_all(1)
-		sb.set_corner_radius_all(6)
-		draw_style_box(sb, hr)
-		var ch := "Kênh %d" % int(G.channels.get("cur", G.me.get("ch", 1)))
-		var chr_ := Rect2(w - 66, 3, 62, HEAD_H - 8)
-		draw_rect(chr_, Color(Pal.UI_GOLD, 0.25))
-		draw_string(G.font, Vector2(chr_.position.x, 18), ch, HORIZONTAL_ALIGNMENT_CENTER, chr_.size.x, 13, Pal.UI_TITLE)
-		var nm := str(G.map.get("name", ""))
-		draw_string_outline(G.font, Vector2(6, 18), nm, HORIZONTAL_ALIGNMENT_LEFT, w - 76, 14, 3, Pal.OUTLINE)
-		draw_string(G.font, Vector2(6, 18), nm, HORIZONTAL_ALIGNMENT_LEFT, w - 76, 14, Pal.UI_TEXT)
+		var ch := int(G.channels.get("cur", G.me.get("ch", 1)))
+		var t := "%s · Kênh %d" % [str(G.map.get("name", "")), ch]
+		draw_string_outline(G.font, Vector2(10, 21), t, HORIZONTAL_ALIGNMENT_LEFT, w - 92, 15, 3, Pal.OUTLINE)
+		draw_string(G.font, Vector2(10, 21), t, HORIZONTAL_ALIGNMENT_LEFT, w - 92, 15, Pal.UI_TITLE)
+		var on := Net.latency_ms >= 0 or G.my_id >= 0
+		var pr := Rect2(w - 78, 6, 70, 19)
+		var psb := StyleBoxFlat.new()
+		psb.bg_color = Color(0, 0, 0, 0.45)
+		psb.set_corner_radius_all(9)
+		draw_style_box(psb, pr)
+		draw_circle(pr.position + Vector2(11, 9.5), 4.5, Pal.UI_GOOD if on else Pal.UI_HP)
+		draw_string(G.font, pr.position + Vector2(19, 14.5), "Online" if on else "Offline", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Pal.UI_TEXT)
 
 
 ## Bấm 2 lần trong 3 giây để đăng xuất (tránh chạm nhầm). Server tự lưu khi ngắt kết nối.
@@ -1092,3 +1140,144 @@ func _logout() -> void:
 		return
 	Net.close()
 	Net.disconnected.emit("Đã đăng xuất")
+
+
+## Thẻ "Nhiệm vụ hiện tại": tiêu đề (dấu !) + mũi tên gập · tên nhiệm vụ · thanh tiến độ "2 / 5" · gợi ý chạm.
+## Chạm mũi tên → gập/mở; chạm chỗ khác → bảng Nhiệm vụ.
+class QuestCard extends Control:
+	var open_quests: Callable
+	var collapsed := false
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func want_h() -> float:
+		return 40.0 if collapsed else 112.0
+
+	func _quest() -> Dictionary:
+		var best := {}
+		for a in G.active_quests():
+			if a is Dictionary:
+				if best.is_empty() or (a.get("done", false) and not best.get("done", false)):
+					best = a
+		return best
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			if event.position.x >= size.x - 44 and event.position.y <= 40:
+				collapsed = not collapsed
+				queue_redraw()
+			elif open_quests.is_valid():
+				open_quests.call()
+			accept_event()
+
+	func _draw() -> void:
+		var qs := G.active_quests()
+		if qs.is_empty():
+			return
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(Pal.UI_PANEL_SOLID, 0.78)
+		sb.border_color = Pal.UI_GOLD
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(12)
+		draw_style_box(sb, Rect2(Vector2.ZERO, size))
+		var ic := UI.ui_tex("ic_alert")
+		if ic != null:
+			draw_texture_rect(ic, Rect2(8, 8, 24, 24), false)
+		var hd := "Nhiệm vụ hiện tại" + ("  (%d)" % qs.size() if qs.size() > 1 else "")
+		draw_string_outline(G.font, Vector2(38, 26), hd, HORIZONTAL_ALIGNMENT_LEFT, size.x - 80, 16, 3, Pal.OUTLINE)
+		draw_string(G.font, Vector2(38, 26), hd, HORIZONTAL_ALIGNMENT_LEFT, size.x - 80, 16, Pal.UI_TITLE)
+		draw_string(G.font, Vector2(size.x - 34, 26), "▸" if collapsed else "▾", HORIZONTAL_ALIGNMENT_CENTER, 24, 18, Pal.UI_GOLD)
+		if collapsed:
+			return
+		var a := _quest()
+		var q := G.quest_def(a.get("id", ""))
+		var done: bool = a.get("done", false) == true
+		var nm := str(q.get("name", ""))
+		draw_string_outline(G.font, Vector2(12, 54), nm, HORIZONTAL_ALIGNMENT_LEFT, size.x - 24, 16, 3, Pal.OUTLINE)
+		draw_string(G.font, Vector2(12, 54), nm, HORIZONTAL_ALIGNMENT_LEFT, size.x - 24, 16, Pal.UI_GOOD if done else Pal.UI_TEXT)
+		var cnt := maxi(1, int(q.get("count", 1)))
+		var prog := cnt if done else int(a.get("prog", 0))
+		if str(q.get("kind", "")) == "collect" and not done:
+			prog = G.count_item(str(q.get("target", "")))
+		var pt := "Trả nhiệm vụ" if done else ("%d / %d" % [mini(prog, cnt), cnt])
+		var br := Rect2(12, 63, size.x - 24, 16)
+		draw_rect(br, Color(0, 0, 0, 0.55))
+		draw_rect(Rect2(br.position, Vector2(br.size.x * clampf(float(prog) / cnt, 0, 1), br.size.y)), Pal.UI_GOOD if done else Pal.UI_TITLE.darkened(0.1))
+		draw_rect(br, Color(Pal.UI_GOLD, 0.7), false, 1)
+		draw_string_outline(G.font, Vector2(br.position.x, br.end.y - 3), pt, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, 13, 3, Pal.OUTLINE)
+		draw_string(G.font, Vector2(br.position.x, br.end.y - 3), pt, HORIZONTAL_ALIGNMENT_CENTER, br.size.x, 13, Pal.UI_TEXT)
+		draw_string(G.font, Vector2(12, 100), "Chạm để xem chi tiết", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Pal.UI_TEXT_DIM)
+
+
+## Thẻ NPC gần nhất: chân dung · tên · nhãn chức năng · lời gợi ý · nút TƯƠNG TÁC (đi tới / mở NPC).
+class NpcCard extends Control:
+	var npc := ""
+	var talk: Callable
+	var _btn := Rect2()
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			if talk.is_valid():
+				talk.call()
+			accept_event()
+
+	func _draw() -> void:
+		if npc == "":
+			return
+		var d := G.npc_def(npc)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(Pal.UI_PANEL_SOLID, 0.82)
+		sb.border_color = Pal.UI_GOLD
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(12)
+		draw_style_box(sb, Rect2(Vector2.ZERO, size))
+		# chân dung: khung đầu-vai lấy từ khung hình đứng đầu tiên của sheet NPC
+		var pr := Rect2(8, 8, 64, 64)
+		draw_rect(pr, Color(0, 0, 0, 0.35))
+		var spr := str(d.get("sprite", npc))
+		var tex := SpriteSheets.tex("npc_" + spr + "_down") if not spr.begins_with("prop:") else null
+		if tex == null:
+			tex = SpriteSheets.tex("npc_" + npc + "_down")
+		if tex != null:
+			draw_texture_rect_region(tex, pr, Rect2(28, 18, 68, 68))
+		draw_rect(pr, Color(Pal.UI_GOLD, 0.8), false, 1.5)
+		var nm := str(d.get("name", npc))
+		draw_string_outline(G.font, Vector2(80, 28), nm, HORIZONTAL_ALIGNMENT_LEFT, size.x - 170, 18, 4, Pal.OUTLINE)
+		draw_string(G.font, Vector2(80, 28), nm, HORIZONTAL_ALIGNMENT_LEFT, size.x - 170, 18, Pal.UI_TEXT)
+		var tag := str(d.get("title", ""))
+		var hint := "Bấm để trò chuyện"
+		if G.turnin_quests(npc).size() > 0:
+			tag = "Nhiệm vụ"
+			hint = "Trả nhiệm vụ!"
+		elif G.available_quests(npc).size() > 0:
+			tag = "Nhiệm vụ"
+			hint = "Tham gia nhiệm vụ mới!"
+		if tag != "":
+			var tw := G.font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 16
+			var trc := Rect2(size.x - tw - 8, 10, tw, 22)
+			var tsb := StyleBoxFlat.new()
+			tsb.bg_color = Color(Pal.UI_GOLD, 0.9)
+			tsb.set_corner_radius_all(11)
+			draw_style_box(tsb, trc)
+			draw_string(G.font, Vector2(trc.position.x, trc.end.y - 6), tag, HORIZONTAL_ALIGNMENT_CENTER, tw, 13, Pal.OUTLINE)
+		draw_string(G.font, Vector2(80, 56), hint, HORIZONTAL_ALIGNMENT_LEFT, size.x - 88, 14, Pal.UI_TEXT_DIM)
+		# nút TƯƠNG TÁC
+		_btn = Rect2(20, size.y - 46, size.x - 40, 38)
+		var bsb := StyleBoxFlat.new()
+		bsb.bg_color = Pal.FX_FIRE[1].darkened(0.15)
+		bsb.border_color = Pal.UI_TITLE
+		bsb.set_border_width_all(2)
+		bsb.set_corner_radius_all(19)
+		draw_style_box(bsb, _btn)
+		var ic := UI.ui_tex("ic_chat")
+		var lbl := "TƯƠNG TÁC"
+		var lw := G.font.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		var x0 := _btn.get_center().x - (lw + 32) / 2
+		if ic != null:
+			draw_texture_rect(ic, Rect2(x0, _btn.position.y + 6, 26, 26), false)
+		draw_string_outline(G.font, Vector2(x0 + 32, _btn.end.y - 12), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 4, Pal.OUTLINE)
+		draw_string(G.font, Vector2(x0 + 32, _btn.end.y - 12), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Pal.UI_PAPER)
