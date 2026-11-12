@@ -11,6 +11,8 @@ use std::collections::HashMap;
 
 const MON_R: f32 = 12.0;
 const LEASH: f32 = 650.0;
+/// Quái hồi sinh cách người chơi ít nhất chừng này (thử lại vài điểm trong bãi; bãi kín người thì đành mọc gần).
+const RESPAWN_CLEAR: f32 = 220.0;
 const DMG_SHARE_RANGE: f32 = 1500.0;
 const BOSS_SLAM_CD: u64 = 8000;
 const BOSS_SLAM_R: f32 = 200.0;
@@ -281,6 +283,8 @@ impl World {
             let map = &data.maps[self.chans[c].map];
             let rng = &mut self.rng;
             let ch = &mut self.chans[c];
+            // vị trí người chơi trong kênh: quái hồi sinh không mọc ngay cạnh người chơi
+            let ppos: Vec<(f32, f32)> = ch.players.iter().filter_map(|e| pinfo.get(e)).map(|p| (p.0, p.1)).collect();
             // A* budget for this instance this tick (monsters without one keep their old path / go straight)
             let mut repaths = REPATH_PER_TICK;
             let mut awake: Vec<usize> = vec![];
@@ -292,7 +296,14 @@ impl World {
                         m.dead = false;
                         m.hp = m.def.hp;
                         // hồi sinh rải trong bãi (không chồng hết lên tâm bãi sau khi bị farm sạch)
-                        let (x, y) = random_point(rng, map, m.hx, m.hy, m.spawn_r * 0.85);
+                        let mut pt = random_point(rng, map, m.hx, m.hy, m.spawn_r * 0.85);
+                        for _ in 0..6 {
+                            if ppos.iter().all(|q| dist(q.0, q.1, pt.0, pt.1) > RESPAWN_CLEAR) {
+                                break;
+                            }
+                            pt = random_point(rng, map, m.hx, m.hy, m.spawn_r * 0.85);
+                        }
+                        let (x, y) = pt;
                         m.x = x;
                         m.y = y;
                         m.target = None;

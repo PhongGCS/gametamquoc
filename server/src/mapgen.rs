@@ -762,8 +762,8 @@ fn rung_dong() -> MapDef {
     s.portals = vec![portal(Edge::West, TOWN_ID, "Thành Trác Quận")];
     s.spawns = vec![
         // a few rabbits at the forest edge, wolves deeper — denser on the far side of the river
-        sp("tho_rung", 420.0, 1200.0, 200.0, 4),
-        sp("tho_rung", 450.0, 2400.0, 200.0, 4),
+        sp("tho_rung", 420.0, 1200.0, 240.0, 4),
+        sp("tho_rung", 450.0, 2400.0, 240.0, 4),
         sp("lon_rung", 550.0, 430.0, 220.0, 5),
         sp("lon_rung", 550.0, 3170.0, 220.0, 5),
         sp("gau_nau", 4420.0, 420.0, 260.0, 3),
@@ -1032,7 +1032,137 @@ pub fn build_all() -> Vec<MapDef> {
     v.extend(v5::maps());
     v.extend(v6::maps());
     v.extend(v7::maps());
+    for m in v.iter_mut() {
+        balance_spawns(m);
+    }
     v
+}
+
+// ------------------------------------------------------------------ bãi quái (spawn zone) — docs/SPAWN_ZONE.md
+
+/// Vai trò map khi cân bằng bãi quái.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Role {
+    /// Trác Quận: thành khởi đầu, vòng bãi Thỏ Rừng cấp 1 quanh tường cho người mới.
+    Start,
+    /// Map trung tâm vùng (an toàn, NPC, hồi sinh): 2–4 bãi nhỏ ở góc xa.
+    City,
+    /// Map farm / vượt ải thường.
+    Farm,
+    /// Map farm đặc biệt (đại doanh địch): dày quái.
+    Special,
+}
+
+pub fn map_role(id: &str) -> Role {
+    if id == TOWN_ID {
+        Role::Start
+    } else if [V2_HUB, V3_HUB, V4_HUB, V5_HUB, V6_HUB, V7_HUB].contains(&id) {
+        Role::City
+    } else if id == "trai_khan_vang" {
+        Role::Special
+    } else {
+        Role::Farm
+    }
+}
+
+/// Tổng quái khai báo (= số quái tồn tại đồng thời tối đa mỗi kênh) theo vai trò.
+pub fn role_total(r: Role) -> (u32, u32) {
+    match r {
+        Role::Start => (35, 60),
+        Role::City => (0, 20),
+        Role::Farm => (50, 100),
+        Role::Special => (100, 125),
+    }
+}
+
+/// Bãi thường (không phải boss / tinh anh đứng một mình ở tâm, r = 0).
+fn is_pack(s: &SpawnDef) -> bool {
+    s.r > 0.0 && s.count >= 3
+}
+
+const CAMP_MIN: u32 = 6;
+const NEW_CAMP_R: f32 = 280.0;
+/// Khe hở tối thiểu giữa mép hai bãi (để mỗi bãi có chỗ farm riêng + đường đi giữa các bãi).
+pub const CAMP_GAP: f32 = 200.0;
+
+/// Map farm thiếu quái: nâng bãi 4–5 con lên 6, rồi thêm bãi (quái chính của map, 6–8 con, r 280)
+/// vào chỗ trống xa các bãi khác nhất — không chắn, không trong thành / cổng / điểm vào / NPC, đi bộ tới được.
+fn balance_spawns(m: &mut MapDef) {
+    if map_role(&m.id) != Role::Farm {
+        return;
+    }
+    for s in m.spawns.iter_mut() {
+        if is_pack(s) && (4..CAMP_MIN).contains(&s.count) {
+            s.count = CAMP_MIN;
+        }
+    }
+    let total = |m: &MapDef| m.spawns.iter().map(|s| s.count).sum::<u32>();
+    let min = role_total(Role::Farm).0;
+    if total(m) >= min {
+        return;
+    }
+    let mut by_mon: Vec<(String, u32)> = vec![];
+    for s in m.spawns.iter().filter(|s| is_pack(s)) {
+        match by_mon.iter_mut().find(|e| e.0 == s.mon) {
+            Some(e) => e.1 += s.count,
+            None => by_mon.push((s.mon.clone(), s.count)),
+        }
+    }
+    let Some(main) = by_mon.iter().max_by_key(|e| e.1).map(|e| e.0.clone()) else { return };
+    let npcs = npc_points(&m.id);
+    let reach = m.nav.flood(m.nav.cell_of(m.spawn.0, m.spawn.1));
+    while total(m) < min {
+        let r = NEW_CAMP_R;
+        let mut best: Option<(f32, f32, f32)> = None;
+        let mut y = 400.0;
+        while y <= m.h - 400.0 {
+            let mut x = 400.0;
+            while x <= m.w - 400.0 {
+                if camp_spot_ok(m, x, y, r, &npcs, &reach) {
+                    let gap = m
+                        .spawns
+                        .iter()
+                        .map(|s| ((s.x - x).powi(2) + (s.y - y).powi(2)).sqrt() - s.r.max(150.0) - r)
+                        .fold(f32::MAX, f32::min);
+                    if gap >= CAMP_GAP + 50.0 && best.map_or(true, |b| gap > b.2) {
+                        best = Some((x, y, gap));
+                    }
+                }
+                x += 100.0;
+            }
+            y += 100.0;
+        }
+        let Some((x, y, _)) = best else {
+            eprintln!("[mapgen] {}: không còn chỗ trống cho bãi quái mới ({} con)", m.id, total(m));
+            break;
+        };
+        let count = (min - total(m)).clamp(CAMP_MIN, 8);
+        m.spawns.push(SpawnDef { mon: main.clone(), x, y, r, count });
+    }
+}
+
+fn camp_spot_ok(m: &MapDef, x: f32, y: f32, r: f32, npcs: &[(f32, f32)], reach: &[bool]) -> bool {
+    let far = |px: f32, py: f32, d: f32| (px - x).powi(2) + (py - y).powi(2) >= d * d;
+    if m.blocked(x, y, 40.0) || m.in_safe(x, y) || !m.nav.reach_near(reach, x, y, 60.0) {
+        return false;
+    }
+    if !far(m.spawn.0, m.spawn.1, 700.0) || !npcs.iter().all(|n| far(n.0, n.1, 600.0)) {
+        return false;
+    }
+    for p in &m.portals {
+        if !far(p.rect[0] + p.rect[2] / 2.0, p.rect[1] + p.rect[3] / 2.0, 650.0) || !far(p.to_pos.0, p.to_pos.1, 650.0) {
+            return false;
+        }
+    }
+    // vùng farm thoáng: ≥ 12/16 điểm trên vòng 0,7r không bị chặn / không trong thành
+    let free = (0..16)
+        .filter(|i| {
+            let a = *i as f32 * TAU / 16.0;
+            let (px, py) = (x + a.cos() * r * 0.7, y + a.sin() * r * 0.7);
+            !m.blocked(px, py, 16.0) && !m.in_safe(px, py) && m.portal_at(px, py).is_none()
+        })
+        .count();
+    free >= 12
 }
 
 #[cfg(test)]
@@ -1078,34 +1208,58 @@ mod tests {
     }
 }
 
+
 #[cfg(test)]
-mod spawn_audit {
+mod spawn_rules {
+    use super::*;
+
+    /// Quy tắc bãi quái (docs/SPAWN_ZONE.md) trên mọi map. In bảng thống kê khi chạy với --nocapture.
     #[test]
-    #[ignore]
-    fn spawn_audit() {
-        for m in super::build_all() {
-            let n = m.spawns.len();
-            let tot: u32 = m.spawns.iter().map(|s| s.count).sum();
-            let mut mind = f32::MAX;
-            let mut overl = 0;
-            for i in 0..n {
-                for j in i + 1..n {
-                    let (a, b) = (&m.spawns[i], &m.spawns[j]);
-                    let d = ((a.x - b.x).powi(2) + (a.y - b.y).powi(2)).sqrt();
-                    mind = mind.min(d);
-                    if d < a.r + b.r && a.r > 0.0 && b.r > 0.0 { overl += 1; println!("  OVERLAP {} {}({},{} r{}) {}({},{} r{}) d{:.0}", m.id, a.mon, a.x, a.y, a.r, b.mon, b.x, b.y, b.r, d); }
+    fn spawn_zone_rules() {
+        let mut bad = vec![];
+        for m in build_all() {
+            let role = map_role(&m.id);
+            let (lo, hi) = role_total(role);
+            let total: u32 = m.spawns.iter().map(|s| s.count).sum();
+            let packs: Vec<&SpawnDef> = m.spawns.iter().filter(|s| is_pack(s)).collect();
+            let mut sec = [false; 9];
+            for s in &packs {
+                sec[((s.y / m.h * 3.0) as usize).min(2) * 3 + ((s.x / m.w * 3.0) as usize).min(2)] = true;
+            }
+            let sectors = sec.iter().filter(|x| **x).count();
+            println!("{:<22} {:<8} bãi {:>2} quái {:>3} ô {}/9", m.id, format!("{role:?}"), packs.len(), total, sectors);
+            if total < lo || total > hi {
+                bad.push(format!("{}: {:?} có {} quái, cần {}–{}", m.id, role, total, lo, hi));
+            }
+            if role == Role::City && !(2..=4).contains(&packs.len()) {
+                bad.push(format!("{}: map thành cần 2–4 bãi, có {}", m.id, packs.len()));
+            }
+            // không dồn một góc: các bãi trải ra ít nhất 1/3 chiều rộng hoặc chiều cao map
+            if packs.len() >= 2 {
+                let (x0, x1) = packs.iter().fold((f32::MAX, f32::MIN), |a, s| (a.0.min(s.x), a.1.max(s.x)));
+                let (y0, y1) = packs.iter().fold((f32::MAX, f32::MIN), |a, s| (a.0.min(s.y), a.1.max(s.y)));
+                if x1 - x0 < m.w / 3.0 && y1 - y0 < m.h / 3.0 {
+                    bad.push(format!("{}: các bãi dồn một góc", m.id));
                 }
             }
-            // coverage: fraction of 3x3 sectors of the map that contain a camp centre
-            let mut sec = [false; 9];
-            for s in &m.spawns {
-                let gx = ((s.x / m.w * 3.0) as usize).min(2);
-                let gy = ((s.y / m.h * 3.0) as usize).min(2);
-                sec[gy * 3 + gx] = true;
+            for (i, a) in packs.iter().enumerate() {
+                // đủ chỗ cho AoE lớn nhất (bán kính 200) khi bãi đông
+                if role != Role::City && role != Role::Start && a.count >= CAMP_MIN && a.r < 220.0 {
+                    bad.push(format!("{}: bãi {} ({}, {}) r {} < 220", m.id, a.mon, a.x, a.y, a.r));
+                }
+                // nhóm ≤ 3 con (Gấu Nâu…) là nhóm quái trâu / tinh anh có chủ ý, không tính
+                if role == Role::Farm && (4..CAMP_MIN).contains(&a.count) {
+                    bad.push(format!("{}: bãi {} ({}, {}) chỉ {} con", m.id, a.mon, a.x, a.y, a.count));
+                }
+                for b in &packs[i + 1..] {
+                    let d = ((a.x - b.x).powi(2) + (a.y - b.y).powi(2)).sqrt();
+                    // bãi trộn cùng tâm (Khăn Vàng + Phù Thủy) là cố ý
+                    if d > 1.0 && d < a.r + b.r {
+                        bad.push(format!("{}: bãi {} ({}, {}) đè bãi {} ({}, {})", m.id, a.mon, a.x, a.y, b.mon, b.x, b.y));
+                    }
+                }
             }
-            let dens: Vec<String> = m.spawns.iter().map(|s| format!("{}:{}/{:.0}", s.mon, s.count, s.r)).collect();
-            println!("{:<22} {:>4}x{:<4} camps {:>2} mons {:>3} minGap {:>5.0} overlap {:>2} sectors {}/9 | {}",
-                m.id, m.w, m.h, n, tot, if n > 1 { mind } else { 0.0 }, overl, sec.iter().filter(|x| **x).count(), dens.join(" "));
         }
+        assert!(bad.is_empty(), "vi phạm quy tắc bãi quái:\n{}", bad.join("\n"));
     }
 }

@@ -82,6 +82,7 @@ Client chỉ giữ **bản đồ hiện tại**. `welcome.map` = bản đồ ng�
   "spawn":[2400,1850],                      // town: điểm hồi sinh / đăng nhập; map khác: điểm tới từ thành
   "safe":[x,y,w,h],                         // vùng an toàn (chỉ thành Trác Quận; map khác = [0,0,0,0])
   "lv_range":[1,1],                         // cấp quái thấp nhất / cao nhất trong map
+  "camps":[ {"mon":"tho_rung","x":560,"y":450,"r":200,"n":4} ],  // bãi quái (docs/SPAWN_ZONE.md); r = 0: boss / tinh anh đứng một mình
   "zones":[ {"name":"Rừng Thưa","rect":[x,y,w,h],"ground":"forest|hill|mine|camp|town|grass",
              "poly":[[x,y],...]} ],         // `poly` (tuỳ chọn) = viền hữu cơ, `rect` = khung bao. Vùng SAU đè vùng TRƯỚC.
   "walls":[ [x,y,w,h], ... ],               // chướng ngại — client vẽ, server chặn
