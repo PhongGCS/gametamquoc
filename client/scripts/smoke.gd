@@ -155,6 +155,7 @@ func run(m) -> void:
 	hud.open_panel("quests")
 	await _wait(0.1)
 	print("SMOKE su_ky ok")
+	await _quest_flow(hud)
 	for n in G.npcs():
 		_emit({"t": "npc_open", "npc": n.id})
 		await _wait(0.15)
@@ -263,3 +264,68 @@ func run(m) -> void:
 	await _wait(0.2)
 	print("SMOKE OK")
 	get_tree().quit(0)
+
+
+## Tìm Button theo chữ trong cây node.
+func _find_btn(n: Node, text: String) -> Button:
+	if n is Button and (n as Button).text == text and (n as Button).is_visible_in_tree():
+		return n
+	for c in n.get_children():
+		var b := _find_btn(c, text)
+		if b:
+			return b
+	return null
+
+
+func _me_quests(active: Array, done: Array) -> void:
+	_emit({"t": "me", "partial": true, "quests": {"active": active, "done": done}})
+	await _wait(0.1)
+
+
+## Luồng nhiệm vụ qua UI: mở NPC → bấm "Nhận" → (server) đang làm → xong → bấm "Trả nhiệm vụ" → biến mất khỏi NPC.
+func _quest_flow(hud) -> void:
+	var sent: Array = []
+	var rec := func(t: String, d: Dictionary): sent.append([t, d])
+	Net.sent.connect(rec)
+	hud.close_panel()
+	await _me_quests([], [])
+	assert(not hud.tracker.visible, "quest flow: không nhiệm vụ → ẩn thẻ theo dõi")
+	_emit({"t": "npc_open", "npc": "luu_bi"})
+	await _wait(0.15)
+	var panel = hud.current_panel
+	assert(panel != null, "quest flow: mở bảng NPC")
+	var b := _find_btn(panel, "Nhận")
+	assert(b != null, "quest flow: có nút Nhận ở Lưu Bị")
+	b.pressed.emit()
+	assert(sent.size() > 0 and sent[-1][0] == "quest_accept" and str(sent[-1][1].get("quest", "")) == "q1", "quest flow: Nhận gửi quest_accept q1, gửi: %s" % [sent])
+	# server: đã nhận, chưa xong
+	await _me_quests([{"id": "q1", "prog": 0, "done": false}], [])
+	assert(hud.tracker.visible, "quest flow: nhận xong → hiện thẻ theo dõi")
+	assert(_find_btn(hud.current_panel, "Huỷ") != null, "quest flow: bảng NPC tự cập nhật → dòng Đang làm có nút Huỷ")
+	assert(_find_btn(hud.current_panel, "Trả nhiệm vụ") == null, "quest flow: chưa xong thì chưa có nút Trả")
+	# server: xong mục tiêu
+	await _me_quests([{"id": "q1", "prog": 1, "done": true}], [])
+	var tb := _find_btn(hud.current_panel, "Trả nhiệm vụ")
+	assert(tb != null, "quest flow: xong → có nút Trả nhiệm vụ")
+	tb.pressed.emit()
+	assert(sent[-1][0] == "quest_turnin" and str(sent[-1][1].get("quest", "")) == "q1", "quest flow: Trả gửi quest_turnin q1, gửi: %s" % [sent])
+	# server: trả xong + câu chuyện + thưởng
+	await _me_quests([], ["q1"])
+	_emit({"t": "loot", "items": [["binh_hp", 5]], "gold": 0})
+	await _wait(0.1)
+	assert(_find_btn(hud.current_panel, "Trả nhiệm vụ") == null, "quest flow: trả xong → hết nút Trả")
+	assert(not G.available_quests("luu_bi").has("q1"), "quest flow: q1 không còn để nhận lại")
+	# nhiệm vụ chọn đáp án: nút Trả lời mở bảng câu hỏi
+	if G.quest_def("sk_t").size() > 0:
+		await _me_quests([{"id": "sk_t", "prog": 0, "done": false}], ["q1"])
+		hud.close_panel()
+		_emit({"t": "npc_open", "npc": "luu_bi"})
+		await _wait(0.15)
+		var ab := _find_btn(hud.current_panel, "Trả lời")
+		assert(ab != null, "quest flow: nhiệm vụ choose có nút Trả lời")
+		ab.pressed.emit()
+		await _wait(0.1)
+		assert(hud.current_panel != null, "quest flow: Trả lời mở bảng câu hỏi")
+	hud.close_panel()
+	Net.sent.disconnect(rec)
+	print("SMOKE quest flow ok")

@@ -4,6 +4,8 @@ extends Node
 signal message(t: String, data: Dictionary)
 signal connected
 signal disconnected(reason: String)
+## Mỗi message client gửi đi (smoke kiểm nút UI gửi đúng gói).
+signal sent(t: String, data: Dictionary)
 
 const DEFAULT_URL := "ws://127.0.0.1:7777"
 
@@ -74,6 +76,7 @@ func send(t: String, data: Dictionary = {}) -> void:
 		last_login = data.duplicate()
 		last_login_t = t  # để tự đăng nhập lại khi mất kết nối (main.gd)
 	d["t"] = t
+	sent.emit(t, d)
 	var txt := JSON.stringify(d)
 	if _open:
 		_ws.send_text(txt)
