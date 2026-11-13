@@ -46,3 +46,10 @@ if ONBODY:
                 A[..., 3][kill] = 0; m2 += 1
         Image.fromarray(A).save(f)
     print('mũ: bỏ thêm', m2, 'mảnh dính nét mảnh')
+
+# lớp tóc gần như rỗng (< 600px, vd tóc gáy nhìn từ trước): chỉ còn mảnh vụn → xoá trắng
+if not ONBODY:
+    for f in sorted(glob.glob(PAT)):
+        A = np.array(Image.open(f).convert('RGBA'))
+        if 0 < (A[..., 3] > 0).sum() < 600:
+            A[..., 3] = 0; Image.fromarray(A).save(f); print('xoá trắng', f)

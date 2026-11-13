@@ -1,0 +1,81 @@
+"""muse_place.py: món đồ Muse vẽ riêng (3 hướng trước/nghiêng/sau trên nền magenta, 1 ảnh) → lớp out/norm/<name>_<dir>.png
+đặt khớp vào ĐẦU của thân gốc (out/norm/body_<g>_<dir>.png). Không có bước so với thân → không rãnh / mắt sót.
+Dùng: python muse_place.py raw/muse/helmet_chien_nam_p5.png helmet_chien_nam_p5 [--wk 1.18] [--top 0.10]
+  wk  = bề rộng mũ / bề rộng sọ;  top = mũ trùm cao hơn đỉnh sọ bao nhiêu (theo chiều cao sọ)."""
+import argparse, numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+
+ap = argparse.ArgumentParser()
+ap.add_argument('src')
+ap.add_argument('name')
+ap.add_argument('--wk', type=float, default=1.18)
+ap.add_argument('--top', type=float, default=0.10)
+ap.add_argument('--out', default='out/norm')
+a = ap.parse_args()
+g = 'nu' if '_nu_' in a.name else 'nam'
+
+im = np.asarray(Image.open(a.src).convert('RGB')).astype(int)
+mag = (im[..., 0] > 170) & (im[..., 2] > 170) & (im[..., 1] < 110)
+fg = nd.binary_opening(~mag, iterations=1)
+lab, k = nd.label(fg, structure=np.ones((3, 3)))
+sz = nd.sum(fg, lab, range(1, k + 1))
+# 3 khối lớn nhất theo thứ tự trái → phải = trước / nghiêng / sau; mảnh nhỏ gần khối nào gộp vào khối đó (lông mũ rời)
+big = [i + 1 for i in np.argsort(sz)[::-1][:3]]
+cx = {i: np.nonzero(lab == i)[1].mean() for i in big}
+big.sort(key=lambda i: cx[i])
+assign = np.zeros_like(lab)
+for j, i in enumerate(big, 1):
+    assign[lab == i] = j
+for i in range(1, k + 1):
+    if i in big or sz[i - 1] < 30:
+        continue
+    x = np.nonzero(lab == i)[1].mean()
+    assign[lab == i] = 1 + int(np.argmin([abs(x - cx[b]) for b in big]))
+rgba = np.dstack([im, np.zeros(im.shape[:2], int)]).astype(np.uint8)
+
+
+def skull(body):
+    """(x0, x1, top, h) của sọ: từ đỉnh tới cổ (hàng hẹp nhất trong 25–55% chiều cao thân)."""
+    al = body[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]; t, b = ys[0], ys[-1]; H = b - t
+    w = al.sum(1)
+    lo, hi = t + int(H * 0.25), t + int(H * 0.55)
+    neck = lo + int(np.argmin(w[lo:hi]))
+    hh = neck - t
+    # bề rộng sọ đo ở đoạn 15–40% chiều cao đầu (trên tai: tai làm sọ rộng giả)
+    band = al[t + int(hh * 0.15):t + int(hh * 0.40)]
+    cols = np.nonzero(band.any(0))[0]
+    return cols[0], cols[-1], t, hh
+
+
+for j, d in enumerate(['down', 'side', 'up'], 1):
+    m = assign == j
+    ys, xs = np.nonzero(m)
+    piece = rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
+    piece[..., 3] = np.where(m[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 255, 0)
+    body = np.asarray(Image.open(f'out/norm/body_{g}_{d}.png').convert('RGBA'))
+    x0, x1, top, hh = skull(body)
+    sw = x1 - x0 + 1
+    # bề rộng thân mũ = hàng rộng nhất (lông mũ hẹp hơn nên không ảnh hưởng)
+    pc = piece[..., :3].astype(int)
+    plume = (pc[..., 0] > 140) & (pc[..., 1] < 90) & (pc[..., 2] < 90)       # lông / tua đỏ: không tính khi đo
+    core = (piece[..., 3] > 0) & ~nd.binary_dilation(plume, iterations=2)
+    pr = core.sum(1)
+    body_rows = np.nonzero(pr > 0.5 * pr.max())[0]          # thân vòm (lông mũ hẹp → loại)
+    pw = np.median(pr[body_rows[0]:body_rows[0] + max(1, (body_rows[-1] - body_rows[0]) // 2)])
+    s = sw * a.wk / pw
+    P = Image.fromarray(piece).resize((max(1, round(piece.shape[1] * s)), max(1, round(piece.shape[0] * s))), Image.LANCZOS)
+    Pc = np.asarray(P)[..., :3].astype(int)
+    pa = (np.asarray(P)[..., 3] > 0) & ~nd.binary_dilation((Pc[..., 0] > 140) & (Pc[..., 1] < 90) & (Pc[..., 2] < 90), iterations=2)
+    rows = pa.sum(1)
+    dome = int(np.nonzero(rows > 0.5 * rows.max())[0][0])  # đỉnh vòm mũ (bỏ qua lông mũ phía trên)
+    r0 = dome + max(1, int((len(rows) - dome) * 0.3))
+    wide = np.nonzero(pa[r0])[0]
+    cxp = (wide[0] + wide[-1]) / 2
+    ox = round((x0 + x1) / 2 - cxp)
+    oy = round(top - a.top * hh - dome)
+    cv = Image.new('RGBA', (body.shape[1], body.shape[0]), (0, 0, 0, 0))
+    cv.alpha_composite(P, (max(0, ox), max(0, oy))) if ox >= 0 and oy >= 0 else cv.paste(P, (ox, oy), P)
+    cv.save(f'{a.out}/{a.name}_{d}.png')
+    print(d, 'skull w', sw, 'scale %.3f' % s, 'pos', ox, oy)
