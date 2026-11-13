@@ -251,6 +251,14 @@ static func draw(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, 
 ## gear.s = {"h": mũ, "a": áo (+ quần), "b": giày, "g": bao tay, "l": đai, "c": áo choàng, "n": dây chuyền, "j": ngọc bội} → phẩm.
 const V2_ORDER := [["pants", "a"], ["boots", "b"], ["armor", "a"], ["belt", "l"], ["jade", "j"], ["neck", "n"], ["gloves", "g"]]
 const V2_SHARED := ["cape", "neck", "jade"]
+## Tóc v2: gear.hs = kiểu (hero_g2_hair2_<giới>_<full|nape>_<kiểu>_<dir>, vẽ xám trung tính), gear.hc = chỉ số màu.
+## Không đội mũ → bản "full"; đội mũ → bản "nape" (tóc lộ dưới mũ) vẽ trước mũ.
+const HAIR_STYLES := {
+	"nam": ["bui_to", "bui_khan", "xoa_vai", "bui_rau", "duoi_ngua", "bui_lech", "ngan_roi", "bui_mai"],
+	"nu": ["bui_tram", "song_bui", "dai_xoa", "duoi_dai", "bui_thap", "tet_doi", "bui_mai_bang", "buoc_nua"]}
+## nhân lên tóc xám (~0.54) → đen, nâu, nâu đỏ, bạc, vàng kim, lam đậm
+const HAIR_COLORS := [Color(0.42, 0.38, 0.38), Color(0.95, 0.66, 0.45), Color(1.2, 0.55, 0.4),
+	Color(1.35, 1.35, 1.42), Color(1.55, 1.2, 0.55), Color(0.5, 0.62, 1.05)]
 
 
 static func _v2_tex(slot: String, cls: String, gender: String, tier: int, dir: String) -> Texture2D:
@@ -316,7 +324,15 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 		ci.draw_texture(wtex, Vector2.ZERO, modulate)
 		ci.draw_set_transform_matrix(base)
 	var helm := _v2_tex("helmet", cls, gender, int(s.get("h", 0)), dir) if int(s.get("h", 0)) > 0 else null
-	if helm == null:  # chưa đội mũ → tóc (tạm dùng tóc v1 của rig chien; tóc v2 bake sau)
+	var styles: Array = HAIR_STYLES.get(gender, HAIR_STYLES["nam"])
+	var hs := str(gear.get("hs", ""))
+	if not hs in styles:
+		hs = styles[0]
+	var hc: Color = HAIR_COLORS[clampi(int(gear.get("hc", 0)), 0, HAIR_COLORS.size() - 1)]
+	var hair := SpriteSheets.tex("hero_g2_hair2_%s_%s_%s_%s" % [gender, "nape" if helm != null else "full", hs, dir])
+	if hair != null:
+		ci.draw_texture_rect_region(hair, dst, src, modulate * hc)
+	elif helm == null:  # thiếu sheet tóc v2 → tóc v1
 		helm = SpriteSheets.tex("hair_chien_%s_%s" % [gender, dir])
 	if helm != null:
 		ci.draw_texture_rect_region(helm, dst, src, modulate)

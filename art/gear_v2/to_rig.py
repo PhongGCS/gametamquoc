@@ -3,7 +3,7 @@ import json, sys, re
 from PIL import Image
 XF = json.load(open('raw/rig_xf.json')); XN = json.load(open('raw/rig_xf_nunam.json'))
 for n in sys.argv[1:]:
-    g, d = re.search(r'_(nam|nu)_(?:p\d_)?(down|side|up)$', n).groups()
+    g = re.search(r'_(nam|nu)_', n).group(1); d = re.search(r'_(down|side|up)$', n).group(1)
     x = (XF if g == 'nam' else XN)[f'{g}_{d}']
     im = Image.open(f'out/norm/{n}.png').convert('RGBA')
     r = im.resize((round(im.width * x['s']), round(im.height * x['s'])), Image.LANCZOS)
