@@ -1120,6 +1120,10 @@ pub struct SceneRun {
     pub back: (usize, usize, f32, f32),
 }
 
+/// Tắt bản sao cảnh: nhiệm vụ `scene=1` làm ngay trên map chung (quái nhiệm vụ riêng, theo cấp người chơi,
+/// sinh quanh người nhận) — không dịch chuyển người chơi vào instance riêng. Bật lại: đặt `true`.
+pub const SCENE_INSTANCE: bool = false;
+
 /// Kiểu nhiệm vụ cảnh chạy trong bản sao.
 pub fn scene_kind(def: &QuestDef) -> bool {
     def.scene && matches!(def.kind.as_str(), "kill" | "duel" | "collect")
@@ -1172,6 +1176,14 @@ impl World {
     /// Vào bản sao cảnh của nhiệm vụ `qid` (phải đang ở map nhiệm vụ, nhiệm vụ chưa xong). `manual` = gói `scene_enter`.
     pub fn sk_scene_enter(&mut self, eid: u32, qid: &str, manual: bool) -> bool {
         let data = self.data;
+        if !SCENE_INSTANCE {
+            if let Some(p) = self.players.get(&eid) {
+                if manual {
+                    p.toast("Nhiệm vụ làm ngay trên bản đồ, không cần vào cảnh", "info");
+                }
+            }
+            return false;
+        }
         let Some(def) = data.quests.get(qid) else { return false };
         let Some(p) = self.players.get(&eid) else { return false };
         let say = |p: &crate::player::Player, m: &str| {
@@ -1521,7 +1533,7 @@ impl World {
                 "collect" => {
                     // cảnh, hoặc quái rơi vật phẩm không có bãi trên map nhiệm vụ: sinh riêng quái rơi quanh người chơi
                     let Some(md) = data.sk.mob.get(&qid).and_then(|m| data.monsters.get(m)) else { continue };
-                    if def.scene && !in_scene {
+                    if SCENE_INSTANCE && def.scene && !in_scene {
                         if def.map == mid && !in_safe && self.sk_scene_enter(eid, &qid, false) {
                             return;
                         }
@@ -1544,7 +1556,7 @@ impl World {
                 "kill" | "duel" => {
                     // cảnh (tối giản) hoặc quái không có bãi trên map thường: quái riêng quanh người chơi
                     let Some(md) = data.monsters.get(&def.target) else { continue };
-                    if def.scene && !in_scene {
+                    if SCENE_INSTANCE && def.scene && !in_scene {
                         if def.map == mid && !in_safe && self.sk_scene_enter(eid, &qid, false) {
                             return;
                         }
@@ -1699,6 +1711,7 @@ mod tests {
 
     /// Bản sao cảnh (T5): vào → chết (hồi sinh trong cảnh) → xong → về chỗ cũ; vào lại dùng lại instance; scene_leave.
     #[test]
+    #[ignore = "bản sao cảnh đang tắt (SCENE_INSTANCE = false)"]
     fn su_ky_scene_instance_roundtrip() {
         let rt = tokio::runtime::Runtime::new().unwrap();
         let _g = rt.enter();
