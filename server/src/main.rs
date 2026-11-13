@@ -2,6 +2,7 @@
 
 /// Phiên bản server: commit git + giờ build (build.rs), "dev" nếu build ngoài git.
 pub const VERSION: &str = env!("TAMQUOC_VERSION");
+mod account;
 mod admin;
 mod auth;
 mod combat;
@@ -39,6 +40,8 @@ pub enum Ev {
     Disconnect(u64),
     /// Off-thread login step finished (DB load + argon2).
     Login(Box<auth::LoginDone>),
+    /// Tài khoản nhiều nhân vật (account.rs): bước ngoài luồng xong.
+    Acc(Box<account::AccEv>),
     /// Admin web request (only when ADMIN_TOKEN is set) — applied inside the world tick.
     Admin(Box<admin::Req>),
     /// Offline player loaded from the DB for an admin edit.

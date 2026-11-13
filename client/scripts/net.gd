@@ -27,6 +27,7 @@ func default_url() -> String:
 var latency_ms: int = -1
 ## Lần đăng nhập gần nhất (name/pass/cls/gender) — main.gd dùng để tự kết nối lại. Xoá khi đăng xuất.
 var last_login: Dictionary = {}
+var last_login_t := "login"  ## "acc_login" (+ "enter" = nhân vật đang chơi) hoặc "login" cũ
 
 var _ws: WebSocketPeer = null
 var _active := false
@@ -69,8 +70,9 @@ func is_open() -> bool:
 ## Gửi 1 message. Mọi số nguyên phải được int() trước khi gửi (serde không nhận 5.0).
 func send(t: String, data: Dictionary = {}) -> void:
 	var d := data.duplicate()
-	if t == "login":
-		last_login = data.duplicate()  # để tự đăng nhập lại khi mất kết nối (main.gd)
+	if t == "login" or t == "acc_login":
+		last_login = data.duplicate()
+		last_login_t = t  # để tự đăng nhập lại khi mất kết nối (main.gd)
 	d["t"] = t
 	var txt := JSON.stringify(d)
 	if _open:

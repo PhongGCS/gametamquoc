@@ -1,5 +1,5 @@
 extends Control
-## Màn hình đăng nhập / tạo nhân vật.
+## Màn hình đăng nhập tài khoản → màn chọn / tạo nhân vật (char_select.gd, server `chars`).
 
 const CFG_PATH := "user://login.cfg"
 const WebInputs := preload("res://scripts/web_inputs.gd")
@@ -14,10 +14,8 @@ var name_edit: LineEdit
 var pass_edit: LineEdit
 var status: Label
 var go_btn: Button
-var cls_btns: Dictionary = {}
-var gender_btns: Dictionary = {}
-var cls := "chien"
-var gender := "nam"
+var center: CenterContainer
+var chars_screen = null
 var _t := 0.0
 var compact := false  # có logo → khung đăng nhập gọn
 
@@ -28,7 +26,7 @@ func _ready() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(CFG_PATH)
 
-	var center := CenterContainer.new()
+	center = CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	# logo (art/ui/ui_logo.png, cắt theo vùng có hình) ở trên khung đăng nhập; có logo thì khung gọn lại cho vừa 720 px
@@ -73,49 +71,19 @@ func _ready() -> void:
 		v.add_child(sub)
 
 	url_edit = _field(v, "Máy chủ", str(cfg.get_value("login", "url", Net.default_url())))
-	name_edit = _field(v, "Tên nhân vật", str(cfg.get_value("login", "name", "")))
+	name_edit = _field(v, "Tài khoản", str(cfg.get_value("login", "name", "")))
 	pass_edit = _field(v, "Mật khẩu", "")
 	pass_edit.secret = true
-	cls = str(cfg.get_value("login", "cls", "chien"))
-
-	var cl := Label.new()
-	cl.text = "Chọn hệ (chỉ dùng khi tạo nhân vật mới):"
-	cl.add_theme_color_override("font_color", G.C_DIM)
-	v.add_child(cl)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 10)
-	v.add_child(h)
-	for c in CLASSES:
-		var b := Button.new()
-		b.toggle_mode = true
-		b.text = "%s\n%s" % [c[1], c[2]]
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size = Vector2(190, 70 if compact else 96)
-		b.add_theme_font_size_override("font_size", 15 if compact else 17)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.pressed.connect(_pick.bind(c[0]))
-		h.add_child(b)
-		cls_btns[c[0]] = b
-	_pick(cls)
-	var gh := HBoxContainer.new()
-	gh.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_child(gh)
-	var gl := Label.new()
-	gl.text = "Giới tính:"
-	gh.add_child(gl)
-	for g in [["nam", "Nam"], ["nu", "Nữ"]]:
-		var gb := Button.new()
-		gb.toggle_mode = true
-		gb.text = g[1]
-		gb.custom_minimum_size = Vector2(130, 44 if compact else 52)
-		gb.pressed.connect(_pick_gender.bind(g[0]))
-		gh.add_child(gb)
-		gender_btns[g[0]] = gb
-	gender = str(cfg.get_value("login", "gender", "nam"))
-	_pick_gender(gender)
+	var hint := Label.new()
+	hint.text = "Tài khoản chưa có sẽ được tạo mới. Một tài khoản có nhiều nhân vật."
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 14)
+	hint.add_theme_color_override("font_color", G.C_DIM)
+	v.add_child(hint)
 
 	go_btn = Button.new()
-	go_btn.text = "VÀO GAME"
+	go_btn.text = "ĐĂNG NHẬP"
 	go_btn.custom_minimum_size = Vector2(0, 52 if compact else 64)
 	go_btn.add_theme_font_size_override("font_size", 26)
 	go_btn.pressed.connect(_go)
@@ -167,19 +135,35 @@ func _field(parent: Control, label: String, value: String) -> LineEdit:
 	return e
 
 
-func _pick(c: String) -> void:
-	cls = c
-	for k in cls_btns:
-		cls_btns[k].button_pressed = (k == c)
+## Server gửi danh sách nhân vật của tài khoản → hiện màn chọn / tạo nhân vật trên cùng nền.
+func show_chars(d: Dictionary) -> void:
+	if chars_screen == null:
+		chars_screen = load("res://scripts/char_select.gd").new()
+		add_child(chars_screen)
+		chars_screen.back.connect(func():
+			chars_screen.visible = false
+			center.visible = true
+			set_busy(false))
+	center.visible = false
+	chars_screen.visible = true
+	chars_screen.set_chars(d)
 
 
-func _pick_gender(g: String) -> void:
-	gender = g
-	for k in gender_btns:
-		gender_btns[k].button_pressed = (k == g)
+## Về màn đăng nhập (đăng xuất / mất kết nối hẳn): ẩn màn chọn nhân vật.
+func reset_screen() -> void:
+	if chars_screen != null:
+		chars_screen.visible = false
+	center.visible = true
+
+
+func chars_open() -> bool:
+	return chars_screen != null and chars_screen.visible
 
 
 func set_status(msg: String) -> void:
+	if chars_open():
+		chars_screen.set_status(msg)
+		return
 	if status:
 		status.text = msg
 
@@ -187,10 +171,10 @@ func set_status(msg: String) -> void:
 func set_busy(b: bool) -> void:
 	if go_btn:
 		go_btn.disabled = b
-		go_btn.text = "Đang kết nối..." if b else "VÀO GAME"
+		go_btn.text = "Đang kết nối..." if b else "ĐĂNG NHẬP"
 
 
-## Cùng luật với server (world.rs login): tên 2–16 ký tự chữ / số / "_", mật khẩu 6–64 ký tự.
+## Cùng luật với server (world.rs login, account.rs): tên 2–16 ký tự chữ / số / "_", mật khẩu 6–64 ký tự.
 const NAME_MIN := 2
 const NAME_MAX := 16
 const PASS_MIN := 6
@@ -230,14 +214,12 @@ func _go() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("login", "url", url_edit.text.strip_edges())
 	cfg.set_value("login", "name", n)
-	cfg.set_value("login", "cls", cls)
-	cfg.set_value("login", "gender", gender)
 	cfg.save(CFG_PATH)
 	set_status("")
 	set_busy(true)
 	Snd.unlock()
 	Net.connect_to(url_edit.text)
-	Net.send("login", {"name": n, "pass": pass_edit.text, "cls": cls, "gender": gender})
+	Net.send("acc_login", {"user": n, "pass": pass_edit.text})
 
 
 func _process(delta: float) -> void:

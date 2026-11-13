@@ -32,9 +32,9 @@ func _ready() -> void:
 		# kiểm tra luồng đăng nhập: tới server ở URL trong ô (mặc định 127.0.0.1:7777)
 		if OS.get_environment("PROBE_URL") != "":
 			login.url_edit.text = OS.get_environment("PROBE_URL")
-		login.name_edit.text = "probe%d" % (randi() % 10000)
-		login.pass_edit.text = "probe123"
-		login._go()
+		# đăng nhập kiểu cũ theo tên nhân vật (server vẫn nhận `login`) để vào thẳng game
+		Net.connect_to(login.url_edit.text)
+		Net.send("login", {"name": "probe%d" % (randi() % 10000), "pass": "probe123", "cls": "chien", "gender": "nam"})
 		await get_tree().create_timer(3.0).timeout
 		print("LOGIN PROBE: world=%s status='%s'" % [world != null, login.status.text])
 		var shot := OS.get_environment("PROBE_SHOT")
@@ -73,6 +73,7 @@ func show_login(msg: String) -> void:
 		login = LoginScene.new()
 		login_layer.add_child(login)
 	login_layer.visible = true
+	login.reset_screen()
 	login.set_status(msg)
 	login.set_busy(false)
 	Snd.on_login_screen()
@@ -106,6 +107,9 @@ func _clear_world() -> void:
 
 func _on_message(t: String, d: Dictionary) -> void:
 	match t:
+		"chars":
+			if world == null and login:
+				login.show_chars(d)
 		"welcome":
 			G.server_ver = str(d.get("ver", ""))
 			_rc_tries = 0
@@ -145,7 +149,7 @@ func _on_disconnected(reason: String) -> void:
 		await get_tree().create_timer(RC_EVERY).timeout
 		if _rc_tries > 0 and not Net.last_login.is_empty():
 			Net.connect_to(Net.url)
-			Net.send("login", Net.last_login)
+			Net.send(Net.last_login_t, Net.last_login)
 		return
 	if reason == "Đã đăng xuất":
 		Net.last_login = {}

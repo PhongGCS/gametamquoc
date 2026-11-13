@@ -222,6 +222,24 @@ pub fn full_set(cls: &str, lv: u32, b: bool) -> Vec<(&'static str, String)> {
     v
 }
 
+/// `ent.gear` đầy đủ cho nhân vật: visual() + luôn có "s" (vẽ lớp v2 kể cả khi chưa mặc gì) + tóc "hs" / màu "hc".
+pub fn look(d: &Data, s: &crate::player::PlayerSave) -> Value {
+    let mut v = visual(d, &s.equip);
+    if !v.is_object() {
+        v = json!({});
+    }
+    if v.get("s").is_none() {
+        v["s"] = json!({});
+    }
+    if !s.hs.is_empty() {
+        v["hs"] = json!(s.hs);
+    }
+    if s.hc > 0 {
+        v["hc"] = json!(s.hc);
+    }
+    v
+}
+
 /// Compact visual gear for entity snapshots: {"w": "<type>_p<n>", "a": n, "h": n, "c": n, "r": "#color"}
 /// (only non-empty fields; `r` = màu phẩm chất cao nhất trong các món hiện hình, bỏ khi đều Trắng). Null = base look.
 pub fn visual(d: &Data, equip: &BTreeMap<String, Stack>) -> Value {

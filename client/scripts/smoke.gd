@@ -222,6 +222,24 @@ func run(m) -> void:
 	assert(ip.preview.dir_i == 1, "chạm hình để xoay")
 	await _wait(0.6)
 	print("SMOKE doll ok")
+	# màn chọn / tạo nhân vật (account.rs `chars`)
+	var cs = load("res://scripts/char_select.gd").new()
+	add_child(cs)
+	cs.set_chars({"acc": "tk", "max": 4, "chars": [
+		{"name": "Luu_Bi", "cls": "chien", "gender": "nam", "lv": 12, "map": "Trác Quận", "gear": {"s": {"a": 3, "h": 2}, "hs": "bui_khan", "hc": 1}},
+		{"name": "Dieu_Thuyen", "cls": "muu", "gender": "nu", "lv": 3, "map": "Trác Quận", "gear": {"s": {}, "hs": "tet_doi", "hc": 4}}]})
+	assert(cs._cards.get_child_count() == 3, "2 thẻ + nút tạo")
+	await _wait(0.3)
+	cs._show_create(true)
+	cs._set_gender("nu")
+	cs._set_hair("dai_xoa")
+	cs._set_color(3)
+	await _wait(0.3)
+	assert(cs._preview.gear.get("hs") == "dai_xoa" and cs._preview.gender == "nu", "xem trước tóc")
+	cs.set_chars({"acc": "tk", "max": 4, "chars": []})
+	assert(cs._create_box.visible, "tài khoản mới → màn tạo")
+	cs.queue_free()
+	print("SMOKE chars ok")
 	# guild khi không có bang
 	var me2 := FakeData.me("chien")
 	me2["guild"] = null

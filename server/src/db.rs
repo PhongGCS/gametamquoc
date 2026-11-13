@@ -19,9 +19,20 @@ enum Cmd {
     SaveMarket(Box<MarketState>),
     LoadPlayer(String, LoadCb),
     Flush(mpsc::Sender<()>),
+    LoadAccount(String, AccCb),
+    /// acc_key, tên, mật khẩu băm
+    SaveAccount(String, String, String),
     /// Admin web: find saved players whose name contains the text.
     Search(String, SearchCb),
 }
+
+/// Tài khoản: (tên, mật khẩu băm) nếu có, các nhân vật thuộc tài khoản, nhân vật cũ cùng tên chưa thuộc tài khoản nào.
+pub struct AccountLoad {
+    pub acc: Option<(String, String)>,
+    pub chars: Vec<PlayerSave>,
+    pub legacy: Option<PlayerSave>,
+}
+pub type AccCb = Box<dyn FnOnce(Result<AccountLoad, String>) + Send>;
 
 pub type SearchCb = Box<dyn FnOnce(Result<Vec<serde_json::Value>, String>) + Send>;
 
@@ -44,6 +55,14 @@ CREATE TABLE IF NOT EXISTS players (
 );
 CREATE INDEX IF NOT EXISTS players_lv ON players(lv);
 CREATE INDEX IF NOT EXISTS players_updated ON players(updated_at);
+-- Tài khoản nhiều nhân vật: players.data.acc = acc_key (nhân vật cũ chưa có acc: tài khoản trùng tên nhận khi đăng nhập)
+CREATE TABLE IF NOT EXISTS accounts (
+    acc_key    TEXT PRIMARY KEY,          -- lowercase account name
+    name       TEXT NOT NULL,
+    pass_hash  TEXT NOT NULL,             -- argon2id PHC string
+    created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS players_acc ON players(json_extract(data, '$.acc'));
 CREATE TABLE IF NOT EXISTS guilds (
     name_key   TEXT PRIMARY KEY,
     name       TEXT NOT NULL,
@@ -121,6 +140,15 @@ impl Db {
             cb(Err("db writer stopped".into()));
         }
     }
+    /// Đọc tài khoản + danh sách nhân vật (theo acc_key thường) trên luồng ghi.
+    pub fn load_account(&self, key: String, cb: AccCb) {
+        if let Err(mpsc::SendError(Cmd::LoadAccount(_, cb))) = self.tx.send(Cmd::LoadAccount(key, cb)) {
+            cb(Err("db writer stopped".into()));
+        }
+    }
+    pub fn save_account(&self, key: &str, name: &str, hash: &str) {
+        self.send(Cmd::SaveAccount(key.into(), name.into(), hash.into()));
+    }
     /// Admin web: search saved players by (part of) name; `cb` runs on the writer thread.
     pub fn search_players(&self, q: String, cb: SearchCb) {
         if let Err(mpsc::SendError(Cmd::Search(_, cb))) = self.tx.send(Cmd::Search(q, cb)) {
@@ -171,6 +199,22 @@ fn writer(conn: Connection, rx: mpsc::Receiver<Cmd>) {
                 Cmd::LoadPlayer(key, cb) => {
                     commit(&conn, &mut in_tx);
                     cb(read_player(&conn, &key));
+                }
+                Cmd::LoadAccount(key, cb) => {
+                    commit(&conn, &mut in_tx);
+                    cb(read_account(&conn, &key));
+                }
+                Cmd::SaveAccount(key, name, hash) => {
+                    begin(&conn, &mut in_tx);
+                    if let Err(e) = conn
+                        .prepare_cached(
+                            "INSERT INTO accounts(acc_key,name,pass_hash,created_at) VALUES(?1,?2,?3,?4)
+                             ON CONFLICT(acc_key) DO UPDATE SET name=excluded.name, pass_hash=excluded.pass_hash",
+                        )
+                        .and_then(|mut st| st.execute(params![key, name, hash, unix_secs()]))
+                    {
+                        eprintln!("[db] lỗi lưu tài khoản {key}: {e}");
+                    }
                 }
                 Cmd::Search(q, cb) => {
                     commit(&conn, &mut in_tx);
@@ -236,6 +280,32 @@ fn read_player(conn: &Connection, key: &str) -> Result<Option<PlayerSave>, Strin
             Ok(Some(s))
         }
     }
+}
+
+fn read_account(conn: &Connection, key: &str) -> Result<AccountLoad, String> {
+    let acc: Option<(String, String)> = conn
+        .prepare_cached("SELECT name, pass_hash FROM accounts WHERE acc_key = ?1")
+        .and_then(|mut st| st.query_row([key], |r| Ok((r.get(0)?, r.get(1)?))).optional())
+        .map_err(err)?;
+    let mut chars = Vec::new();
+    {
+        let mut st = conn
+            .prepare_cached("SELECT pass_hash, data FROM players WHERE json_extract(data, '$.acc') = ?1 ORDER BY created_at")
+            .map_err(err)?;
+        let rows = st.query_map([key], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))).map_err(err)?;
+        for row in rows {
+            let (pass, data) = row.map_err(err)?;
+            match serde_json::from_str::<PlayerSave>(&data) {
+                Ok(mut s) => {
+                    s.pass = pass;
+                    chars.push(s);
+                }
+                Err(e) => eprintln!("[db] bỏ qua nhân vật hỏng của tài khoản {key}: {e}"),
+            }
+        }
+    }
+    let legacy = read_player(conn, key)?.filter(|s| s.acc.is_empty());
+    Ok(AccountLoad { acc, chars, legacy })
 }
 
 fn search_players(conn: &Connection, q: &str) -> Result<Vec<serde_json::Value>, String> {

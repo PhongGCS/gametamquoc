@@ -110,6 +110,11 @@ pub struct PlayerSave {
     pub craft_mig: u8,
     /// Sử Ký: các trang codex (`sk_<năm>`) đã mở.
     pub codex: Vec<String>,
+    /// Tài khoản sở hữu (acc_key thường); "" = nhân vật cũ đăng nhập bằng tên nhân vật.
+    pub acc: String,
+    /// Kiểu tóc v2 (gear_draw.gd HAIR_STYLES) và chỉ số màu tóc 0–5.
+    pub hs: String,
+    pub hc: u8,
 }
 
 impl PlayerSave {

@@ -79,19 +79,21 @@ pub struct World {
     pub db: Db,
     pub conns: HashMap<u64, Tx>,
     /// Client IP per connection (rate limiting).
-    conn_ip: HashMap<u64, String>,
+    pub(crate) conn_ip: HashMap<u64, String>,
     /// Connections with a login in flight (DB load / argon2 off-thread).
-    login_conns: HashSet<u64>,
+    pub(crate) login_conns: HashSet<u64>,
     /// Account keys with a login in flight.
     pub(crate) login_keys: HashSet<String>,
     /// Failed logins per IP / per account.
-    fail_ip: Limiter,
-    fail_acc: Limiter,
+    pub(crate) fail_ip: Limiter,
+    pub(crate) fail_acc: Limiter,
     /// Caps concurrent argon2 hashing (memory-hard: ~19MB each).
-    auth_sem: Arc<tokio::sync::Semaphore>,
+    pub(crate) auth_sem: Arc<tokio::sync::Semaphore>,
     pub(crate) ev_tx: tokio::sync::mpsc::UnboundedSender<Ev>,
-    rt: tokio::runtime::Handle,
+    pub(crate) rt: tokio::runtime::Handle,
     pub conn_player: HashMap<u64, u32>,
+    /// Kết nối đã đăng nhập tài khoản, đang ở màn chọn nhân vật (account.rs).
+    pub(crate) conn_acc: HashMap<u64, crate::account::AccSess>,
     pub players: HashMap<u32, Player>,
     pub names: HashMap<String, u32>,
     /// All instances; `Player.ch` and monster eids index into this.
@@ -185,6 +187,7 @@ impl World {
             ev_tx,
             rt: tokio::runtime::Handle::current(),
             conn_player: HashMap::new(),
+            conn_acc: HashMap::new(),
             players: HashMap::new(),
             names: HashMap::new(),
             chans: vec![],
@@ -465,11 +468,13 @@ impl World {
                 self.conn_ip.insert(id, ip);
             }
             Ev::Login(done) => self.login_done(*done),
+            Ev::Acc(ev) => self.acc_event(*ev),
             Ev::Admin(req) => self.admin_request(req),
             Ev::AdminOffline(req, res) => self.admin_offline(req, res),
             Ev::Disconnect(id) => {
                 self.conns.remove(&id);
                 self.conn_ip.remove(&id);
+                self.conn_acc.remove(&id);
                 if let Some(eid) = self.conn_player.remove(&id) {
                     self.logout(eid);
                 }
@@ -489,8 +494,12 @@ impl World {
                 match self.conn_player.get(&id).copied() {
                     Some(eid) => self.handle_msg(eid, &v),
                     None => {
-                        if t == "login" {
-                            self.login(id, &v);
+                        match t {
+                            "login" => self.login(id, &v),
+                            "acc_login" => self.acc_login(id, &v),
+                            "char_create" => self.char_create(id, &v),
+                            "char_enter" => self.char_enter(id, &v),
+                            _ => {}
                         }
                     }
                 }
@@ -576,7 +585,7 @@ impl World {
         }
     }
 
-    fn login_err(&self, conn: u64, msg: &str) {
+    pub(crate) fn login_err(&self, conn: u64, msg: &str) {
         if let Some(tx) = self.conns.get(&conn) {
             send_tx(tx, &json!({"t": "err", "msg": msg}));
         }
@@ -662,6 +671,9 @@ impl World {
                 }
                 return self.login_err(d.conn, "Sai mật khẩu");
             }
+            Outcome::LoggedIn { save, .. } if !save.acc.is_empty() => {
+                return self.login_err(d.conn, "Nhân vật này thuộc một tài khoản — hãy đăng nhập bằng tài khoản");
+            }
             Outcome::LoggedIn { save, rehashed } => {
                 if rehashed {
                     self.db.save_player(&save); // persist the argon2 hash even if the client left
@@ -706,7 +718,7 @@ impl World {
     }
 
     /// Put a loaded / new character into the world and send welcome.
-    fn enter_world(&mut self, conn: u64, mut s: PlayerSave, created: bool) {
+    pub(crate) fn enter_world(&mut self, conn: u64, mut s: PlayerSave, created: bool) {
         let data = self.data;
         let key = s.name.to_lowercase();
         let name = s.name.clone();
@@ -1062,7 +1074,7 @@ impl World {
                     "m": mount, "g": p.guild, "pk": p.pk_active(now), "red": p.pk_red(),
                 });
                 // visible gear (gear.rs) — only when wearing new gear; a change re-sends `ent`
-                let gear = crate::gear::visual(self.data, &p.s.equip);
+                let gear = crate::gear::look(self.data, &p.s);
                 if !gear.is_null() {
                     stv["gear"] = gear;
                 }

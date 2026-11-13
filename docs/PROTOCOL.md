@@ -121,7 +121,10 @@ Bố cục trực quan: `docs/map_layout_<map_id>.svg` / `.png` cho từng map (
 
 | t | Fields | Ghi chú |
 |---|---|---|
-| `login` | `name, pass, cls?, gender?` | Tên chưa có → tạo nhân vật mới với `cls` và `gender` (`"nam"`/`"nu"`, mặc định `"nam"`). Có rồi → kiểm tra mật khẩu. |
+| `acc_login` | `user, pass, enter?` | Đăng nhập **tài khoản** (account.rs). Chưa có → tạo tài khoản (mật khẩu ≥ 6). Nhân vật cũ (tạo bằng `login`) cùng tên, chưa thuộc tài khoản nào → tài khoản nhận về nếu đúng mật khẩu nhân vật đó. Đúng → `chars`. Có `enter` (tên nhân vật) → vào thẳng nhân vật đó (`welcome`; client dùng khi tự kết nối lại). |
+| `char_create` | `name, cls, gender, hs?, hc?` | Sau `acc_login`: tạo nhân vật (tối đa 4/tài khoản; tên toàn server không trùng). `hs` = kiểu tóc (gear_draw.gd `HAIR_STYLES`), `hc` = màu tóc 0–5. Xong → `chars` mới. |
+| `char_enter` | `name` | Sau `acc_login`: vào game bằng nhân vật thuộc tài khoản → `welcome`. |
+| `login` | `name, pass, cls?, gender?` | Kiểu cũ (probe/bot): đăng nhập theo tên nhân vật. Tên chưa có → tạo nhân vật mới với `cls` và `gender` (`"nam"`/`"nu"`, mặc định `"nam"`). Có rồi → kiểm tra mật khẩu. Nhân vật thuộc tài khoản → `err` (phải dùng `acc_login`). |
 | `input` | `dx, dy` | Vector joystick, đã normalize hoặc 0. Gửi khi thay đổi. Chạm-để-đi cũng chỉ gửi `input` (hướng tới waypoint kế tiếp) — server trượt dọc vật cản, không tin toạ độ client. |
 | `cast` | `skill, target?` (entity id), `x?, y?`, `req?` | Dùng kỹ năng. Không có target → server tự chọn quái gần nhất trong tầm (**không bao giờ** chọn người chơi). `target` là người chơi → chỉ hợp lệ khi cả hai bật PK đã hiệu lực và không ở vùng an toàn (không thì `pvp_off` / `safe_zone`, không tự đổi mục tiêu). `target` là quái còn sống cùng bản sao nhưng ngoài tầm (`range+40`) → từ chối `range`. Có `req` (số bất kỳ) → server trả `cast_res` thay cho `toast`. Tối đa 8 lệnh `cast`/giây/người (thừa → `rate`). Bị từ chối thì **không** trừ nội lực, **không** tính hồi chiêu. |
 | `skill_bar_set` | `order?, auto?, mode?` | Cấu hình thanh kỹ năng: `order` = hoán vị đủ 4 kỹ năng (không phải đòn thường) của hệ, `auto` = `{skill_id: bool}`, `mode` ∈ `nearest|lowest_hp|keep|in_range`. Sai → bỏ qua + `toast`. Lưu theo nhân vật, trả lại trong `me.skill_bar`. |
@@ -188,8 +191,12 @@ khi đổi map và khi `channel_list`. `list` liệt kê mọi số kênh đang 
 - Qua cổng: **giữ nguyên số kênh** (bản sao của map đích mở khi cần). Bản sao đó đầy → vào kênh khác của map đích + `toast` báo.
 - Đổi kênh (`channel_switch`) chỉ trong map hiện tại; server gửi trước 1 `snap` có `gone` = mọi entity của kênh cũ.
 
+### `chars` — danh sách nhân vật của tài khoản (sau `acc_login` / `char_create`)
+`{t:"chars", acc:"Tên tài khoản", max:4, chars:[{name, cls, gender, lv, map:"Tên bản đồ", gear}]}` — `gear` cùng định dạng `ent.gear`
+để màn chọn vẽ nhân vật đang mặc đồ hiện tại. Danh sách rỗng → client mở thẳng màn tạo nhân vật.
+
 ### `err`
-`{t:"err", msg:"Sai mật khẩu"}` (login lỗi → client ở lại màn login).
+`{t:"err", msg:"Sai mật khẩu"}` (login lỗi → client ở lại màn login / màn chọn nhân vật).
 
 ### `me` — trạng thái người chơi, tối đa 5 lần/giây
 Hai dạng:
@@ -228,6 +235,7 @@ Luôn đến **trước** `snap` cùng tick.
   {id, k:"p", n:"Tên", lv, c:"chien|muu|cung", s:"nam|nu", m:null|"ngua_nau", g:null|"Tên bang", pk:false, red:false},   // pk = cờ PK đang hiệu lực (tên cam), red = đỏ tên
   //   [gear]: {w:"dao_p3", a:3, h:3, c:0, r:"#4AA3FF"} — trang bị nhìn thấy: w = <loại vũ khí>_p<phẩm>, a/h/c = phẩm giáp/mũ/áo choàng,
   //   r = độ hiếm cao nhất (chỉ Hiếm/Sử thi/Huyền thoại). Chỉ ghi khoá khác 0; KHÔNG có `gear` = hình gốc (đồ cũ) → client xoá gear cũ.
+  //   s: {h,a,b,g,l,c,n,j} = phẩm từng ô (trang bị v2, luôn có, {} = chưa mặc gì), hs = kiểu tóc, hc = màu tóc 0–5 (gear.rs look()).
   //   Đổi đồ → gửi lại `ent` (thông tin tĩnh đổi).
   {id, k:"m", n:"Sói Xám", lv, mt:"soi_xam"}
 ]}

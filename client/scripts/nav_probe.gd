@@ -15,9 +15,9 @@ func run(m) -> void:
 		main.login.url_edit.text = OS.get_environment("PROBE_URL")
 	elif OS.has_feature("web"):
 		main.login.url_edit.text = Net.default_url()
-	main.login.name_edit.text = "nav%d" % (randi() % 100000)
-	main.login.pass_edit.text = "probe123"
-	main.login._go()
+	# đăng nhập kiểu cũ theo tên nhân vật → vào thẳng game (bỏ màn chọn nhân vật)
+	Net.connect_to(main.login.url_edit.text)
+	Net.send("login", {"name": "nav%d" % (randi() % 100000), "pass": "probe123", "cls": "chien", "gender": "nam"})
 	await _wait(3.0)
 	if main.world == null:
 		_title("FAIL login")
