@@ -70,7 +70,29 @@ func _ready() -> void:
 	if not compact:
 		v.add_child(sub)
 
-	url_edit = _field(v, "Máy chủ", str(cfg.get_value("login", "url", Net.default_url())))
+	url_edit = _field(v, "Địa chỉ", str(cfg.get_value("login", "url", Net.default_url())))
+	# người chơi chỉ thấy TÊN máy chủ; ô địa chỉ ws:// thô ẩn đi, bấm "Đổi" mới hiện (thử máy khác)
+	var url_row := url_edit.get_parent() as Control
+	url_row.visible = false
+	var sh := HBoxContainer.new()
+	v.add_child(sh)
+	v.move_child(sh, url_row.get_index())
+	var sl := Label.new()
+	sl.text = "Máy chủ"
+	sl.custom_minimum_size = Vector2(150, 0)
+	sh.add_child(sl)
+	var sname := Label.new()
+	sname.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sname.add_theme_color_override("font_color", G.C_GOLD)
+	sh.add_child(sname)
+	var upd := func(): sname.text = server_name(url_edit.text)
+	upd.call()
+	url_edit.text_changed.connect(func(_t): upd.call())
+	var chg := Button.new()
+	chg.text = "Đổi"
+	chg.custom_minimum_size = Vector2(80, 40)
+	chg.pressed.connect(func(): url_row.visible = not url_row.visible)
+	sh.add_child(chg)
 	name_edit = _field(v, "Tài khoản", str(cfg.get_value("login", "name", "")))
 	pass_edit = _field(v, "Mật khẩu", "")
 	pass_edit.secret = true
@@ -112,6 +134,19 @@ func _ready() -> void:
 	ver.offset_bottom = -8
 	ver.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(ver)
+
+
+## Tên máy chủ hiển thị theo địa chỉ ws (không lộ địa chỉ thô).
+const SERVER_NAMES := {"dichuaonline.site": "Đào Viên"}
+
+
+static func server_name(url: String) -> String:
+	var host := url.strip_edges().trim_prefix("wss://").trim_prefix("ws://").get_slice("/", 0).get_slice(":", 0)
+	if SERVER_NAMES.has(host):
+		return SERVER_NAMES[host]
+	if host in ["127.0.0.1", "localhost", ""]:
+		return "Máy thử (local)"
+	return host
 
 
 func _field(parent: Control, label: String, value: String) -> LineEdit:

@@ -138,6 +138,27 @@ static func _plan(cls: String, gender: String, gear: Dictionary, dir: String) ->
 	return plan
 
 
+## Động tác ĐÂM của thương khi đánh / ra chiêu (rig chung là động tác vung kiếm: vũ khí xoay ~120° → thương dài
+## nhìn như bị hất lên). Giữ vị trí tay theo frame (tay vốn thu về rồi vươn ra), thay góc xoay bằng góc đâm cố định
+## theo hướng nhìn và đẩy thương dọc trục cán: thu về (âm) → đâm tới (dương). Góc độ: 0 = mũi thương chĩa lên.
+const THRUST_ANG := {"side": [72.0, 76.0, 80.0, 92.0, 92.0, 86.0], "down": [158.0, 160.0, 162.0, 172.0, 172.0, 166.0],
+	"up": [8.0, 6.0, 4.0, 0.0, 0.0, 4.0]}
+const THRUST_PUSH := [0.0, -5.0, -9.0, 12.0, 16.0, 6.0]
+
+
+## Biến đổi điểm tay → vũ khí của 1 frame (hand_anchor.json); thương khi đánh / ra chiêu → động tác đâm.
+static func _hand_xf(fr: Dictionary, wtype: String, dir: String, anim: String, f: int) -> Transform2D:
+	var m = fr.get("m", [1.0, 0.0, 0.0, 1.0])
+	var pos := Vector2(float(fr.get("x", 64)), float(fr.get("y", 90)))
+	if wtype == "thuong" and anim in ["atk", "cast"] and THRUST_ANG.has(dir):
+		var angs: Array = THRUST_ANG[dir]
+		var i := clampi(f, 0, angs.size() - 1)
+		var a := deg_to_rad(float(angs[i]))
+		var tip := Vector2(sin(a), -cos(a))  # hướng mũi thương sau khi xoay
+		return Transform2D(a, pos + tip * float(THRUST_PUSH[clampi(f, 0, THRUST_PUSH.size() - 1)]))
+	return Transform2D(Vector2(float(m[0]), float(m[2])), Vector2(float(m[1]), float(m[3])), pos)
+
+
 ## Viền 1 px (bóng trắng nở 1 px) của ảnh vũ khí, dựng 1 lần; tô màu độ hiếm khi vẽ bằng modulate.
 static func outline_tex(code: String, tx: Texture2D) -> Texture2D:
 	if _outlines.has(code):
@@ -220,9 +241,7 @@ static func draw(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, 
 		elif wt == 5:
 			glow = Color(1.0, 0.82, 0.3, 0.7)
 	if wtex != null and fr is Dictionary and fr.get("visible", true) == true:
-		var m = fr.get("m", [1.0, 0.0, 0.0, 1.0])
-		var tw := Transform2D(Vector2(float(m[0]), float(m[2])), Vector2(float(m[1]), float(m[3])),
-			Vector2(float(fr.get("x", 64)), float(fr.get("y", 90))))
+		var tw := _hand_xf(fr, str(plan.get("wtype", "")), dir, anim, f)
 		if plan.rot != 0.0:
 			tw = tw * Transform2D(deg_to_rad(plan.rot), Vector2.ZERO)
 		tw = tw * Transform2D(0.0, -plan.grip)
@@ -310,9 +329,7 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 			fr = frs[f]
 	var wtex = plan.get("weapon") if not plan.is_empty() else null
 	if str(gear.get("w", "")) != "" and wtex != null and fr is Dictionary and fr.get("visible", true) == true:
-		var m = fr.get("m", [1.0, 0.0, 0.0, 1.0])
-		var tw := Transform2D(Vector2(float(m[0]), float(m[2])), Vector2(float(m[1]), float(m[3])),
-			Vector2(float(fr.get("x", 64)), float(fr.get("y", 90))))
+		var tw := _hand_xf(fr, str(plan.get("wtype", "")), dir, anim, f)
 		if plan.rot != 0.0:
 			tw = tw * Transform2D(deg_to_rad(plan.rot), Vector2.ZERO)
 		tw = tw * Transform2D(0.0, -plan.grip)
