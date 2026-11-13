@@ -59,3 +59,11 @@ art/su_ky/**/*.log
 art/gear_v2/raw/
 art/gear_v2/out/
 art/gear_v2/**/*.log
+# Bake rig trang bị v2 (art/gear_v2/bake_one.sh): file trung gian sinh lại được — chỉ commit sheet trong client/
+art/rig/godot/rest_g2_*
+art/rig/godot/rigdata_g2_*
+art/rig/godot/g2_*.tscn
+art/rig/godot/manifest_g2_*.json
+art/rig/godot/render_log_g2_*.txt
+art/rig/godot/parts/g2_*/
+art/rig/godot/frames/g2_*/
