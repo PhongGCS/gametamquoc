@@ -1549,7 +1549,7 @@ impl World {
                         continue;
                     }
                     self.players.get_mut(&eid).unwrap().sk.next_spawn = now + 2000;
-                    let md = if def.scene { scaled(md, plv) } else { md };
+                    let md = if SCENE_INSTANCE && def.scene { scaled(md, plv) } else { md };
                     let (x, y) = self.sk_spot_near(mi, px, py, 260.0, 420.0);
                     self.sk_spawn(eid, &qid, md, x, y, false);
                 }
@@ -1562,7 +1562,7 @@ impl World {
                         }
                         continue;
                     }
-                    if def.map != mid || in_safe || !(def.scene || !data.sk.spawned.contains(&def.target)) {
+                    if def.map != mid || in_safe || !((SCENE_INSTANCE && def.scene) || !data.sk.spawned.contains(&def.target)) {
                         continue;
                     }
                     let p = self.players.get(&eid).unwrap();
@@ -1571,7 +1571,7 @@ impl World {
                         continue;
                     }
                     self.players.get_mut(&eid).unwrap().sk.next_spawn = now + 2000;
-                    let md = if def.scene { scaled(md, plv) } else { md };
+                    let md = if SCENE_INSTANCE && def.scene { scaled(md, plv) } else { md };
                     let (x, y) = self.sk_spot_near(mi, px, py, 260.0, 420.0);
                     self.sk_spawn(eid, &qid, md, x, y, false);
                 }
