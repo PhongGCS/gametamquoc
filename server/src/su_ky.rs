@@ -1122,21 +1122,32 @@ fn add_quest_camps(d: &mut Data, sk: &mut SkData) {
     let mut added = 0;
     for (mi, mon, n) in want {
         let m = &d.maps[mi];
-        let mut cands: Vec<(f32, f32)> = Vec::new();
-        let k = m.spawns.len() + added;
-        for (j, s) in m.spawns.iter().enumerate() {
-            for t in 0..8 {
-                let a = (t as f32 + (j + k) as f32 * 0.7) * std::f32::consts::FRAC_PI_4;
-                cands.push((s.x + 300.0 * a.cos(), s.y + 300.0 * a.sin()));
+        // xa vùng an toàn / điểm vào map: lưới điểm khắp map, lấy điểm đi được xa điểm vào nhất (≥ 1/2 khoảng xa nhất),
+        // cách bãi khác ≥ 300px; nhiều bãi cùng map thì xoay vòng để không dồn một góc.
+        let (cx, cy) = ((m.safe[0] + m.safe[2] / 2.0), (m.safe[1] + m.safe[3] / 2.0));
+        let mut cands: Vec<(f32, f32, f32)> = Vec::new();
+        let step = 120.0;
+        let mut y = step;
+        while y < m.h - step {
+            let mut x = step;
+            while x < m.w - step {
+                if !m.blocked(x, y, 40.0)
+                    && !crate::data::in_rect(&m.safe, x, y)
+                    && m.spawns.iter().all(|s| dist(s.x, s.y, x, y) > 300.0)
+                {
+                    cands.push((x, y, dist(cx, cy, x, y)));
+                }
+                x += step;
             }
+            y += step;
         }
-        cands.push((m.w / 2.0, m.h / 2.0));
-        let ok = |x: f32, y: f32| {
-            !m.blocked(x, y, 40.0)
-                && !crate::data::in_rect(&m.safe, x, y)
-                && m.spawns.iter().all(|s| dist(s.x, s.y, x, y) > 180.0)
-        };
-        let Some(&(x, y)) = cands.iter().find(|(x, y)| ok(*x, *y)).or(cands.last()) else { continue };
+        if cands.is_empty() {
+            continue;
+        }
+        let far = cands.iter().map(|c| c.2).fold(0.0, f32::max);
+        cands.retain(|c| c.2 >= far * 0.5);
+        cands.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap());
+        let (x, y, _) = cands[(added * 7) % cands.len()];
         d.maps[mi].spawns.push(crate::data::SpawnDef { mon, x, y, r: 160.0, count: n });
         added += 1;
     }
