@@ -719,6 +719,13 @@ pub fn load(d: &mut Data) {
         d.npcs.push(NpcDef { id: id.clone(), name, title, x, y, color, services: vec!["quest".into()], line: String::new(), map, sprite });
         n_npc += 1;
     }
+    // một NPC chỉ đứng một chỗ trên mỗi map (biến thể map@x dồn về cùng map gốc / đặt tay khác chỗ cũ → trùng): giữ bản đầu
+    let mut seen_npc: HashSet<(String, String)> = HashSet::new();
+    let before = d.npcs.len();
+    d.npcs.retain(|n| seen_npc.insert((n.id.clone(), n.map.clone())));
+    if d.npcs.len() < before {
+        eprintln!("[su_ky] bỏ {} NPC trùng (cùng NPC, cùng map)", before - d.npcs.len());
+    }
     // vật phẩm nhiệm vụ: loại quest, không bán (giá 0), icon_<mã>; nguồn "quái X rơi" → thêm vào bảng rơi của X
     let mut src_ok: HashSet<String> = HashSet::new();
     for (_, _, c) in reg("items.tsv") {
