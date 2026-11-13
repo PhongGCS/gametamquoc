@@ -150,7 +150,7 @@ fn icons(slot: &str, cls: &str, pham: u32, wtype: &str) -> (String, String) {
         ),
         "helmet" => (format!("icon_helmet_{cls}_p{pham}"), if pham <= 2 { "icon_mu_vai" } else { "icon_mu_sat" }.into()),
         "boots" => (format!("icon_boots_{cls}_p{pham}"), if pham <= 1 { "icon_giay_vai" } else { "icon_giay_da" }.into()),
-        "ring" => (format!("icon_ring_{cls}_p{pham}"), if pham <= 2 { "icon_nhan_dong" } else { "icon_nhan_ngoc" }.into()),
+        "ring" => (format!("icon_ring_p{pham}"), if pham <= 2 { "icon_nhan_dong" } else { "icon_nhan_ngoc" }.into()),
         "gloves" => (format!("icon_gloves_{cls}_p{pham}"), String::new()),
         "belt" => (format!("icon_belt_{cls}_p{pham}"), String::new()),
         "neck" => (format!("icon_neck_p{pham}"), "icon_nhan_ngoc".into()),
