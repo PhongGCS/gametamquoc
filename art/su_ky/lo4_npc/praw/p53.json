@@ -1,0 +1,10 @@
+{
+  "model": "openai/gpt-image-2",
+  "quality": "low",
+  "size": "1024x1024",
+  "style": "portrait",
+  "prompt": "A 3x3 grid character sheet of 8 separate bust portraits of human people (persons, not animals), same art style, each portrait isolated in its own equal square cell with wide magenta gaps between cells, no borders, no labels, no text, Han dynasty Chinese clothing only, head and shoulders only, whole hat visible with margin above. (1) a human man, Zhuge Jing, Wu general, beard, red armor; (2) a human old Jin soldier, grey beard, purple tunic, spear; (3) a human man, Shen Ying, Wu governor, red armor; (4) a human man, Zhang Ti, loyal last Wu chancellor, beard, red court robe; (5) a human man, Wang Hun, Jin general, purple armor with cape; (6) a human man, Wang Jun, old Jin admiral, white beard, purple armor, dragon prow helmet; (7) a human man, Zhuge Liang, wise strategist about thirty, calm face, thin mustache, tall black-and-white lun scarf hat, white robe with green trim, holding a white crane-feather fan; (8) a human man, Zhuge Liang, mature strategist, long black beard, tall black lun scarf hat, white-and-green Taoist robe, holding a white crane-feather fan;. Chibi character bust portrait for a dialogue box, head and shoulders, big expressive eyes, Three Kingdoms ancient China, Han dynasty, mobile 2D RPG game asset, hand-drawn look, cel shaded 2-tone, thick dark brown outline (#3B2416), warm saturated colors, light from top-left, clean readable silhouette at small size, no text, no watermark, no Japanese samurai armor, no katana, no yin-yang symbol, no taijitu, centered, whole subject visible with margin, on a solid flat pure magenta #FF00FF background, no shadow, no gradient, no floor",
+  "images": [],
+  "job_id": "dd30bb09-a76a-42c9-84de-413b9a57cd36",
+  "seconds": 38
+}

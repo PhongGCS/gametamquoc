@@ -1,0 +1,10 @@
+{
+  "model": "openai/gpt-image-2",
+  "quality": "low",
+  "size": "1024x1024",
+  "style": "portrait",
+  "prompt": "A 3x3 grid character sheet of 9 separate bust portraits of human people (persons, not animals), same art style, each portrait isolated in its own equal square cell with wide magenta gaps between cells, no borders, no labels, no text, Han dynasty Chinese clothing only, head and shoulders only, whole hat visible with margin above. (1) a human man, middle-aged villager, bald topknot, short grey beard, grey hemp jacket, leaning on a hoe; (2) a human soldier, defeated Hebei soldier, bandaged head, torn mustard-yellow tunic, broken spear; (3) a human man, Liu Biao, dignified elderly Jing governor, long grey beard, tall black hat, teal robe with gold trim; (4) a human man, Cai Mao, sly navy general, thin mustache, teal-green armor, sword; (5) a human old man, village headman, white beard, black cap, brown robe, holding a staff; (6) a human man, Pang De, fierce Xiliang general, full black beard, silver armor with fur trim, big saber; (7) a human man, Zhong You, refined calligrapher-official, neat goatee, black court hat, dark navy robe; (8) a human man, Guo Tu, scheming advisor, pointy goatee, narrow eyes, ochre-yellow robe, black cap; (9) a human man, spy scout, black hood scarf over lower face, dark charcoal clothes, short knife;. Chibi character bust portrait for a dialogue box, head and shoulders, big expressive eyes, Three Kingdoms ancient China, Han dynasty, mobile 2D RPG game asset, hand-drawn look, cel shaded 2-tone, thick dark brown outline (#3B2416), warm saturated colors, light from top-left, clean readable silhouette at small size, no text, no watermark, no Japanese samurai armor, no katana, no yin-yang symbol, no taijitu, centered, whole subject visible with margin, on a solid flat pure magenta #FF00FF background, no shadow, no gradient, no floor",
+  "images": [],
+  "job_id": "648817ba-c7b3-44ff-aeea-0d2989db3acc",
+  "seconds": 38
+}

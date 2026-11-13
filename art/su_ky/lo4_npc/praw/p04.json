@@ -1,0 +1,10 @@
+{
+  "model": "openai/gpt-image-2",
+  "quality": "low",
+  "size": "1024x1024",
+  "style": "portrait",
+  "prompt": "A 3x3 grid character sheet of 9 separate bust portraits of human people (persons, not animals), same art style, each portrait isolated in its own equal square cell with wide magenta gaps between cells, no borders, no labels, no text, Han dynasty Chinese clothing only, head and shoulders only, whole hat visible with margin above. (1) a human old man, Elder Qiao, long white beard, kind face, light blue fine robe, black hat, walking stick with gourd; (2) a human old soldier, grey beard, white headband, faded white tunic under leather armor, leaning on spear; (3) a human middle-aged woman, peasant, headscarf, olive-brown dress, carrying a basket of vegetables; (4) a human woman, Lady Gan, gentle beauty, simple elegant hair bun, pale jade-green silk robe; (5) a human man, Ji Ping, imperial physician, grey goatee, white robe with green sash, medicine box on strap; (6) a human man, Tian Feng, gaunt prisoner advisor, grey beard, plain white prisoner robe, wooden cangue around neck; (7) a human man, Hu Ban, young minor official, small black cap, plain blue-grey robe, holding a lantern; (8) a human old man, Hu Hua, rich country squire, white beard, round hat, brown fur-lined robe; (9) a human soldier, supply corps, cloth cap, dark blue tunic, carrying a grain sack on his shoulder;. Chibi character bust portrait for a dialogue box, head and shoulders, big expressive eyes, Three Kingdoms ancient China, Han dynasty, mobile 2D RPG game asset, hand-drawn look, cel shaded 2-tone, thick dark brown outline (#3B2416), warm saturated colors, light from top-left, clean readable silhouette at small size, no text, no watermark, no Japanese samurai armor, no katana, no yin-yang symbol, no taijitu, centered, whole subject visible with margin, on a solid flat pure magenta #FF00FF background, no shadow, no gradient, no floor",
+  "images": [],
+  "job_id": "58bbc186-7868-4839-953b-ec2910d0182e",
+  "seconds": 57
+}

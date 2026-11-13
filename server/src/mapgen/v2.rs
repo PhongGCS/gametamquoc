@@ -251,7 +251,7 @@ fn dam_lay_cu_loc() -> MapDef {
         trail(&[(2350.0, 2700.0), (2800.0, 3250.0), (3500.0, 3350.0)]),
     ];
     s.walls = vec![([1000.0, 500.0, 110.0, 90.0], "rock"), ([3800.0, 450.0, 120.0, 80.0], "rock")];
-    s.portals = vec![portal(Edge::North, HUB_ID, "Doanh trại Lư Thực")];
+    s.portals = vec![portal(Edge::North, HUB_ID, "Doanh trại Lư Thực"), sk_portal(Edge::South, "uyen_thanh", "Uyển Thành", 24)];
     s.spawns = vec![
         sp("ran_dam_lay", 900.0, 900.0, 300.0, 8),
         sp("ran_dam_lay", 3900.0, 900.0, 300.0, 8),
@@ -263,7 +263,7 @@ fn dam_lay_cu_loc() -> MapDef {
         sp("cung_thu_khan_vang", 3200.0, 1900.0, 260.0, 7),
         sp("hac_ho", 1300.0, 3350.0, 300.0, 6),
         sp("hac_ho", 3500.0, 3350.0, 300.0, 6),
-        sp("hac_ho", 2400.0, 3250.0, 260.0, 5),
+        sp("hac_ho", 2400.0, 2980.0, 220.0, 5),
     ];
     let all = [0.0, 0.0, W, H];
     s.nodes = vec![
@@ -388,8 +388,9 @@ fn thanh_quang_tong() -> MapDef {
         road("street", W_BRANCH, &[(cx, ty + th), (cx, 1500.0)]),
         branch(&[(3500.0, 1800.0), (3600.0, 1100.0), (3900.0, 700.0)]),
         trail(&[(3300.0, 2400.0), (3900.0, 2700.0), (4300.0, 2700.0)]),
+        trail(&[(cx, 3100.0), (300.0, 3100.0), (300.0, 1800.0), (0.0, 1800.0)]),
     ];
-    s.portals = vec![portal(Edge::East, HUB_ID, "Doanh trại Lư Thực")];
+    s.portals = vec![portal(Edge::East, HUB_ID, "Doanh trại Lư Thực"), sk_portal(Edge::West, "luong_chau", "Lương Châu", 26)];
     s.spawns = vec![
         // ngoại thành
         sp("dao_si_hoang_can", 3900.0, 700.0, 300.0, 7),

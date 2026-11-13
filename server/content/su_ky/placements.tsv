@@ -1,0 +1,1171 @@
+kind	id	map	x	y	x2	y2	note
+# Đặt tay vị trí Sử Ký (su_ky.rs đọc). kind: npc (khóa id+map thô như reg/npcs.tsv) | point | escort (x,y = đầu; x2,y2 = cuối) | node (mỗi dòng 1 chỗ) | prop (id = mã prop, đặt vào map đã ánh xạ).
+# Toạ độ bị chặn / không tới được → server dời tới chỗ gần nhất và báo; test su_ky_184_192_playable đòi không có lần dời nào.
+# ---------------- 184–192 (reg P01, P02)
+# trac_quan — Trác Quận: ruộng ngoài cổng nam, cảnh Bình Nguyên trong thành, cây đào rừng tây nam
+npc	lao_nong	trac_quan	2600	2790			đầu ruộng ngoài cổng nam
+npc	tin_do_cu	trac_quan	2780	2810			cạnh lão nông
+npc	luu_bi_tt	trac_quan	2950	2330			cảnh Bình Nguyên
+npc	thich_khach_binh_nguyen	trac_quan	3080	2360			cảnh Bình Nguyên
+node	canh_dao	trac_quan	1170	2700			cây đào nở hoa
+node	canh_dao	trac_quan	1330	2860
+node	canh_dao	trac_quan	990	2967
+prop	rice_bund	trac_quan	2620	2900
+prop	scarecrow	trac_quan	2820	2920
+# trac_quan@an_hy — huyện An Hỷ / phủ Tế Nam / huyện Trung Mâu: khu đông, hai bên đường ra Rừng Đông
+prop	an_hy_cong_duong	trac_quan@an_hy	3980	1560
+prop	an_hy_dich_quan	trac_quan@an_hy	4450	1560
+prop	an_hy_cot_ngua	trac_quan@an_hy	4240	1630
+prop	an_hy_nha_nguc	trac_quan@an_hy	3820	2220
+prop	market_stall	trac_quan@an_hy	4150	2150
+prop	market_stall	trac_quan@an_hy	4260	2150
+npc	luu_bi	trac_quan@an_hy	3980	1630			trước công đường
+npc	quan_vu	trac_quan@an_hy	3860	1640
+npc	truong_phi	trac_quan@an_hy	4340	1640			gần dịch quán
+npc	doc_buu	trac_quan@an_hy	4470	1630			trong dịch quán
+npc	dan_an_hy	trac_quan@an_hy	4580	1680			ngoài cổng dịch quán
+npc	dan_te_nam	trac_quan@an_hy	4200	2220			giữa chợ
+npc	tao_thao	trac_quan@an_hy	3820	2290			trước nhà ngục
+npc	tran_cung	trac_quan@an_hy	3924	2252			trước nhà ngục
+point	pt_trac_quan_an_hy_cot_ngua		4240	1700			gốc cột ngựa
+# doi_bac — Đồi Bắc: đoàn ngựa Trung Sơn, Thanh Châu, Bạch Ba (làng đông nam), Bắc Mang (bãi lau tây nam)
+npc	truong_the_binh	doi_bac	1880	2230			cạnh đoàn ngựa
+prop	luong_chau_saddles	doi_bac	1780	2210
+prop	luong_chau_trough	doi_bac	2010	2180
+escort	esc_184_doan_ngua		2020	2260	2400	3150	bãi dừng chân → lối về Trác Quận
+npc	cung_canh	doi_bac	1120	2400			Thanh Châu
+point	pt_doi_bac_dinh_chieng		620	1150			đỉnh núi, giá treo chiêng
+prop	dingjun_drum	doi_bac	700	1090
+npc	dan_tay_ha	doi_bac	3950	3300			đầu làng Tây Hà
+npc	ly_truong_tay_ha	doi_bac	4198	3260			trước đình làng
+prop	xinye_house	doi_bac	4250	3150
+prop	house_2	doi_bac	3950	3200
+prop	stele	doi_bac	4450	3200
+npc	man_cong	doi_bac	900	3050			cầm đèn lồng
+prop	lantern	doi_bac	960	3020
+point	pt_doi_bac_bac_mang_bai_co		700	3250			bãi cỏ lau
+prop	reeds	doi_bac	560	3330
+prop	reeds	doi_bac	860	3360
+npc	thieu_de	doi_bac	721	3340
+npc	tran_luu_vuong	doi_bac	840	3360
+escort	esc_189_xa_gia		700	3250	2280	2780	bãi lau → đường lớn chân Bắc Mang
+npc	dong_trac	doi_bac	2250	2740			đầu đường lớn
+# mo_da_nam — cảnh Thái Hành
+npc	su_gia_trieu_dinh	mo_da_nam	2633	710			cạnh xe lương
+prop	supply_cart	mo_da_nam	2650	640
+npc	truong_yen	mo_da_nam	2900	1560			trại sườn núi
+prop	bandit_tent	mo_da_nam	2900	1480
+# khan_vang → trai_khan_vang
+point	pt_khan_vang_chan_nui		2500	320			lối dốc chân núi sau doanh
+# rung_phu_chu — miếu dâm từ cạnh đường vào phía nam
+npc	tao_thao	rung_phu_chu	2750	3150			trước cửa miếu
+prop	stele	rung_phu_chu	3000	3180
+prop	shouchun_censer	rung_phu_chu	2880	3200
+node	mieu_dam_tu	rung_phu_chu	3060	3260
+node	mieu_dam_tu	rung_phu_chu	3180	3330
+node	mieu_dam_tu	rung_phu_chu	2840	3360
+# doanh_trai_lu_thuc
+npc	dan_chay_loan	doanh_trai_lu_thuc	2250	2660			sau doanh trại
+# thanh_quang_tong
+npc	hoang_phu_tung	thanh_quang_tong	1450	2620			gần cổng đã vỡ
+point	pt_thanh_quang_tong_dan_te		1900	1500			đàn tế Trương Giác
+# dong_lua_hoang — quán ven đường (tây), Thành Cao (tây nam), Dương Thành (nam), Đông Quang (giữa đông), Thọ Trương (đông nam)
+npc	chu_quan	dong_lua_hoang	850	1690			quán lá
+npc	khach_buon	dong_lua_hoang	980	1700
+prop	xinye_stall	dong_lua_hoang	900	1620
+prop	xinye_jars	dong_lua_hoang	1040	1630
+prop	fire	dong_lua_hoang	1450	1990
+escort	esc_184_dan_chay_loan		1500	2040	600	1900	bãi nấu cháo → cổng về doanh Lư Thực
+npc	tran_cung	dong_lua_hoang	600	2250			đầu đường làng Thành Cao
+prop	xinye_house	dong_lua_hoang	450	2900
+npc	la_ba_xa	dong_lua_hoang	428	3002			trước nhà tranh
+prop	truong_sa_bamboo	dong_lua_hoang	250	2850
+prop	truong_sa_bamboo	dong_lua_hoang	300	3100
+point	pt_dong_lua_hoang_nha_la_ba_xa		560	3060			nhà tranh cạnh rặng tre
+npc	dan_duong_thanh	dong_lua_hoang	1900	3250			sân đình làng
+prop	stele	dong_lua_hoang	1900	3170
+prop	xinye_house	dong_lua_hoang	1650	3150
+prop	xinye_house	dong_lua_hoang	2150	3150
+escort	esc_189_dan_duong_thanh		1900	3340	3600	3420	sân đình → bìa rừng phía đông
+npc	cong_ton_toan	dong_lua_hoang	3120	1660			Đông Quang
+npc	luu_bi_tt	dong_lua_hoang	3380	1660			Đông Quang
+prop	banner_cong_ton	dong_lua_hoang	3020	1600
+prop	banner_luu	dong_lua_hoang	3480	1600
+npc	tao_thao	dong_lua_hoang	4460	3300			Thọ Trương
+npc	bao_tin	dong_lua_hoang	4300	3350
+npc	tuan_uc	dong_lua_hoang	4600	3350
+prop	han_tent	dong_lua_hoang	4470	3220
+prop	banner_tao	dong_lua_hoang	4300	3180
+prop	banner_tao	dong_lua_hoang	4650	3180
+point	pt_dong_lua_hoang_tho_truong		4420	3060			cổng trại Thọ Trương
+# dong_lua_hoang@lua — Trường Xã (đông bắc, quanh bãi Lực Sĩ Khăn Vàng = trại giặc)
+prop	tent	dong_lua_hoang@lua	3650	420
+prop	tent	dong_lua_hoang@lua	4150	430
+prop	co_khan_vang	dong_lua_hoang@lua	3900	400
+prop	xinye_haystack	dong_lua_hoang@lua	3600	860
+prop	xinye_haystack	dong_lua_hoang@lua	4250	900
+prop	han_tent	dong_lua_hoang@lua	2850	300
+prop	flag_han	dong_lua_hoang@lua	3000	320
+npc	hoang_phu_tung	dong_lua_hoang@lua	2850	380			trong doanh Trường Xã
+npc	chu_tuan	dong_lua_hoang@lua	3050	650			cạnh gò đầu gió
+point	pt_dong_lua_hoang_dau_gio		3200	520			gò cao phía tây trại giặc
+node	co_kho	dong_lua_hoang@lua	3000	470
+node	co_kho	dong_lua_hoang@lua	3250	380
+node	co_kho	dong_lua_hoang@lua	3350	640
+npc	tao_thao	dong_lua_hoang@lua	4600	620			đầu đường phía đông
+point	pt_dong_lua_hoang_loi_ky_binh		4450	1150			đường đất phía đông trại cháy
+# doanh_trai_toan_tao
+npc	dinh_nguyen	doanh_trai_toan_tao	2850	1300			trướng chủ soái
+npc	linh_tinh_chau	doanh_trai_toan_tao	3150	1980			cổng trại
+npc	lu_bo	doanh_trai_toan_tao	2350	2360
+npc	ly_tuc	doanh_trai_toan_tao	2520	2370			cạnh Xích Thố
+npc	ve_hoang	doanh_trai_toan_tao	1700	1960
+npc	han_phuc	doanh_trai_toan_tao	1860	1970
+npc	vien_thuat	doanh_trai_toan_tao	2350	1920
+point	pt_doanh_trai_toan_tao_dan_the		1922	772			đàn thề phía bắc trại
+prop	bronze_ding	doanh_trai_toan_tao	1950	720
+prop	flag_han	doanh_trai_toan_tao	1800	700
+prop	flag_han	doanh_trai_toan_tao	2100	700
+# duong_ti_thuy
+npc	ton_kien	duong_ti_thuy	1000	2050
+npc	linh_han_phuc	duong_ti_thuy	1300	1880			lính bị thương
+npc	to_mau	duong_ti_thuy	1500	2060			đội khăn đỏ
+point	pt_duong_ti_thuy_coc_chay		1620	1880			cọc nhà cháy
+prop	burnt_house_1	duong_ti_thuy	1650	1790
+npc	tao_thao	duong_ti_thuy	850	1550			cảnh công trại
+npc	quan_vu_tt	duong_ti_thuy	700	1640
+point	pt_duong_ti_thuy_cong_trai		720	1460			cổng trại, án chén rượu
+prop	allied_tent_red	duong_ti_thuy	650	1360
+npc	tao_hong	duong_ti_thuy	4520	2170			sông Biện
+point	pt_duong_ti_thuy_ben_bien		4580	2320			bến thuyền mép đông
+prop	huai_jetty	duong_ti_thuy	4650	2450
+# lac_duong_chay
+npc	dan_chay_loan	lac_duong_chay	680	1400			cửa tây
+escort	esc_190_dan_lac_duong		700	1460	409	3294	cửa tây → bến sông Lạc
+point	pt_lac_duong_chay_ben_lac		370	3112			bến đò tây nam
+prop	yanjin_pier	lac_duong_chay	300	3420
+npc	lao_giu_mieu	lac_duong_chay	3000	2160			tông miếu
+npc	ton_kien	lac_duong_chay	2799	2130
+prop	pillar_broken	lac_duong_chay	3050	2060
+node	gach_vun	lac_duong_chay	2860	2240
+node	gach_vun	lac_duong_chay	3120	2260
+node	gach_vun	lac_duong_chay	2980	2330
+# hoang_cung (190)
+npc	linh_ky_chau	hoang_cung	3380	950			cạnh giếng
+point	pt_hoang_cung_gieng		3600	860			miệng giếng
+node	gieng_kien_chuong	hoang_cung	3700	880
+# hoang_cung@nguyen — Lạc Dương 188–190: dải phía nam (cửa Nam cung, vườn Tây, phủ tướng)
+prop	nguyen_cung_mon	hoang_cung@nguyen	1900	2900
+prop	nguyen_bia_tap	hoang_cung@nguyen	2150	2740
+prop	nguyen_lu_huong	hoang_cung@nguyen	2700	2800
+prop	nguyen_chuong_ngua	hoang_cung@nguyen	3080	3000
+prop	nguyen_cua_nam_cui	hoang_cung@nguyen	1650	3330
+npc	tao_thao	hoang_cung@nguyen	2110	2830			sân tập vườn Tây / trong cung
+npc	kien_thac	hoang_cung@nguyen	2230	2850
+npc	vien_thieu	hoang_cung@nguyen	1600	2800
+npc	vien_thuat	hoang_cung@nguyen	1900	2970			trước cửa Nam cung
+npc	lu_thuc	hoang_cung@nguyen	1600	3050
+npc	ha_tien	hoang_cung@nguyen	2650	3250			phủ đại tướng quân
+npc	tran_lam	hoang_cung@nguyen	2780	3270
+npc	vuong_doan	hoang_cung@nguyen	2850	2860			phủ tư đồ
+npc	ly_nho	hoang_cung@nguyen	2990	3060
+npc	cung_nu_vinh_an	hoang_cung@nguyen	3200	3250
+npc	duong_co	hoang_cung@nguyen	3080	3200
+npc	hoang_nong_vuong	hoang_cung@nguyen	3260	3150
+point	pt_hoang_cung_nguyen_cua_nam		1800	3420			cửa Thanh Tỏa, đống củi
+point	pt_hoang_cung_nguyen_phu_tuong_quoc		2920	3120			ngoài phủ tướng quốc, chuồng ngựa
+point	pt_hoang_cung_nguyen_vinh_an		3200	3400			trước điện Vĩnh An
+# ho_lao_quan
+npc	cong_ton_toan	ho_lao_quan	3517	1560
+npc	truong_phi_tt	ho_lao_quan	3620	1700
+npc	luu_bi_tt	ho_lao_quan	3720	1580
+point	pt_ho_lao_quan_chan_tran		3250	1600			bãi trống trước ải
+point	pt_ho_lao_quan_chan_ai		2600	1450			chân tường ải
+# thanh_nghiep (vùng 5: đi bằng Trạm dịch khi đang nhận nhiệm vụ ở vùng này)
+npc	han_phuc	thanh_nghiep	4450	1450
+npc	phung_ky	thanh_nghiep	4330	1330
+npc	vien_thieu	thanh_nghiep	4560	1300
+point	pt_thanh_nghiep_dich_bac		2700	520			trạm ngựa bắc thành
+prop	stable	thanh_nghiep	2700	420
+# uyen_thanh (mapgen/v8.rs)
+npc	chu_tuan	uyen_thanh	1200	980			doanh trại tây bắc
+npc	ton_kien	uyen_thanh	3400	3100			trước cửa nam
+point	pt_uyen_thanh_chan_thang		2850	3060			chỗ bắc thang
+point	pt_uyen_thanh_dau_tuong		2950	2690			mặt thành đầu thang
+# rung_ba_thuc@hien_son → rừng trúc Hiện Sơn phía tây nam Uyển Thành
+npc	hoan_giai	rung_ba_thuc@hien_son	900	2240
+npc	ton_kien	rung_ba_thuc@hien_son	1300	2290
+npc	ton_sach	rung_ba_thuc@hien_son	1620	3060			bến sông
+point	pt_rung_ba_thuc_hien_son_doc_da		1120	2720			dốc đá, đá lăn
+escort	esc_191_xe_tang		250	2340	1450	3110	mép tây (đường Tương Dương) → bến sông
+escort	esc_191_thuyen_tang		1560	3150	4300	3250	bến → hạ lưu
+# luong_chau
+npc	truong_on	luong_chau	3550	1490			trướng chủ soái
+npc	ton_kien	luong_chau	3720	1650
+npc	linh_gia_luong_chau	luong_chau	3350	2460			ngoài cửa doanh
+point	pt_luong_chau_doanh_my_duong		3550	2560			cửa doanh (nam)
+npc	pho_can	luong_chau	1250	700			trên mặt thành
+npc	linh_han_duong	luong_chau	1130	1700			dưới cổng thành
+# dich_kinh (+ Giới Kiều)
+npc	cong_ton_toan	dich_kinh	2200	1500			doanh U Châu, ngựa trắng
+npc	luu_ngu	dich_kinh	1800	1120			phủ châu mục
+npc	su_gia_u_chau	dich_kinh	1650	2300			cổng doanh
+npc	trieu_van	dich_kinh	2000	1700
+npc	luu_bi_tt	dich_kinh	1600	1600
+point	pt_dich_kinh_thach_mon		3310	700			ải Thạch Môn
+npc	trieu_van	ben_dien_tan@gioi_kieu	3200	2250
+npc	cong_ton_toan	ben_dien_tan@gioi_kieu	3460	2210
+point	pt_ben_dien_tan_gioi_kieu_soai_ky		3330	2320			soái kỳ Bạch Mã
+point	pt_ben_dien_tan_gioi_kieu_bo_doc		3700	2800			bờ sông dưới dốc
+# truong_sa
+npc	ton_kien	truong_sa	2000	1980			trước phủ thái thú
+npc	dan_truong_sa	truong_sa	3500	2250			đầu làng dưới đồi chè
+point	pt_truong_sa_doi_che		4000	1250			đỉnh đồi chè
+point	pt_truong_sa_cong_thanh		2000	1100			cổng thành (bắc)
+# truong_an
+npc	vuong_doan	truong_an	1250	2300			phủ Tư đồ
+npc	dieu_thuyen	truong_an	1000	2320			lầu phủ Tư đồ
+npc	thai_ung	truong_an	1500	2620
+npc	lu_bo	truong_an	2400	1850
+npc	dong_trac	truong_an	2200	950			trước điện
+npc	ly_tuc	truong_an	2450	1370
+npc	linh_canh_truong_an	truong_an	3000	2240			chợ
+npc	dan_chay_loan	truong_an	3650	1950
+npc	lao_nong_quan_trung	truong_an	3300	3150
+point	pt_truong_an_cua_bac_dich		2200	1400			cửa Bắc dịch
+point	pt_truong_an_cong_tay		750	1650			cổng tây
+point	pt_truong_an_cua_thanh_toa		2200	3150			cửa Thanh Tỏa (nam)
+escort	esc_192_dan_truong_an		3650	1850	3500	3200	cổng đông → bãi lau sông Vị
+# ---------------- 193–208 đợt 1: đồ vật biến thể (map trong mapgen/v9.rs)
+# boc_duong@chay — 194 lửa Bộc Dương: góc đông bắc trong thành cháy
+prop	blaze_big	boc_duong@chay	2500	1000
+prop	burnt_house_1	boc_duong@chay	2750	1100
+prop	burnt_house_2	boc_duong@chay	2300	1300
+prop	smoke	boc_duong@chay	2600	900
+prop	blaze	boc_duong@chay	2900	1350
+prop	burnt_cart	boc_duong@chay	2550	1550
+# hua_xuong@thien_vi — 220 Thụ Thiện đài nhường ngôi, ngoài thành phía đông bắc
+prop	that_tinh_dan	hua_xuong@thien_vi	4300	1150
+prop	banner_tao	hua_xuong@thien_vi	4100	1250
+prop	banner_tao	hua_xuong@thien_vi	4500	1250
+prop	bronze_ding	hua_xuong@thien_vi	4300	1400
+# ngu_quan@co_thanh — 200 Cổ Thành hội: thành đổ nát cuối đường, sát cổng Tây (khoảng trống trước cửa ải thứ nhất)
+prop	hapi_wall_ruin	ngu_quan@co_thanh	500	1200
+prop	pillar_broken	ngu_quan@co_thanh	700	2300
+prop	banner_luu	ngu_quan@co_thanh	650	1400
+prop	rubble	ngu_quan@co_thanh	400	2400
+# long_trung@tuyet — 207 tuyết lần thứ hai: đồi tuyết đông bắc (vùng ye_snow trong mapgen)
+prop	ye_firewood	long_trung@tuyet	3700	500
+prop	ye_house	long_trung@tuyet	4200	400
+# tuong_phan@lut — 219 thủy yểm thất quân: bờ bắc ngập quanh Phàn Thành
+prop	hapi_flooded_house	tuong_phan@lut	3800	1000
+prop	hapi_sandbags	tuong_phan@lut	3400	1150
+prop	hapi_boat_wreck	tuong_phan@lut	4300	1300
+prop	hapi_dead_tree	tuong_phan@lut	3900	750
+# ---------------- 209–222 đợt 2: đồ vật biến thể (mapgen/v10.rs)
+# hop_phi@tan_thanh — 233/253 Hợp Phì tân thành: thành đất mới ở tây bắc
+prop	guandu_rampart	hop_phi@tan_thanh	900	520
+prop	guandu_palisade	hop_phi@tan_thanh	1450	560
+prop	banner_tao	hop_phi@tan_thanh	1150	420
+# thanh_do@han_de — 221 Lưu Bị lên ngôi: đàn tế ngoài cửa bắc
+prop	that_tinh_dan	thanh_do@han_de	1300	450
+prop	banner_luu	thanh_do@han_de	1100	520
+prop	banner_luu	thanh_do@han_de	1500	520
+prop	bronze_ding	thanh_do@han_de	1300	620
+# thanh_do@xuong_thuyen — 272–275 xưởng lâu thuyền Vương Tuấn: bờ sông nam
+prop	jiangling_warship	thanh_do@xuong_thuyen	1700	3290
+prop	log	thanh_do@xuong_thuyen	1450	3080
+prop	log	thanh_do@xuong_thuyen	1950	3080
+prop	supply_stack	thanh_do@xuong_thuyen	2100	3000
+# lac_duong_nguy@cao_binh_lang — 249 lăng Cao Bình: đông nam ngoài thành
+prop	stele	lac_duong_nguy@cao_binh_lang	4000	3350
+prop	pillar_broken	lac_duong_nguy@cao_binh_lang	3800	3300
+prop	shouchun_censer	lac_duong_nguy@cao_binh_lang	4150	3380
+# ---------------- 221–235 đợt 3: đồ vật biến thể (mapgen/v11.rs)
+# kien_nghiep@vu_xuong — Vũ Xương: thành phụ / doanh ngoài cổng đông
+prop	allied_command_tent	kien_nghiep@vu_xuong	4300	2500
+prop	banner_ton	kien_nghiep@vu_xuong	4100	2600
+prop	banner_ton	kien_nghiep@vu_xuong	4500	2600
+prop	watchtower_truong_sa	kien_nghiep@vu_xuong	4600	2200
+# ky_son@dap_trung — 262 Khương Duy đồn điền Đạp Trung: ruộng lúa mạch đông nam
+prop	dingjun_tent	ky_son@dap_trung	4200	2900
+prop	banner_luu	ky_son@dap_trung	4000	2950
+prop	supply_stack	ky_son@dap_trung	4350	3050
+# thien_thuy@tay_thanh — 228 Không thành kế: cửa nam mở, quét đường, cờ hạ
+prop	stele	thien_thuy@tay_thanh	1750	2950
+prop	lantern	thien_thuy@tay_thanh	1800	2850
+prop	lantern	thien_thuy@tay_thanh	2100	2850
+# ---------------- 193–200 (sinh bằng su_ky::gen::gen_placements: trước nhà/phủ gần khu an toàn; điểm theo từ khoá mô tả)
+npc	quan_vu_qd	ben_dien_tan	1980	4000			Mồi ở Diên Tân
+npc	tao_thao	boc_duong	2970	4000			Thư từ đất Nghiệp
+npc	tao_thao	boc_duong@chay	1980	4000			Vào thành Bộc Dương
+point	pt_boc_duong_cong_tay	boc_duong@chay	1947	1188			Cổng tây thành Bộc Dương, trong cảnh cháy
+point	pt_boc_duong_ngo_khoi	boc_duong@chay	2600	1583			Ngõ đầy khói gần cổng đông, nơi Điển Vi cõng Tào Tháo
+escort	esc_199_nha_linh_bach_ma	dich_kinh	906	1664	122	2197	vợ con lính già Bạch Mã (làng ngoài lũy → đường ra Liêu Tây; Sói tuyết trong cánh rừng)
+point	pt_dich_kinh_lua_hieu	dich_kinh	2241	3951			Đài lửa trên lầu bắc Dịch Kinh
+npc	mi_truc	doanh_trai_quan_do	2650	1450			Ba anh em thất tán
+point	pt_doanh_trai_quan_do_cau_ba_lang	doanh_trai_quan_do	269	315			Cây cầu gỗ ở rìa nam doanh trại, đặt biển cầu Bá Lăng
+escort	esc_198_dan_ha_bi	dong_ha_bi	2055	218	2928	529	người già làng Hạ Bì (gò ngập phía đông → đồi cao; Rắn đầm lầy dọc chỗ nước nông)
+npc	tuan_du	dong_ha_bi	1980	4000			Tào công muốn rút
+npc	truong_lieu	dong_ha_bi	2970	4000			Quân sĩ đói rồi
+npc	tao_thao	dong_ha_bi	3300	4000			Trương Văn Viễn
+npc	luu_bi_tc	dong_ha_bi	3630	4000			Hỏi Huyền Đức
+point	pt_dong_ha_bi_luy_hang_dau	dong_ha_bi	2439	441			Lũy đất hàng đầu trước cổng Hạ Bì (cảnh)
+point	pt_dong_ha_bi_trai_ngoai	dong_ha_bi	822	1755			Gò cao phía bắc thành Hạ Bì
+escort	esc_195_thuyen_luong	giang_dong	2095	976	3209	3050	thuyền lương (bãi nông Lịch Dương → bến Khúc A; Thủy tặc sông Hoài phục ven bờ)
+point	pt_giang_dong_khuc_a	giang_dong	1569	3970			Cổng thành Khúc A, có cột cờ
+point	pt_giang_dong_than_dinh	giang_dong	1024	955			Đỉnh dốc núi Thần Đình, cạnh miếu Quang Vũ
+point	pt_giang_dong_nha_kieu	giang_dong	4663	1853			Cổng nhà Kiều công trong Hoàn Thành (cảnh)
+point	pt_giang_dong_phu_ngo	giang_dong	2192	3963			Phủ Ngô hầu trong thành
+point	pt_giang_dong_bai_duyet_binh	giang_dong	1817	3078			Bãi duyệt binh ven sông, có đài chỉ huy
+escort	esc_196_xa_gia_hua	hua_xuong	3631	1999	2512	3994	xe vua (xa giá Hiến Đế) (đường cái phía tây → cổng cung mới ở Hứa; Bạch Ba tặc quấy sau lưng)
+npc	tao_thao	hua_xuong	3630	4500			Xa giá về Hứa
+npc	luu_bi_tc	hua_xuong	3920	4500			Ký tên vào chiếu
+point	pt_hua_xuong_dinh_mai	hua_xuong	4014	4457			Đình nhỏ giữa vườn mơ phủ Tào (cảnh)
+point	pt_hua_xuong_cong_phu_tao	hua_xuong	2277	4048			Cổng phủ Tào trong kinh đô Hứa
+npc	tao_thao	lac_duong_chay	1971	1058			Kế dời đô
+escort	esc_xe_phu_nhan_dong_linh	ngu_quan	143	1387	2561	1906	Xe hai phu nhân (Cam, Mi) (Đầu đường → Ải Đông Lĩnh; Xe ngựa có rèm, không đánh)
+escort	esc_xe_phu_nhan_hoang_ha	ngu_quan	445	1300	129	2203	Xe hai phu nhân (Cam, Mi) (Dịch quán Huỳnh Dương → Bến Hoàng Hà; Xe ngựa có rèm)
+npc	quan_vu	ngu_quan	1980	4000			Lá thư của cha
+point	pt_ngu_quan_dich_quan_huynh_duong	ngu_quan	1023	1676			Dịch quán Huỳnh Dương trước ải thứ tư, có cổng sau (reach e200_06, defend e200_07)
+npc	truong_phi	ngu_quan@co_thanh	2930	4000			Một hồi trống
+point	pt_co_thanh_cong_thanh	ngu_quan@co_thanh	3019	3965			Cổng chính Cổ Thành, có trống trên lầu
+npc	tao_thao	nui_mang_dang	1980	4000			Viên Thuật vào Trần Lưu
+npc	tao_thao	o_sao	1300	1620			Cờ giả
+point	pt_o_sao_tram_gac	o_sao	1349	814			Trạm gác ngoài vòng kho Ô Sào
+point	pt_o_sao_kho_chay	o_sao	1543	3455			Giữa dãy kho lương đang cháy (defend 150s)
+point	pt_thanh_nghiep_cong_bac	thanh_nghiep	1456	1099			Cổng bắc thành Nghiệp, bại binh vào thành
+escort	esc_193_dan_song_tu	thanh_tu_chau	2897	1902	1925	1694	Bà cụ và trẻ con làng ven sông Tứ (Làng ven sông Tứ → Bến đò sang bờ nam; Đi chậm, lính Thanh Châu đuổi)
+npc	luu_bi_tt	thanh_tu_chau	1620	1320			Từ Châu cầu viện
+npc	truong_lieu	thanh_tu_chau	2970	4000			Ba điều ước
+point	pt_thanh_tu_chau_vien_mon	thanh_tu_chau	2398	981			Cửa viên môn trại Lữ Bố ở Tiểu Bái (cảnh), cách trướng 150 bước
+npc	luu_bi_tt	thanh_tu_chau@bac_hai	3200	1320			Người Đông Lai
+point	pt_thanh_tu_chau_bac_hai_binh_nguyen	thanh_tu_chau@bac_hai	2090	1457			Ngả đường đi Bình Nguyên ở mép tây bắc, ngoài vòng vây
+escort	esc_197_dan_tho_xuan	tho_xuan	742	3967	389	3032	đoàn dân đói Thọ Xuân (làng ngoài thành → bến sông phía bắc; Sơn tặc chặn đường)
+escort	esc_195_xa_gia	truong_an	192	1853	2155	2923	xe vua (xa giá Hiến Đế) (cửa Tuyên Bình → cổng đông (đường Hoa Âm); Đi chậm; quân Bạch Ba đồng minh đứng hai bên đường)
+escort	esc_195_me_con	truong_an	2031	3962	756	2851	hai mẹ con dân Trường An (cổng thành → bìa rừng đường Hoằng Nông; Chó săn hoang dọc đường)
+npc	tao_thao	uyen_thanh	780	1070			Lời can của con trưởng
+point	pt_uyen_thanh_trai_ho_xa_nhi	uyen_thanh	2227	3324			Trại Hồ Xa Nhi trong thành Uyển
+point	pt_uyen_thanh_cong_trai	uyen_thanh	2408	454			Cổng trại Tào ngoài thành Uyển, có cổng phụ bên trái
+point	pt_uyen_thanh_ben_duc	uyen_thanh	1994	3301			Bờ sông Dục phía sau trại Tào
+point	pt_uyen_thanh_mo_dien_vi	uyen_thanh	3518	2750			Mộ Điển Vi ngoài thành, chỗ cổng trại cũ
+# ---------------- 201–210 (sinh bằng su_ky::gen::gen_placements: trước nhà/phủ gần khu an toàn; điểm theo từ khoá mô tả)
+npc	truong_phi_td	bac_vong_pha	434	1680			Phát lệnh bài
+point	pt_dan_khe_cong_tay	bac_vong_pha@dan_khe	203	1847			Cổng tây, có ngựa Đích Lư buộc sẵn
+point	pt_dan_khe_bo_ben_kia	bac_vong_pha@dan_khe	3069	186			Bờ bên kia suối Đàn Khê, chỗ ngựa đáp xuống
+npc	tao_thao	bach_lang_son	1980	4000			Gặp địch bất ngờ
+point	pt_bach_lang_son_suon_nui	bach_lang_son	1317	3177			Sườn núi cao nhìn xuống trại Đạp Đốn (reach + defend 150s)
+escort	esc_linh_ha_bac	ben_dien_tan	2729	203	3698	2516	Lính Hà Bắc bại trận (3–4 người, què chân) (Trại tù binh → Bến sang Ký Châu; Cảnh Thương Đình, không đánh)
+npc	tuan_du	ben_dien_tan	2970	4000			Hỏi Công Đạt
+npc	tao_thao	ben_dien_tan	3300	4000			Lời của Tân Bì
+point	pt_ben_dien_tan_trai_tay_luong	ben_dien_tan	2194	1036			Trại quân Tây Lương cắm cờ Mã (cảnh Bình Dương)
+point	pt_ben_dien_tan_ben_song_phan	ben_dien_tan	930	3058			Bến sông Phần (cảnh Bình Dương, defend 150s)
+point	pt_ben_dien_tan_tram_gac	ben_dien_tan	138	2545			Trạm gác Viên Thượng cạnh bến (cảnh Lê Dương)
+point	pt_giang_ha_thuyen_ngo	ben_song_hoai@giang_ha	3368	2511			Thuyền chỉ huy quân Ngô neo ở bến
+point	pt_ben_song_hoai_mong_xung	ben_song_hoai@giang_ha	2632	1038			Cửa sông Hạ Khẩu, hai chiếc thuyền Mông Xung neo chắn ngang, dây neo cọ buộc vào tảng đá lớn
+point	pt_dich_kinh_cua_ai_bac	dich_kinh	1764	2153			Cửa ải phía bắc U Châu
+escort	esc_be_gai_truong_ban	doc_truong_ban	4594	666	2853	368	bé gái lạc mẹ (gốc liễu đầu dốc → đoàn xe bò của dân phía trước; trẻ con, đi chậm)
+escort	esc_cam_phu_nhan	doc_truong_ban	1395	775	2350	1078	Cam phu nhân (đi bộ) (rừng thưa phía Nam → đầu cầu Trường Bản; trong cảnh; truy binh Hổ Báo kỵ đuổi theo)
+escort	esc_gian_ung_xe	doc_truong_ban	2639	1053	1751	623	xe chở Giản Ung bị thương (bãi cỏ phía Tây → bên kia cầu Trường Bản; trong cảnh)
+npc	luu_bi_td	doc_truong_ban	2353	690			Lời dân Tân Dã
+npc	tu_thu	doc_truong_ban	2285	615			Thư từ Hứa Xương
+point	pt_doc_truong_ban_gian_ung	doc_truong_ban	1460	438			Vệ cỏ phía Tây dốc, cạnh mấy chiếc xe gãy bánh, Giản Ung nằm bị thương
+point	pt_doc_truong_ban_rung_thua	doc_truong_ban	3102	413			Rừng thưa phía Nam dốc, dân lạc ngồi tụ dưới gốc cây
+point	pt_doc_truong_ban_khuc_song	doc_truong_ban	349	2087			Khúc sông cạn phía sau bức tường đổ, lối truy binh có thể bọc hậu
+point	pt_doc_truong_ban_dau_cau	doc_truong_ban	1877	194			Đầu cầu Trường Bản phía quân Lưu Bị, sau lưng chỗ Trương Phi đứng
+point	pt_doc_truong_ban_cau	doc_truong_ban	2960	586			Giữa cầu gỗ Trường Bản (cầu sập sau khi xong nhiệm vụ)
+escort	esc_linh_kinh_chau	giang_lang	4220	3583	2459	2467	nhóm lính Kinh Châu không vũ khí (bãi sông sau trận Xích Bích → làng ven Giang Lăng; men theo bờ)
+npc	luu_bi_td	giang_lang	1980	4500			Không tranh Giang Lăng
+npc	gia_cat_luong_td	giang_lang	2970	4500			Năm Xích Bích khép lại
+point	pt_giang_lang_ben_han_tan	giang_lang	3551	927			Bến Hán Tân ven sông, bãi trống để đốt khói hiệu
+point	pt_giang_lang_di_lang	giang_lang	1899	3969			Cổng thành nhỏ Di Lăng (góc Tây map), quân Ngô bị vây bên trong
+point	pt_giang_lang_hoa_dung_mieng_coc	giang_lang@hoa_dung	2788	4696			Miệng cốc đầu đường Hoa Dung, chỗ đốt lửa khói
+point	pt_hop_phi_duong_bac	hop_phi	414	3963			Đường lớn phía Bắc thành Hợp Phì, ngã ba có trạm gác
+escort	esc_xe_phu_nhan	kinh_khau	2434	3956	3546	1764	xe Tôn phu nhân (phủ Kinh Khẩu → cổng thành; trong cảnh)
+npc	trieu_van_td	kinh_khau	1980	4000			Túi gấm thứ nhất
+npc	luu_bi_td	kinh_khau	2970	4000			Hoàng thúc run tay
+point	pt_kinh_khau_cam_lo_tu	kinh_khau	639	1348			Hành lang sau chùa Cam Lộ trên núi
+point	pt_kinh_khau_ben_luu_lang	kinh_khau	2244	4068			Bến Lưu Lang ven sông, ngoài thành Kinh Khẩu
+point	pt_kinh_khau_ben_do	kinh_khau	2485	904			Bến đò Kinh Khẩu, thuyền sang Công An
+npc	dong_tu_long_trung	long_trung	1980	4000			Ngọa Long chưa dậy
+npc	gia_cat_luong	long_trung	2970	4000			Long Trung đối
+point	pt_long_trung_thao_lu	long_trung	4530	1742			Cổng rào thảo lư Gia Cát Lượng
+point	pt_long_trung_tuyet_thao_lu	long_trung@tuyet	1276	3971			Cổng rào thảo lư phủ tuyết
+escort	esc_dan_nhu_nam	nui_mang_dang	2087	1860	2594	3419	Đoàn dân Nhữ Nam (gánh gồng, xe con) (Làng trong núi → Bến sông phía nam; Cảnh Nhữ Nam)
+escort	esc_dan_hac_son	nui_mang_dang	4681	2120	4577	276	Đoàn già trẻ Hắc Sơn (Trại trên núi Thái Hành → Chân núi đồng bằng; Cảnh núi Thái Hành)
+point	pt_nui_mang_dang_hem_nhu_nam	nui_mang_dang	1505	1670			Miệng hẻm núi phía nam (cảnh Nhữ Nam, defend 120s)
+point	pt_nui_mang_dang_duong_kinh_chau	nui_mang_dang	1230	2378			Cuối đường núi phía nam, cột mốc về Kinh Châu
+npc	bang_thong	sai_tang	2400	1970			Người nắm áo cười
+point	pt_sai_tang_ben_thuyen	sai_tang	596	1217			Bến thuyền chính thủy trại Sài Tang
+point	pt_sai_tang_truong_tiep_khach	sai_tang	2366	2099			Trước cửa trướng lớn tiếp khách trong thủy trại
+point	pt_sai_tang_bo_song	sai_tang	2767	1089			Bờ sông ngoài trại Chu Du, chỗ thuyền nhỏ sang bờ Bắc
+point	pt_sai_tang_ba_khau	sai_tang	370	1316			Bến Ba Khâu (dùng góc Tây thủy trại), chỗ tụ thuyền ngược sông
+point	pt_sai_tang_linh_duong	sai_tang	856	1227			Linh đường Chu Du trong thủy trại, treo cờ trắng
+escort	esc_dan_nghiep_doi	thanh_nghiep	410	3971	1055	1899	Mấy nhà già yếu thành Nghiệp (Phố trong thành → Trại cháo bên sông; Đi chậm)
+npc	truong_lieu	thanh_nghiep	1980	4500			Xin vào rừng
+npc	tuan_du	thanh_nghiep	2970	4500			Kế dùng nước
+npc	tao_thao	thanh_nghiep	1650	4500			Trước mộ Bản Sơ
+point	pt_thanh_nghiep_ban_tho	thanh_nghiep	916	3982			Bàn thờ Viên Thiệu đầu phố chính
+point	pt_thanh_nghiep_mat_thanh_dong	thanh_nghiep	2401	4195			Mặt thành phía đông (defend 120s)
+point	pt_thanh_nghiep_cong_dong	thanh_nghiep	3349	4464			Cổng đông thành Nghiệp (defend 120s)
+point	pt_thanh_nghiep_phu_vien	thanh_nghiep	2614	3969			Cổng phủ họ Viên trong thành
+point	pt_thanh_nghiep_dong_tuoc_dai	thanh_nghiep	2072	2053			Chân Đồng Tước Đài bên sông Chương
+npc	tao_thao	thanh_nghiep@nam_bi	3260	4500			Xin đánh tiếp
+point	pt_nam_bi_bo_song	thanh_nghiep@nam_bi	1904	3978			Bờ sông đóng băng sau thành Nam Bì
+escort	esc_dan_tan_da	thanh_tan_da	1373	3958	2712	2241	dân Tân Dã (5 người, có gánh gồng) (cổng Tây thành → bến sông Bạch Hà; đi chậm, bị Hổ Báo kỵ tấn công dọc đường)
+npc	truong_lieu	thanh_tan_da	1620	1320			Đến Tân Dã
+npc	mi_truc	thanh_tan_da	1980	4000			Lễ ra mắt
+point	pt_thanh_tan_da_cong_thanh	thanh_tan_da	2364	2455			Ngoài cổng thành, nơi Lưu Biểu ra đón
+point	pt_thanh_tan_da_dau_duong	thanh_tan_da	1178	3108			Đầu đường lớn ra bắc, có hàng cây
+point	pt_thanh_tan_da_bach_ha	thanh_tan_da	1541	1293			Bến lội sông Bạch Hà ngoài cổng Đông thành Tân Dã, bờ cát thấp
+npc	hoang_trung	truong_sa	2771	1677			Giữ cổng Nam
+npc	gia_cat_luong_td	truong_sa	3250	2220			Búa khai sơn
+point	pt_truong_sa_cong_nam	truong_sa	1940	2104			Cổng Nam thành Trường Sa
+point	pt_truong_sa_nha_nguy_dien	truong_sa	408	3975			Nhà Ngụy Diên trong thành, gần doanh lính
+npc	trieu_van_td	truong_sa@que_duong	2703	2139			Quân quận Quế Dương
+npc	bang_thong	truong_sa@que_duong	3450	2850			Hồ sơ án trăm ngày
+npc	truong_phi_td	truong_sa@que_duong	3700	2320			Có mắt không tròng
+npc	truong_phi_td	truong_sa@vu_lang	1205	1831			Bến Vũ Lăng
+npc	luu_bi_td	tuong_phan	2970	4500			Hoàng thúc nghe tin
+point	pt_tuong_phan_ben_do	tuong_phan	1848	2984			Bến đò phía Tương Dương nhìn sang Phàn Thành, có vài chiếc đò nhỏ
+escort	esc_thuyen_ham_trach	xich_bich	1191	1199	1159	3477	thuyền nhỏ chở Hám Trạch (bờ Nam → thủy trại Tào bờ Bắc; trong cảnh; tránh thuyền tuần)
+npc	bang_thong	xich_bich	1980	4000			Người ở am núi Tây
+npc	tu_thu	xich_bich	2970	4000			Bàn tay níu áo
+point	pt_xich_bich_hoa_thuyen	xich_bich	1405	3960			Đội hỏa thuyền phủ màn của Hoàng Cái ở bờ Nam, chiếc giữa đội
+point	pt_xich_bich_trai_bac	xich_bich	838	4155			Chân thủy trại Tào ở bờ Bắc, cạnh dãy thuyền xích liền
+# ---------------- 211–220 (sinh bằng su_ky::gen::gen_placements: trước nhà/phủ gần khu an toàn; điểm theo từ khoá mô tả)
+point	pt_bach_lang_son_tang_can	bach_lang_son	4582	1345			Bờ sông Tang Càn ở cuối thảo nguyên, nhìn sang đồi có kỵ Tiên Ti đứng xem
+npc	hoang_trung	dinh_quan_son	2970	4000			Cờ trên núi cao
+point	pt_dinh_quan_son_doi_son	dinh_quan_son	227	425			Sườn núi cao phía tây Định Quân Sơn, nhìn thẳng xuống trại Hạ Hầu Uyên
+npc	tao_thao	dong_quan	3300	4000			Hổ Si
+point	pt_dong_quan_ao_bao	dong_quan	2548	1620			Sườn trái chiến trường trước Đồng Quan, chỗ cao nhìn được trung quân Tào
+point	pt_dong_quan_ben_vuot	dong_quan	3171	2803			Bến vượt sông Vị phía Nam, có ghế hồ sàng của Tào Tháo
+point	pt_dong_quan_thanh_cat	dong_quan	1071	3969			Thành cát bờ Nam sông Vị, đang đắp dở
+escort	esc_xe_luong_vao_thuc	gia_manh_quan	2376	4310	2531	2358	đoàn xe lương (cửa ải → doanh trại Gia Manh; đường núi hẹp)
+escort	esc_xe_luong_gia_manh	gia_manh_quan	4664	1747	2810	2093	Xe lương do đàn bà, trẻ con đẩy (Đầu làng ngoài ải Gia Manh → Kho lương trong doanh Gia Manh; Báo đen rình ở đoạn rừng)
+npc	gia_cat_luong_td	gia_manh_quan	1980	4000			Lưu Chương mời vào Thục
+point	pt_gia_manh_quan_bai_dau	gia_manh_quan	2368	446			Bãi trống trước cổng ải Gia Manh, nơi Trương Phi và Mã Siêu đấu; vòng đuốc quanh bãi
+npc	gia_cat_luong_gm	giang_lang	1650	4500			Giao Kinh Châu
+npc	quan_vu_td	giang_lang	3300	4500			Giao Kinh Châu
+npc	luu_bi_gm	giang_lang	3630	4500			Xin chia đất
+point	pt_giang_lang_dich_quan	giang_lang	2083	4767			Dịch quán ở biên giới Kinh Châu, đầu đường từ phía Bắc
+point	pt_giang_lang_ben_cong_an	giang_lang	4188	160			Bến Công An, nơi thuyền Ngô đậu
+point	pt_giang_lang_ben_hoi	giang_lang	3550	1833			Bến sông Ích Dương, nơi dựng trướng hội giữa Lỗ Túc và Quan Vũ
+point	pt_giang_lang_thuyen_quan_vu	giang_lang	4247	1755			Chiếc thuyền nhỏ của Quan Vũ neo cạnh bến hội
+point	pt_giang_lang_song_tuong	giang_lang	3591	115			Bờ sông Tương, chỗ cắm mốc chia ranh giới Ngô – Lưu
+point	pt_giang_lang_don_ven_song	giang_lang	4216	3553			Đồn canh ven sông của Quan Vũ, có tháp lửa báo tin
+npc	luu_bi_gm	han_trung	1980	5000			Hán Trung Vương
+npc	tao_thao	han_trung	2970	5000			Được Lũng muốn Thục
+npc	trieu_van_td	han_trung	3300	5000			Đón lão tướng
+npc	phap_chinh	han_trung	3630	5000			Tờ biểu tôn vương
+point	pt_han_trung_duong_binh_quan	han_trung	208	1348			Gần cửa ải Dương Bình quan, trên sườn núi nhìn xuống trại Trương Vệ
+point	pt_han_trung_bac_son	han_trung	1986	1433			Bãi trống dưới Bắc Sơn, nơi quân Tào chở lương và vây Trương Trứ
+point	pt_han_trung_cong_trai	han_trung	4456	1818			Cổng trại Triệu Vân bên sông Hán
+npc	quan_vu_td	han_trung@mach_thanh	3960	5000			Không ai đến cứu
+point	pt_mach_thanh_tuong	han_trung@mach_thanh	1249	4985			Mặt tường Mạch Thành, có người nộm cắm cờ
+point	pt_mach_thanh_duong_nho	han_trung@mach_thanh	4246	4971			Lối nhỏ ra phía bắc Mạch Thành, rừng hai bên
+point	pt_thuong_dung_ben_song_han	han_trung@thuong_dung	2593	4954			Bến sông Hán dưới chân thành Thượng Dung, nhìn sang bờ bên kia thấy cờ Ngụy
+escort	esc_xe_luong_cu_sao	hop_phi	3051	1432	3955	1344	Xe lương bò kéo (Cổng thành Hợp Phì → Trạm nghỉ trên đường Cư Sào; Sơn tặc lăn gỗ chặn đường)
+point	pt_hop_phi_chan_tuong	hop_phi	1404	3962			Chân tường thành Hoàn (dùng cảnh Hợp Phì đổi cờ), có chỗ móc dây leo
+point	pt_hop_phi_co_ton_quyen	hop_phi	4026	310			Gò cao có cờ lọng của Tôn Quyền giữa trận Tiêu Dao Tân
+point	pt_hop_phi_dau_cau	hop_phi	3773	1654			Đầu cầu Tiêu Dao Tân phía bắc, cầu gỗ đã bị phá một nhịp
+point	pt_hop_phi_bo_nam	hop_phi	1455	1335			Bờ nam sông Tiêu Dao, chỗ quân Ngô tập hợp sau khi qua cầu
+point	pt_hua_xuong_doanh_vuong_tat	hua_xuong	4455	1801			Cổng doanh của Vương Tất trong Hứa Đô, đang cháy
+escort	esc_xa_gia_son_duong	hua_xuong@thien_vi	4409	2449	3715	4461	xa giá vua Hán cũ (Sơn Dương công) (chân đàn Thụ Thiện → cổng thành; chỉ hộ tống xe, không phải tướng)
+point	pt_thien_vi_dan_thu_thien	hua_xuong@thien_vi	3909	1391			Chân đàn Thụ Thiện ba tầng ở Phồn Dương, cờ bốn phía
+escort	esc_linh_cuu_tao_thao	lac_duong_nguy	3347	5468	2634	3060	xe linh cữu Tào Tháo (cung điện → cổng tây (đường về Nghiệp); đi chậm, có lính hộ tang)
+npc	tao_thao	lac_duong_nguy	2970	5500			Di lệnh Ngụy Vương
+point	pt_lac_duong_nguy_cong_dong	lac_duong_nguy	3708	4475			Cổng đông thành Lạc Dương, nơi quân Thanh Châu gióng trống kéo ra
+npc	bang_thong	lac_phuong_pha	1980	4000			Lạc Thành đóng cửa
+npc	luu_bi_gm	lac_phuong_pha	2970	4000			Thư từ Kinh Châu
+point	pt_lac_phuong_pha_chan_thanh_bac	lac_phuong_pha	706	3968			Chân tường bắc Lạc Thành, cạnh lỗ cống có hòn đá đánh dấu
+escort	esc_dan_quan_trung	luong_chau	3596	2012	3179	174	dân Quan Trung chạy loạn (4 người, 1 xe) (làng cháy → đầu đường vào núi phía Nam; sói xám chặn đường)
+point	pt_ky_thanh_lo_thanh	luong_chau@ky_thanh	4012	4460			Đồn Lỗ Thành phía nam Ký Thành, nơi Dương Phụ, Khương Tự hẹn khởi binh
+point	pt_ky_thanh_lich_thanh	luong_chau@ky_thanh	3784	4468			Đường dẫn vào Lịch Thành (thành nhỏ của Khương Tự), có hàng rào gỗ để giữ
+npc	tao_thao	nhu_tu	1450	2720			Thư mùa xuân
+point	pt_nhu_tu_u	nhu_tu	2392	2264			Ụ đất (ổ) Nhu Tu ở cửa sông, đang đắp dở
+point	pt_nhu_tu_truoc_trai_tao	nhu_tu	1064	2226			Mặt sông ngay trước trại thủy Tào ở bờ bắc; thuyền lớn của Tôn Quyền đậu ở đây, nỏ thủ bắn từ bãi
+point	pt_nhu_tu_trai_ngo	nhu_tu	1374	2699			Cổng trại Ngô ở bờ nam Nhu Tu, chỗ đội kỵ Cam Ninh rút về
+escort	esc_dan_ba_tay	rung_ba_thuc	1665	282	3650	1696	Đoàn dân Ba Tây (người già, trẻ nhỏ, dê) (Làng ven suối phía nam rừng → Đỉnh đèo phía bắc rừng; Báo đen rình dọc đường)
+point	pt_rung_ba_thuc_duong_tat	rung_ba_thuc	1732	975			Ngã ba đường tắt vòng sau thành Ba Quận, giữa rừng trúc, có đống đuốc
+point	pt_rung_ba_thuc_duong_nho	rung_ba_thuc	4246	3325			Đường mòn sau núi Ngõa Khẩu, dẫn ra phía sau trại Trương Cáp
+point	pt_sai_tang_ben_tang	sai_tang	189	1176			Bến thuyền Sài Tang, nơi thuyền tang Lỗ Túc cập bến (cờ trắng)
+npc	su_gia_luu_chuong	thanh_do	4290	5000			Thành Đô mở cửa
+npc	trieu_van_td	thanh_do	2012	2457			Ruộng nhà Thành Đô
+npc	luu_bi_gm	thanh_do	3305	2478			Ruộng nhà Thành Đô
+npc	gia_cat_luong_gm	thanh_do	1702	2329			Luật nghiêm
+npc	phap_chinh	thanh_do	1423	2348			Trời cho cơ hội
+npc	gia_cat_luong	thanh_do	3056	2108			Về Thành Đô chịu tội
+npc	luu_bi	thanh_do	2915	1414			Lính cũ xin viếng
+point	pt_thanh_do_cho	thanh_do	416	3958			Chợ lớn giữa Thành Đô
+escort	esc_khu_ti	thanh_nghiep	1311	922	195	1852	Hữu Hiền vương Khứ Ti và mấy người tùy tùng (Quán khách sứ thần trong thành Nghiệp → Cửa bắc thành Nghiệp, chỗ ngựa đang chờ; Đi bộ chậm, không đánh nhau)
+point	pt_thanh_nghiep_dan_xa_tac	thanh_nghiep	1700	1767			Gò đất cao phía đông thành Nghiệp, chỗ dựng đàn xã tắc nước Ngụy (cọc mốc, cờ vàng)
+point	pt_thanh_nghiep_dien_vuong	thanh_nghiep	1918	1196			Thềm điện lớn ở Nghiệp, đường đi của đoàn nghi trượng Ngụy Vương
+point	pt_thanh_nghiep_dan_de	thanh_nghiep	3383	3964			Đồng cỏ ngoài thành Nghiệp có bầy dê đang ăn
+point	pt_thanh_nghiep_dien_chinh	thanh_nghiep	4372	3968			Thềm chính điện Nghiệp, đủ rộng cho bảy bước đi; Tào Phi đứng trên điện
+npc	tao_thao	tho_xuan	3630	4500			Hộp đồ ăn rỗng
+point	pt_tho_xuan_trai_quan	tho_xuan	1906	3981			Trại quân ngoài thành Thọ Xuân
+npc	luu_bi_gm	truong_sa	3950	2770			Về Linh Lăng
+point	pt_truong_sa_linh_lang	truong_sa	2887	1936			Cổng thành Linh Lăng (dùng cảnh Trường Sa), có lều quân Ngô vây quanh
+npc	quan_vu_td	tuong_phan	3300	4500			Hai thành bị vây
+point	pt_tuong_phan_tu_trung	tuong_phan	2607	756			Đồn Tứ Trủng ngoài Phàn Thành, nhiều lớp hào gai
+escort	esc_be_dan_phan_thanh	tuong_phan@lut	2130	3080	617	1065	Bè chở dân bị lụt (Mái nhà ngập nước ngoài thành Phàn → Gò cao phía tây; Giao long dưới nước)
+point	pt_tuong_phan_de	tuong_phan@lut	4687	1280			Đoạn đê nổi giữa nước lụt, Bàng Đức đứng bắn tên
+point	pt_tuong_phan_thuyen_lon	tuong_phan@lut	3201	1350			Thuyền lớn của Quan Vũ trên mặt nước, cạnh chỗ trại Vu Cấm bị ngập
+point	pt_tuong_phan_tuong_thanh	tuong_phan@lut	1630	3021			Đoạn tường phía nam Phàn Thành, nước gần ngập mặt tường
+# ---------------- 221–235 (sinh bằng su_ky::gen::gen_placements: trước nhà/phủ gần khu an toàn; điểm theo từ khoá mô tả)
+npc	gia_cat_luong	am_binh	1980	4000			Hỏi đường cứu binh
+point	pt_am_binh_thanh	am_binh	4513	2933			Thành nhỏ Âm Bình trên đèo, cột cờ trên tường
+point	pt_am_binh_kien_uy	am_binh	4458	1307			Đồi Kiến Uy, mép bắc map, nhìn xuống đường Quách Hoài kéo tới
+escort	esc_linh_bi_bong	bach_de_thanh	2374	1855	2544	4064	bốn lính Thục bị thương (không cầm vũ khí) (cửa hẻm phía đông → cổng thành Bạch Đế)
+escort	esc_linh_cuu_luu_bi	bach_de_thanh	2062	3968	412	3968	xe linh cữu Lưu Bị (cung Vĩnh An → bến thuyền dưới thành)
+npc	luu_bi	bach_de_thanh	1980	4000			Người cũ Trác Quận
+npc	gia_cat_luong	bach_de_thanh	2970	4000			Thác cô
+point	pt_bach_de_thanh_cung_vinh_an	bach_de_thanh	1700	3963			Cửa cung Vĩnh An trong thành Bạch Đế
+point	pt_ben_song_hoai_thach_duong	ben_song_hoai@giang_ha	2805	2651			Đoạn tường cửa nam thành Thạch Dương, nhìn ra bến sông
+point	pt_ben_song_hoai_tram_ngua	ben_song_hoai@giang_ha	2960	3085			Trạm ngựa bờ bắc, góc trên bản đồ, có chuồng ngựa và cột cờ trạm
+point	pt_quang_lang_thanh_cot	ben_song_hoai@quang_lang	2667	3080			Đoạn thành cót trên bờ nam; vị trí giữ (defend)
+point	pt_quang_lang_bai_nam	ben_song_hoai@quang_lang	3334	175			Chân thành cót ở bờ nam, chỗ xuồng cập bến
+point	pt_cao_cau_ly_deo_nui	cao_cau_ly	4509	2283			Đèo núi phủ tuyết giữa đất Liêu Đông và Câu Ly
+point	pt_coc_ban_xa_mieng_coc	coc_ban_xa	2399	1860			Cửa ra phía bên kia cốc Bàn Xà (chạy xuyên qua cốc)
+npc	luu_bi	di_lang	1980	4500			Thư của Gia Cát Cẩn
+point	pt_di_lang_trai_ngu_khe	di_lang	4249	2434			Trại quân man Ngũ Khê ở rìa nam chuỗi trại Thục
+point	pt_di_lang_nha_dan_nui	di_lang	4041	3970			Ngôi nhà dân lẻ loi trong núi, có ánh đèn, cuối lối mòn
+point	pt_di_lang_trai_thuc	di_lang	3710	896			Trại Thục đầu tiên trong rừng ven sông, rào gỗ khô
+point	pt_di_lang_duong_hep	di_lang	1906	2399			Đường núi hẹp vừa một xe, phía sau trại Thục cháy; vị trí giữ (defend)
+point	pt_di_lang_rung_chay	di_lang	1811	1360			Khe đá trong rừng cháy phía tây map
+point	pt_dinh_quan_son_mo_thua_tuong	dinh_quan_son	1395	1721			Sườn núi Định Quân, nhìn ra Hán Trung, mộ đất nhỏ
+escort	esc_manh_hoach_bi_troi	dong_man_vuong	4517	1321	4614	2239	Mạnh Hoạch bị trói (tù binh, không chiến đấu) (động Man Vương → trại Thục ngoài động; theo file nguồn: giải tù binh)
+escort	esc_ho_manh_ve_dong	dong_man_vuong	3934	2035	2597	4228	gia quyến họ Mạnh (Mạnh Hoạch, Chúc Dung, Mạnh Ưu) đi bộ, không vũ khí (trại Thục → cửa động Man Vương)
+point	pt_gia_manh_quan_leu_truong_phi	gia_manh_quan	2514	2365			Lều lớn của Trương Phi trong doanh trại (dùng làm trại Lãng Trung), giáp trắng treo ngoài
+point	pt_giang_lang_tuong_thanh	giang_lang	3382	3967			Đoạn tường thành đối diện núi đất quân Ngụy đắp; vị trí giữ (defend)
+escort	esc_phu_khieng_luong	han_trung	3826	1350	2592	2729	phu khiêng lương (đầu sạn đạo → cuối đoạn vách đứng; đường mưa, sạn đạo trơn)
+escort	esc_luu_ma_ta_coc	han_trung	4421	2599	3576	1846	lưu mã chở lương (đầu Tà Cốc → cuối cốc phía bắc; dùng hình moc_nguu đổi khung/màu)
+npc	gia_cat_luong	han_trung	4330	5000			Năm nghìn quân
+point	pt_han_trung_mien_duong	han_trung	743	1077			Bãi đất bằng bên sông Miện, giữa map, chỗ đặt đại doanh
+point	pt_han_trung_thanh_co	han_trung	2848	3401			Thành Cố, đồn trên gò cạnh sông Hán đang lũ
+point	pt_han_trung_xich_phan	han_trung	3514	542			Đầu đường Xích Phản, chân vách đá có sạn đạo
+point	pt_han_trung_kho_luong	han_trung	2153	1921			Kho lương Hán Trung, mấy dãy kho gần trống
+point	pt_han_trung_nam_coc_khau	han_trung	3610	1567			Nam Cốc Khẩu, đầu cốc phía bắc Hán Trung, sạn đạo cháy dở
+point	pt_han_trung_thuong_dung_khe_suoi	han_trung@thuong_dung	2251	5066			Khe suối trên đường núi phía tây thành
+point	pt_han_trung_thuong_dung_chan_thanh	han_trung@thuong_dung	2899	4485			Chân thành Tân Thành, bãi trống trước cổng đông, cạnh sông
+point	pt_hop_phi_tan_thanh_bai_ngo	hop_phi@tan_thanh	1178	3978			Bãi trước thành mới, nơi quân Ngô để thang mây, xe công thành
+escort	esc_doan_thuyen_di_chau	kien_nghiep	4648	583	2363	838	đoàn thuyền (bến Kiến Nghiệp → cửa sông ra biển)
+point	pt_kien_nghiep_ben	kien_nghiep	589	4985			Bến thuyền ngoài thành Kiến Nghiệp
+escort	esc_su_nguy_hinh_trinh	kien_nghiep@vu_xuong	1073	1065	338	1750	xe sứ Ngụy Hình Trinh (pt_vu_xuong_ben_song → cổng cung Vũ Xương; lính Ngô đứng hai bên đường)
+escort	esc_doan_su_tran_chan	kien_nghiep@vu_xuong	2247	643	3756	1500	đoàn sứ Thục (xe lễ vật) (bến sông → cửa thành Vũ Xương)
+point	pt_vu_xuong_ben_song	kien_nghiep@vu_xuong	2503	637			Bến thuyền ngoài thành Vũ Xương
+point	pt_vu_xuong_dan_te	kien_nghiep@vu_xuong	4144	4466			Đàn tế nam giao ngoài thành, bậc đá ba tầng
+escort	esc_dan_ngua_khuong	ky_son	3814	342	2839	563	đàn ngựa và người chăn Khương (sườn núi → bãi cỏ phía tây; ưng núi tấn công dọc đường)
+escort	esc_moc_nguu_ky_son	ky_son	3119	2706	1751	2332	trâu gỗ chở lương (chân núi → kho lương trại Thục; dùng hình quái moc_nguu làm vật hộ tống)
+point	pt_ky_son_san_dao_co_coc	ky_son	1907	4463			Đầu sạn đạo Cơ Cốc, mép nam map, lối vào sạn đạo gỗ
+point	pt_ky_son_duong_khe	ky_son	4018	3007			Khe Dương Khê, bãi sông phía tây map, hai bờ có trại
+point	pt_ky_son_thanh	ky_son	916	4481			Chân thành Kỳ Sơn trên núi, lối vòng quanh thành
+point	pt_ky_son_kho_luong	ky_son	3054	2127			Kho lương trong trại Thục, có trâu gỗ đứng cạnh
+point	pt_ky_son_thuong_khue	ky_son	1728	3975			Ruộng lúa mạch phía đông thành Thượng Khuê
+point	pt_ky_son_trai_nguy	ky_son	2826	2145			Cổng trại Ngụy, bờ bắc map
+point	pt_ky_son_trai_nam	ky_son	245	2839			Rào phía tây trại nam của Vương Bình, trên gò thấp
+point	pt_lac_duong_nguy_gia_phuc	lac_duong_nguy	2065	5460			Trước điện Gia Phúc trong cung, giữa bậc thềm, có nội thị đứng gác
+npc	gia_cat_luong	lu_thuy	1980	4000			Qua sông lúc nào
+point	pt_lu_thuy_bo_nam	lu_thuy	816	3318			Bờ nam sông Lô, bãi đất cắm cờ
+point	pt_lu_thuy_bo_te	lu_thuy	1420	133			Bờ sông Lô nơi bày lễ tế, có bàn hương
+point	pt_ngu_phuc_pho_bai_da	ngu_phuc_pho	976	2419			Giữa bãi đá xếp hàng (Bát Trận Đồ), sương dày
+escort	esc_xe_linh_cuu_thua_tuong	ngu_truong_nguyen	3227	1251	923	1982	xe linh cữu Gia Cát Lượng (khúc quanh bờ sông → cửa cốc phía nam; cờ vẫn giương)
+npc	gia_cat_luong	ngu_truong_nguyen	2970	4000			Bảy đêm trong trướng
+point	pt_ngu_truong_nguyen_doanh_thuc	ngu_truong_nguyen	1049	1135			Đại doanh Thục trên cao nguyên, cột cờ lớn
+point	pt_ngu_truong_nguyen_bac_nguyen	ngu_truong_nguyen	3579	1182			Bắc Nguyên, bờ bắc sông Vị, lũy đất đắp dở
+point	pt_ngu_truong_nguyen_cua_doanh_nguy	ngu_truong_nguyen	2048	1136			Cửa doanh Ngụy bờ bắc sông Vị
+point	pt_ngu_truong_nguyen_trung_quan	ngu_truong_nguyen	4006	1360			Quanh trướng trung quân, có bốn mươi chín ngọn đèn bên trong
+point	pt_ngu_truong_nguyen_duong_lui	ngu_truong_nguyen	3623	4291			Khúc quanh bờ sông trên đường rút về cốc
+escort	esc_linh_thuong_nhai_dinh	nhai_dinh	4636	2998	2903	3088	lính bị thương (sườn núi → đường mòn tây dưới chân núi; 2–3 lính đi khập khiễng)
+point	pt_nhai_dinh_dinh_nui	nhai_dinh	763	3473			Đỉnh núi trọc giữa map, chỗ Mã Tắc đóng trại
+point	pt_nhai_dinh_nguon_nuoc	nhai_dinh	2526	1912			Khe suối và giếng nước dưới chân núi, phía tây
+point	pt_nhu_tu_trung_chau	nhu_tu	316	2076			Bãi Trung Châu giữa sông, có lều gia quyến lính Ngô; vị trí giữ (defend)
+escort	esc_nguoi_dan_duong	rung_nam_man	4207	2303	3588	556	người dẫn đường người Man (bản làng → trại Thục; vuon_nui ném đá dọc đường)
+npc	gia_cat_luong	rung_nam_man	3300	4000			Hỏi ý người Thục
+point	pt_rung_nam_man_duong_vinh_xuong	rung_nam_man	3124	480			Trại Ung Khải ở bìa rừng, cuối đường về Vĩnh Xương
+point	pt_rung_nam_man_trai_thuc	rung_nam_man	4435	3559			Giữa doanh trại Thục trong rừng (Mạnh Hoạch đi xem)
+point	pt_rung_nam_man_suoi_an_lac	rung_nam_man	4551	2300			Suối An Lạc sau am cỏ của Mạnh Tiết, nước trong
+point	pt_rung_nam_man_trai_bo_1	rung_nam_man	3418	707			Trại Thục bỏ trống thứ nhất, phía bắc map
+point	pt_rung_nam_man_trai_bo_2	rung_nam_man	3371	442			Trại Thục bỏ trống thứ hai, gần lối sang coc_ban_xa
+point	pt_thach_dinh_go_phuc	thach_dinh	1779	1281			Gò rừng phía bắc đường Thạch Đình, chỗ nấp phục binh
+point	pt_thach_dinh_moc_mon	thach_dinh	2560	2069			Hẻm Mộc Môn: đường hẹp giữa hai vách cao (dùng map Thạch Đình)
+escort	esc_xe_luong_thanh_do	thanh_do	1581	1184	1856	2246	xe lương (kho lương trong thành → cửa bắc Thành Đô; xe bò chở lương, đi chậm)
+point	pt_thanh_do_trai_trieu_van	thanh_do	2769	1315			Trại Triệu Vân ở cửa bắc Thành Đô
+point	pt_thanh_do_trai_nguy_dien	thanh_do	1101	460			Trại Ngụy Diên ở cửa tây nam Thành Đô
+point	pt_thanh_do_phu_ly_nghiem	thanh_do	411	4469			Phủ Lý Nghiêm trong thành
+point	pt_thanh_do_cong_nam	thanh_do	3885	4480			Cổng nam Thành Đô (dùng ở s225_01_3 và s225_19_2)
+point	pt_han_de_dan_vu_dam	thanh_do@han_de	1524	2077			Đàn tế phía nam núi Vũ Đảm, ngoài thành Thành Đô
+point	pt_thanh_nghiep_cong_thanh	thanh_nghiep	2426	2012			Cửa thành chính, tường có bảng dán cáo thị
+point	pt_thien_thuy_phu_thai_thu	thien_thuy	3017	3968			Phủ thái thú giữa thành, cửa mở toang
+point	pt_thien_thuy_cong_thuong_khue	thien_thuy	4008	3965			Cổng thành phía bắc (cổng về Thượng Khuê), đóng chặt
+point	pt_thien_thuy_tay_thanh_cong	thien_thuy@tay_thanh	1590	2121			Cổng nam Tây Thành, mở toang, có lính giả dân cầm chổi
+npc	gia_cat_luong	thuong_phuong_coc	2378	698			Hiệu lệnh trong cốc
+point	pt_tran_thuong_tuong_tay	tran_thuong	2539	4061			Đoạn tường thành phía tây, nơi quân Thục dựng thang mây
+point	pt_tran_thuong_cong_thanh	tran_thuong	3452	2959			Cổng chính Trần Thương, có cối đá treo trên vọng lâu
+escort	esc_doan_su_ngo	tuong_binh	1301	1221	3293	2361	đoàn xe sứ Ngô (bến biển → cổng Tương Bình; tuyết dày)
+point	pt_tuong_binh_cong_thanh	tuong_binh	4009	1186			Cổng thành Tương Bình phủ tuyết
+escort	esc_thuyen_quan_ngo	tuong_phan	1030	2110	3236	1646	quân Ngô xuống thuyền (bãi trồng đậu → bến thuyền; đi chậm, giữ hàng)
+# ---------------- 236–255 (sinh bằng su_ky::gen::gen_placements: trước nhà/phủ gần khu an toàn; điểm theo từ khoá mô tả)
+escort	esc_dan_don_dien_hoan	ben_song_hoai	406	1240	2666	148	xe dân đồn điền (đồn Hoãn → bến qua sông; kỵ Ngụy đuổi (cảnh))
+point	pt_cao_cau_ly_loi_len	cao_cau_ly	2715	1781			Lối mòn lên thành núi Hoàn Đô (cảnh)
+point	pt_cao_cau_ly_mo_da	cao_cau_ly	3543	3091			Mỏ đá trên núi phía bắc Hoàn Đô (cảnh)
+point	pt_dong_hung_thanh_tay	dong_hung	2232	4070			Thành tây đầu đê Đông Hưng
+point	pt_dong_hung_thanh_dong	dong_hung	2417	3947			Thành đông đầu đê Đông Hưng (cảnh)
+point	pt_dong_hung_dinh_nui	dong_hung	3065	2962			Sườn núi tuyết nhìn xuống trại Ngụy (cảnh)
+point	pt_dong_hung_cau_phao	dong_hung	967	1750			Đầu cầu phao trên hồ băng (cảnh)
+escort	esc_thuyen_luong_hop_phi	hop_phi@tan_thanh	3029	269	1834	1278	thuyền lương Ngô (cửa sông → trại vây Tân Thành; kỵ Ngụy phục bờ (cảnh))
+point	pt_tan_thanh_tuong_tay	hop_phi@tan_thanh	1696	1460			Tường thành phía tây Tân Thành (cảnh)
+point	pt_tan_thanh_trai_ngo	hop_phi@tan_thanh	1500	594			Cửa trại Ngô ngoài thành (cảnh)
+point	pt_tan_thanh_tuong_dong	hop_phi@tan_thanh	4680	1404			Đoạn tường phía đông mới vá (cảnh)
+point	pt_hua_xuong_trai_ngoai	hua_xuong	3383	4465			Trại quân ngoài thành Hứa Xương
+point	pt_kien_nghiep_cua_cung	kien_nghiep	2032	5459			Cửa cung Kiến Nghiệp
+point	pt_vu_xuong_phu_thua_tuong	kien_nghiep@vu_xuong	1903	3977			Cổng phủ Thừa tướng Lục Tốn
+escort	esc_dan_ba_huyen	ky_son	2018	4703	1022	4619	đoàn dân ba huyện Lũng Tây (Địch Đạo → ải về Thục; quân Ngụy đuổi (cảnh))
+escort	esc_xe_lua_lung_tay	ky_son	3880	2184	2411	125	xe lúa nhà dân (ruộng Lũng Tây → ải về Thục; dốc núi, thú rừng (cảnh))
+point	pt_ky_son_khe_rut	ky_son	939	968			Khe núi phía nam map, lối rút về Thục
+point	pt_ky_son_loi_mon	ky_son	3464	2332			Lối mòn núi phía nam, đường sang Thục (cảnh)
+point	pt_ky_son_ai_thuc	ky_son	134	1748			Ải Thục cuối lối mòn (cảnh)
+point	pt_ky_son_khuc_son	ky_son	4687	1514			Cửa thành Khúc Sơn trên núi (cảnh)
+point	pt_ky_son_dich_dao	ky_son	2290	4013			Dưới thành Địch Đạo (cảnh)
+point	pt_ky_son_hem_lui	ky_son	4667	1286			Hẻm núi lối rút về nam (cảnh)
+point	pt_ky_son_dinh_nui_dong_nam	ky_son	1080	2416			Đỉnh núi đông nam Địch Đạo, đốt lửa
+escort	esc_xe_tao_mao	lac_duong_nguy	3549	4969	1566	5464	xe của Tào Mao (cổng thành → cửa cung; đi êm, đám đông hai bên đường (cảnh))
+npc	vo_khau_kiem	lac_duong_nguy	3300	5500			Tin về Lạc Dương
+point	pt_lac_duong_nguy_dien_thai_cuc	lac_duong_nguy	1570	4472			Thềm trước điện Thái Cực, giữa cung
+point	pt_lac_duong_nguy_cua_cung	lac_duong_nguy	3053	4965			Cổng chính hoàng cung Lạc Dương
+point	pt_lac_duong_nguy_phu_tu_ma	lac_duong_nguy	1733	3965			Phòng ngủ trong phủ Tư Mã Ý
+point	pt_lac_duong_nguy_kho_vu_khi	lac_duong_nguy	912	4474			Kho vũ khí trong thành (cảnh)
+point	pt_lac_duong_nguy_cau_song_lac	lac_duong_nguy	1797	4401			Đầu cầu phù sông Lạc ngoài thành (cảnh)
+escort	esc_hoan_pham_ra_thanh	lac_duong_nguy@cao_binh_lang	3226	3981	1101	2630	Hoàn Phạm cưỡi ngựa (cửa Bình Xương thành Lạc Dương → trại Tào Sảng ngoài lăng; lính Tư Mã đuổi (cảnh))
+point	pt_cao_binh_lang_cua_lang	lac_duong_nguy@cao_binh_lang	343	1773			Cửa lăng Cao Bình
+point	pt_cao_binh_lang_trai_tao_sang	lac_duong_nguy@cao_binh_lang	107	2401			Trại Tào Sảng dựng ngoài lăng (cảnh)
+escort	esc_doan_dan_khuong	luong_chau	3250	2214	4485	1789	đoàn dân Khương, dê ngựa (trại Khương → cửa ải về Thục; thiết kỵ Tây Lương (cảnh))
+point	pt_luong_chau_trai_khuong	luong_chau	3252	1491			Trại lều người Khương giữa thảo nguyên (cảnh)
+point	pt_thao_tay_bo_song	luong_chau@thao_tay	3876	1834			Bờ tây sông Thao, nhìn trận Vương Kinh (cảnh)
+point	pt_thao_tay_ben	luong_chau@thao_tay	3954	1530			Bến sông Thao (cảnh)
+point	pt_hung_the_dinh_nui	rung_ba_thuc@hung_the	1811	2815			Các đỉnh núi quanh ải Hưng Thế, cắm cờ (cảnh)
+point	pt_hung_the_cua_ai	rung_ba_thuc@hung_the	195	1852			Cửa ải Hưng Thế (cảnh)
+point	pt_hung_the_trai_vuong_binh	rung_ba_thuc@hung_the	2438	442			Trại Vương Bình sau ải
+point	pt_sai_tang_thuy_trai	sai_tang	3211	1030			Cầu tàu thủy trại Sài Tang
+point	pt_thanh_do_dien	thanh_do	1298	2004			Trước điện chính cung Thành Đô
+escort	esc_tan_quan_thuoc_pha	tho_xuan	3634	2011	4530	1742	tàn quân Ngô (khúc đê Thược Pha → bến thuyền cửa sông; kỵ Ngụy đuổi (cảnh))
+point	pt_tho_xuan_bo_song	tho_xuan	411	4469			Bến sông dưới thành Thọ Xuân
+point	pt_tho_xuan_cong_thanh	tho_xuan	4337	4468			Cổng thành và chợ Thọ Xuân
+point	pt_tho_xuan_nhac_gia	tho_xuan	4335	1001			Bãi đất Nhạc Gia, dựng trại (cảnh)
+point	pt_tho_xuan_trai_nhac_gia	tho_xuan	135	1748			Cổng trại Nhạc Gia (cảnh)
+point	pt_tho_xuan_ngoai_trai_su	tho_xuan	583	424			Gò ngoài trại Tư Mã Sư, chỗ đánh trống (cảnh)
+point	pt_tho_xuan_duong_rut	tho_xuan	3819	2333			Khúc đường hẹp quân Hoài Nam rút (cảnh)
+escort	esc_xe_luong_quan_trung	truong_an	1744	1338	1296	183	xe lương dân phu (chân đèo → đỉnh đèo vào Lạc Cốc; sơn tặc phục (cảnh))
+escort	esc_thuong_binh_lieu	tuong_binh	1649	4308	2830	2086	xe thương binh Ngụy (trại Ngụy ven sông Liêu → gò cao phía nam; nước lũ, kỵ Tiên Ti quấy)
+escort	esc_xe_luong_lieu_dong	tuong_binh	3703	219	4697	112	xe lương Ngụy (đầu đèo tuyết → trạm nghỉ thứ nhất; đường tuyết, thú dữ)
+point	pt_tuong_binh_bo_song_lieu	tuong_binh	1324	114			Bờ sông Liêu phía nam map, thấy lũy dài của quân Uyên
+point	pt_tuong_binh_duong_vong_bac	tuong_binh	1698	2477			Bến cạn phía bắc, chỗ vượt sông vòng sau lũy
+point	pt_tuong_binh_trai_mua	tuong_binh	2278	1636			Cửa trại Ngụy dưới mưa, nước ngập (cảnh)
+point	pt_tuong_phan_chan_thanh	tuong_phan	118	1110			Bờ sông dưới chân tường Phàn Thành (cảnh)
+point	pt_tuong_phan_ben_rut	tuong_phan	1596	1550			Bến thuyền quân Ngô bên sông Hán (cảnh)
+# ---------------- 256–280 (sinh bằng su_ky::gen::gen_placements: trước nhà/phủ gần khu an toàn; điểm theo từ khoá mô tả)
+point	pt_am_binh_kieu_dau	am_binh	2653	2072			Đầu cầu Âm Bình (Kiều Đầu), có trại Gia Cát Tự
+point	pt_am_binh_dau_duong	am_binh	3375	1162			Đầu đường mòn vào núi Âm Bình
+point	pt_am_binh_ma_thien_linh	am_binh	955	1200			Mép vực Ma Thiên Lĩnh, cuối map; có bia đá
+escort	esc_nha_linh_ngo	ben_song_hoai	985	1782	2716	1251	Mẹ con nhà lính Ngô (Lối lau sậy → Thuyền nhỏ ở bến; Cảnh đêm; thuy_tac_hoai_ha chặn đường)
+point	pt_ben_song_hoai_ban_kieu	ben_song_hoai	3394	878			Bến Bản Kiều (dựng cầu ván trên ben_song_hoai), chỗ cắm cờ thừa tướng Ngô
+escort	esc_xe_tuan_bac	dong_hung	2427	449	2874	1344	Xe thái hậu trong đoàn tuần bắc (Cổng nam → Đê phía bắc; Cảnh tuyết; soi_tuyet tấn công đoàn)
+point	pt_giang_lang_dap_nuoc	giang_lang	4150	899			Chân đập lớn chặn nước ở Giang Lăng
+point	pt_giang_lang_trai_truong_chinh	giang_lang	3901	4671			Phía sau trại Ngô của Trương Chính ven sông
+point	pt_giang_lang_ba_son	giang_lang	2612	3927			Đỉnh núi Ba Sơn, chỗ cắm cờ đốt lửa
+escort	esc_xe_luong_han_trung	han_trung	2966	2390	3384	4463	Xe lương (Đồn cửa núi → Thành Lạc; Sói xám (soi_xam) tấn công dọc đường núi)
+point	pt_han_trung_duong_an_quan	han_trung	1684	2752			Cổng trong Dương An quan (dựng ải ở han_trung)
+point	pt_hop_phi_go_bac	hop_phi	1748	2258			Gò cao phía bắc thành Hợp Phì, nhìn xuống trại Tấn
+escort	esc_linh_thuc_ve_que	kiem_cac	2310	2284	245	2319	Lính Thục về quê (Cửa ải Kiếm Các → Chân đèo; Vượn núi chặn đường)
+point	pt_kiem_cac_cua_ai	kiem_cac	2520	2204			Cổng chính ải Kiếm Các (reach + defend)
+escort	esc_ton_huu	kien_nghiep	107	628	1100	746	Xe Lang Gia vương Tôn Hưu (Bến sông → Cửa cung; Dọc đường có thích khách chặn (ngo_dao_binh))
+escort	esc_thuyen_doi_do	kien_nghiep	2255	648	4690	639	Thuyền chở ấn và đồ trong cung Ngô (Bến Kiến Nghiệp → Mép sông thượng lưu (cuối map); Có chỗ cạn, thuyền mắc cạn phải kéo)
+escort	esc_xe_go_chieu_minh	kien_nghiep	502	883	1759	1514	Xe gỗ cung điện (Sườn núi phía bắc → Công trường cung Chiêu Minh; Dốc gắt)
+escort	esc_quan_say	kien_nghiep	1402	4468	2890	4971	Quan nhỏ Ngô say rượu (Cổng cung → Nhà quan trong phố; Đi chậm, tránh lính tuần)
+escort	esc_ton_hao_hang	kien_nghiep	1242	3974	2364	2953	Tôn Hạo trói tay, xe khiêng quan tài (Cổng cung → Cửa trại Vương Tuấn ở Thạch Đầu; Đi chậm)
+npc	luc_khang	kien_nghiep	1940	5500			Dâng biểu Kiến Nghiệp
+point	pt_kien_nghiep_ben_la_cu	kien_nghiep	3054	1568			Bến sông ngoài thành, có thuyền quân Lã Cứ neo
+point	pt_kien_nghiep_dien_chinh	kien_nghiep	581	5474			Thềm điện chính trong cung Ngô
+point	pt_kien_nghiep_dien_tiec	kien_nghiep	4209	4969			Cửa điện tiệc lạp (có đèn lồng, mâm tiệc)
+point	pt_kien_nghiep_nguu_don	kien_nghiep	2217	5190			Ngưu Đồn: đồn đất ngoài thành phía đông, có hàng rào gỗ
+point	pt_kien_nghiep_cung_chieu_minh	kien_nghiep	3555	3979			Thềm cung Chiêu Minh
+escort	esc_thuyen_luong_vu_xuong	kien_nghiep@vu_xuong	1188	1559	2390	840	Thuyền lương kéo dây trên bờ (Chân thác → Bến kho lương Vũ Xương; Cảnh; thủy tặc có thể ra quấy)
+point	pt_kien_nghiep_vu_xuong_cung	kien_nghiep@vu_xuong	4437	4960			Cổng cung mới Vũ Xương, trên dốc nhìn xuống sông
+point	pt_ky_son_doan_coc	ky_son	575	2645			Miệng khe Đoạn Cốc, hai vách núi hẹp, phía nam map
+point	pt_ky_son_mang_thuy	ky_son	4389	1825			Bãi bằng bên sông Mang Thủy, lưng tựa núi
+point	pt_ky_son_trai_mang_thuy	ky_son	2405	4805			Cửa bắc trại Thục bên Mang Thủy (dùng để defend)
+point	pt_ky_son_hau_hoa	ky_son	785	556			Dốc Hầu Hòa, sườn đồi có lũy Ngụy phía trên
+point	pt_ky_son_khe_rut_quan	ky_son	3224	2322			Khe núi hẹp trên đường rút về Đạp Trung (defend chặn hậu)
+escort	esc_tran_luu_vuong	lac_duong_nguy	3379	4474	1240	4970	Xe của Trần Lưu Vương Tào Hoán (Cổng cung → Cửa đông thành; Dân đứng xem hai bên đường)
+point	pt_lac_duong_nguy_cua_van_long	lac_duong_nguy	3049	3972			Cửa Vân Long của hoàng cung
+point	pt_lac_duong_nguy_cho_dong	lac_duong_nguy	3049	4473			Chợ Đông, pháp trường
+point	pt_lac_duong_nguy_dan_nam_giao	lac_duong_nguy	1551	4245			Đàn nhường ngôi ở nam giao, ngoài cửa nam thành (dùng lại đồ đàn của hua_xuong@thien_vi)
+point	pt_lac_duong_nguy_dien_trieu	lac_duong_nguy	1243	4476			Hiên điện chầu trong cung Lạc Dương
+point	pt_lac_duong_nguy_tram_dich	lac_duong_nguy	2556	1760			Trạm dịch cửa nam Lạc Dương
+point	pt_lac_duong_nguy_bai_duyet_binh	lac_duong_nguy	2557	4068			Bãi duyệt binh ngoài thành, sáu lá đại kỳ
+point	pt_mien_truc_tran_tien	mien_truc	2833	2450			Bãi bày trận trước thành Miên Trúc (reach + defend)
+point	pt_mien_truc_cua_thanh	mien_truc	3523	2864			Cửa thành Miên Trúc
+point	pt_mien_truc_tay_thanh	mien_truc	1524	391			Đường phía tây Miên Trúc, chỗ xe tù dừng
+npc	duong_ho	tay_lang	2970	4000			Lục Kháng đổ bệnh
+point	pt_tay_lang_don_bo_song	tay_lang	4700	3162			Đồn canh sát bờ sông, chòi gỗ nghiêng
+point	pt_tay_lang_ben_thanh	tay_lang	1901	3973			Bến nhỏ sau thành Tây Lăng, sát mép nước
+point	pt_tay_lang_vay_trong	tay_lang	3115	2140			Khúc lũy vây phía đông thành (lớp trong), chỗ đứng giữ khi bị đánh
+point	pt_tay_lang_thanh_noi	tay_lang	3465	1721			Lầu cổng chính thành Tây Lăng
+point	pt_tay_lang_trai_luc_khang	tay_lang	2338	1337			Trướng của Lục Kháng trong doanh trại Ngô
+escort	esc_dan_thanh_do	thanh_do	138	1746	1799	331	Dân già trẻ Thành Đô (Cửa nam → Núi phía nam; Kẻ cướp nhân lúc loạn)
+escort	esc_xe_quan_tai	thanh_do	1397	4977	2431	2650	Xe quan tài, Lưu Thiện trói tay đi trước (Cửa cung → Cửa bắc; Đi chậm, không có quái)
+escort	esc_xe_tu_dang_ngai	thanh_do	2111	1414	4647	1859	Xe tù Đặng Ngải (Trại Đặng Ngải → Cửa bắc; Lính cũ của Ngải đứng nhìn, không đánh)
+point	pt_thanh_do_dong_ruong	thanh_do	917	3982			Đồng ruộng ngoài cửa tây Thành Đô
+point	pt_thanh_do_cua_cung	thanh_do	4370	4971			Cửa cung Thục
+point	pt_thanh_do_cua_bac	thanh_do	4145	4967			Cửa bắc Thành Đô, trạm lính đưa tin
+point	pt_thanh_do_mieu_chieu_liet	thanh_do	1492	1832			Miếu Chiêu Liệt (miếu Lưu Bị)
+point	pt_thanh_do_trai_dang_ngai	thanh_do	1907	4982			Trại các tướng của Đặng Ngải trong thành
+point	pt_thanh_do_noi_luu_thien	thanh_do	737	4477			Dinh nơi Hậu chủ bị giữ sau khi hàng
+point	pt_thanh_do_dien_chinh	thanh_do	1573	4477			Chân điện chính cung Thục (defend binh biến)
+point	pt_tho_xuan_vay_goc_dong_bac	tho_xuan@vay	3371	982			Góc đông bắc vòng lũy vây, đoạn lũy còn hở dưới chân núi
+point	pt_tho_xuan_vay_cua_thanh	tho_xuan@vay	4008	4466			Cổng đông thành Thọ Xuân, phía trong lũy vây
+point	pt_tho_xuan_vay_luy_ngoai	tho_xuan@vay	4545	1298			Đoạn lũy ngoài phía nam, hướng quân Ngô kéo tới (defend)
+point	pt_tho_xuan_vay_tuong_bac	tho_xuan@vay	4007	1301			Đoạn tường bắc thấp, có dây thòng xuống
+point	pt_tho_xuan_vay_cua_nam	tho_xuan@vay	1513	2173			Cửa nam thành, thông ra đường nhỏ qua lũy (reach + defend)
+npc	luc_khang	tuong_phan	3630	4500			Lời hỏi thăm qua sông
+point	pt_tuong_phan_bo_song	tuong_phan	3227	1648			Bến sông giáp ranh phía Tương Dương
+escort	esc_xe_luong_tan	xich_bich@lau_thuyen	575	4161	1131	1926	Xe lương Tấn (Đầu đường bến → Lầu thuyền đang neo; Đường lầy)
+escort	esc_thuyen_dau	xich_bich@lau_thuyen	1163	3506	255	3980	Thuyền nhỏ chở dầu (Kho bến → Lầu thuyền giữa dòng; Tránh bãi cạn)
+npc	vuong_hon	xich_bich@lau_thuyen	3300	4000			Xe lương ra bến
+point	pt_xich_sat_giang_dau_xich	xich_sat_giang	2580	1874			Cọc đá buộc đầu xích sắt ở bờ sông
+point	pt_xich_sat_giang_trai_truong_tuong	xich_sat_giang	1556	2855			Khúc sông giữa dòng trước thủy trại Trương Tượng
+point	pt_xich_sat_giang_thach_dau	xich_sat_giang	472	2011			Bến Thạch Đầu cuối map, dưới chân thành Thạch Đầu
+# ---------------- 193–280 node khai thác (sinh bằng gen_placements: theo tên node; 3 chỗ gần nhau)
+node	quang_dong	doi_bac	1940	2874			Mỏ Ngọc Thô
+node	quang_dong	doi_bac	1847	2911
+node	quang_dong	doi_bac	1855	2821
+node	quang_sat	doi_bac	2439	2572			Mỏ Sắt
+node	quang_sat	doi_bac	2447	2472
+node	quang_sat	doi_bac	2524	2520
+node	thao_duoc	trac_quan	2200	1392			Bụi Thảo Dược
+node	thao_duoc	trac_quan	2120	1333
+node	thao_duoc	trac_quan	2251	1306
+node	huyen_thiet	trai_khan_vang	4025	1443			Huyền Thiết
+node	huyen_thiet	trai_khan_vang	3955	1372
+node	huyen_thiet	trai_khan_vang	4042	1344
+node	lua_duyen_chau	boc_duong	3878	1749			Ruộng lúa ven mương
+node	lua_duyen_chau	boc_duong	3779	1739
+node	lua_duyen_chau	boc_duong	3828	1662
+node	lua_mi_cu_da	dong_lua_hoang	3802	2225			Ruộng lúa mì Cự Dã
+node	lua_mi_cu_da	dong_lua_hoang	3815	2126
+node	lua_mi_cu_da	dong_lua_hoang	3890	2177
+node	bao_gao_chu_du	giang_dong	4062	2714			Bao gạo trên thuyền mắc cạn
+node	bao_gao_chu_du	giang_dong	3965	2692
+node	bao_gao_chu_du	giang_dong	4023	2622
+node	rau_dai_lac_duong	lac_duong_chay	1951	360			Bụi rau dại
+node	rau_dai_lac_duong	lac_duong_chay	1868	416
+node	rau_dai_lac_duong	lac_duong_chay	1857	325
+node	thoc_don_dien	hua_xuong	4050	1218			Ruộng đồn điền
+node	thoc_don_dien	hua_xuong	3950	1213
+node	thoc_don_dien	hua_xuong	3995	1134
+node	nd_kich_song_thiet	uyen_thanh	2244	1055			Nơi tìm song thiết kích
+node	nd_kich_song_thiet	uyen_thanh	2328	1110
+node	nd_kich_song_thiet	uyen_thanh	2249	1155
+node	bao_cat_de	dong_ha_bi	662	225			Bãi cát ven sông
+node	bao_cat_de	dong_ha_bi	761	214
+node	bao_cat_de	dong_ha_bi	729	299
+node	nd_co_ngua_xich_tho	dong_ha_bi	2036	238			Nơi tìm cỏ cho xích thố
+node	nd_co_ngua_xich_tho	dong_ha_bi	2013	335
+node	nd_co_ngua_xich_tho	dong_ha_bi	1937	251
+node	qua_mo_xanh	hua_xuong	4689	3167			Cây mơ xanh
+node	qua_mo_xanh	hua_xuong	4610	3106
+node	qua_mo_xanh	hua_xuong	4692	3067
+node	nd_y_doi_chieu	hua_xuong	4453	2445			Nơi tìm y đới chiếu
+node	nd_y_doi_chieu	hua_xuong	4360	2482
+node	nd_y_doi_chieu	hua_xuong	4368	2392
+node	thung_nuoc_hoai_nam	tho_xuan	3846	1836			Suối dưới thung lũng
+node	thung_nuoc_hoai_nam	tho_xuan	3941	1804
+node	thung_nuoc_hoai_nam	tho_xuan	3928	1894
+node	bao_thoc_rach	doanh_trai_quan_do	3105	2104			Bao thóc rách
+node	bao_thoc_rach	doanh_trai_quan_do	3197	2144
+node	bao_thoc_rach	doanh_trai_quan_do	3126	2202
+node	thao_duoc_quan_do	doanh_trai_quan_do	2193	2335			Cỏ thuốc ven bãi
+node	thao_duoc_quan_do	doanh_trai_quan_do	2228	2429
+node	thao_duoc_quan_do	doanh_trai_quan_do	2138	2418
+node	cay_kho_nghiep	thanh_nghiep	3443	2487			Cây khô dưới tuyết
+node	cay_kho_nghiep	thanh_nghiep	3429	2586
+node	cay_kho_nghiep	thanh_nghiep	3543	2491
+node	doan_hao_nghiep	thanh_nghiep	4629	1335			Đoạn hào dang đào
+node	doan_hao_nghiep	thanh_nghiep	4544	1387
+node	doan_hao_nghiep	thanh_nghiep	4616	1236
+node	ke_le_vat	thanh_nghiep	4096	1314			Kệ lễ vật
+node	ke_le_vat	thanh_nghiep	4046	1227
+node	ke_le_vat	thanh_nghiep	4137	1223
+node	bang_song_nam_bi	thanh_nghiep@nam_bi	3820	1599			Băng sông Nam Bì
+node	bang_song_nam_bi	thanh_nghiep@nam_bi	3920	1608
+node	bang_song_nam_bi	thanh_nghiep@nam_bi	3871	1685
+node	coc_luoi_quang_lang	ben_song_hoai@quang_lang	808	1434			Cọc lưới ven bãi
+node	coc_luoi_quang_lang	ben_song_hoai@quang_lang	736	1503
+node	coc_luoi_quang_lang	ben_song_hoai@quang_lang	710	1416
+node	kho_luong_hua_xuong	hua_xuong	3693	1998			Kho lương khô
+node	kho_luong_hua_xuong	hua_xuong	3597	2026
+node	kho_luong_hua_xuong	hua_xuong	3614	1937
+node	gieng_sau_lu_long	bach_lang_son	3999	1470			Giếng sâu Lư Long
+node	gieng_sau_lu_long	bach_lang_son	3901	1450
+node	gieng_sau_lu_long	bach_lang_son	3957	1379
+node	thao_duoc_bac_dia	bach_lang_son	4509	2313			Thảo dược đất bắc
+node	thao_duoc_bac_dia	bach_lang_son	4484	2216
+node	thao_duoc_bac_dia	bach_lang_son	4573	2236
+node	ruong_long_trung	long_trung	1454	1623			Ruộng lúa Long Trung
+node	ruong_long_trung	long_trung	1460	1523
+node	ruong_long_trung	long_trung	1538	1569
+node	soi_gai	ben_song_hoai@giang_ha	407	1240			Bụi gai
+node	soi_gai	ben_song_hoai@giang_ha	339	1313
+node	soi_gai	ben_song_hoai@giang_ha	308	1227
+node	canh_cay_kho	doc_truong_ban	889	453			Cây khô gãy cành
+node	canh_cay_kho	doc_truong_ban	949	373
+node	canh_cay_kho	doc_truong_ban	989	455
+node	go_sam	sai_tang	2151	3446			Bãi gỗ sam
+node	go_sam	sai_tang	2177	3543
+node	go_sam	sai_tang	2088	3523
+node	bo_co_kho	giang_lang	2132	3958			Bãi cỏ khô
+node	bo_co_kho	giang_lang	2064	4032
+node	bo_co_kho	giang_lang	2118	3859
+node	gung_nui	xich_bich	4365	364			Khóm gừng núi
+node	gung_nui	xich_bich	4273	326
+node	gung_nui	xich_bich	4342	267
+node	lau_say_kho	xich_bich	4591	1316			Bãi lau sậy khô
+node	lau_say_kho	xich_bich	4555	1223
+node	lau_say_kho	xich_bich	4646	1232
+node	hoa_cuc_dai	giang_lang	2387	3880			Khóm cúc dại
+node	hoa_cuc_dai	giang_lang	2291	3908
+node	hoa_cuc_dai	giang_lang	2308	3819
+node	nd_ho_so_an	truong_sa@que_duong	2021	3498			Nơi tìm hồ sơ án
+node	nd_ho_so_an	truong_sa@que_duong	2115	3532
+node	nd_ho_so_an	truong_sa@que_duong	2049	3594
+node	dat_set_song_chuong	thanh_nghiep	3769	1929			Bãi đất sét
+node	dat_set_song_chuong	thanh_nghiep	3790	2027
+node	dat_set_song_chuong	thanh_nghiep	3702	2003
+node	cat_vi_thuy	dong_quan	3944	3142			Bãi cát sông Vị
+node	cat_vi_thuy	dong_quan	4044	3151
+node	cat_vi_thuy	dong_quan	3995	3228
+node	nd_thu_boi_xoa	dong_quan	4146	1356			Nơi tìm thư bôi xóa
+node	nd_thu_boi_xoa	dong_quan	4100	1267
+node	nd_thu_boi_xoa	dong_quan	4191	1267
+node	nd_rau_dai	ky_son	2558	3906			Bụi rau dại
+node	nd_rau_dai	ky_son	2590	3811
+node	nd_rau_dai	ky_son	2653	3876
+node	rau_dai	luong_chau	4269	1281			Khóm rau dại
+node	rau_dai	luong_chau	4301	1186
+node	rau_dai	luong_chau	4364	1251
+node	nd_ban_do_tay_xuyen	giang_lang	1938	4571			Nơi tìm bản đồ tây xuyên
+node	nd_ban_do_tay_xuyen	giang_lang	2037	4558
+node	nd_ban_do_tay_xuyen	giang_lang	2007	4644
+node	coc_go	nhu_tu	680	3522			Cây gỗ đốn được
+node	coc_go	nhu_tu	748	3596
+node	coc_go	nhu_tu	660	3620
+node	bo_lua	gia_manh_quan	1902	1919			Ruộng lúa chín
+node	bo_lua	gia_manh_quan	1802	1927
+node	bo_lua	gia_manh_quan	1837	1843
+node	lo_duc_tien	thanh_do	2851	112			Lò đúc tiền
+node	lo_duc_tien	thanh_do	2951	110
+node	lo_duc_tien	thanh_do	2911	192
+node	nong_tam	thanh_do	2821	1035			Nong kén vườn dâu
+node	nong_tam	thanh_do	2753	962
+node	nong_tam	thanh_do	2841	937
+node	the_tre	kien_nghiep	3536	2196			Bụi trúc
+node	the_tre	kien_nghiep	3567	2101
+node	the_tre	kien_nghiep	3631	2166
+node	bai_tre	hua_xuong	3672	1569			Bãi tre
+node	bai_tre	hua_xuong	3693	1667
+node	bai_tre	hua_xuong	3605	1643
+node	kho_luong_lang	gia_manh_quan	2216	1415			Bao gạo đầu làng
+node	kho_luong_lang	gia_manh_quan	2179	1322
+node	kho_luong_lang	gia_manh_quan	2314	1393
+node	leu_trai_nguy	han_trung	775	2380			Lều trại Ngụy
+node	leu_trai_nguy	han_trung	871	2408
+node	leu_trai_nguy	han_trung	808	2474
+node	cay	trac_quan	761	2964			Cây Thông
+node	cay	trac_quan	746	3063
+node	cay	trac_quan	672	3009
+node	hom_thuoc_luong_y	tuong_phan	2585	523			Hòm thuốc lương y
+node	hom_thuoc_luong_y	tuong_phan	2629	433
+node	hom_thuoc_luong_y	tuong_phan	2684	506
+node	go_troi	tuong_phan@lut	1017	2134			Gỗ trôi
+node	go_troi	tuong_phan@lut	990	2038
+node	go_troi	tuong_phan@lut	1079	2056
+node	nd_thu_luc_ton	sai_tang	2408	3380			Nơi tìm thư lục tốn
+node	nd_thu_luc_ton	sai_tang	2505	3356
+node	nd_thu_luc_ton	sai_tang	2485	3444
+node	nha_dan_giang_lang	giang_lang	3624	2184			Nhà dân Giang Lăng
+node	nha_dan_giang_lang	giang_lang	3605	2282
+node	nha_dan_giang_lang	giang_lang	3533	2226
+node	to_ong	giang_lang	2821	4110			Tổ ong
+node	to_ong	giang_lang	2754	4184
+node	to_ong	giang_lang	2722	4099
+node	nd_le_vat_dan_te	hua_xuong@thien_vi	4303	1063			Nơi tìm lễ vật đàn tế
+node	nd_le_vat_dan_te	hua_xuong@thien_vi	4384	1005
+node	nd_le_vat_dan_te	hua_xuong@thien_vi	4398	1095
+node	mo_da_phon_duong	hua_xuong@thien_vi	1921	3399			Mỏ đá xanh Phồn Dương
+node	mo_da_phon_duong	hua_xuong@thien_vi	2019	3417
+node	mo_da_phon_duong	hua_xuong@thien_vi	1964	3489
+node	xa_go_cung_cu	lac_duong_nguy	4361	4485			Xà gỗ cung cũ
+node	xa_go_cung_cu	lac_duong_nguy	4440	4546
+node	xa_go_cung_cu	lac_duong_nguy	4358	4585
+node	nd_ngoc_bich_te_troi	thanh_do@han_de	2602	1166			Nơi tìm ngọc bích tế trời
+node	nd_ngoc_bich_te_troi	thanh_do@han_de	2658	1249
+node	nd_ngoc_bich_te_troi	thanh_do@han_de	2568	1260
+node	cay_tung_tam_hiep	bach_de_thanh	120	1404			Tùng già Tam Hiệp
+node	cay_tung_tam_hiep	bach_de_thanh	107	1305
+node	cay_tung_tam_hiep	bach_de_thanh	193	1335
+node	lo_gach_vu_xuong	kien_nghiep@vu_xuong	1023	2376			Lò gạch Vũ Xương
+node	lo_gach_vu_xuong	kien_nghiep@vu_xuong	1021	2276
+node	lo_gach_vu_xuong	kien_nghiep@vu_xuong	1083	2456
+node	rung_coc_di_lang	di_lang	4161	1046			Cây rừng Di Lăng
+node	rung_coc_di_lang	di_lang	4211	959
+node	rung_coc_di_lang	di_lang	4260	1035
+node	bai_co_tranh_di_lang	di_lang	100	1420			Bãi cỏ tranh khô
+node	bai_co_tranh_di_lang	di_lang	182	1477
+node	bai_co_tranh_di_lang	di_lang	102	1520
+node	doi_che_tam_hiep	bach_de_thanh	516	1308			Đồi chè Tam Hiệp
+node	doi_che_tam_hiep	bach_de_thanh	592	1373
+node	doi_che_tam_hiep	bach_de_thanh	508	1408
+node	bui_tre_quang_lang	ben_song_hoai@quang_lang	3351	1175			Bụi tre bờ nam
+node	bui_tre_quang_lang	ben_song_hoai@quang_lang	3389	1268
+node	bui_tre_quang_lang	ben_song_hoai@quang_lang	3298	1260
+node	bui_thuoc_lu_thuy	lu_thuy	181	141			Bụi lá đắng ven sông
+node	bui_thuoc_lu_thuy	lu_thuy	278	118
+node	bui_thuoc_lu_thuy	lu_thuy	257	207
+node	nd_nuoc_suoi_an_lac	rung_nam_man	4006	1463			Nơi tìm nước suối an lạc
+node	nd_nuoc_suoi_an_lac	rung_nam_man	4101	1433
+node	nd_nuoc_suoi_an_lac	rung_nam_man	4086	1523
+node	bui_co_giai_chuong	rung_nam_man	4382	1300			Bụi cỏ giới diệp vân hương
+node	bui_co_giai_chuong	rung_nam_man	4482	1301
+node	bui_co_giai_chuong	rung_nam_man	4439	1382
+node	bai_cui_kho_ban_xa	coc_ban_xa	2028	915			Bãi củi khô
+node	bai_cui_kho_ban_xa	coc_ban_xa	1954	982
+node	bai_cui_kho_ban_xa	coc_ban_xa	1930	894
+node	dong_cui_kho	tran_thuong	2028	4215			Đống củi khô
+node	dong_cui_kho	tran_thuong	1954	4282
+node	dong_cui_kho	tran_thuong	1930	4194
+node	nd_cui_kho	tho_xuan	4252	1223			Đống củi khô
+node	nd_cui_kho	tho_xuan	4168	1169
+node	nd_cui_kho	tho_xuan	4247	1123
+node	kho_bot_quan_doanh	lu_thuy	1958	346			Bao bột trong kho quân
+node	kho_bot_quan_doanh	lu_thuy	1861	324
+node	kho_bot_quan_doanh	lu_thuy	1919	254
+node	bui_duong_quy	thien_thuy	4549	1331			Bụi đương quy
+node	bui_duong_quy	thien_thuy	4584	1237
+node	bui_duong_quy	thien_thuy	4645	1304
+node	mach_nuoc_khe_da	nhai_dinh	1934	1328			Khe đá rỉ nước
+node	mach_nuoc_khe_da	nhai_dinh	2032	1350
+node	mach_nuoc_khe_da	nhai_dinh	1973	1420
+node	bai_go_thuyen	kien_nghiep	2247	635			Chồng ván cong
+node	bai_go_thuyen	kien_nghiep	2346	652
+node	bai_go_thuyen	kien_nghiep	2291	725
+node	cay_tung_bach	thanh_do	948	952			Cây tùng bách
+node	cay_tung_bach	thanh_do	1028	1012
+node	cay_tung_bach	thanh_do	946	1052
+node	cuon_day_thung	han_trung	831	2048			Kho dây thừng
+node	cuon_day_thung	han_trung	844	2147
+node	cuon_day_thung	han_trung	735	2019
+node	lua_mach	ky_son	2767	2719			Ruộng lúa mạch
+node	lua_mach	ky_son	2744	2622
+node	lua_mach	ky_son	2832	2643
+node	ben_song_thuc	han_trung	4126	2268			Thùng nước sông Thục
+node	ben_song_thuc	han_trung	4199	2336
+node	ben_song_thuc	han_trung	4113	2367
+node	hom_the_tre	lac_duong_nguy	597	2551			Hòm thẻ tre
+node	hom_the_tre	lac_duong_nguy	568	2647
+node	hom_the_tre	lac_duong_nguy	502	2583
+node	dat_set_hop_phi	hop_phi@tan_thanh	3959	1523			Bãi đất sét
+node	dat_set_hop_phi	hop_phi@tan_thanh	3864	1491
+node	dat_set_hop_phi	hop_phi@tan_thanh	3929	1427
+node	ruong_dau	tuong_phan	299	2468			Luống đậu
+node	ruong_dau	tuong_phan	307	2568
+node	ruong_dau	tuong_phan	223	2533
+node	chum_dau_den	ngu_truong_nguyen	229	2260			Chum dầu đèn
+node	chum_dau_den	ngu_truong_nguyen	190	2352
+node	chum_dau_den	ngu_truong_nguyen	131	2282
+node	bo_huong	lac_duong_nguy	1012	2299			Sạp hương
+node	bo_huong	lac_duong_nguy	1030	2201
+node	bo_huong	lac_duong_nguy	1102	2256
+node	dong_rom	thuong_phuong_coc	2640	141			Đống rơm
+node	dong_rom	thuong_phuong_coc	2736	113
+node	dong_rom	thuong_phuong_coc	2719	202
+node	nd_go_cung_dien	lac_duong_nguy	3050	5471			Bãi gỗ cung điện
+node	nd_go_cung_dien	lac_duong_nguy	3145	5440
+node	nd_go_cung_dien	lac_duong_nguy	3131	5530
+node	cay_go_cung_dien	kien_nghiep	393	2632			Cây gỗ dấu sơn đỏ
+node	cay_go_cung_dien	kien_nghiep	488	2601
+node	cay_go_cung_dien	kien_nghiep	474	2691
+node	nd_dong_vun	kien_nghiep	2650	1539			Đống đồng nát
+node	nd_dong_vun	kien_nghiep	2707	1621
+node	nd_dong_vun	kien_nghiep	2617	1633
+node	nd_so_hieu_su	kien_nghiep	1012	1131			Nơi tìm sổ tố giác
+node	nd_so_hieu_su	kien_nghiep	1078	1056
+node	nd_so_hieu_su	kien_nghiep	1094	1189
+node	nd_vai_trang	lac_duong_nguy	2598	2936			Nơi tìm vải tang
+node	nd_vai_trang	lac_duong_nguy	2697	2947
+node	nd_vai_trang	lac_duong_nguy	2648	3023
+node	nd_lua_mach	ky_son	3563	3016			Ruộng lúa mạch
+node	nd_lua_mach	ky_son	3581	3114
+node	nd_lua_mach	ky_son	3494	3089
+node	ruong_lua_mach	lac_duong_nguy	488	972			Ruộng lúa mạch
+node	ruong_lua_mach	lac_duong_nguy	506	1070
+node	ruong_lua_mach	lac_duong_nguy	419	1045
+node	nd_mau_dat	ben_song_hoai	2812	2897			Bãi đất ven sông
+node	nd_mau_dat	ben_song_hoai	2734	2834
+node	nd_mau_dat	ben_song_hoai	2818	2797
+node	to_tam	thanh_do	3051	383			Nong tằm
+node	to_tam	thanh_do	3022	287
+node	to_tam	thanh_do	3112	304
+node	nd_to_tam	kien_nghiep	1315	1772			Kiện tơ mắc cạn
+node	nd_to_tam	kien_nghiep	1286	1676
+node	nd_to_tam	kien_nghiep	1376	1693
+node	nd_lua_nuoc	ben_song_hoai	985	1822			Ruộng lúa chín
+node	nd_lua_nuoc	ben_song_hoai	1058	1754
+node	nd_lua_nuoc	ben_song_hoai	1083	1842
+node	ruong_lua_nuoc	tuong_phan	3002	1683			Ruộng lúa ven sông
+node	ruong_lua_nuoc	tuong_phan	3100	1661
+node	ruong_lua_nuoc	tuong_phan	3077	1749
+node	nd_hoa_tien_cu	kien_nghiep@vu_xuong	1273	2071			Nơi tìm tên lửa cũ
+node	nd_hoa_tien_cu	kien_nghiep@vu_xuong	1175	2092
+node	nd_hoa_tien_cu	kien_nghiep@vu_xuong	1199	2004
+node	nd_sua_ngua	luong_chau	3964	2224			Ngựa cái cho sữa
+node	nd_sua_ngua	luong_chau	4050	2173
+node	nd_sua_ngua	luong_chau	4056	2263
+node	nd_banh_kho	lac_duong_nguy	1007	1209			Nơi tìm bánh khô
+node	nd_banh_kho	lac_duong_nguy	1006	1109
+node	nd_banh_kho	lac_duong_nguy	1088	1150
+node	nd_tuyet	ky_son	2823	4113			Đống tuyết sạch
+node	nd_tuyet	ky_son	2770	4028
+node	nd_tuyet	ky_son	2860	4020
+node	nd_nhang	lac_duong_nguy@cao_binh_lang	3239	832			Cây hương
+node	nd_nhang	lac_duong_nguy@cao_binh_lang	3291	746
+node	nd_nhang	lac_duong_nguy@cao_binh_lang	3339	824
+node	ca_song	kien_nghiep	151	604			Lưới cá bến sông
+node	ca_song	kien_nghiep	249	623
+node	ca_song	kien_nghiep	193	695
+node	nd_ca_song	kien_nghiep	725	2670			Lưới cá dưới cầu
+node	nd_ca_song	kien_nghiep	791	2594
+node	nd_ca_song	kien_nghiep	825	2679
+node	nd_ngoi_vo	kien_nghiep	1242	1447			Ngói rơi
+node	nd_ngoi_vo	kien_nghiep	1304	1525
+node	nd_ngoi_vo	kien_nghiep	1215	1543
+node	nd_da_de	dong_hung	4592	3595			Mỏ đá đắp đê
+node	nd_da_de	dong_hung	4564	3691
+node	nd_da_de	dong_hung	4498	3628
+node	nd_ca_bang	dong_hung	2179	132			Lỗ băng có cá
+node	nd_ca_bang	dong_hung	2277	112
+node	nd_ca_bang	dong_hung	2252	200
+node	nd_tin_dong	lac_duong_nguy	275	2647			Nơi tìm tin đồn
+node	nd_tin_dong	lac_duong_nguy	284	2747
+node	nd_tin_dong	lac_duong_nguy	199	2712
+node	nd_thu_mat	lac_duong_nguy	1220	1562			Nơi tìm thư mật
+node	nd_thu_mat	lac_duong_nguy	1197	1659
+node	nd_thu_mat	lac_duong_nguy	1128	1600
+node	nd_dao_mo	lac_duong_nguy	1265	1983			Nơi tìm dao mổ
+node	nd_dao_mo	lac_duong_nguy	1191	1916
+node	nd_dao_mo	lac_duong_nguy	1276	1884
+node	nd_co_hoai_nam	tho_xuan	4414	2389			Nơi tìm cờ hoài nam
+node	nd_co_hoai_nam	tho_xuan	4509	2357
+node	nd_co_hoai_nam	tho_xuan	4496	2447
+node	nd_the_bai	luong_chau@thao_tay	4399	2420			Thẻ bài ven bờ
+node	nd_the_bai	luong_chau@thao_tay	4429	2516
+node	nd_the_bai	luong_chau@thao_tay	4339	2500
+node	den_long	kien_nghiep	588	803			Giá đèn lồng
+node	den_long	kien_nghiep	530	722
+node	den_long	kien_nghiep	620	708
+node	lua_dap_trung	ky_son@dap_trung	3518	2606			Ruộng lúa mạch
+node	lua_dap_trung	ky_son@dap_trung	3498	2508
+node	lua_dap_trung	ky_son@dap_trung	3586	2533
+node	gao_cuu_doi	thanh_do	2151	3032			Kho thóc bỏ trống
+node	gao_cuu_doi	thanh_do	2248	3009
+node	gao_cuu_doi	thanh_do	2226	3098
+node	bao_gao_cuu_doi	tay_lang	145	2250			Bao gạo cứu đói
+node	bao_gao_cuu_doi	tay_lang	242	2227
+node	bao_gao_cuu_doi	tay_lang	220	2316
+node	nd_dao_me	kiem_cac	4152	1353			Nơi tìm đao mẻ
+node	nd_dao_me	kiem_cac	4172	1451
+node	nd_dao_me	kiem_cac	4084	1427
+node	go_san_dao	kiem_cac	3205	1076			Cây gỗ sau ải
+node	go_san_dao	kiem_cac	3163	1167
+node	go_san_dao	kiem_cac	3107	1095
+node	nd_luat_thai_thuy	lac_duong_nguy	1239	1310			Nơi tìm luật thái thủy
+node	nd_luat_thai_thuy	lac_duong_nguy	1339	1308
+node	nd_luat_thai_thuy	lac_duong_nguy	1299	1390
+node	nd_huou_bi_thuong	tuong_phan	346	1064			Nơi tìm hươu bị thương
+node	nd_huou_bi_thuong	tuong_phan	405	1145
+node	nd_huou_bi_thuong	tuong_phan	315	1159
+node	bui_tre_ten	tay_lang	788	1373			Bụi tre già
+node	bui_tre_ten	tay_lang	706	1430
+node	bui_tre_ten	tay_lang	694	1340
+node	cay_bach_lau_thuyen	thanh_do@xuong_thuyen	3303	975			Cây bách già
+node	cay_bach_lau_thuyen	thanh_do@xuong_thuyen	3283	1073
+node	cay_bach_lau_thuyen	thanh_do@xuong_thuyen	3212	1016
+node	nd_bieu_luc_khang	tay_lang	969	1571			Nơi tìm biểu lục kháng
+node	nd_bieu_luc_khang	tay_lang	890	1632
+node	nd_bieu_luc_khang	tay_lang	873	1543
+node	bui_cuc_trang	tay_lang	1009	1882			Bụi cúc trắng
+node	bui_cuc_trang	tay_lang	910	1868
+node	bui_cuc_trang	tay_lang	962	1794
+node	nd_vo_bao	tay_lang	946	2136			Nơi tìm vỏ bào
+node	nd_vo_bao	tay_lang	900	2047
+node	nd_vo_bao	tay_lang	991	2047
+node	nd_ban_rap_bia	kien_nghiep	171	2684			Nơi tìm bản rập bia
+node	nd_ban_rap_bia	kien_nghiep	243	2615
+node	nd_ban_rap_bia	kien_nghiep	269	2702
+node	bao_muoi	tuong_phan	888	2339			Bao muối ở bãi xe
+node	bao_muoi	tuong_phan	978	2296
+node	bao_muoi	tuong_phan	976	2387
+node	mo_da_xanh	tuong_phan	3745	660			Mỏ đá xanh Hiện Sơn
+node	mo_da_xanh	tuong_phan	3723	758
+node	mo_da_xanh	tuong_phan	3683	582
+node	vo_dau_trau	xich_bich@lau_thuyen	571	4163			Vò dầu ở kho bến
+node	vo_dau_trau	xich_bich@lau_thuyen	582	4064
+node	vo_dau_trau	xich_bich@lau_thuyen	658	4114
+node	nd_mat_xich	xich_sat_giang	703	1384			Nơi tìm mắt xích sắt
+node	nd_mat_xich	xich_sat_giang	759	1301
+node	nd_mat_xich	xich_sat_giang	803	1380
+node	nd_so_ho_khau	kien_nghiep	1400	1290			Nơi tìm sổ hộ khẩu ngô
+node	nd_so_ho_khau	kien_nghiep	1332	1216
+node	nd_so_ho_khau	kien_nghiep	1420	1192
+node	quang_dong	doi_bac	1940	2874			Mỏ Ngọc Thô
+node	quang_dong	doi_bac	1847	2911
+node	quang_dong	doi_bac	1855	2821
+node	quang_sat	doi_bac	2439	2572			Mỏ Sắt
+node	quang_sat	doi_bac	2447	2472
+node	quang_sat	doi_bac	2524	2520
+node	thao_duoc	trac_quan	2200	1392			Bụi Thảo Dược
+node	thao_duoc	trac_quan	2120	1333
+node	thao_duoc	trac_quan	2251	1306
+node	huyen_thiet	trai_khan_vang	4025	1443			Huyền Thiết
+node	huyen_thiet	trai_khan_vang	3955	1372
+node	huyen_thiet	trai_khan_vang	4042	1344
+node	soi_gai_am_binh	am_binh	2836	2543			Bụi gai rừng
+node	soi_gai_am_binh	am_binh	2768	2616
+node	soi_gai_am_binh	am_binh	2737	2530
+node	rau_dai_tho_xuan	tho_xuan@vay	3794	2091			Bụi rau dại
+node	rau_dai_tho_xuan	tho_xuan@vay	3826	1996
+node	rau_dai_tho_xuan	tho_xuan@vay	3889	2061
+node	rau_dai_lac_phuong_pha	lac_phuong_pha	583	1326			Bụi rau dại
+node	rau_dai_lac_phuong_pha	lac_phuong_pha	615	1231
+node	rau_dai_lac_phuong_pha	lac_phuong_pha	637	1410
+node	cay	trac_quan	761	2964			Cây Thông
+node	cay	trac_quan	746	3063
+node	cay	trac_quan	672	3009
+node	cui_kho_dong_hung	dong_hung	1924	425			Đống củi khô dưới thông
+node	cui_kho_dong_hung	dong_hung	1850	492
+node	cui_kho_dong_hung	dong_hung	1826	404
+node	cui_kho_tuong_binh	tuong_binh	198	1354			Đống củi khô dưới thông
+node	cui_kho_tuong_binh	tuong_binh	124	1421
+node	cui_kho_tuong_binh	tuong_binh	100	1333
+node	cui_kho_thuong_phuong_coc	thuong_phuong_coc	2028	915			Đống củi khô dưới thông
+node	cui_kho_thuong_phuong_coc	thuong_phuong_coc	1954	982
+node	cui_kho_thuong_phuong_coc	thuong_phuong_coc	1930	894
+node	bo_lua_mach_ngu_truong_nguyen	ngu_truong_nguyen	2855	1981			Ruộng lúa mạch
+node	bo_lua_mach_ngu_truong_nguyen	ngu_truong_nguyen	2832	1884
+node	bo_lua_mach_ngu_truong_nguyen	ngu_truong_nguyen	2920	1905
+node	bo_lua_mach_han_trung	han_trung	4637	1374			Ruộng lúa mạch
+node	bo_lua_mach_han_trung	han_trung	4614	1277
+node	bo_lua_mach_han_trung	han_trung	4693	1457
+node	gao_cuu_doi_giang_lang	giang_lang	1309	272			Kho thóc bỏ trống
+node	gao_cuu_doi_giang_lang	giang_lang	1306	372
+node	gao_cuu_doi_giang_lang	giang_lang	1226	328

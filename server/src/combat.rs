@@ -1182,6 +1182,19 @@ mod tests {
 
     /// Chase from one side of an obstacle to the other: never inside an obstacle, gets there, few A* searches.
     fn run_chase(map: &crate::data::MapDef, def: &'static MonDef, from: (f32, f32), to: (f32, f32)) -> (bool, u32) {
+        // điểm thử có thể rơi vào thân nhà / tán cây (va chạm phủ cả thân): dời ra chỗ trống gần nhất cùng phía
+        let free = |(x, y): (f32, f32)| -> (f32, f32) {
+            for r in (0..400).step_by(8) {
+                for dx in [0.0, -1.0, 1.0] {
+                    let (px, py) = (x + dx * r as f32, y);
+                    if !map.blocked(px, py, MON_R) {
+                        return (px, py);
+                    }
+                }
+            }
+            (x, y)
+        };
+        let (from, to) = (free(from), free(to));
         let mut m = mon(def, from.0, from.1);
         let mut searches = 0;
         for t in 0..600u64 {

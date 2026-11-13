@@ -1,0 +1,10 @@
+{
+  "model": "openai/gpt-image-2",
+  "quality": "low",
+  "size": "1024x1024",
+  "style": "portrait",
+  "prompt": "A 3x3 grid character sheet of 9 separate bust portraits of human people (persons, not animals), same art style, each portrait isolated in its own equal square cell with wide magenta gaps between cells, no borders, no labels, no text, Han dynasty Chinese clothing only, head and shoulders only, whole hat visible with margin above. (1) a human woman, Lady Liu, proud older noblewoman, tall hairstyle with gold ornaments, deep gold-yellow robe; (2) a human man, Cao Pi, ambitious young noble, thin mustache, black armor with gold trim over dark blue robe; (3) a human man, Shen Pei, loyal stern advisor, long black beard, black cap, mustard-brown robe; (4) a human man, canal digger, bare muscular arms, sweat cloth, mud-stained trousers, holding a shovel; (5) a human man, ice breaker laborer, padded winter coat, fur hat, wooden mallet; (6) a human man, Cao Chun, elite cavalry commander, black armor, tiger-pattern cape; (7) a human man, Jiao Chu, northern general, fur hat, brown armor, axe; (8) a human man, Wang Xiu, loyal official, sad face, white mourning robe, black cap; (9) a human man, Li Dian, scholarly young general, light armor over blue robe, book tucked in belt;. Chibi character bust portrait for a dialogue box, head and shoulders, big expressive eyes, Three Kingdoms ancient China, Han dynasty, mobile 2D RPG game asset, hand-drawn look, cel shaded 2-tone, thick dark brown outline (#3B2416), warm saturated colors, light from top-left, clean readable silhouette at small size, no text, no watermark, no Japanese samurai armor, no katana, no yin-yang symbol, no taijitu, centered, whole subject visible with margin, on a solid flat pure magenta #FF00FF background, no shadow, no gradient, no floor",
+  "images": [],
+  "job_id": "10d57dda-0711-4bb7-b3e1-adcd8bd5d273",
+  "seconds": 47
+}

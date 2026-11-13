@@ -20,6 +20,12 @@ mod v4;
 mod v5;
 mod v6;
 mod v7;
+mod v8;
+mod v9;
+mod v10;
+mod v11;
+mod v12;
+mod v13;
 pub use v2::{HUB_ID as V2_HUB, NPCS as V2_NPCS};
 pub use v3::{HUB_ID as V3_HUB, NPCS as V3_NPCS};
 pub use v4::{HUB_ID as V4_HUB, NPCS as V4_NPCS};
@@ -87,6 +93,13 @@ fn arrival(edge: Edge) -> (f32, f32) {
 }
 
 /// Portal on `edge` of this map; you arrive at the gate on the opposite edge of `to` (all maps have the same size).
+/// Cổng sang map Sử Ký (cấp tối thiểu để người mới không lạc vào map quái cấp cao).
+fn sk_portal(edge: Edge, to: &str, label: &str, min_lv: u32) -> Portal {
+    let mut p = portal(edge, to, &format!("{label} (cấp {min_lv}+)"));
+    p.min_lv = min_lv;
+    p
+}
+
 fn portal(edge: Edge, to: &str, label: &str) -> Portal {
     let opposite = match edge {
         Edge::North => Edge::South,
@@ -564,18 +577,19 @@ const TV: f32 = 112.0;
 /// Town buildings are drawn at 1.2× the artist's size (client scales each prop to its rect width).
 const BUILDING_SCALE: f32 = 1.2;
 
-/// (prop, base width px in the image = widest opaque run in the bottom 32 rows, footprint depth in world px).
+/// (prop, base width px in the image = widest opaque run in the bottom 32 rows, collision depth in world px).
+/// Depth ≈ 80% of the drawn height (image height × BUILDING_SCALE): the body / roof blocks too, nobody walks behind a house.
 /// Keep in sync with the PNGs in client/assets/sprites (the client measures the same base width at runtime).
 const PROP_BASE: [(&str, f32, f32); 11] = [
     ("wall_corner", 194.0 / BUILDING_SCALE, 50.0),
-    ("forge", 158.0, 90.0),
-    ("shop", 194.0, 90.0),
-    ("warehouse", 236.0, 100.0),
-    ("stable", 331.0, 110.0),
-    ("guild_hall", 335.0, 130.0),
-    ("house_1", 197.0, 90.0),
-    ("house_2", 204.0, 90.0),
-    ("house_3", 176.0, 90.0),
+    ("forge", 158.0, 220.0),
+    ("shop", 194.0, 178.0),
+    ("warehouse", 236.0, 172.0),
+    ("stable", 331.0, 180.0),
+    ("guild_hall", 335.0, 300.0),
+    ("house_1", 197.0, 168.0),
+    ("house_2", 204.0, 128.0),
+    ("house_3", 176.0, 200.0),
     ("market_stall", 83.0, 40.0),
     ("notice_board", 53.0, 20.0),
 ];
@@ -823,7 +837,7 @@ fn doi_bac() -> MapDef {
     s.roads = vec![
         main_road(&main),
         branch(&[(2450.0, 2350.0), (1600.0, 2150.0), (900.0, 1850.0)]),
-        branch(&[(2450.0, 2350.0), (3200.0, 2150.0), (3900.0, 1850.0)]),
+        branch(&[(2450.0, 2350.0), (3200.0, 2150.0), (3900.0, 1850.0), (4800.0, 1800.0)]),
         trail(&[(2350.0, 1100.0), (1900.0, 950.0), (1500.0, 850.0)]),
         trail(&[(2350.0, 1100.0), (2800.0, 950.0), (3300.0, 850.0)]),
         trail(&[(2380.0, 3000.0), (1800.0, 2950.0), (1300.0, 2950.0)]),
@@ -848,7 +862,7 @@ fn doi_bac() -> MapDef {
         ([4400.0, 3000.0, 120.0, 80.0], "rock"),
     ]);
     s.walls = walls;
-    s.portals = vec![portal(Edge::South, TOWN_ID, "Thành Trác Quận")];
+    s.portals = vec![portal(Edge::South, TOWN_ID, "Thành Trác Quận"), sk_portal(Edge::East, "dich_kinh", "Dịch Kinh", 25)];
     s.spawns = vec![
         sp("son_tac", 1300.0, 2950.0, 280.0, 6),
         sp("son_tac", 3500.0, 2950.0, 280.0, 6),
@@ -1041,6 +1055,12 @@ pub fn build_all() -> Vec<MapDef> {
     v.extend(v5::maps());
     v.extend(v6::maps());
     v.extend(v7::maps());
+    v.extend(v8::maps());
+    v.extend(v9::maps());
+    v.extend(v10::maps());
+    v.extend(v11::maps());
+    v.extend(v12::maps());
+    v.extend(v13::maps());
     for m in v.iter_mut() {
         balance_spawns(m);
         unhide_camps(m);

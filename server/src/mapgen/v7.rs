@@ -185,7 +185,13 @@ fn rung_ba_thuc() -> MapDef {
         trail(&[(2450.0, 1300.0), (1600.0, 1100.0), (900.0, 900.0)]),
     ];
     s.walls = vec![([1000.0, 500.0, 110.0, 90.0], "rock"), ([4300.0, 450.0, 120.0, 80.0], "rock")];
-    s.portals = vec![portal(Edge::North, HUB_ID, "Gia Manh Quan")];
+    s.roads.push(main_road(&[(2400.0, 3300.0), (2400.0, 3600.0)]));
+    s.roads.push(trail(&[(800.0, 2100.0), (0.0, 1800.0)]));
+    s.portals = vec![
+        portal(Edge::North, HUB_ID, "Gia Manh Quan"),
+        sk_portal(Edge::South, "thanh_do", "Thành Đô", 152),
+        sk_portal(Edge::West, "kiem_cac", "Kiếm Các", 271),
+    ];
     s.spawns = vec![
         sp("bao_den_ba_thuc", 900.0, 900.0, 300.0, 7),
         sp("bao_den_ba_thuc", 800.0, 2100.0, 300.0, 7),
@@ -232,7 +238,8 @@ fn dinh_quan_son() -> MapDef {
     let mut walls = cliff_band("cliff", 150.0, 4650.0, 2600.0, 30.0, 0.5, &[(line_x_at(&main, 2600.0), 340.0)]);
     walls.extend(cliff_band("cliff", 150.0, 4650.0, 1350.0, 30.0, 1.6, &[(line_x_at(&main, 1350.0), 340.0)]));
     s.walls = walls;
-    s.portals = vec![portal(Edge::South, HUB_ID, "Gia Manh Quan")];
+    s.roads.push(trail(&[(2400.0, 750.0), (2400.0, 0.0)]));
+    s.portals = vec![portal(Edge::South, HUB_ID, "Gia Manh Quan"), sk_portal(Edge::North, "tran_thuong", "Trần Thương", 220)];
     s.spawns = vec![
         sp("nguy_binh_han_trung", 1300.0, 2950.0, 280.0, 8),
         sp("nguy_binh_han_trung", 3500.0, 2950.0, 280.0, 8),
@@ -297,7 +304,13 @@ fn han_trung() -> MapDef {
         road("street", W_BRANCH, &[(cx, ty + th), (cx, 1300.0)]),
         branch(&[(3500.0, 1800.0), (3600.0, 1100.0), (3900.0, 700.0)]),
     ];
-    s.portals = vec![portal(Edge::East, HUB_ID, "Gia Manh Quan")];
+    s.roads.push(trail(&[(3900.0, 700.0), (2400.0, 450.0), (2400.0, 0.0)]));
+    s.roads.push(trail(&[(cx, 3100.0), (300.0, 3100.0), (300.0, 1800.0), (0.0, 1800.0)]));
+    s.portals = vec![
+        portal(Edge::East, HUB_ID, "Gia Manh Quan"),
+        sk_portal(Edge::North, "ky_son", "Kỳ Sơn", 218),
+        sk_portal(Edge::West, "am_binh", "Âm Bình", 221),
+    ];
     s.spawns = vec![
         sp("nguy_binh_han_trung", 3900.0, 700.0, 300.0, 7),
         sp("ho_ve_quan", 4200.0, 2700.0, 300.0, 7),

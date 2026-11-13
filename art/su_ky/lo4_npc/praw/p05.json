@@ -1,0 +1,10 @@
+{
+  "model": "openai/gpt-image-2",
+  "quality": "low",
+  "size": "1024x1024",
+  "style": "portrait",
+  "prompt": "A 3x3 grid character sheet of 9 separate bust portraits of human people (persons, not animals), same art style, each portrait isolated in its own equal square cell with wide magenta gaps between cells, no borders, no labels, no text, Han dynasty Chinese clothing only, head and shoulders only, whole hat visible with margin above. (1) a human man, Liu Ye, clever strategist, thin mustache, black cap, dark teal-blue robe, holding a brush; (2) a human man, prison guard, iron cap, black tunic, ring of big keys and a club; (3) a human old man, Buddhist monk Pujing, shaved head, kind smile, saffron-orange robe, wooden prayer beads; (4) a human man, carpenter, rolled sleeves, tan shirt, saw and wooden hammer, pencil behind ear; (5) a human man, Sun Qian, friendly middle-aged envoy, neat beard, green robe with brown sash, scroll in hand; (6) a human man, Zhang He, elegant handsome general, short mustache, steel armor with dark blue trim, spear; (7) a human man, Zhang Zhao, old stern Wu chief minister, long white beard, tall black hat, crimson court robe; (8) a human man, Gong Du, Yellow Turban remnant leader, scruffy beard, yellow headband, patched leather armor, broad saber; (9) a human young woman, village girl, braided hair, rose-pink blouse and dark skirt, carrying a water jar;. Chibi character bust portrait for a dialogue box, head and shoulders, big expressive eyes, Three Kingdoms ancient China, Han dynasty, mobile 2D RPG game asset, hand-drawn look, cel shaded 2-tone, thick dark brown outline (#3B2416), warm saturated colors, light from top-left, clean readable silhouette at small size, no text, no watermark, no Japanese samurai armor, no katana, no yin-yang symbol, no taijitu, centered, whole subject visible with margin, on a solid flat pure magenta #FF00FF background, no shadow, no gradient, no floor",
+  "images": [],
+  "job_id": "d0c169d1-a8ba-4480-a828-ff6f4577694a",
+  "seconds": 38
+}

@@ -1,0 +1,10 @@
+{
+  "model": "openai/gpt-image-2",
+  "quality": "low",
+  "size": "1024x1024",
+  "style": "portrait",
+  "prompt": "A 3x3 grid character sheet of 9 separate bust portraits of human people (persons, not animals), same art style, each portrait isolated in its own equal square cell with wide magenta gaps between cells, no borders, no labels, no text, Han dynasty Chinese clothing only, head and shoulders only, whole hat visible with margin above. (1) a human man, stonemason, sleeveless grey shirt, chisel and hammer; (2) a human boy goat herder, holding a small white goat, tattered tan clothes; (3) a human man, Yang Xiu, clever young officer, slim, beige robe, smirk; (4) a human man, Xu Chu, huge bare-chested bodyguard, big belly, dark blue trousers, huge sword; (5) a human man, Qiang horse trader, fur hat, sheepskin coat, holding a horse lead; (6) a human man, Lou Gui, old hermit advisor, white beard, simple brown cloak; (7) a human soldier, Shu guard, green tunic with leather armor, spear; (8) a human man, Ma Dai, Xiliang general, short beard, silver armor, saber; (9) a human man, Ma Chao, handsome young general, white-silver armor with lion helmet, spear;. Chibi character bust portrait for a dialogue box, head and shoulders, big expressive eyes, Three Kingdoms ancient China, Han dynasty, mobile 2D RPG game asset, hand-drawn look, cel shaded 2-tone, thick dark brown outline (#3B2416), warm saturated colors, light from top-left, clean readable silhouette at small size, no text, no watermark, no Japanese samurai armor, no katana, no yin-yang symbol, no taijitu, centered, whole subject visible with margin, on a solid flat pure magenta #FF00FF background, no shadow, no gradient, no floor",
+  "images": [],
+  "job_id": "4dc4eaec-d836-47b0-ae05-25af168d4957",
+  "seconds": 54
+}

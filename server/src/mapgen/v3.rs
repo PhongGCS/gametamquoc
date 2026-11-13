@@ -185,7 +185,7 @@ fn lac_duong_chay() -> MapDef {
     s.spawn = arrival(Edge::North);
     let outskirts = blob(2400.0, 300.0, 1400.0, 450.0, 321, 0.18);
     s.zones = vec![zone_rect("Lạc Dương Cháy", "luoyang_burning", [0.0, 0.0, W, H]), zone_blob("Ngoại Ô", "sishui_road", outskirts.clone())];
-    let main = [(2400.0, 0.0), (2380.0, 600.0), (2450.0, 1300.0), (2400.0, 2050.0), (2350.0, 2700.0), (2400.0, 3300.0)];
+    let main = [(2400.0, 0.0), (2380.0, 600.0), (2450.0, 1300.0), (2400.0, 2050.0), (2350.0, 2700.0), (2400.0, 3300.0), (2400.0, 3600.0)];
     s.roads = vec![
         main_road(&main),
         road("street", W_BRANCH, &[(600.0, 1300.0), (2450.0, 1300.0), (4200.0, 1300.0)]),
@@ -194,7 +194,12 @@ fn lac_duong_chay() -> MapDef {
         trail(&[(2350.0, 2700.0), (2800.0, 3250.0), (3500.0, 3350.0)]),
     ];
     s.walls = vec![([1000.0, 500.0, 110.0, 90.0], "rock"), ([3800.0, 450.0, 120.0, 80.0], "rock")];
-    s.portals = vec![portal(Edge::North, HUB_ID, "Doanh trại Liên quân")];
+    s.roads.push(trail(&[(4200.0, 1300.0), (4800.0, 1800.0)]));
+    s.portals = vec![
+        portal(Edge::North, HUB_ID, "Doanh trại Liên quân"),
+        sk_portal(Edge::South, "truong_sa", "Trường Sa", 28),
+        sk_portal(Edge::East, "lac_duong_nguy", "Lạc Dương (Ngụy)", 175),
+    ];
     s.spawns = vec![
         sp("no_thu_ho_lao", 900.0, 900.0, 280.0, 8),
         sp("no_thu_ho_lao", 3900.0, 900.0, 280.0, 8),
@@ -292,7 +297,7 @@ fn ho_lao_quan() -> MapDef {
         main_road(&[(4800.0, 1800.0), (4100.0, 1830.0), (3300.0, 1800.0), (2700.0, 1900.0), (GATE_X, 1700.0), (GATE_X, PASS_Y)]),
         road("street", W_BRANCH, &[(GATE_X, PASS_Y), (GATE_X, 700.0)]),
         branch(&[(3300.0, 1800.0), (3300.0, 2600.0), (2400.0, 3000.0), (1300.0, 2700.0)]),
-        trail(&[(2700.0, 1900.0), (1500.0, 2000.0), (800.0, 1800.0)]),
+        trail(&[(2700.0, 1900.0), (1500.0, 2000.0), (800.0, 1800.0), (0.0, 1800.0)]),
     ];
     // va chạm của tường ải (hình là prop hulao_wall / hulao_gate đặt sau finish)
     let mut walls: Vec<(Rect, &'static str)> = vec![
@@ -301,11 +306,11 @@ fn ho_lao_quan() -> MapDef {
     ];
     walls.extend([([1000.0, 2600.0, 120.0, 90.0], "rock"), ([3900.0, 2900.0, 120.0, 80.0], "rock"), ([600.0, 3200.0, 110.0, 90.0], "rock")]);
     s.walls = walls;
-    s.portals = vec![portal(Edge::East, HUB_ID, "Doanh trại Liên quân")];
+    s.portals = vec![portal(Edge::East, HUB_ID, "Doanh trại Liên quân"), sk_portal(Edge::West, "truong_an", "Trường An", 50)];
     s.spawns = vec![
         sp("thiet_ve_dong_gia", 1300.0, 2700.0, 300.0, 8),
         sp("thiet_ve_dong_gia", 3300.0, 2600.0, 280.0, 7),
-        sp("tay_luong_ky", 800.0, 1800.0, 300.0, 7),
+        sp("tay_luong_ky", 900.0, 2250.0, 280.0, 7),
         sp("tay_luong_ky", 2400.0, 3000.0, 300.0, 7),
         sp("thiet_ve_dong_gia", 1200.0, 650.0, 280.0, 6),
         sp("thiet_ve_dong_gia", 3600.0, 650.0, 280.0, 6),

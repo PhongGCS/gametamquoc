@@ -1,0 +1,487 @@
+193	phu_xe_tao_tung	Phu xe	Nhà họ Tào	thanh_tu_chau
+193	ba_cu_song_tu	Bà cụ	Làng ven sông Tứ	thanh_tu_chau
+193	me_thai_su_tu	Mẹ Thái Sử Từ		thanh_tu_chau@bac_hai
+193	thai_su_tu	Thái Sử Từ	Tử Nghĩa	thanh_tu_chau@bac_hai
+193	khong_dung	Khổng Dung	Bắc Hải tướng	thanh_tu_chau@bac_hai
+193	hoc_tro_bac_hai	Học trò	Trường Bắc Hải	thanh_tu_chau@bac_hai
+194	trinh_duc	Trình Dục	Mưu sĩ	boc_duong
+194	dien_vi	Điển Vi	Hộ vệ Tào	boc_duong@chay
+194	lao_nong_duyen_chau	Lão nông Duyện Châu	Nông dân	boc_duong
+194	tao_bao	Tào Báo	Tướng Đan Dương	thanh_tu_chau
+194	linh_gia_dan_duong	Lính già Đan Dương	Lính	thanh_tu_chau
+195	hien_de	Hiến Đế	Thiên tử	truong_an
+195	dong_thua	Đổng Thừa	Quốc cữu	truong_an
+195	duong_phung	Dương Phụng	Tướng hộ giá	truong_an
+195	me_con_truong_an	Mẹ con dân Trường An	Dân đói	truong_an
+195	trinh_pho	Trình Phổ	Tướng Giang Đông	giang_dong
+195	chu_du	Chu Du	Công Cẩn	giang_dong
+195	lao_nong_giang_dong	Lão nông Giang Đông	Nông dân	giang_dong
+196	ton_tinh	Tôn Tĩnh	Chú Tôn Sách	giang_dong
+196	dong_chieu	Đổng Chiêu	Nghị lang	lac_duong_chay
+196	tao_chi	Tảo Chi	Quan đồn điền	hua_xuong
+196	lao_nong_don_dien	Lão nông đồn điền	Nông dân	hua_xuong
+196	gia_dinh_luu_dan	Gia đình lưu dân	Lưu dân	hua_xuong
+196	quach_gia	Quách Gia	Mưu sĩ	hua_xuong
+196	ky_linh	Kỷ Linh	Tướng Viên Thuật	thanh_tu_chau
+196	chu_quan_ruou_ha_bi	Chủ quán rượu	Quán cửa nam	thanh_tu_chau
+197	truong_hoanh	Trương Hoành	Mưu sĩ	giang_dong
+197	truong_tu	Trương Tú	Tướng Uyển Thành	uyen_thanh
+197	tao_ngang	Tào Ngang	Con trưởng Tào Tháo	uyen_thanh
+197	gia_hu	Giả Hủ	Mưu sĩ Trương Tú	uyen_thanh
+197	linh_gia_trai_tao	Lính già trại Tào	Lính	uyen_thanh
+197	dan_tho_xuan	Dân Thọ Xuân	Dân đói	tho_xuan
+198	ha_hau_don	Hạ Hầu Đôn	Tướng Tào	thanh_tu_chau
+198	cao_thuan	Cao Thuận	Hãm Trận doanh	dong_ha_bi
+198	nghiem_thi	Nghiêm thị	Vợ Lữ Bố	dong_ha_bi
+198	dan_ha_bi	Dân Hạ Bì	Dân	dong_ha_bi
+198	ma_phu_xich_tho	Mã phu	Tàu ngựa	dong_ha_bi
+199	kieu_cong	Kiều công	Lão trượng	giang_dong
+199	linh_gia_bach_ma	Lính già Bạch Mã	Bạch Mã nghĩa tòng	dich_kinh
+199	dan_hoai_nam	Dân Hoài Nam	Dân	tho_xuan
+200	cam_phu_nhan	Cam phu nhân	Phu nhân Lưu Bị	ngu_quan
+200	cat_binh	Cát Bình	Thái y	hua_xuong
+200	dien_phong	Điền Phong	Tù nhân	thanh_nghiep
+200	ho_ban	Hồ Ban	Tòng sự Huỳnh Dương	ngu_quan
+200	ho_hoa	Hồ Hoa	Trang chủ	ngu_quan
+200	linh_hau_can	Lính hậu cần	Kho lương	doanh_trai_quan_do
+200	luu_diep	Lưu Diệp	Mưu sĩ	doanh_trai_quan_do
+200	nguc_tot	Ngục tốt	Ngục Nghiệp	thanh_nghiep
+200	pho_tinh	Phổ Tĩnh	Sư chùa Trấn Quốc	ngu_quan
+200	tho_moc_trai_tao	Thợ mộc trại Tào	Thợ mộc	doanh_trai_quan_do
+200	ton_can	Tôn Càn	Mưu sĩ Lưu Bị	ngu_quan@co_thanh
+200	truong_cap	Trương Cáp	Hàng tướng	doanh_trai_quan_do
+200	truong_chieu	Trương Chiêu	Trưởng sử	giang_dong
+201	cung_do	Cung Đô	Thủ lĩnh Nhữ Nam	nui_mang_dang
+201	dan_ky_chau	Dân Ký Châu		ben_dien_tan
+201	dan_nhu_nam	Dân Nhữ Nam		nui_mang_dang
+201	linh_ha_bac	Lính Hà Bắc bại trận		ben_dien_tan
+201	luu_bieu	Lưu Biểu	Kinh Châu mục	thanh_tan_da
+201	sai_mao	Sái Mạo	Tướng Kinh Châu	thanh_tan_da
+201	truong_lang_nhu_nam	Trưởng làng Nhữ Nam		nui_mang_dang
+202	bang_duc	Bàng Đức	Tướng Tây Lương	ben_dien_tan
+202	chung_do	Chung Do	Tư lệ hiệu úy	ben_dien_tan
+202	quach_do	Quách Đồ	Mưu sĩ Viên Đàm	ben_dien_tan
+202	tham_tu_tao	Thám tử quân Tào		thanh_nghiep
+202	tieu_phu_nghiep	Tiều phu Nghiệp		thanh_nghiep
+203	lang_thao	Lăng Tháo	Tiên phong Ngô	ben_song_hoai@giang_ha
+203	lang_thong	Lăng Thống	Con Lăng Tháo	ben_song_hoai@giang_ha
+203	ngu_dan_giang_ha	Ngư dân Giang Hạ		ben_song_hoai@giang_ha
+203	tan_bi	Tân Bì	Sứ Viên Đàm	ben_dien_tan
+203	ton_quyen	Tôn Quyền	Chủ Giang Đông	ben_song_hoai@giang_ha
+203	truong_lang_giang_dong	Trưởng làng Giang Đông		giang_dong
+204	chan_thi	Chân thị	Vợ Viên Hi	thanh_nghiep
+204	dan_nghiep_doi	Dân Nghiệp đói		thanh_nghiep
+204	luu_phu_nhan	Lưu phu nhân	Vợ Viên Thiệu	thanh_nghiep
+204	tao_phi	Tào Phi	Ngũ quan trung lang tướng	thanh_nghiep
+204	tham_phoi	Thẩm Phối	Biệt giá Ký Châu	thanh_nghiep
+204	tho_dao_kenh	Thợ đào kênh		thanh_nghiep
+205	dan_pha_bang	Dân phá băng		thanh_nghiep@nam_bi
+205	tao_thuan	Tào Thuần	Hổ Báo kỵ	thanh_nghiep@nam_bi
+205	tieu_xuc	Tiêu Xúc	Tướng U Châu	dich_kinh
+205	vuong_tu	Vương Tu	Biệt giá Thanh Châu	thanh_nghiep@nam_bi
+206	ly_dien	Lý Điển	Tướng Tào	ben_song_hoai
+206	ngu_dan_truong_quang	Ngư dân Trường Quảng		ben_song_hoai
+206	nhac_tien	Nhạc Tiến	Tướng Tào	ben_song_hoai
+207	cong_ton_khang	Công Tôn Khang	Thái thú Liêu Đông	bach_lang_son
+207	dien_tru	Điền Trù	Người dẫn đường	bach_lang_son
+207	gia_cat_quan	Gia Cát Quân	Em Khổng Minh	long_trung
+207	hoang_thua_ngan	Hoàng Thừa Ngạn	Ẩn sĩ	long_trung@tuyet
+207	linh_dan_duong	Lính dẫn đường Lư Long		bach_lang_son
+207	nong_phu_long_trung	Nông phu Long Trung		long_trung
+207	thoi_chau_binh	Thôi Châu Bình	Ẩn sĩ	long_trung
+207	y_tich	Y Tịch	Mưu sĩ Kinh Châu	bac_vong_pha@dan_khe
+208	ba_lao_ban_ca	Bà lão bán cá	Đầu bến	ben_song_hoai@giang_ha
+208	be_gai_lac_me	Bé gái lạc mẹ	Dân Tân Dã	doc_truong_ban
+208	cam_ninh	Cam Ninh	Hưng Bá	ben_song_hoai@giang_ha
+208	cau_hoc_viec	Cậu học việc	Xưởng thuyền	sai_tang
+208	dinh_phung	Đinh Phụng	Tướng Ngô	xich_bich
+208	hoang_cai	Hoàng Cái	Công Phúc	xich_bich
+208	khoai_viet	Khoái Việt	Mưu sĩ Kinh Châu	tuong_phan
+208	la_mong	Lã Mông	Tướng Ngô	ben_song_hoai@giang_ha
+208	lao_nong_chay_loan	Lão nông chạy loạn	Dân Tân Dã	doc_truong_ban
+208	linh_kinh_chau_ep_hang	Lính Kinh Châu bị ép hàng	Đường về	giang_lang
+208	linh_thanh_chau_say_song	Lính Thanh Châu say sóng	Trại Bắc	xich_bich
+208	lo_tuc	Lỗ Túc	Tử Kính	giang_lang
+208	luu_ky	Lưu Kỳ	Công tử Giang Hạ	giang_lang
+208	luu_tong	Lưu Tông	Chủ Kinh Châu	tuong_phan
+208	mi_phuong	Mi Phương	Tướng	thanh_tan_da
+208	ngu_dan_ha_khau	Ngư dân Hạ Khẩu	Ngư dân	ben_song_hoai@giang_ha
+208	ong_lao_chai	Ông lão chài	Bãi sậy	xich_bich
+208	tho_dong_thuyen	Thợ đóng thuyền	Xưởng thuyền	sai_tang
+208	tuong_can	Tưởng Cán	Tử Dực	sai_tang
+208	vuong_san	Vương Sán	Văn sĩ	tuong_phan
+209	cung_chi	Củng Chí	Vũ Lăng	truong_sa@vu_lang
+209	kieu_quoc_lao	Kiều Quốc Lão	Quốc lão	kinh_khau
+209	lai_muoi	Lái muối	Chợ Kinh Khẩu	kinh_khau
+209	luu_do	Lưu Độ	Thái thú Linh Lăng	truong_sa
+209	ngo_quoc_thai	Ngô Quốc Thái	Quốc Thái	kinh_khau
+209	nguoi_ban_lua	Người bán lụa	Chợ Kinh Khẩu	kinh_khau
+209	nu_ti_cam_dao	Nữ tì cầm đao	Hầu phu nhân	kinh_khau
+209	phan_thi	Phàn thị	Quả phụ	truong_sa@que_duong
+209	thi_ve_luu_ky	Thị vệ Lưu Kỳ	Giang Hạ	giang_lang
+209	ton_thuong_huong	Tôn Thượng Hương	Tôn phu nhân	kinh_khau
+209	trieu_pham	Triệu Phạm	Thái thú Quế Dương	truong_sa@que_duong
+209	tuong_te	Tưởng Tế	Biệt giá Dương Châu	hop_phi
+210	doc_cong_dong_tuoc	Đốc công Đồng Tước	Đồng Tước Đài	thanh_nghiep
+210	nhac_cong_ngo	Nhạc công Ngô	Sài Tang	sai_tang
+210	tao_thuc	Tào Thực	Tử Kiến	thanh_nghiep
+210	tho_da	Thợ đá	Đồng Tước Đài	thanh_nghiep
+211	be_chan_de	Bé chăn dê	Dân chạy loạn	luong_chau
+211	duong_tu	Dương Tu	Đức Tổ	hua_xuong
+211	han_toai	Hàn Toại	Văn Ước	dong_quan
+211	hua_chu	Hứa Chử	Trọng Khang	dong_quan
+211	lai_ngua_khuong	Lái ngựa người Khương	Lái ngựa	luong_chau
+211	lau_khue	Lâu Khuê	Tử Bá	dong_quan
+211	linh_gac_cong_an	Lính gác Công An	Công An	giang_lang
+211	ma_dai	Mã Đại	Tướng Tây Lương	dong_quan
+211	ma_sieu	Mã Siêu	Mạnh Khởi	dong_quan
+211	thanh_nghi	Thành Nghi	Tướng Quan Trung	luong_chau
+211	truong_tung	Trương Tùng	Biệt giá Ích Châu	giang_lang
+211	vo_linh	Vợ lính	Công An	giang_lang
+212	linh_gia_gia_manh	Lính già Gia Manh	Đồn điền	gia_manh_quan
+212	luu_chuong	Lưu Chương	Ích Châu mục	thanh_do
+212	ngu_dan_nhu_tu	Ngư dân Nhu Tu	Cửa sông	nhu_tu
+212	nong_dan_don_dien	Nông dân đồn điền	Đồn điền	gia_manh_quan
+212	truong_tuc	Trương Túc	Quan Ích Châu	thanh_do
+213	dan_lac_thanh	Dân Lạc Thành	Bà cụ ngoài thành	lac_phuong_pha
+213	duong_phu	Dương Phụ	Tham quân Lương Châu	luong_chau@ky_thanh
+213	khuong_tu	Khương Tự	Phủ di tướng quân	luong_chau@ky_thanh
+213	linh_ich_chau_tre	Lính Ích Châu trẻ	Bị bắt	lac_phuong_pha
+213	me_khuong_tu	Mẹ Khương Tự	Lịch Thành	luong_chau@ky_thanh
+214	ba_goa_lac_thanh	Bà góa Lạc Thành	Người dân	lac_phuong_pha
+214	gian_ung	Giản Ung	Mưu sĩ	thanh_do
+214	luu_ba	Lưu Ba	Quan coi tiền lương	thanh_do
+214	ly_khoi	Lý Khôi	Sứ giả Lưu Bị	gia_manh_quan
+214	nghiem_nhan	Nghiêm Nhan	Lão tướng Ba Quận	rung_ba_thuc
+214	nguoi_doi_tien	Người đổi tiền	Chợ Thành Đô	thanh_do
+214	tho_det_gam	Thợ dệt gấm	Thành Đô	thanh_do
+214	tre_mo_coi	Trẻ mồ côi	Cổng thành	lac_phuong_pha
+215	chu_thuong	Chu Thương	Cầm đao cho Quan Vũ	giang_lang
+215	diem_pho	Diêm Phố	Mưu sĩ Trương Lỗ	han_trung
+215	gia_cat_can	Gia Cát Cẩn	Sứ giả Ngô	giang_lang
+215	gia_lang_ba_tay	Già làng Ba Tây	Người dân	han_trung
+215	hac_pho	Hác Phổ	Thái thú Linh Lăng	truong_sa
+215	khach_di_duong	Khách đi đường	Từ Ba Tây sang	han_trung
+215	linh_ngo_bi_thuong	Lính Ngô bị thương	Từ Hợp Phì về	hop_phi
+215	me_be_giang_dong	Mẹ và em bé Giang Đông	Người dân	hop_phi
+215	te_tuu_ngu_dau_me	Tế tửu Ngũ Đấu Mễ	Giữ nghĩa xá	han_trung
+215	tu_ma_y	Tư Mã Ý	Chủ bộ	han_trung
+216	ho_tru_tuyen	Hô Trù Tuyền	Thiền vu Nam Hung Nô	thanh_nghiep
+216	nguoi_ke_chuyen	Người kể chuyện	Chợ Hứa Xương	hua_xuong
+216	phu_xe_luong	Phu xe lương	Đường Cư Sào	hop_phi
+216	ta_tu	Tả Từ	Phương sĩ	thanh_nghiep
+216	thay_do	Thầy đồ	Hứa Xương	hua_xuong
+216	thoi_diem	Thôi Diễm	Thượng thư	thanh_nghiep
+217	chu_thai	Chu Thái	Tướng Ngô	nhu_tu
+217	quan_y_hua_xuong	Quân y Hứa Xương	Trạm thuốc phía nam	hua_xuong
+217	tu_thinh	Từ Thịnh	Tướng Ngô	nhu_tu
+218	canh_ky	Cảnh Kỷ	Thiếu phủ (bị bắt)	hua_xuong
+218	dien_du	Điền Dự	Tướng biên ải	bach_lang_son
+218	duong_hong	Dương Hồng	Tòng sự Ích Châu	gia_manh_quan
+218	kha_bi_nang	Kha Bỉ Năng	Thủ lĩnh Tiên Ti	bach_lang_son
+218	phu_luong_thuc	Phu lương Thục	Người dân	gia_manh_quan
+218	tao_chuong	Tào Chương	Bắc trung lang tướng	bach_lang_son
+218	tao_nhan	Tào Nhân	Chinh Nam tướng quân	uyen_thanh
+218	tong_tu_khanh	Tông Tử Khanh	Công tào quận Nam Dương	uyen_thanh
+218	vuong_tat	Vương Tất	Trưởng sử	hua_xuong
+219	dan_duong_duong	Dân Đương Dương	Người dân	giang_lang
+219	dan_han_trung	Dân Hán Trung	Người dân	han_trung
+219	dan_phan_thanh	Dân Phàn Thành	Người dân	tuong_phan@lut
+219	do_tap	Đỗ Tập	Trưởng sử quân Ngụy	dinh_quan_son
+219	lai_do_duong_duong	Lái đò Đương Dương	Bến sông	giang_lang
+219	lieu_hoa	Liêu Hóa	Chủ bộ của Quan Vũ	han_trung@mach_thanh
+219	linh_kinh_chau	Lính Kinh Châu	Trốn về nhà	giang_lang
+219	linh_nguy_gia	Lính Ngụy già	Bị bỏ lại	han_trung
+219	luc_ton	Lục Tốn	Tướng trẻ Ngô	sai_tang
+219	luong_y	Lương y	Thầy thuốc không tên	tuong_phan
+219	luu_phong	Lưu Phong	Phó quân trung lang tướng	rung_ba_thuc
+219	man_sung	Mãn Sủng	Tướng giữ Phàn Thành	tuong_phan@lut
+219	manh_dat	Mạnh Đạt	Tướng Thục	rung_ba_thuc
+219	ngu_phien	Ngu Phiên	Mưu sĩ Ngô	giang_lang
+219	nguoi_dong_be	Người đóng bè	Phàn Thành	tuong_phan@lut
+219	nguy_dien	Ngụy Diên	Thái thú Hán Trung	han_trung
+219	phi_thi	Phí Thi	Sứ giả Hán Trung Vương	giang_lang
+219	quach_hoai	Quách Hoài	Tư mã quân Ngụy	dinh_quan_son
+219	quan_binh	Quan Bình	Con Quan Vũ	han_trung@mach_thanh
+219	su_quan	Sử quan	Ghi Sử Ký	han_trung
+219	tho_dung_dan	Thợ dựng đàn	Miện Dương	han_trung
+219	tu_hoang	Từ Hoảng	Bình khấu tướng quân	tuong_phan
+219	vo_linh_kinh_chau	Vợ lính	Xóm tây Giang Lăng	giang_lang
+219	vu_cam	Vu Cấm	Tả tướng quân	tuong_phan@lut
+220	gia_quy	Giả Quỳ	Chủ bạ	lac_duong_nguy
+220	doc_cong_lac_duong	Đốc công Lạc Dương	Dựng cung	lac_duong_nguy
+220	bien_thai_hau	Biện thái hậu	Thái hậu	thanh_nghiep
+220	linh_gac_thuong_dung	Lính gác Thượng Dung	Lính gác	han_trung@thuong_dung
+220	linh_gia_dinh_quan	Lính già Định Quân Sơn	Lính cũ	thanh_do
+220	hoa_ham	Hoa Hâm	Tướng quốc	hua_xuong@thien_vi
+220	tran_quan	Trần Quần	Thượng thư	hua_xuong@thien_vi
+220	vuong_lang	Vương Lãng	Ngự sử đại phu	hua_xuong@thien_vi
+220	luu_hiep	Lưu Hiệp	Hán Hiến Đế	hua_xuong@thien_vi
+220	tao_hoang_hau	Tào hoàng hậu	Hoàng hậu	hua_xuong@thien_vi
+220	tho_da_gia	Thợ đá già	Thợ khắc bia	hua_xuong@thien_vi
+221	hua_tinh	Hứa Tĩnh	Thái phó	thanh_do@han_de
+221	tan_mat	Tần Mật	Học sĩ	thanh_do@han_de
+221	truong_bao	Trương Bào	Tướng Thục	gia_manh_quan
+221	ngo_ban	Ngô Ban	Tiên phong	bach_de_thanh
+221	trieu_tu	Triệu Tư	Đô úy	kien_nghiep@vu_xuong
+221	hinh_trinh	Hình Trinh	Sứ Ngụy	kien_nghiep@vu_xuong
+221	phu_thuyen_gia	Phu thuyền già	Phu thuyền	bach_de_thanh
+221	doc_cong_vu_xuong	Đốc công Vũ Xương	Đắp thành	kien_nghiep@vu_xuong
+222	han_duong	Hàn Đương	Lão tướng Ngô	kien_nghiep@vu_xuong
+222	phung_tap	Phùng Tập	Đại đốc Thục	di_lang
+222	truong_nam	Trương Nam	Tướng Thục	di_lang
+222	ma_luong	Mã Lương	Thị trung	di_lang
+222	sa_ma_kha	Sa Ma Kha	Vua man Ngũ Khê	di_lang
+222	quan_hung	Quan Hưng	Tướng Thục	di_lang
+222	ton_hoan	Tôn Hoàn	An Đông trung lang tướng	di_lang
+222	chu_nhien	Chu Nhiên	Tướng Ngô	di_lang
+222	hoang_quyen	Hoàng Quyền	Trấn bắc tướng quân	di_lang
+222	trinh_ky	Trình Kỳ	Tướng Thục	di_lang
+222	pho_dong	Phó Đồng	Tướng Thục	di_lang
+222	linh_thuc_bi_bong	Lính Thục bị bỏng	Lính Thục	di_lang
+222	ngu_dan_di_lang	Ngư dân Di Lăng	Ngư dân	di_lang
+222	chu_hoan	Chu Hoàn	Nhu Tu đốc	nhu_tu
+222	linh_tran_nhu_tu	Lính trấn Nhu Tu	Lính Ngô	nhu_tu
+222	quan_y_giang_lang	Quân y Giang Lăng	Quân y	giang_lang
+223	ly_nghiem	Lý Nghiêm	Trung đô hộ	thanh_do
+223	luu_thien	Lưu Thiện	Hoàng đế Thục	thanh_do
+223	dang_chi	Đặng Chi	Sứ Thục	kien_nghiep@vu_xuong
+223	la_khai	Lã Khải	Công tào Vĩnh Xương	rung_nam_man
+223	vuong_khang	Vương Kháng	Phủ thừa Vĩnh Xương	rung_nam_man
+223	ba_hang_nuoc	Bà hàng nước	Quán nước	bach_de_thanh
+224	ngu_dan_quang_lang	Ngư dân Quảng Lăng	Ngư dân	ben_song_hoai@quang_lang
+225	ma_tac	Mã Tắc	Tham quân	thanh_do
+225	tu_binh_ung_khai	Tù binh quân Ung Khải	Tù binh	rung_nam_man
+225	vuong_binh	Vương Bình	Tướng Thục	lu_thuy
+225	linh_thuc_trung_doc	Lính Thục trúng độc	Lính Thục	lu_thuy
+225	manh_hoach	Mạnh Hoạch	Vua Nam Man	rung_nam_man
+225	dong_do_na	Đổng Đồ Na	Tù trưởng	dong_man_vuong
+225	a_hoi_nam	A Hội Nam	Tù trưởng	dong_man_vuong
+225	manh_tiet	Mạnh Tiết	Ẩn sĩ	rung_nam_man
+225	thay_thuoc_ban_man	Thầy thuốc bản Man	Thầy thuốc	rung_nam_man
+225	chuc_dung	Chúc Dung	Phu nhân Man Vương	dong_man_vuong
+225	manh_uu	Mạnh Ưu	Em Man Vương	dong_man_vuong
+225	truong_ban_man	Trưởng bản người Man	Trưởng bản	dong_man_vuong
+225	tho_san_man	Thợ săn người Man	Thợ săn	rung_nam_man
+225	nguoi_dan_duong_man	Người dẫn đường người Man	Dẫn đường	rung_nam_man
+225	lao_bep_quan_doanh	Lão bếp quân doanh	Nhà bếp	lu_thuy
+226	linh_tram_giang_ha	Lính trạm	Giang Hạ	ben_song_hoai@giang_ha
+226	tao_chan	Tào Chân	Đại tướng quân	lac_duong_nguy
+226	van_sinh	Văn Sính	Thái thú Giang Hạ	ben_song_hoai@giang_ha
+227	nguoi_dua_thu	Người đưa thư	Thượng Dung	han_trung@thuong_dung
+227	tuong_uyen	Tưởng Uyển	Trưởng sử	thanh_do
+228	bo_lao_thien_thuy	Bô lão Thiên Thủy	Dân Thiên Thủy	thien_thuy
+228	can_tuong	Cận Tường	Sứ Thục	tran_thuong
+228	chu_phuong	Chu Phường	Thái thú Bà Dương	thach_dinh
+228	dang_hien	Đặng Hiền	Cháu Mạnh Đạt	han_trung@thuong_dung
+228	dong_tu_tay_thanh	Đồng tử	Hầu thừa tướng	thien_thuy@tay_thanh
+228	hac_chieu	Hác Chiêu	Tướng giữ Trần Thương	tran_thuong
+228	khuong_duy	Khương Duy	Trung lang tướng	ky_son
+228	linh_gac_tran_thuong	Lính gác	Trần Thương	tran_thuong
+228	linh_thuc_bi_thuong	Lính Thục bị thương	Nhai Đình	nhai_dinh
+228	ma_tuan	Mã Tuân	Thái thú Thiên Thủy	thien_thuy
+228	me_khuong_duy	Mẹ Khương Duy	Thiên Thủy	thien_thuy
+228	nguoi_chan_ngua_khuong	Người chăn ngựa	Người Khương	ky_son
+228	tham_ma_nguy	Thám mã	Quân Ngụy	nhai_dinh
+229	doc_cong_kien_nghiep	Đốc công	Kiến Nghiệp	kien_nghiep
+229	linh_cu_truong_ban	Lính cũ Trường Bản	Thành Đô	thanh_do
+229	su_gia_thanh_do	Sứ Thành Đô	Mang chiếu	am_binh
+229	tho_thuyen_kien_nghiep	Thợ thuyền	Kiến Nghiệp	kien_nghiep
+229	tran_chan	Trần Chấn	Sứ Thục	kien_nghiep@vu_xuong
+229	tran_thuc	Trần Thức	Tướng Thục	am_binh
+229	trieu_thong	Triệu Thống	Con Triệu Vân	thanh_do
+230	gia_cat_truc	Gia Cát Trực	Tướng thủy Ngô	kien_nghiep
+230	ngo_y	Ngô Ý	Tướng Thục	ky_son
+230	phu_san_dao	Phu sạn đạo	Hán Trung	han_trung
+230	thuy_thu_gia	Thủy thủ già	Kiến Nghiệp	kien_nghiep
+230	ve_on	Vệ Ôn	Tướng thủy Ngô	kien_nghiep
+231	ba_hang_nuoc_thuong_khue	Bà hàng nước	Thượng Khuê	ky_son
+231	bo_nguyen	Bồ Nguyên	Thợ rèn	han_trung
+231	gia_tu	Giả Tự	Tướng Ngụy	ky_son
+231	nong_dan_thuong_khue	Nông dân	Thượng Khuê	ky_son
+231	tho_moc_thuc	Thợ mộc	Quân Thục	ky_son
+232	nguoi_hau_tao_thuc	Người hầu già	Phủ Trần Vương	lac_duong_nguy
+232	nguoi_ke_su	Người kể sử	Sử Ký	han_trung
+232	tao_due	Tào Duệ	Ngụy hoàng đế	lac_duong_nguy
+233	cong_ton_uyen	Công Tôn Uyên	Chủ Liêu Đông	tuong_binh
+233	hoang_cuong	Hoàng Cương	Người sứ đoàn Ngô	cao_cau_ly
+233	hua_yen	Hứa Yến	Sứ Ngô	tuong_binh
+233	tan_dan	Tần Đán	Người sứ đoàn Ngô	cao_cau_ly
+233	truong_di	Trương Di	Sứ Ngô	tuong_binh
+234	duong_nghi	Dương Nghi	Trưởng sử	han_trung
+234	linh_thuc_gia	Lính Thục già	Thượng Phương Cốc	thuong_phuong_coc
+234	linh_tram_lac_duong	Lính trạm	Lạc Dương	lac_duong_nguy
+234	ly_phuc	Lý Phúc	Thượng thư lang	ngu_truong_nguyen
+234	nong_dan_vi_tan	Nông dân	Vị Tân	ngu_truong_nguyen
+234	phi_y	Phí Y	Tư mã	han_trung
+234	su_thuc	Sứ Thục	Mang hộp lễ	ngu_truong_nguyen
+234	truong_lang_vi_tan	Trưởng làng	Vị Tân	ngu_truong_nguyen
+235	cao_duong_long	Cao Đường Long	Quang lộc huân	lac_duong_nguy
+235	dan_phu_gia	Dân phu già	Dân phu	lac_duong_nguy
+235	doc_cong	Đốc công	Đốc công cung Thái Cực	lac_duong_nguy
+235	lai_buon_gam	Lái buôn gấm	Lái buôn	thanh_do
+236	ba_ban_ca	Bà bán cá	Người bán cá	kien_nghiep
+236	tho_duc_tien	Thợ đúc tiền	Thợ đúc	kien_nghiep
+237	dan_lieu_dong	Dân Liêu Đông	Dân chạy lũ	tuong_binh
+237	linh_trai_nguy	Lính trại Ngụy	Lính canh	tuong_binh
+238	bo_chat	Bộ Chất	Phiêu kỵ tướng quân	kien_nghiep
+238	ho_tuan	Hồ Tuân	Tướng dẫn đường	tuong_binh
+238	truong_tinh	Trương Tĩnh	Thư lại	tuong_binh
+239	ba_tho_may	Bà thợ may	Thợ may	lac_duong_nguy
+239	tao_phuong	Tào Phương	Vua Ngụy	lac_duong_nguy
+239	tao_sang	Tào Sảng	Đại tướng quân	lac_duong_nguy
+240	gia_lang_khuong	Già làng Khương	Già làng	ky_son
+240	linh_gia_thuc	Lính già Thục	Lính già	han_trung
+241	dang_ngai	Đặng Ngải	Thượng thư lang / An Tây tướng quân	ben_song_hoai
+241	toan_tong	Toàn Tông	Vệ tướng quân	tho_xuan
+242	co_dam	Cố Đàm	Thái thường	kien_nghiep
+242	gia_cat_khac	Gia Cát Khác	Uy bắc tướng quân / Thái phó	ben_song_hoai
+242	ngu_dan_ngo	Ngư dân	Ngư dân sông Tần Hoài	kien_nghiep
+242	tho_det_ngo	Thợ dệt	Thợ dệt cung	kien_nghiep
+242	ton_ba	Tôn Bá	Lỗ Vương	kien_nghiep
+242	ton_hoa	Tôn Hòa	Thái tử Ngô	kien_nghiep
+243	linh_ngo_que_thuc	Lính Ngô quê Thục	Lính Ngô	sai_tang
+243	nong_dan_hoan	Nông dân đồn điền	Dân đồn điền Hoãn	ben_song_hoai
+244	dan_phu_quan_trung	Dân phu Quan Trung	Dân phu	truong_an
+244	lai_man	Lai Mẫn	Quang lộc đại phu	thanh_do
+244	vo_khau_kiem	Vô Khâu Kiệm	Thứ sử U Châu	cao_cau_ly
+245	lai_buon_muoi	Lái buôn muối	Lái buôn	xich_bich
+245	lao_su_quan	Lão sử quan	Sử quan	cao_cau_ly
+245	vuong_ky	Vương Kỳ	Thái thú Huyền Thố	cao_cau_ly
+246	dan_cao_cau_ly	Dân Cao Câu Ly	Ông lão	cao_cau_ly
+246	dong_doan	Đổng Doãn	Thị trung	thanh_do
+246	hoang_hao	Hoàng Hạo	Hoạn quan	thanh_do
+247	bach_ho_van	Bạch Hổ Văn	Thủ lĩnh Khương	luong_chau
+247	tri_vo_dai	Trị Vô Đái	Thủ lĩnh Hồ	luong_chau
+248	linh_hau_san	Lính hầu săn	Lính hầu	lac_duong_nguy
+248	ly_thang	Lý Thắng	Thứ sử Kinh Châu	lac_duong_nguy
+249	ba_ban_banh	Bà bán bánh	Người bán bánh	lac_duong_nguy
+249	cu_an	Cú An	Nha môn tướng	ky_son
+249	ha_hau_ba	Hạ Hầu Bá	Hữu tướng quân	ky_son
+249	hoan_pham	Hoàn Phạm	Đại tư nông	lac_duong_nguy
+249	ly_ham	Lý Hâm	Tướng Thục	ky_son
+249	nguoi_gac_lang	Người gác lăng	Người gác lăng	lac_duong_nguy@cao_binh_lang
+250	chu_cu	Chu Cứ	Phiêu kỵ tướng quân	kien_nghiep
+250	khuat_hoang	Khuất Hoảng	Thượng thư bộc xạ	kien_nghiep
+251	dan_kien_nghiep	Dân Kiến Nghiệp	Dân phố	kien_nghiep
+251	linh_tho_xuan	Lính Thọ Xuân	Lính	tho_xuan
+252	dang_dan	Đằng Dận	Thái thường	kien_nghiep
+252	la_cu	Lã Cứ	Hữu tướng quân	dong_hung
+252	linh_gia_ngo	Lính già Ngô	Lính già	dong_hung
+252	ngu_dan_ho_sao	Ngư dân hồ Sào	Ngư dân	dong_hung
+252	ton_tuan	Tôn Tuấn	Vũ vệ tướng quân	kien_nghiep
+253	lai_buon_lac_duong	Lái buôn Lạc Dương	Lái buôn	lac_duong_nguy
+253	quach_tuan	Quách Tuần	Tả tướng quân (hàng tướng)	thanh_do
+253	ton_luong	Tôn Lượng	Vua Ngô	kien_nghiep
+253	truong_dac	Trương Đặc	Nha môn tướng	hop_phi@tan_thanh
+254	dan_lung_tay	Dân Lũng Tây	Dân	ky_son
+254	ha_hau_huyen	Hạ Hầu Huyền	Thái thường	lac_duong_nguy
+254	ly_gian	Lý Giản	Huyện trưởng Địch Đạo	ky_son
+254	ly_phong	Lý Phong	Trung thư lệnh	lac_duong_nguy
+254	tao_mao	Tào Mao	Cao Quý Hương công / vua Ngụy	lac_duong_nguy
+254	thay_thuoc_lac_duong	Thầy thuốc	Thầy thuốc	lac_duong_nguy
+255	linh_gia_nguy	Lính già Ngụy	Lính sống sót	luong_chau@thao_tay
+255	linh_hoai_nam	Lính Hoài Nam	Lính tan rã	tho_xuan
+255	tran_thai	Trần Thái	Chinh tây tướng quân	ky_son
+255	truong_duc	Trương Dực	Tả xa kỵ tướng quân	luong_chau@thao_tay
+255	tu_ma_chieu	Tư Mã Chiêu	An đông tướng quân	hua_xuong
+255	tu_ma_su	Tư Mã Sư	Trung hộ quân / Đại tướng quân	hua_xuong
+255	van_kham	Văn Khâm	Thứ sử Dương Châu	tho_xuan
+255	van_uong	Văn Ương	Con Văn Khâm, 18 tuổi	tho_xuan
+256	gia_cat_dan	Gia Cát Đản	Chinh Đông đại tướng quân	tho_xuan
+256	ho_te	Hồ Tế	Trấn Tây tướng quân Thục	ky_son
+256	ton_lam	Tôn Lâm	Đại tướng quân Ngô	kien_nghiep
+257	toan_dich	Toàn Dịch	Tướng Ngô	tho_xuan@vay
+257	toan_doan	Toàn Đoan	Tướng Ngô	tho_xuan@vay
+257	vuong_co	Vương Cơ	Trấn Nam tướng quân Ngụy	tho_xuan@vay
+258	bo_ha_gia_cat_dan	Bộ hạ Gia Cát Đản		tho_xuan@vay
+258	ton_huu	Tôn Hưu	Vua Ngô	kien_nghiep
+258	van_ho	Văn Hổ	Con thứ Văn Khâm	tho_xuan@vay
+259	dan_lac_duong	Dân Lạc Dương		lac_duong_nguy
+259	nong_dan_han_trung	Nông dân Hán Trung		han_trung
+259	tuong_ban	Tưởng Bân	Tướng giữ thành Hán	han_trung
+259	vuong_ham	Vương Hàm	Tướng giữ thành Lạc	han_trung
+260	gia_sung	Giả Sung	Trung hộ quân Ngụy	lac_duong_nguy
+260	linh_gac_cung	Lính gác cung		lac_duong_nguy
+260	me_vuong_kinh	Mẹ Vương Kinh		lac_duong_nguy
+260	tao_hoan	Tào Hoán	Vua Ngụy mới	lac_duong_nguy
+260	thanh_te	Thành Tế	Thái tử xá nhân	lac_duong_nguy
+260	thu_lai_ngo	Thư lại Ngô		kien_nghiep
+260	vuong_kinh	Vương Kinh	Thượng thư Ngụy	lac_duong_nguy
+260	vuong_nghiep	Vương Nghiệp	Tán kỵ thường thị Ngụy	lac_duong_nguy
+260	vuong_tham	Vương Thẩm	Thị trung Ngụy	lac_duong_nguy
+261	tho_det_thuc	Thợ dệt Thục		thanh_do
+261	tiet_hu	Tiết Hủ	Sứ Ngô	thanh_do
+262	huong_tu	Hướng Tú	Danh sĩ, bạn Kê Khang	lac_duong_nguy
+262	ke_khang	Kê Khang	Danh sĩ Trúc Lâm	lac_duong_nguy
+262	khuoc_chinh	Khước Chính	Quan Thục	ky_son@dap_trung
+263	ba_dong	Bà đồng		thanh_do
+263	chung_hoi	Chung Hội	Tư lệ hiệu úy / Trấn Tây tướng quân	han_trung
+263	dan_phu_san_dao	Dân phu sạn đạo		kiem_cac
+263	dan_thanh_do	Dân Thành Đô		thanh_do
+263	gia_cat_chiem	Gia Cát Chiêm	Vệ tướng quân Thục	mien_truc
+263	gia_cat_thuong	Gia Cát Thượng	Con Gia Cát Chiêm	mien_truc
+263	hoang_sung	Hoàng Sùng	Thượng thư lang Thục	mien_truc
+263	hua_nghi	Hứa Nghi	Nha môn tướng Ngụy, con Hứa Chử	han_trung
+263	linh_thuc_kiem_cac	Lính Thục Kiếm Các		kiem_cac
+263	luu_kham	Lưu Kham	Bắc Địa vương	thanh_do
+263	ma_mac	Mã Mạc	Thái thú Giang Du	mien_truc
+263	nguyen_tich	Nguyễn Tịch	Danh sĩ Trúc Lâm	lac_duong_nguy
+263	pho_thiem	Phó Thiêm	Tướng giữ Dương An quan	han_trung
+263	tieu_chu	Tiếu Chu	Quang lộc đại phu Thục	thanh_do
+263	tuong_thu	Tưởng Thư	Tướng Thục	han_trung
+264	boc_duong_hung	Bộc Dương Hưng	Thừa tướng Ngô	kien_nghiep
+264	dien_tuc	Điền Tục	Hộ quân Ngụy	mien_truc
+264	thu_lai_nguy	Thư lại Ngụy		lac_duong_nguy
+264	ton_hao	Tôn Hạo	Vua Ngô	kien_nghiep
+264	tran_tho	Trần Thọ	Quan chép sử trẻ	lac_duong_nguy
+264	truong_bo	Trương Bố	Tả tướng quân Ngô	kien_nghiep
+264	van_uc	Vạn Úc	Tả điển quân Ngô	kien_nghiep
+264	ve_quan	Vệ Quán	Giám quân Ngụy	mien_truc
+265	dan_phu_vu_xuong	Dân phu Vũ Xương		kien_nghiep@vu_xuong
+265	luc_khai	Lục Khải	Tả thừa tướng Ngô	kien_nghiep
+265	tu_ma_viem	Tư Mã Viêm	Tấn Vũ Đế	lac_duong_nguy
+266	lai_thuyen_luong	Lái thuyền lương		kien_nghiep@vu_xuong
+267	hoa_hach	Hoa Hạch	Quan Ngô	kien_nghiep
+267	quan_nho_ngo	Quan nhỏ Ngô		kien_nghiep
+267	thay_do_lac_duong	Thầy đồ Lạc Dương		lac_duong_nguy
+267	tu_ma_trung	Tư Mã Trung	Thái tử Tấn	lac_duong_nguy
+268	thi_tich	Thi Tích	Đại tư mã Ngô	ben_song_hoai@giang_ha
+268	thu_lai_tan	Thư lại Tấn		lac_duong_nguy
+269	dan_tuong_duong	Dân Tương Dương		tuong_phan
+269	thay_do_tuong_duong	Thầy đồ Tương Dương		tuong_phan
+269	tho_san_tan	Thợ săn Tấn		tuong_phan
+270	ho_liet	Hồ Liệt	Thứ sử Tần Châu	luong_chau
+270	linh_ngo_tay_lang	Lính Ngô Tây Lăng		tay_lang
+270	luc_khang	Lục Kháng	Đô đốc Tây Lăng	tay_lang
+271	dinh_co	Đinh Cố	Tư đồ Ngô	dong_hung
+271	linh_keo_xe	Lính kéo xe		dong_hung
+271	nguoi_hau_luu_thien	Người hầu cũ của Lưu Thiện		lac_duong_nguy
+272	bo_xien	Bộ Xiển	Đốc Tây Lăng	tay_lang
+272	dan_tay_lang	Dân Tây Lăng		tay_lang
+272	luc_yen	Lục Yến	Tướng Ngô	tay_lang
+272	nguoi_dua_tin	Người đưa tin		giang_lang
+272	truong_ham	Trương Hàm	Quan giữ Giang Lăng	giang_lang
+273	vi_chieu	Vi Chiêu	Sử quan Ngô	kien_nghiep
+274	luc_co	Lục Cơ		tay_lang
+274	luc_van	Lục Vân		tay_lang
+275	duong_ban	Đường Bân	Tướng Tấn	thanh_do@xuong_thuyen
+275	ngo_ngan	Ngô Ngạn	Thái thú Kiến Bình	tay_lang
+276	duong_ho	Dương Hỗ	Đô đốc Kinh Châu	lac_duong_nguy
+276	lai_buon_tuong_duong	Lái buôn Tương Dương		tuong_phan
+276	tho_khac_da	Thợ khắc đá		kien_nghiep
+276	truong_hoa	Trương Hoa	Trung thư lệnh Tấn	lac_duong_nguy
+277	gia_dinh_linh_ngo	Gia đình lính Ngô		ben_song_hoai
+277	hoan_quan_ghi_loi	Hoạn quan ghi lỗi		kien_nghiep
+279	do_du	Đỗ Dự	Trấn Nam đại tướng quân	giang_lang
+279	linh_lau_thuyen_tan	Lính lầu thuyền Tấn		xich_bich@lau_thuyen
+279	linh_ngo_canh_xich	Lính Ngô canh xích		xich_sat_giang
+279	ma_long	Mã Long	Tướng Tấn	luong_chau
+280	chu_chi	Chu Chỉ	Nha môn tướng Tấn	giang_lang
+280	dan_kinh_chau	Dân Kinh Châu		giang_lang
+280	gia_cat_tinh	Gia Cát Tịnh	Tướng Ngô	ben_song_hoai
+280	linh_gia_tan	Lính già Tấn		lac_duong_nguy
+280	tham_doanh	Thẩm Doanh	Đan Dương thái thú	ben_song_hoai
+280	truong_de	Trương Đễ	Thừa tướng Ngô	ben_song_hoai
+280	vuong_hon	Vương Hồn	An Đông tướng quân	kien_nghiep
+280	vuong_tuan	Vương Tuấn	Thứ sử Ích Châu · Long Tương tướng quân	kien_nghiep

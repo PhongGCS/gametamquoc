@@ -1,0 +1,10 @@
+{
+  "model": "openai/gpt-image-2",
+  "quality": "low",
+  "size": "1024x1024",
+  "style": "portrait",
+  "prompt": "A 3x3 grid character sheet of 9 separate bust portraits of human people (persons, not animals), same art style, each portrait isolated in its own equal square cell with wide magenta gaps between cells, no borders, no labels, no text, Han dynasty Chinese clothing only, head and shoulders only, whole hat visible with margin above. (1) a human man, Zhang Hua, Jin scholar-minister, beard, purple court robe; (2) a human Wu soldier's wife with a small child, red-brown dress; (3) a human eunuch clerk, beardless, red robe, brush and record book; (4) a human man, Du Yu, scholarly Jin general, beard, purple armor, book scroll; (5) a human Jin marine soldier, purple tunic, crossbow, iron helmet; (6) a human Wu soldier guarding an iron chain, red tunic, spear, iron chain link; (7) a human man, Ma Long, Jin general, purple armor, spear; (8) a human man, Zhou Zhi, Jin officer, purple-black armor, sword; (9) a human woman, Jingzhou villager, hair bun, teal dress, holding a child's hand;. Chibi character bust portrait for a dialogue box, head and shoulders, big expressive eyes, Three Kingdoms ancient China, Han dynasty, mobile 2D RPG game asset, hand-drawn look, cel shaded 2-tone, thick dark brown outline (#3B2416), warm saturated colors, light from top-left, clean readable silhouette at small size, no text, no watermark, no Japanese samurai armor, no katana, no yin-yang symbol, no taijitu, centered, whole subject visible with margin, on a solid flat pure magenta #FF00FF background, no shadow, no gradient, no floor",
+  "images": [],
+  "job_id": "e81b1d3e-6e76-42c1-a61b-0c63af6acb24",
+  "seconds": 38
+}

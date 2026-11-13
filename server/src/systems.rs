@@ -401,10 +401,15 @@ impl World {
             return p.toast("Hãy đến gần Trạm dịch", "info");
         }
         let Some((_, name, lv, q)) = data.travel.iter().find(|t| t.0 == to) else { return };
-        if p.s.lv < *lv {
+        // nhiệm vụ Sử Ký đang nhận ở vùng này (vd. 191 Thành Nghiệp cấp 58 trong vùng Quan Độ cấp 90) → được đi
+        let region = data.map_idx(&to).map(|i| data.maps[i].region);
+        let sk_pass = p.s.quests_active.iter().any(|a| {
+            data.quests.get(&a.id).and_then(|q| data.map_idx(&q.map)).map(|i| Some(data.maps[i].region) == region).unwrap_or(false)
+        });
+        if !sk_pass && p.s.lv < *lv {
             return p.toast(&format!("Cần đạt cấp {lv} để đi {name}"), "bad");
         }
-        if let Some(q) = q {
+        if let Some(q) = q.as_ref().filter(|_| !sk_pass) {
             if !p.s.quests_done.contains(q) {
                 let qn = data.quests.get(q).map(|d| d.name.as_str()).unwrap_or(q);
                 return p.toast(&format!("Cần hoàn thành nhiệm vụ \"{qn}\" trước"), "bad");

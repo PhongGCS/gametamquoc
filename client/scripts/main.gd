@@ -47,6 +47,15 @@ func _ready() -> void:
 			await get_tree().create_timer(1.0).timeout
 			print("PROBE: after walk entities=%d pos=%s" % [world.entities.size(), world.my_pos()])
 			get_viewport().get_texture().get_image().save_png(shot + "_walk.png")
+			# PROBE_TP="map:x:y,map:x:y" (server TEST_CHEATS=1): dịch tới từng chỗ rồi chụp <shot>_<map>_<x>_<y>.png
+			Net.send("chat", {"ch": "world", "text": "/lv %s" % (OS.get_environment("PROBE_LV") if OS.get_environment("PROBE_LV") != "" else "99")})
+			for spot in OS.get_environment("PROBE_TP").split(",", false):
+				var a := spot.split(":")
+				if a.size() < 3:
+					continue
+				Net.send("chat", {"ch": "world", "text": "/tp %s %s %s" % [a[0], a[1], a[2]]})
+				await get_tree().create_timer(5.0).timeout
+				get_viewport().get_texture().get_image().save_png("%s_%s_%s_%s.png" % [shot, a[0], a[1], a[2]])
 		get_tree().quit(0)
 
 

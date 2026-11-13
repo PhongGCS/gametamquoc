@@ -8,6 +8,7 @@ mod combat;
 mod craft;
 mod data;
 mod db;
+mod district;
 mod gear;
 mod grid;
 mod ground;

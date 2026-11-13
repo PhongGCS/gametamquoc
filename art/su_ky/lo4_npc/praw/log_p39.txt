@@ -1,0 +1,3 @@
+GPT Image (openai/gpt-image-2, low, 1024x1024, style=portrait)…
+PROCESSING   PROCESSING   PROCESSING   PROCESSING   PROCESSING   PROCESSING   COMPLETED   
+Đã lưu /Users/phongdo/Downloads/pagoda/server-hero-tam-quoc/art/su_ky/lo4_npc/praw/p39.png (1604 KB, 38s)

@@ -24,7 +24,7 @@ ART = os.path.join(ROOT, "art/su_ky")
 SPR = os.path.join(ROOT, "client/assets/sprites")
 SK = os.path.join(ROOT, "client/assets/su_ky")
 MANIFEST = os.path.join(SPR, "sprites.json")
-LOTS = ["test", "mau184", "lo2_184_191", "lo3_192"]  # sau ghi đè trước
+LOTS = ["test", "mau184", "lo2_184_191", "lo3_192", "lo4_193_208", "lo5_209_222", "lo6_222_235", "lo7_228_280"]  # sau ghi đè trước
 
 meta = {}
 count = {}
@@ -147,12 +147,18 @@ def prop_cell(code):
     return (256, 256)
 
 
+# ảnh đã chỉnh sau khi chép (art/tools/su_ky_walls.py, su_ky_terrain.py đọc bản gốc ở art/su_ky/walls_src, terrain_src):
+# không chép đè nữa
+POST = {f"prop_wall_{s}{x}" for s in ("uyen", "truong_sa", "dich_kinh", "truong_an") for x in ("", "_v", "_corner")} | {
+    "terrain_uyen_thanh", "terrain_luong_chau"}
+
+
 def maps():
     files = sorted(glob.glob(os.path.join(ART, "*/map/**/*.png"), recursive=True))
     files.append(os.path.join(ART, "mau184/terrain_uyen_thanh.png"))
     for f in files:
         code = os.path.splitext(os.path.basename(f))[0]
-        if code.endswith("_2x2"):
+        if code.endswith("_2x2") or code in POST:
             continue
         im = Image.open(f).convert("RGBA")
         if code.startswith("terrain_"):

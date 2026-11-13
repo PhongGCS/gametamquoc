@@ -285,7 +285,8 @@ func _draw_monster() -> float:
 	var sm := _size_mul()
 	var code := ("boss_" if boss else "mon_") + mt
 	if boss and not _has_sprite(code):
-		code = "boss_trinh_vien_chi"
+		# boss Sử Ký chỉ có mon_<mã>; hết cả hai mới dùng hình dự phòng
+		code = "mon_" + mt if _has_sprite("mon_" + mt) else "boss_trinh_vien_chi"
 	if _has_sprite(code):
 		# tinh anh: cùng ô 128 với quái thường, game phóng 1,2×
 		var mul := 1.2 if md.get("elite", false) else 1.0

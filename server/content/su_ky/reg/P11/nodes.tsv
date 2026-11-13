@@ -11,3 +11,13 @@ bao_muoi	Bao muối ở bãi xe	tuong_phan	muoi
 mo_da_xanh	Mỏ đá xanh Hiện Sơn	tuong_phan	da_xanh
 vo_dau_trau	Vò dầu ở kho bến	xich_bich@lau_thuyen	dau_trau
 ruong_lua_mach	Ruộng lúa mạch	lac_duong_nguy	lua_mach
+nd_luat_thai_thuy	Nơi tìm luật thái thủy	lac_duong_nguy	luat_thai_thuy
+nd_huou_bi_thuong	Nơi tìm hươu bị thương	tuong_phan	huou_bi_thuong
+nd_bieu_luc_khang	Nơi tìm biểu lục kháng	tay_lang	bieu_luc_khang
+nd_vo_bao	Nơi tìm vỏ bào	tay_lang	vo_bao
+nd_ban_rap_bia	Nơi tìm bản rập bia	kien_nghiep	ban_rap_bia
+nd_mat_xich	Nơi tìm mắt xích sắt	xich_sat_giang	mat_xich
+nd_so_ho_khau	Nơi tìm sổ hộ khẩu ngô	kien_nghiep	so_ho_khau
+cui_kho_thuong_phuong_coc	Đống củi khô dưới thông	thuong_phuong_coc	cui_kho
+cui_kho_dong_hung	Đống củi khô dưới thông	dong_hung	cui_kho
+cui_kho_tuong_binh	Đống củi khô dưới thông	tuong_binh	cui_kho

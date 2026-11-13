@@ -14,11 +14,8 @@
 
 use super::*;
 
-/// Map Sử Ký trên thế giới (id, vùng) — cho map_role / tài liệu.
-pub const IDS: [&str; 5] = ["uyen_thanh", "luong_chau", "dich_kinh", "truong_sa", "truong_an"];
-
 /// Doanh trại có rào gỗ (khu an toàn), mỗi cạnh mở 1 khe giữa rộng 300.
-fn fenced(c: Rect) -> Vec<(Rect, &'static str)> {
+pub(super) fn fenced(c: Rect) -> Vec<(Rect, &'static str)> {
     let (x, y, w, h) = (c[0], c[1], c[2], c[3]);
     let t = 30.0;
     let gap = 150.0;
@@ -37,7 +34,7 @@ fn fenced(c: Rect) -> Vec<(Rect, &'static str)> {
 
 /// Tường thành (ảnh theo `wall_skin`) quanh `c` + 4 tháp góc; cổng chính Bắc / Nam (prop `gate`, cửa GATE_DOOR),
 /// cổng hông Đông / Tây (prop `gate_side`, khe = đường lớn). Trả (tường, đồ vật cổng).
-fn city(c: Rect, n: bool, s: bool, w_gate: bool, e_gate: bool) -> (Vec<(Rect, &'static str)>, Vec<(String, f32, f32)>) {
+pub(super) fn city(c: Rect, n: bool, s: bool, w_gate: bool, e_gate: bool) -> (Vec<(Rect, &'static str)>, Vec<(String, f32, f32)>) {
     let (tx, ty, tw, th) = (c[0], c[1], c[2], c[3]);
     let t = 40.0;
     let (cx, cy) = (tx + tw / 2.0, ty + th / 2.0);
@@ -70,11 +67,11 @@ fn city(c: Rect, n: bool, s: bool, w_gate: bool, e_gate: bool) -> (Vec<(Rect, &'
 }
 
 /// Bỏ đồ rải ngẫu nhiên nằm sát chân tường thành (dải 60 ngoài → 100 trong), giữ đồ đặt tay.
-fn clear_wall_band(m: &mut MapDef, c: &Rect, keep: &[&str]) {
+pub(super) fn clear_wall_band(m: &mut MapDef, c: &Rect, keep: &[&str]) {
     m.deco.retain(|d| keep.contains(&d.0.as_str()) || !(in_r(c, d.1, d.2, 60.0) && !in_r(c, d.1, d.2, -100.0)));
 }
 
-fn put(s: &mut Spec, v: &[(&str, f32, f32)]) {
+pub(super) fn put(s: &mut Spec, v: &[(&str, f32, f32)]) {
     for (k, x, y) in v {
         s.furniture.push((k.to_string(), *x, *y));
     }
@@ -304,7 +301,8 @@ fn dich_kinh() -> MapDef {
         trail(&[(2800.0, 2480.0), (2950.0, 1500.0), (3310.0, 800.0), (3310.0, 300.0)]),
         trail(&[(620.0, 2450.0), (900.0, 3050.0), (2900.0, 3150.0)]),
     ];
-    s.portals = vec![portal(Edge::West, "doi_bac", "Đồi Bắc")];
+    s.roads.push(trail(&[(4650.0, 1200.0), (4650.0, 1800.0), (4800.0, 1800.0)]));
+    s.portals = vec![portal(Edge::West, "doi_bac", "Đồi Bắc"), sk_portal(Edge::East, "tuong_binh", "Tương Bình", 232)];
     s.spawns = vec![
         sp("hac_son_tac", 2900.0, 3150.0, 270.0, 7),
         sp("bach_ba_tac", 1250.0, 3000.0, 270.0, 7),
@@ -414,7 +412,6 @@ fn truong_sa() -> MapDef {
         ("truong_sa_mossy_rock", all, 24, 50.0, None),
         ("bush", all, 25, 40.0, None),
         ("truong_sa_house", inside, 6, 170.0, None),
-        ("rebel_hut_placeholder", rebels.iter().fold([W, H, 0.0, 0.0], |a, _| a), 0, 0.0, None),
     ];
     put(
         &mut s,
@@ -482,7 +479,7 @@ fn truong_an() -> MapDef {
         branch(&[(cx, bottom), (cx, 3150.0), (3500.0, 3150.0), (4400.0, 2400.0), (4300.0, 1760.0)]),
         trail(&[(4300.0, 1760.0), (4350.0, 900.0)]),
     ];
-    s.portals = vec![portal(Edge::East, "ho_lao_quan", "Hổ Lao Quan")];
+    s.portals = vec![portal(Edge::East, "ho_lao_quan", "Hổ Lao Quan"), sk_portal(Edge::West, "dong_quan", "Đồng Quan", 148)];
     s.spawns = vec![
         sp("loan_binh_truong_an", 3100.0, 2550.0, 260.0, 7),
         sp("loan_binh_truong_an", 2900.0, 1150.0, 240.0, 6),

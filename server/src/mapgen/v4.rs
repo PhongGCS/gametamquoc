@@ -138,7 +138,8 @@ fn ben_song_hoai() -> MapDef {
         trail(&[(1700.0, 1830.0), (1650.0, 2500.0), (2200.0, 2800.0), (3140.0, 2800.0), (3800.0, 2700.0)]),
     ];
     s.walls = vec![([1200.0, 600.0, 120.0, 80.0], "rock"), ([4300.0, 3000.0, 110.0, 90.0], "rock")];
-    s.portals = vec![portal(Edge::West, HUB_ID, "Thành Từ Châu")];
+    s.roads.push(trail(&[(1700.0, 1830.0), (2400.0, 2600.0), (2400.0, 3600.0)]));
+    s.portals = vec![portal(Edge::West, HUB_ID, "Thành Từ Châu"), sk_portal(Edge::South, "giang_dong", "Giang Đông", 65)];
     s.spawns = vec![
         sp("thuy_tac_hoai_ha", 1100.0, 900.0, 300.0, 8),
         sp("thuy_tac_hoai_ha", 1100.0, 2700.0, 300.0, 8),
@@ -196,7 +197,8 @@ fn nui_mang_dang() -> MapDef {
     let mut walls = cliff_band("cliff", 150.0, 4650.0, 2600.0, 30.0, 0.7, &[(line_x_at(&main, 2600.0), 340.0)]);
     walls.extend(cliff_band("cliff", 150.0, 4650.0, 1350.0, 30.0, 2.1, &[(line_x_at(&main, 1350.0), 340.0)]));
     s.walls = walls;
-    s.portals = vec![portal(Edge::South, HUB_ID, "Thành Từ Châu")];
+    s.roads.push(trail(&[(900.0, 1850.0), (0.0, 1800.0)]));
+    s.portals = vec![portal(Edge::South, HUB_ID, "Thành Từ Châu"), sk_portal(Edge::West, "boc_duong", "Bộc Dương", 60)];
     s.spawns = vec![
         sp("dao_tac_mang_dang", 1300.0, 2950.0, 280.0, 8),
         sp("dao_tac_mang_dang", 3500.0, 2950.0, 280.0, 8),
@@ -302,7 +304,8 @@ fn tho_xuan() -> MapDef {
         branch(&[(3300.0, 1800.0), (3300.0, 2900.0), (2400.0, 3100.0)]),
     ];
     s.walls = vec![([3800.0, 500.0, 120.0, 90.0], "rock"), ([4300.0, 3000.0, 120.0, 80.0], "rock")];
-    s.portals = vec![portal(Edge::East, HUB_ID, "Thành Từ Châu")];
+    s.roads.push(trail(&[(1100.0, 1800.0), (0.0, 1800.0)]));
+    s.portals = vec![portal(Edge::East, HUB_ID, "Thành Từ Châu"), sk_portal(Edge::West, "hua_xuong", "Hứa Xương", 66)];
     s.spawns = vec![
         sp("quan_vien_thuat", 3900.0, 700.0, 300.0, 8),
         sp("quan_vien_thuat", 3900.0, 2900.0, 300.0, 8),

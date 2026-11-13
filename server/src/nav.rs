@@ -721,7 +721,8 @@ mod tests {
     fn config_parses() {
         let c = config();
         assert!(c.cell >= 16.0);
-        assert!(matches!(c.props.get("tree"), Some(ShapeDef::Circle { .. })));
+        // cây / nhà: box phủ cả thân + tán (tools/gen_collision_body.py) — không đi ra sau được
+        assert!(matches!(c.props.get("tree"), Some(ShapeDef::Box { h, .. }) if *h > 60.0));
         assert!(matches!(c.props.get("bush"), Some(ShapeDef::None)));
     }
 
