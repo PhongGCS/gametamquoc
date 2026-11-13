@@ -27,20 +27,28 @@ OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else SPR
 CELL = 128
 DIRS = ["down", "side", "up"]
 # lưới → phẩm của từng hàng (None = bỏ hàng đó, đã có lưới mới hơn), lật cột nghiêng (GPT vẽ quay trái)
-GRIDS = {"chien": [("hat_chien_v2.png", [None, 3, 4, 5, 6], True), ("hat_chien_p12_v3.png", [1, 2], False)],
-         "muu": [("hat_muu_v2.png", [3, 4, 5, 6], True), ("hat_muu_p12_v3.png", [1, 2], False)],
-         "cung": [("hat_cung_v2.png", [3, None, 5, 6], True),
-                  ("hat_cung_p4_v3.png", [4], True),
-                  ("hat_cung_p12_v3.png", [1, 2], False)]}  # P1–P2 vẽ lại 2026-11-13 (nhìn nghiêng quay phải)  # P4 vẽ lại ôm sọ + vạt che gáy (GPT edit, ref = mũ cũ + đầu trọc)
+GRIDS = {"chien": [("hat_chien_v2.png", [None, 3, None, 5, None], True), ("hat_chien_p12_v3.png", [1, 2], False),
+                   ("hat_fix5_v1.png", [None, 4, 6, None, None], False)],
+         "muu": [("hat_muu_v2.png", [None, 4, 5, 6], True), ("hat_muu_p12_v3.png", [1, 2], False),
+                 ("hat_fix5_v1.png", [3, None, None, None, None], False)],
+         "cung": [("hat_cung_v2.png", [None, None, 5, None], True), ("hat_cung_p12_v3.png", [1, 2], False),
+                  ("hat_cung_p3_v3.png", [3], True),  # mũ da ôm sọ thay mũ loe
+                  ("hat_fix5_v1.png", [None, None, None, 4, 6], False)]}
+# hat_fix5_v1 (2026-11-13): vẽ lại sâu, ôm kín sọ chuẩn — Mưu P3, Chiến P4/P6, Xạ Thủ P4/P6 (nhìn nghiêng quay phải)
+def NEWG(fn):
+    """lưới vẽ theo đầu trọc chuẩn (bỏ lòng mũ, cửa sổ mặt gồm mắt, tóc dưới vành không lấn mặt)."""
+    return any(k in fn for k in ("p12", "fix5", "p3_v3"))
+
+
 RIM_K = {"down": 1.06}
 VIEW_K = {"down": 1.0, "side": 1.0, "up": 1.0}
 RIM_DY = {"down": 3, "side": 3, "up": 3}
 # chỉnh tay từng mũ (AD xem bảng review): (hệ, phẩm) → (tỉ lệ thêm, dời x hướng nghiêng, dời y)
-TWEAK = {("cung", 1): (0.9, 0, 0), ("muu", 3): (0.8, 0, 1), ("cung", 3): (0.66, 0, 2),
-         ("cung", 5): (0.8, 0, 2), ("cung", 6): (0.8, 0, 2)}
+TWEAK = {("cung", 1): (0.9, 0, 0), ("cung", 5): (0.8, 0, 2), ("chien", 4): (1.0, 0, 12), ("cung", 3): (1.0, 0, 4), ("chien", 5): (1.0, 0, 3)}  # Chiến P4: vành dò nhầm mép che má → hạ 12; Xạ Thủ P3 hạ 4; Chiến P5 hạ 3 (AD: thấp như P6)
 # chỉnh riêng TỪNG BỘ (soát bằng art/gear/tools/hat_review.py): (hệ, phẩm, giới, hướng) → (tỉ lệ thêm, dời x, dời y)
 # dời x hướng nghiêng: + = về phía mặt; dời y: + = xuống; [tỉ lệ dọc] (mặc định 1). Áp sau TWEAK của (hệ, phẩm).
 FIT = {
+    ("muu", 6, "nam", "side"): (1.3, 0, 0), ("muu", 6, "nu", "side"): (1.3, 0, 0),  # mũ sen nghiêng quá nhỏ so với thẳng
     ("chien", 1, "nu", "side"): (1.0, 0, -2), ("chien", 2, "nu", "side"): (1.0, 0, -2),
 }
 # nghiêng: bề ngang thân mũ = bề ngang đầu CHÍNH GIỚI ĐÓ ở đường trán (gáy → trán) × SIDE_COVER;
@@ -285,6 +293,49 @@ def place(img, ang, c0, d):
     return a
 
 
+def place_fit(img, ang, c0, d, pad=64):
+    """như place nhưng trên nền rộng: khung nào mũ chìa ra ngoài ô 128 (nhún khi niệm phép, nằm ngang khi ngã)
+    thì co riêng khung đó quanh tâm đầu tới khi lọt hẳn trong ô (không cụt mũ)."""
+    n = img.shape[0] + 2 * pad
+    big = np.zeros((n, n, 4), np.uint8)
+    big[pad:pad + img.shape[0], pad:pad + img.shape[1]] = img
+    c = (c0[0] + pad, c0[1] + pad)
+    base = np.asarray(Image.fromarray(big).rotate(ang, resample=Image.BILINEAR, center=c, translate=(d[0], d[1])))
+    anc = (c[0] + d[0], c[1] + d[1])  # tâm đầu ở khung này
+    k = 1.0
+    while True:
+        if k < 1.0:
+            inv = 1.0 / k
+            im = Image.fromarray(base).transform((n, n), Image.AFFINE,
+                                                 (inv, 0, anc[0] - anc[0] * inv, 0, inv, anc[1] - anc[1] * inv), resample=Image.BILINEAR)
+            a = np.asarray(im).copy()
+        else:
+            a = base.copy()
+        a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
+        m = a[..., 3] > 0
+        inside = m[pad + 1:pad + CELL - 1, pad + 1:pad + CELL - 1].sum()
+        if m.sum() - inside == 0 or k <= 0.6:
+            return a[pad:pad + CELL, pad:pad + CELL].copy()
+        k -= 0.02
+
+
+def despeck(a, minpx=15):
+    """bỏ mảnh rời nhỏ (< minpx điểm) không dính khối mũ — chấm vụn khi co / quay."""
+    from scipy import ndimage
+    m = a[..., 3] > 0
+    lab, n = ndimage.label(m, np.ones((3, 3)))
+    if n > 1:
+        sz = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+        for j, z in enumerate(sz):
+            if z < minpx:
+                a[lab == j + 1, 3] = 0
+    return a
+
+
+# tắt tóc gáy dưới vành cho bộ đuôi tóc thò ra sau mũ trông rối (AD 2026-11-13)
+NO_NAPE = {("chien", 1, "nu", "side"), ("chien", 2, "nu", "side")}
+
+
 def strip_lining(a, d):
     """bỏ lòng mũ tối (mặt dưới / miệng mũ GPT vẽ) dưới vành: mỗi cột giữa, từ đáy alpha đi lên, bỏ điểm tối
     tới khi gặp vành sáng; điểm đáy mới tô nét viền. Hướng thẳng: 80% giữa; nghiêng: nửa phía mặt (phải)."""
@@ -324,6 +375,81 @@ def strip_lining(a, d):
     return a
 
 
+def strip_inner_front(a):
+    """nhìn thẳng: bỏ LÒNG MŨ (mặt trong vành sau / lớp lót) lộ dưới vành trước — đội lên thì trán che, không thấy được.
+    Bảng màu lòng mũ = điểm ở 10% đáy, 50% giữa (bỏ nét viền), gom 4 màu; mỗi cột giữa đi từ đáy lên, bỏ điểm gần bảng màu
+    (≤ 40) hoặc nét viền tối, tối đa 30% chiều cao. Cắt bằng MỘT đường thẳng = trung vị các cột (không răng cưa),
+    chỉ khi ≥ 60% cột cùng thấy lòng mũ; mép cắt tô nét viền."""
+    a = a.copy()
+    al = a[..., 3] > 0
+    if not al.any():
+        return a
+    rgb = a[..., :3].astype(float)
+    lum = rgb @ [0.3, 0.59, 0.11]
+    ys, xs = np.nonzero(al)
+    y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+    H, W = y1 - y0 + 1, x1 - x0 + 1
+    samp = []
+    for x in range(x0 + int(W * 0.25), x1 - int(W * 0.25) + 1):
+        col = np.nonzero(al[:, x])[0]
+        if len(col) < 6:
+            continue
+        for y in range(col[-1] - 1, max(col[-1] - int(H * 0.10), col[0]), -1):
+            if lum[y, x] > 60:
+                samp.append(rgb[y, x])
+    if len(samp) < 20:
+        return a
+    samp = np.array(samp)
+    cen = samp[np.linspace(0, len(samp) - 1, 4).astype(int)].copy()
+    for _ in range(8):
+        lab = np.argmin(((samp[:, None] - cen[None]) ** 2).sum(-1), 1)
+        for k in range(4):
+            if (lab == k).any():
+                cen[k] = samp[lab == k].mean(0)
+    bot, ybot = {}, {}
+    for x in range(x0 + int(W * 0.08), x1 - int(W * 0.08) + 1):
+        col = np.nonzero(al[:, x])[0]
+        if len(col) < 4:
+            continue
+        y = col[-1]
+        lim = max(col[-1] - int(H * 0.30), col[0])
+        while y > lim and al[y, x] and (lum[y, x] < 60 or np.sqrt(((cen - rgb[y, x]) ** 2).sum(-1)).min() <= 40):
+            y -= 1
+        bot[x], ybot[x] = y, col[-1]
+    if len(bot) < 6 or np.mean([ybot[x] - bot[x] >= 2 for x in bot]) < 0.6:
+        return a
+    yc = int(np.median(list(bot.values())))
+    for x in bot:
+        if ybot[x] > yc:
+            a[yc + 1:, x, 3] = 0
+            if al[yc, x]:
+                a[yc, x, :3] = (59, 36, 22)
+    return a
+
+
+# LÒNG MŨ nhìn thẳng (mặt trong vành sau / lớp lót lộ dưới vành trước — đội lên thì trán che): hàng cắt đo TAY trên ảnh
+# có thước (% chiều cao mũ tính từ đỉnh, sau cut_hat), chỉ cắt 70% giữa bề ngang (tấm che má / dải lụa hai bên giữ).
+# Dò tự động (strip_inner_front) ăn vào vành / chóp cùng tông → không dùng.
+INNER_CUT = {("chien", 3): 74, ("chien", 4): 83, ("chien", 5): 82, ("chien", 6): 88,
+             ("muu", 2): 84, ("muu", 3): 80, ("muu", 4): 57, ("muu", 5): 68, ("muu", 6): 56,
+             ("cung", 3): 70, ("cung", 5): 80, ("cung", 6): 87}
+
+
+INNER_CUT_UP = {("muu", 5): 68, ("muu", 6): 58}  # nhìn sau: lòng mũ lộ dưới vành sau
+
+
+def cut_inner(a, pct):
+    a = a.copy()
+    ys, xs = np.nonzero(a[..., 3] > 0)
+    y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+    yc = int(round(y0 + (y1 - y0) * pct / 100))
+    xa, xb = x0 + int((x1 - x0) * 0.15), x1 - int((x1 - x0) * 0.15)
+    a[yc + 1:, xa:xb + 1, 3] = 0
+    edge = a[yc, xa:xb + 1, 3] > 0
+    a[yc, xa:xb + 1][edge, :3] = (59, 36, 22)  # mép cắt = nét viền
+    return a
+
+
 def over(dst, src):
     m = src[..., 3] > 0
     dst[m] = src[m]
@@ -343,8 +469,12 @@ def main():
                 a = cut_hat(key(grid.crop(box)))
                 if d == "side" and flip:
                     a = a[:, ::-1]
-                if d != "up" and "p12" in fn:  # chỉ lưới P1–P2 mới (P3–P6 đã duyệt, giữ nguyên)
+                if d != "up" and NEWG(fn):  # lưới vẽ theo đầu chuẩn: bỏ lót tối dưới vành
                     a = strip_lining(a, d)
+                if d == "down" and (cls, tier) in INNER_CUT:
+                    a = cut_inner(a, INNER_CUT[(cls, tier)])
+                if d == "up" and (cls, tier) in INNER_CUT_UP:
+                    a = cut_inner(a, INNER_CUT_UP[(cls, tier)])
                 hats[d] = a
             # vành đo trên hình nhìn thẳng (tin nhất); nghiêng / sau dùng cùng tỉ lệ + cùng vị trí vành tương đối
             ry_d, _, rw_d = rim(hats["down"])
@@ -443,9 +573,9 @@ def main():
                     ox, oy = x + ddx, y + ddy
                     hat0 = paste(hh, ox, oy)
                     if d != "up":
-                        win = face_window(cls, g, d, cut + BROW, eyes="p12" in fn)
+                        win = face_window(cls, g, d, cut + BROW, eyes=NEWG(fn))
                         hat0[win, 3] = 0
-                    winh = face_window(cls, g, d, cut, eyes=True) if (d != "up" and "p12" in fn) else None
+                    winh = face_window(cls, g, d, cut, eyes=True) if (d != "up" and NEWG(fn)) else None
                     # chuẩn ghép lớp: sheet mũ CHỈ có mũ (đội mũ = không vẽ lớp tóc; thân là đầu trọc).
                     # Mỗi khung: phép quay + dời của đầu (đo trên lớp tóc) áp cho mũ.
                     sheet = np.zeros_like(hair)
@@ -458,8 +588,8 @@ def main():
                             if cur.sum() < 20:
                                 continue
                             ang, dx, dy = register(ref, cur)
-                            hatf = place(hat0, ang, c0, (dx, dy))
-                            if NAPE_HAIR:  # tóc gáy dưới vành (đường vành theo đầu), mũ đè lên
+                            hatf = despeck(place_fit(hat0, ang, c0, (dx, dy)))
+                            if NAPE_HAIR and (cls, tier, g, d) not in NO_NAPE:  # tóc gáy dưới vành (đường vành theo đầu), mũ đè lên
                                 keep = np.zeros((CELL, CELL), bool)
                                 keep[cut + RIM_DY[d]:] = True
                                 keep = rot_mask(keep, ang, c0)
@@ -470,7 +600,7 @@ def main():
                                 hf[~keep, 3] = 0
                                 over(hf, hatf)
                                 hatf = hf
-                            sheet[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL] = hatf
+                            sheet[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL] = despeck(hatf)
                     name = f"helm_{cls}_p{tier}_{d}.png" if g == "nam" else f"helm_{cls}_p{tier}_nu_{d}.png"
                     Image.fromarray(sheet).save(OUT / name)
                     print(name, f"cut {cut} oy {oy} ry {ry} scale {s:.3f} (k {kbest:.2f}, dời {ddx},{ddy}) sy {sy:.2f} sọ lộ {exposed}")
