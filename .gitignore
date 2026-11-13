@@ -50,3 +50,8 @@ art/su_ky/preview_maps/
 art/su_ky/test/
 art/su_ky/**/*.png
 art/su_ky/**/*.gif
+
+# Godot tự sinh khi import (build server chạy --import lại)
+client/**/*.import
+client/**/*.uid
+art/su_ky/**/*.log
