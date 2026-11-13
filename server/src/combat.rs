@@ -946,8 +946,19 @@ impl World {
         let drop_mul = self.cfg.drop_mul.max(0.0);
         let mut got: Vec<(String, u32)> = vec![];
         for d in &def.drops {
+            // vật phẩm nhiệm vụ chỉ rơi khi người nhận đồ đang làm nhiệm vụ gom món đó và còn thiếu (không rơi thừa)
+            let is_quest = data.items.get(&d.item).is_some_and(|it| it.kind == "quest");
+            let need = if is_quest {
+                let have: u32 = got.iter().filter(|(it, _)| *it == d.item).map(|(_, q)| *q).sum();
+                self.players.get(&winner).map(|p| quest_item_need(data, &p.s, &d.item).saturating_sub(have)).unwrap_or(0)
+            } else {
+                u32::MAX
+            };
+            if need == 0 {
+                continue;
+            }
             if self.rng.gen::<f32>() < d.chance * drop_mul {
-                let q = self.rng.gen_range(d.min..=d.max);
+                let q = self.rng.gen_range(d.min..=d.max).min(need);
                 got.push((d.item.clone(), q));
             }
         }
@@ -1237,5 +1248,40 @@ mod tests {
         // trai_khan_vang palisade [1100,1280,400,30]: north → south
         let (ok, _) = run_chase(map_of("trai_khan_vang"), def, (1300.0, 1230.0), (1300.0, 1360.0));
         assert!(ok, "around the fence");
+    }
+}
+
+/// Số vật phẩm nhiệm vụ `item` người chơi còn thiếu: nhiều nhất trong các nhiệm vụ gom ("collect") đang nhận
+/// có mục tiêu là món đó (cần − đang có trong túi). 0 = không cần → quái không rơi.
+pub fn quest_item_need(data: &crate::data::Data, s: &crate::player::PlayerSave, item: &str) -> u32 {
+    let have = crate::items::count(&s.bag, item);
+    s.quests_active
+        .iter()
+        .filter_map(|q| data.quests.get(&q.id))
+        .filter(|d| d.kind == "collect" && d.target == item)
+        .map(|d| d.count.saturating_sub(have))
+        .max()
+        .unwrap_or(0)
+}
+
+#[cfg(test)]
+mod quest_drop_tests {
+    use super::quest_item_need;
+    use crate::data::Data;
+    use crate::player::{PlayerSave, QuestProg};
+
+    #[test]
+    fn quest_item_only_when_needed() {
+        let d = Data::new();
+        let mut s = PlayerSave::default();
+        s.bag.resize(crate::player::BAG_SIZE, None);
+        // chưa nhận q7 (gom 10 Khăn Vàng) → không cần
+        assert_eq!(quest_item_need(&d, &s, "khan_vang"), 0);
+        s.quests_active.push(QuestProg { id: "q7".into(), prog: 0 });
+        assert_eq!(quest_item_need(&d, &s, "khan_vang"), 10);
+        crate::items::add(&mut s.bag, &d, "khan_vang", 7, 0);
+        assert_eq!(quest_item_need(&d, &s, "khan_vang"), 3);
+        crate::items::add(&mut s.bag, &d, "khan_vang", 3, 0);
+        assert_eq!(quest_item_need(&d, &s, "khan_vang"), 0, "đủ rồi → thôi rơi");
     }
 }

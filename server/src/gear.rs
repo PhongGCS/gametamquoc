@@ -317,7 +317,7 @@ mod tests {
         assert_eq!(w.color, C_COMMON);
         assert_eq!(d.items["eq_no_100"].cls.as_deref(), Some("cung"));
         assert!(d.items["eq_neck_40"].cls.is_none());
-        assert_eq!(d.items["eq_gloves_muu_20"].icon, "icon_glove_muu_p1");
+        assert_eq!(d.items["eq_gloves_muu_20"].icon, "icon_gloves_muu_p1");
         assert!(d.items["eq_armor_chien_100"].stats.def > d.items["eq_armor_chien_90"].stats.def);
         // old items stay phẩm 0
         assert_eq!(d.items["dao_sat"].tier, 0);
