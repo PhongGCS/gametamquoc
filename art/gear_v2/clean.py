@@ -20,6 +20,7 @@ def comps(m):
 for f in sorted(glob.glob('out/norm/*.png')):
     b = os.path.basename(f); m = re.match(r'(helmet|armor|pants|boots|gloves|belt|cape|neck|jade)_\w+_(nam|nu)_p\d_(down|side|up)\.png', b)
     if not m: continue
+    if os.environ.get('ONLY') and not re.search(os.environ['ONLY'], b): continue  # chỉ làm lại vài món
     slot, g, d = m.groups(); raw = f'out/norm_raw/{b}'
     if not os.path.exists(raw): shutil.copy(f, raw)
     L = np.asarray(Image.open(raw).convert('RGBA')).astype(int).copy(); B = np.asarray(Image.open(f'out/norm/body_{g}_{d}.png').convert('RGBA')).astype(int)
@@ -62,6 +63,11 @@ for f in sorted(glob.glob('out/norm/*.png')):
         for c in cs:
             if len(c) < max(40, 0.01 * big):
                 for y, x in c: a[y, x] = False
+    if slot == 'cape':
+        # áo choàng phủ kín thân (nhất là hướng lưng): nét áo trùng chỗ nét thân bị bước 1 khoét thành rãnh trong suốt
+        # → lấp lỗ kín / rãnh hẹp trong áo bằng chính pixel gốc (L = bản chưa làm sạch)
+        from scipy import ndimage as nd
+        a = (nd.binary_fill_holes(nd.binary_closing(a, iterations=3)) | a) & (L[..., 3] > 0)
     L[..., 3] = np.where(a, L[..., 3], 0)
     Image.fromarray(L.astype(np.uint8)).save(f)
 print('xong')

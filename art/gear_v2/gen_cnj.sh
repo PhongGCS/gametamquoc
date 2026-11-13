@@ -3,8 +3,8 @@
 cd "$(dirname "$0")"; unset PW TAG
 g=$1; p=$2
 case $p in
-1) C="a short rough beige hemp cloth cape tied at the neck, reaching mid-back"; N="a simple cord necklace with one round wooden bead"; J="a small plain green jade disc hanging at the right hip on a cord";;
-2) C="a brown cloth cape with leather trim, reaching the waist"; N="a bronze chain necklace with a small round bronze medallion"; J="a green jade bi disc with a red tassel hanging at the right hip";;
+1) C="a dark indigo blue (#2E3A6B) rough hemp cloth cape tied at the neck, reaching the knees (must NOT be beige: clearly darker than the undershirt)"; N="a simple cord necklace with one round wooden bead"; J="a small plain green jade disc hanging at the right hip on a cord";;
+2) C="a dark olive green (#3F5A2E) cloth cape with brown leather trim on the edges, reaching the knees (must NOT be beige or brown)"; N="a bronze chain necklace with a small round bronze medallion"; J="a green jade bi disc with a red tassel hanging at the right hip";;
 3) C="a dark red (#8E2A22) cape reaching the knees, fastened with iron clasps on both shoulders"; N="a silver chain necklace with a round mirror pendant"; J="a carved green jade pendant with silver cap and blue tassel at the right hip";;
 4) C="a crimson cape with bronze shoulder clasps, reaching the calves"; N="a gold chain necklace with a jade medallion"; J="a white jade pendant with a gold tassel at the right hip";;
 5) C="a long black cape with gold dragon embroidery and gold trim, reaching the ankles"; N="a black-gold dragon necklace with an emerald"; J="a dark green jade dragon pendant with gold fittings at the right hip";;

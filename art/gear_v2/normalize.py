@@ -30,6 +30,7 @@ os.makedirs('out/norm', exist_ok=True); n = 0
 srcs = []
 for f in glob.glob('out/pham/*.png'):
     m = re.match(r'(helmet|armor|pants|boots|gloves|belt|cape|neck|jade)_(\w+)_(nam|nu)_p(\d)\.png', os.path.basename(f))
+    if os.environ.get('ONLY') and not re.search(os.environ['ONLY'], os.path.basename(f)): continue  # chỉ làm lại vài món
     if m: srcs.append((f, m[1], m[2], m[3], int(m[4])))
 for f, slot, cls, g, p in srcs:
     R = to_raw(Image.open(f).convert('RGBA'))
