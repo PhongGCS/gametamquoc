@@ -228,7 +228,7 @@ fn quest_e2e_main_chain() {
     for def in &chain {
         let q = def.id.as_str();
         *kinds.entry(def.kind.clone()).or_default() += 1;
-        let mut fail = |s: String, errs: &mut Vec<String>| errs.push(format!("{q} [{} {} lv{}] {}: {s}", def.kind, def.target, def.lv, def.name));
+        let fail = |s: String, errs: &mut Vec<String>| errs.push(format!("{q} [{} {} lv{}] {}: {s}", def.kind, def.target, def.lv, def.name));
         // túi gọn cho mỗi nhiệm vụ (không thử giới hạn túi ở đây)
         h.w.players.get_mut(&eid).unwrap().s.bag.iter_mut().for_each(|s| *s = None);
         h.drain();

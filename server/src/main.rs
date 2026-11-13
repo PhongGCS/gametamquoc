@@ -11,6 +11,8 @@ mod data;
 mod db;
 mod district;
 mod gear;
+#[cfg(test)]
+mod gear_e2e;
 mod grid;
 mod ground;
 mod items;
