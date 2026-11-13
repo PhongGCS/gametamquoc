@@ -32,6 +32,8 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--spec")
     ap.add_argument("--cell", type=int, default=128)
+    ap.add_argument("--no-palette", action="store_true",
+                    help="không ép bảng màu §6 (ảnh tô chuyển màu mịn như trang bị v2: ép bảng làm da / vải loang lổ)")
     a = ap.parse_args()
     spec_path = Path(a.spec or HERE / "specs" / f"{a.code}.py")
     sp = importlib.util.spec_from_file_location("spec", spec_path)
@@ -53,7 +55,7 @@ def main():
                 fr = np.asarray(Image.open(Path(a.frames) / f"{a.code}_{d}" / f"{anim}_{f}.png").convert("RGBA"))
                 c2 = resize_premult(fr, (C2, C2))
                 c2 = add_outer_outline(c2, STROKE2)
-                c2, c1 = finish_cell(c2, (C, C))
+                c2, c1 = finish_cell(c2, (C, C), palette=not a.no_palette)
                 edge = (c1[0, :, 3].max(), c1[-1, :, 3].max(), c1[:, 0, 3].max(), c1[:, -1, 3].max())
                 if max(edge) > 0:
                     names = [n for n, e in zip(("trên", "dưới", "trái", "phải"), edge) if e > 0]

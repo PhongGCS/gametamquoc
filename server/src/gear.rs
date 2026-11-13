@@ -140,7 +140,9 @@ fn icons(slot: &str, cls: &str, pham: u32, wtype: &str) -> (String, String) {
                 "cung" | "no" => "icon_cung_go",
                 _ => "icon_dao_sat",
             };
-            (format!("weapon_{wtype}_p{pham}"), alt.into())
+            // icon v2 (art/gear_v2/final/icon) → thiếu thì icon chung cũ
+            let _ = alt;
+            (format!("icon_weapon_{wtype}_p{pham}"), format!("weapon_{wtype}_p{pham}"))
         }
         "armor" => (
             format!("icon_armor_{cls}_p{pham}"),
@@ -149,7 +151,7 @@ fn icons(slot: &str, cls: &str, pham: u32, wtype: &str) -> (String, String) {
         "helmet" => (format!("icon_helmet_{cls}_p{pham}"), if pham <= 2 { "icon_mu_vai" } else { "icon_mu_sat" }.into()),
         "boots" => (format!("icon_boots_{cls}_p{pham}"), if pham <= 1 { "icon_giay_vai" } else { "icon_giay_da" }.into()),
         "ring" => (format!("icon_ring_{cls}_p{pham}"), if pham <= 2 { "icon_nhan_dong" } else { "icon_nhan_ngoc" }.into()),
-        "gloves" => (format!("icon_glove_{cls}_p{pham}"), String::new()),
+        "gloves" => (format!("icon_gloves_{cls}_p{pham}"), String::new()),
         "belt" => (format!("icon_belt_{cls}_p{pham}"), String::new()),
         "neck" => (format!("icon_neck_p{pham}"), "icon_nhan_ngoc".into()),
         "jade" => (format!("icon_jade_p{pham}"), "icon_ngoc_bich".into()),

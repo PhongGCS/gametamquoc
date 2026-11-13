@@ -108,8 +108,12 @@ func _draw() -> void:
 			var ang := TAU * float(i) / n + _life * 0.8
 			draw_circle(Vector2(cos(ang) * 22.0, sin(ang) * 7.0 - ph * 70.0), 1.6, Color(g.lightened(0.4), (1.0 - ph) * 0.8))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# gợi ý xoay
-	draw_string(G.font, Vector2(size.x - 24, 22), "↻", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(Pal.UI_TEXT_DIM, 0.8))
+	# gợi ý xoay: tự vẽ mũi tên vòng (font web không có ký tự "↻" → hiện ô vuông)
+	var ic := Vector2(size.x - 16, 16)
+	var col := Color(Pal.UI_TEXT_DIM, 0.8)
+	draw_arc(ic, 6.0, -PI * 0.35, PI * 1.35, 16, col, 1.6, true)
+	var tip := ic + Vector2(cos(-PI * 0.35), sin(-PI * 0.35)) * 6.0
+	draw_colored_polygon(PackedVector2Array([tip + Vector2(-3.5, -2.5), tip + Vector2(3.0, -1.0), tip + Vector2(-0.5, 3.5)]), col)
 
 
 func _draw_fig() -> void:
