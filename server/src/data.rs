@@ -442,7 +442,7 @@ impl MapDef {
     }
 }
 
-pub const MAX_LV: u32 = 180;
+pub const MAX_LV: u32 = 300;
 pub const ENH_MAX: u32 = 10;
 pub const ENH_RATES: [u32; 10] = [100, 95, 90, 80, 70, 60, 50, 40, 30, 20];
 pub const ENH_GOLD: [u64; 10] = [50, 200, 450, 800, 1250, 1800, 2450, 3200, 4050, 5000];

@@ -2387,3 +2387,6 @@ mod gen {
         println!("GEN {} dòng → {f}", out.len());
     }
 }
+
+#[cfg(test)]
+mod e2e;
