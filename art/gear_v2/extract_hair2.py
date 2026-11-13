@@ -15,6 +15,8 @@ m = (sat < 18) & (mx > 45) & (mx < 245)
 m = nd.median_filter(m.astype(np.uint8), 5).astype(bool)
 m = nd.binary_closing(m, iterations=2)
 m |= nd.binary_dilation(m, iterations=4) & (mx < 90)
+# khuyết sát mép tóc (bóng sáng xám nhạt bị lọc sót, hở ra mảng da): lấp chỗ khuyết ít màu, sáng
+m |= nd.binary_closing(m, iterations=6) & (sat < 30) & (mx > 100) & ~mag
 hole = nd.binary_fill_holes(m) & ~m & ~mag; lab, k = nd.label(hole)
 if k:
     sz = nd.sum(hole, lab, range(1, k + 1)); ms = nd.mean(sat, lab, range(1, k + 1))
@@ -28,6 +30,7 @@ rgba = Image.fromarray(np.dstack([im, np.where(m, 255, 0)]).astype(np.uint8))
 SIL = Image.fromarray(sil.astype(np.uint8) * 255); KEEP = Image.fromarray(keep.astype(np.uint8) * 255)
 def win(img, x, y, w, h, size, rs=Image.NEAREST):
     return img.crop((x, y, x + w, y + h)).resize(size, rs)
+TOP = 60  # px nới thêm phía trên mỗi ô xuất ra (hair_norm.py trừ lại)
 q = 4  # bước dò thô
 def score(rs, sc, x, y, step=2):
     w, h = round(cw * sc), round(ch * sc)
@@ -59,7 +62,9 @@ for r, n in enumerate(names):
             b = search(rs, c, r, [msc], range(mdy - 8, mdy + 9), range(-40, 41, 1), 1)
         v, sc, dx, dy = b; w, h = round(cw * sc), round(ch * sc)
         x, y = c * cw + (cw - w) // 2 + dx, r * ch + (ch - h) // 2 + dy
-        cell = win(rgba, x, y, w, h, (cw, ch), Image.LANCZOS)
+        # nới khung lên trên TOP px (theo ô tham chiếu): búi tóc nhô cao hơn ô → không bị cắt phẳng đỉnh
+        th = round(TOP * sc)
+        cell = win(rgba, x, y - th, w, h + th, (cw, ch + TOP), Image.LANCZOS)
         if n.endswith('+'):   # phụ kiện khác màu (khăn): thêm pixel khác đầu tham chiếu đã căn, vùng trên vai
             A = np.array(cell); src_rgb = np.asarray(win(Image.fromarray(im.astype(np.uint8)), x, y, w, h, (cw, ch), Image.LANCZOS)).astype(int)
             R = ref[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw]; best = np.full((ch, cw), 999)

@@ -63,6 +63,15 @@ for f in sorted(glob.glob('out/norm/*.png')):
         for c in cs:
             if len(c) < max(40, 0.01 * big):
                 for y, x in c: a[y, x] = False
+    if slot == 'helmet':
+        # rãnh / lỗ nhỏ khoét trong mũ (nét viền mũ trùng nét thân bị bước 1 bỏ) → lấp bằng pixel gốc; chỉ lỗ nhỏ
+        # (<300px), không lấp ô mặt của mũ trụ (ảnh gốc ở đó là mặt cũ)
+        from scipy import ndimage as nd
+        hole = nd.binary_fill_holes(nd.binary_closing(a, iterations=2)) & ~a & (L[..., 3] > 0)
+        lab, k = nd.label(hole)
+        if k:
+            sz = nd.sum(hole, lab, range(1, k + 1))
+            a |= np.isin(lab, 1 + np.nonzero(sz < 300)[0])
     if slot == 'cape':
         # áo choàng phủ kín thân (nhất là hướng lưng): nét áo trùng chỗ nét thân bị bước 1 khoét thành rãnh trong suốt
         # → lấp lỗ kín / rãnh hẹp trong áo bằng chính pixel gốc (L = bản chưa làm sạch)

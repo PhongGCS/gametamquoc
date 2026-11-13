@@ -13,3 +13,8 @@ for d, D in DIRS.items():
     D["src"] = "/Users/phongdo/Downloads/pagoda/server-hero-tam-quoc/art/gear_v2/out/rigsrc/" + SRC[d] + ".png"
     D["fig_h"], D["feet_y"] = FIX[d]
     D["parts"] = [p for p in D["parts"] if not p.get("image")]
+    # vùng "đầu" của rig gốc có cạnh trên sát đỉnh đầu trọc → búi tóc / chóp mũ nhô cao bị cắt phẳng: kéo cạnh trên lên mép ảnh
+    for p in D["parts"]:
+        if p.get("name") == "head" and p.get("poly"):
+            top = min(q[1] for q in p["poly"])
+            p["poly"] = [(q[0], -2000 if q[1] == top else q[1]) for q in p["poly"]]
