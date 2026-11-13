@@ -1093,7 +1093,56 @@ pub fn load(d: &mut Data) {
         eprintln!("[su_ky] placements: {w}");
     }
     sk.place_warn = warn;
+    add_quest_camps(d, &mut sk);
     d.sk = sk;
+}
+
+/// Quái nhiệm vụ (kill / duel / quái rơi đồ collect) chưa có bãi trên map nào → đặt bãi cố định trên map nhiệm vụ:
+/// quái chung, giữ cấp gốc, người chơi tự đi tìm. Bãi đặt cách một bãi sẵn có ~300px (hoặc giữa map), ngoài vùng an toàn.
+fn add_quest_camps(d: &mut Data, sk: &mut SkData) {
+    let mut want: Vec<(usize, String, u32)> = Vec::new();
+    for q in d.quests.values() {
+        let mon = match q.kind.as_str() {
+            "kill" | "duel" => q.target.clone(),
+            "collect" => match sk.mob.get(&q.id) {
+                Some(m) => m.clone(),
+                None => continue,
+            },
+            _ => continue,
+        };
+        if sk.spawned.contains(&mon) || !d.monsters.contains_key(&mon) {
+            continue;
+        }
+        let Some(mi) = d.map_idx(&q.map) else { continue };
+        let n = if q.kind == "duel" || d.monsters[&mon].boss { 1 } else { 6 };
+        sk.spawned.insert(mon.clone());
+        want.push((mi, mon, n));
+    }
+    want.sort();
+    let mut added = 0;
+    for (mi, mon, n) in want {
+        let m = &d.maps[mi];
+        let mut cands: Vec<(f32, f32)> = Vec::new();
+        let k = m.spawns.len() + added;
+        for (j, s) in m.spawns.iter().enumerate() {
+            for t in 0..8 {
+                let a = (t as f32 + (j + k) as f32 * 0.7) * std::f32::consts::FRAC_PI_4;
+                cands.push((s.x + 300.0 * a.cos(), s.y + 300.0 * a.sin()));
+            }
+        }
+        cands.push((m.w / 2.0, m.h / 2.0));
+        let ok = |x: f32, y: f32| {
+            !m.blocked(x, y, 40.0)
+                && !crate::data::in_rect(&m.safe, x, y)
+                && m.spawns.iter().all(|s| dist(s.x, s.y, x, y) > 180.0)
+        };
+        let Some(&(x, y)) = cands.iter().find(|(x, y)| ok(*x, *y)).or(cands.last()) else { continue };
+        d.maps[mi].spawns.push(crate::data::SpawnDef { mon, x, y, r: 160.0, count: n });
+        added += 1;
+    }
+    if added > 0 {
+        eprintln!("[su_ky] thêm {added} bãi quái nhiệm vụ lên map");
+    }
 }
 
 // =====================================================================================================  lúc chạy
@@ -1539,6 +1588,9 @@ impl World {
                         }
                         continue;
                     }
+                    if !SCENE_INSTANCE {
+                        continue; // quái chung trên map (add_quest_camps), người chơi tự đi tìm
+                    }
                     let camp = data.maps[mi].spawns.iter().any(|s| s.mon == md.id);
                     if def.map != mid || in_safe || (camp && !in_scene) {
                         continue;
@@ -1561,6 +1613,9 @@ impl World {
                             return;
                         }
                         continue;
+                    }
+                    if !SCENE_INSTANCE {
+                        continue; // quái chung trên map (add_quest_camps), người chơi tự đi tìm
                     }
                     if def.map != mid || in_safe || !((SCENE_INSTANCE && def.scene) || !data.sk.spawned.contains(&def.target)) {
                         continue;
