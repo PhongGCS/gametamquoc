@@ -324,8 +324,13 @@ func _row_btn(t: String, ic: String, cb: Callable) -> Button:
 
 
 ## Nút chạm (TouchButton) bỏ qua chạm rơi vào Menu đang mở (Menu nằm đè lên cụm kỹ năng).
+## Chạm rơi vào menu "Thêm" hoặc khung đang mở (túi đồ…) → nút tròn HUD bên dưới (Đánh, kỹ năng…) KHÔNG nhận,
+## nếu không bấm nút trong khung sẽ đánh luôn ("Không có mục tiêu trong tầm").
 func blocks_touch(screen_pos: Vector2) -> bool:
-	return more_box != null and more_box.visible and more_box.get_global_rect().has_point(screen_pos)
+	if more_box != null and more_box.visible and more_box.get_global_rect().has_point(screen_pos):
+		return true
+	return current_panel != null and is_instance_valid(current_panel) and current_panel.is_visible_in_tree() \
+		and current_panel.get_global_rect().has_point(screen_pos)
 
 
 ## Nút trong menu "Thêm": làm xong thì đóng menu.

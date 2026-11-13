@@ -135,7 +135,7 @@ impl World {
         let Some(p) = self.players.get_mut(&eid) else { return };
         if slot < BAG_SIZE && items::take_slot(&mut p.s.bag, slot, qty).is_some() {
             p.dirty = true;
-            p.toast("Đã huỷ vật phẩm", "info");
+            p.toast("Đã vứt vật phẩm", "info");
         }
     }
 

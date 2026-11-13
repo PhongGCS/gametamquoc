@@ -308,9 +308,8 @@ func _refresh_detail() -> void:
 			actions.add_child(UI.btn("Trang bị", func(): Net.send("use", {"slot": slot}), 140))
 		actions.add_child(UI.spacer())
 		if kind != "quest":
-			actions.add_child(UI.btn("Vứt xuống đất", func(): _drop_ground(slot), 160))
-		var drop := UI.btn("Chắc chắn huỷ?" if _confirm_drop else "Huỷ", _drop, 140)
-		actions.add_child(drop)
+			actions.add_child(UI.btn("Thả xuống đất", func(): _drop_ground(slot), 160))
+		actions.add_child(UI.btn("Vứt", _drop, 120))  # huỷ ngay, không hỏi lại
 	else:
 		var s := str(sel_key)
 		if s == "weapon":
@@ -335,10 +334,6 @@ func _drop_ground(slot: int) -> void:
 
 
 func _drop() -> void:
-	if not _confirm_drop:
-		_confirm_drop = true
-		_refresh_detail()
-		return
 	var st = _sel_stack()
 	if st is Dictionary:
 		Net.send("drop", {"slot": int(sel_key), "qty": int(st.get("qty", 1))})
