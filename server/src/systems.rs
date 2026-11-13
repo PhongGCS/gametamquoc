@@ -10,7 +10,8 @@ use serde_json::{json, Value};
 
 const GATHER_RANGE: f32 = 80.0;
 const GATHER_MS: u64 = 2000;
-const MAX_ACTIVE_QUESTS: usize = 10;
+/// Mỗi lúc chỉ làm một nhiệm vụ: xong (trả) hoặc hủy mới nhận cái khác.
+const MAX_ACTIVE_QUESTS: usize = 1;
 /// Hồi bình máu (ms): thường / khi đang PK (pvp_until). Bình nội lực.
 pub const POT_HP_CD: u64 = 2_000;
 pub const POT_HP_CD_PVP: u64 = 6_000;
@@ -332,7 +333,7 @@ impl World {
             return p.toast("Nhiệm vụ đã hoàn thành", "info");
         }
         if p.s.quests_active.len() >= MAX_ACTIVE_QUESTS {
-            return p.toast("Đã nhận quá nhiều nhiệm vụ", "bad");
+            return p.toast("Đang làm nhiệm vụ khác — hoàn thành hoặc hủy trước khi nhận nhiệm vụ mới", "bad");
         }
         let p = self.players.get_mut(&eid).unwrap();
         p.s.quests_active.push(QuestProg { id: qid.clone(), prog: 0 });

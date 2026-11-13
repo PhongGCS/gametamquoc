@@ -1100,6 +1100,16 @@ pub fn load(d: &mut Data) {
 /// Quái nhiệm vụ (kill / duel / quái rơi đồ collect) chưa có bãi trên map nào → đặt bãi cố định trên map nhiệm vụ:
 /// quái chung, giữ cấp gốc, người chơi tự đi tìm. Bãi đặt cách một bãi sẵn có ~300px (hoặc giữa map), ngoài vùng an toàn.
 fn add_quest_camps(d: &mut Data, sk: &mut SkData) {
+    if std::env::var("SK_STATS").is_ok() {
+        let mut by: BTreeMap<String, usize> = BTreeMap::new();
+        for q in d.quests.values() {
+            *by.entry(q.kind.clone()).or_default() += 1;
+        }
+        let fight = d.quests.values().filter(|q| matches!(q.kind.as_str(), "kill" | "duel" | "collect")).count();
+        let had = d.quests.values().filter(|q| matches!(q.kind.as_str(), "kill" | "duel")).filter(|q| sk.spawned.contains(&q.target)).count();
+        let mons: HashSet<&String> = d.quests.values().filter(|q| matches!(q.kind.as_str(), "kill" | "duel")).map(|q| &q.target).collect();
+        eprintln!("[SK_STATS] tổng {} · theo loại {:?} · đánh/thu thập {} · kill/duel dùng bãi sẵn {} · số loại quái kill/duel {}", d.quests.len(), by, fight, had, mons.len());
+    }
     let mut want: Vec<(usize, String, u32)> = Vec::new();
     for q in d.quests.values() {
         let mon = match q.kind.as_str() {
