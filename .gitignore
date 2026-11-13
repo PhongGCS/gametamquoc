@@ -55,3 +55,7 @@ art/su_ky/**/*.gif
 client/**/*.import
 client/**/*.uid
 art/su_ky/**/*.log
+# Trang bị v2 (art/gear_v2): ảnh thô / trung gian cỡ lớn — chỉ commit final/ + script
+art/gear_v2/raw/
+art/gear_v2/out/
+art/gear_v2/**/*.log
