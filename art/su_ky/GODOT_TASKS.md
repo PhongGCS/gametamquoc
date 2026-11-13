@@ -44,6 +44,9 @@ Thiết kế: `docs/KE_HOACH_SU_KY.md` mục 3. Chưa làm cho đến khi chủ 
 - [x] 26 vật phẩm collect không nguồn → node `nd_<mã>` trong reg/*/nodes.tsv; 9 node gather dùng lại ở map khác → node `<vật phẩm>_<map>`.
 - [x] Kill/duel quái không có bãi trên map hoặc lệch cấp > 10 → `scene=1` (quái riêng theo cấp người chơi), 63 nhiệm vụ.
 - [x] 5 quái tạm → MonDef thật (gd2.rs) + ảnh mới (lo7 raw/g8–g10, GPT Image low, lưới 3x2): vuong_kinh, nhac_lam, tu_ma_tru, thu_co_nang, ton_ham.
-- [ ] Vị trí sinh tự động: nên xem lại bằng mắt từng map (ảnh mẫu `art/su_ky/preview_maps/nv_*.png`); nhiều NPC dồn về dãy nhà khu phố phía nam map.
-- [ ] Cảnh (`scene=1`) vẫn là bản tối giản (quái riêng quanh người chơi), chưa có map bản sao (T5).
+- [x] Vị trí sinh tự động (sửa 2026-11-13): NPC rải theo vai (`su_ky::RolePlacer`, `npc_role`) — tướng/quan ở phủ/cung/lầu trong thành, lính ở cổng/doanh/cờ, thuyền nhân ở bến/bờ nước, dân ở chợ/kho/ruộng/nhà; khu phố chỉ khi hết chỗ hợp vai. Dùng lúc nạp (NPC reg không có dòng tay) và trong `gen_placements`; dòng `npc` 193–280 cũ trong khu phố dời bằng test bỏ qua `regen_npc_rows`. Kiểm bằng `--dump-maps` + render_map.py (lac_duong_nguy, kien_nghiep, thanh_do, han_trung).
+- [x] T5 bản sao cảnh (2026-11-13): nhiệm vụ `scene=1` kiểu kill / duel / collect chạy trong instance riêng (`Channel.scene`) dựng từ map gốc, không quái thường, quái theo cấp người chơi; vào khi ra khỏi vùng an toàn trên map nhiệm vụ hoặc gói `scene_enter`; xong / hủy / `scene_leave` → về chỗ cũ; chết → hồi sinh tại chỗ vào cảnh, làm lại. Gói tin: docs/PROTOCOL.md §5b. Client: nút "Cảnh: … · Rời cảnh" (hud.gd). Test `su_ky_scene_instance_roundtrip`. Lệnh thử `/scene <nv>` (TEST_CHEATS=1).
+- [ ] Tổ đội vào chung một bản sao cảnh (chưa có hệ tổ đội).
+- [x] 7 nhiệm vụ sp… ngoài chuỗi (sp2_2, sp3_1, sp3_2, sp5_1, sp5_2, sp7_1, sp7_2): nhánh phụ không prereq, rk=side → đổi type `da_su`; check_su_ky: chuỗi 959/959, 0 lỗi.
+- [x] Boss Sử Ký dùng `mon_<mã>` khi không có `boss_<mã>` (entity_view.gd) — kiểm ảnh trong game (nhac_lam, `fix_*.png`).
 

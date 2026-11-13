@@ -32,6 +32,7 @@ var tracker: Control  # QuestCard: thẻ "Nhiệm vụ hiện tại" (gập đư
 var toasts: VBoxContainer
 var ticker: RichTextLabel
 var chat_btn: Button
+var scene_btn: Button  # "Rời cảnh" khi đang trong bản sao cảnh Sử Ký
 var pm_btn: Button  # hiện dưới khung mục tiêu khi đang chọn người chơi khác
 var joystick: Control
 var atk_btn: Control
@@ -136,6 +137,11 @@ func setup() -> void:
 	pm_btn.add_theme_font_size_override("font_size", 15)
 	pm_btn.visible = false
 	root.add_child(pm_btn)
+	scene_btn = UI.btn("Rời cảnh", func(): Net.send("scene_leave", {}), 300, 44)
+	scene_btn.add_theme_font_size_override("font_size", 15)
+	scene_btn.visible = false
+	root.add_child(scene_btn)
+	G.scene_changed.connect(_on_scene)
 
 	ping_label = UI.label("", 13, Pal.UI_TEXT_DIM)
 	ping_label.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -442,6 +448,8 @@ func _layout() -> void:
 	target_frame.position = Vector2((vs.x - 320) / 2, 10)
 	pm_btn.size = Vector2(120, 40)
 	pm_btn.position = Vector2((vs.x - 120) / 2, target_frame.position.y + target_frame.size.y + 6)
+	scene_btn.size = Vector2(300, 44)
+	scene_btn.position = Vector2((vs.x - 300) / 2, pm_btn.position.y + 46)
 	minimap.size = Vector2(230, 176)
 	minimap.position = Vector2(vs.x - 240, 10)
 	more_btn.size = Vector2(96, 48)
@@ -688,6 +696,12 @@ func _target_player_name() -> String:
 	if tv == null or tv.kind != "p" or tv.is_me:
 		return ""
 	return str(tv.info.get("n", ""))
+
+
+func _on_scene() -> void:
+	scene_btn.visible = not G.scene.is_empty()
+	if scene_btn.visible:
+		scene_btn.text = "Cảnh: %s  ·  Rời cảnh" % str(G.scene.get("name", ""))
 
 
 func _update_pm_btn() -> void:

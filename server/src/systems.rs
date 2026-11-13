@@ -173,6 +173,10 @@ impl World {
         p.combat_until = 0;
         p.killed_by = None;
         p.dirty = true;
+        if self.sk_scene_respawn(eid) {
+            return;
+        }
+        let Some(p) = self.players.get_mut(&eid) else { return };
         // hồi sinh ở map trung tâm (an toàn) của vùng đang đứng
         let region = data.map_idx(&p.s.map).map(|i| data.maps[i].region).unwrap_or(1);
         let hub = data.maps.iter().position(|m| m.region == region && m.safe[2] > 0.0).unwrap_or(0);

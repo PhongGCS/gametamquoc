@@ -15,6 +15,7 @@ signal codex_changed
 signal codex_page(d: Dictionary)
 signal npc_opened(npc_id: String)
 signal channels_changed
+signal scene_changed  # bản sao cảnh Sử Ký (PROTOCOL §5b)
 signal map_changed
 signal settings_changed
 
@@ -72,6 +73,7 @@ var guild_info = null
 var guild_list: Array = []
 var ents: Dictionary = {}  # id -> thông tin tĩnh từ `ent` (tên, cấp, hệ, giới tính, bang, ngựa, loại quái)
 var channels: Dictionary = {}  # {cur, list:[{id,count,cap}]}
+var scene: Dictionary = {}  # {"quest","name","map","lv"} khi đang trong bản sao cảnh
 ## Sử Ký: danh sách trang (codex_list.pages) và đoàn hộ tống đang chạy {quest: gói quest_escort mới nhất}.
 var codex_pages: Array = []
 var escorts: Dictionary = {}
@@ -246,6 +248,9 @@ func _on_message(t: String, d: Dictionary) -> void:
 		"channels":
 			channels = d
 			channels_changed.emit()
+		"scene":
+			scene = d if str(d.get("state", "")) == "enter" else {}
+			scene_changed.emit()
 
 
 func _arr(v) -> Array:

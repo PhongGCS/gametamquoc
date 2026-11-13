@@ -4,9 +4,11 @@
 //!   Nhiệm vụ trùng mã nhiệm vụ cũ trong code (q1, q2_xx, sp…, qd…) → bản TSV thay bản code (giữ vị trí trong
 //!   `quest_order`, tiến độ đã lưu theo mã vẫn đúng). Lỗi dữ liệu → log `file:dòng`, bỏ qua nhiệm vụ đó.
 //! * Loại mới: reach · defend · escort · duel · choose (chạy ở `World::sk_tick`, gói tin trong docs/PROTOCOL.md).
-//! * "Cảnh" (`scene=1`) — BẢN TỐI GIẢN: chưa có map bản sao; quái của nhiệm vụ sinh riêng cho người nhận
-//!   (Monster.owner, chỉ người đó đánh / bị đánh), theo cấp người chơi, quanh người chơi trên map nhiệm vụ,
-//!   xóa khi xong / hủy / rời map.
+//! * "Cảnh" (`scene=1`, kiểu kill / duel / collect) — BẢN SAO MAP (T5, docs/PROTOCOL.md §5b): ra khỏi vùng an toàn
+//!   trên map nhiệm vụ (hoặc gói `scene_enter`) → vào một instance riêng (`Channel.scene`) dựng từ map gốc, không có
+//!   quái thường; quái nhiệm vụ sinh riêng theo cấp người chơi. Xong / hủy / `scene_leave` → về chỗ cũ (map, kênh, x, y).
+//!   Chết trong cảnh → hồi sinh tại chỗ vào cảnh, tiến độ về 0 (làm lại ngay). Chưa có tổ đội: mỗi người một bản.
+//!   Instance trống được giữ lại dùng lần sau (`World.scene_free`). Kiểu khác có `scene=1` (talk / reach / defend…) chạy trên map chung.
 //!
 //! Vị trí: `content/su_ky/placements.tsv` (184–280 đủ: NPC / điểm / hộ tống / node / đồ vật biến thể; 193–280 sinh bằng
 //! test bỏ qua `gen::gen_placements` rồi chép vào file); NPC đã có thêm chỗ đứng ở map khác bằng dòng `npc` (không cần reg).
@@ -272,6 +274,158 @@ impl Placer {
     }
 }
 
+/// Vai NPC để chọn chỗ đứng hợp vai (`RolePlacer`).
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Role {
+    /// Tướng / quan / mưu sĩ / vua: phủ, cung, lầu trong thành; không có thì trướng trong doanh.
+    Lord,
+    /// Lính: cổng, doanh trại, cờ, giá binh khí.
+    Soldier,
+    /// Thuyền nhân / ngư dân: bến, thuyền, bờ nước.
+    Boat,
+    /// Dân: chợ, kho, ruộng, làng.
+    Folk,
+}
+
+/// Vai theo tên + danh hiệu + cột `role` của reg/npcs.tsv.
+pub fn npc_role(name: &str, title: &str, role: &str) -> Role {
+    let t = format!(" {} {} ", name, title).to_lowercase().replace([',', '(', ')', '·'], " ");
+    let words: Vec<&str> = t.split_whitespace().collect();
+    let has = |ws: &[&str]| ws.iter().any(|w| if w.contains(' ') { t.contains(w) } else { words.contains(w) });
+    if has(&["thuyền", "đò", "bến", "chài", "ngư", "lái đò", "thủy thủ", "phu thuyền", "lái buôn sông"]) {
+        Role::Boat
+    } else if has(&["lính", "binh", "gác", "thám", "hiệu úy", "đội trưởng", "đô úy", "quân hầu", "thân vệ", "vệ sĩ", "kỵ", "trinh sát", "lính gác", "đội"]) {
+        Role::Soldier
+    } else if role == "nguoi_dan"
+        || title.is_empty()
+        || has(&["dân", "lão", "bà", "ông", "nông", "thương", "buôn", "thợ", "tiểu nhị", "chủ quán", "đồng tử", "tiều", "phu", "mục đồng", "thầy thuốc", "lang", "cô", "nữ", "người", "kẻ", "hương", "phú thương", "nho sinh", "ẩn sĩ", "đạo sĩ", "sư"])
+    {
+        Role::Folk
+    } else {
+        Role::Lord
+    }
+}
+
+/// Đặt NPC theo vai (đặt tự động lúc nạp, trước khu phố): neo = đồ vật trên map hợp vai (ngoài dải "Khu phố"),
+/// chỗ đứng quanh neo không chặn, đi tới được, xa bãi quái, cách NPC khác. Không có chỗ → None (rơi về khu phố).
+#[derive(Default)]
+pub struct RolePlacer {
+    reach: HashMap<usize, Vec<bool>>,
+    used: HashMap<usize, Vec<(f32, f32)>>,
+    /// Số NPC đã đặt ở mỗi neo (map, neo) — rải đều, mỗi neo tối đa 2.
+    load: HashMap<(usize, i32, i32), u32>,
+}
+
+impl RolePlacer {
+    fn kinds(r: Role) -> &'static [&'static str] {
+        match r {
+            Role::Lord => &["palace", "yamen", "tower", "stone_lions", "censer", "bronze_ding", "stele", "pavilion", "treasure", "altar", "throne", "shrine", "CITY"],
+            Role::Soldier => &["gate", "tent", "yurt", "banner", "flag", "weapon_rack", "rampart", "palisade", "watchtower", "stakes", "spears", "PORTAL"],
+            Role::Boat => &["jetty", "boat", "mooring", "warship", "fish_rack", "fish_traps", "cargo", "WATER"],
+            Role::Folk => &["market_stall", "store", "haystack", "scarecrow", "rice_bund", "hut", "granary", "crates", "basket", "firewood", "tea_bushes", "bundles", "grain", "well", "house", "CITY"],
+        }
+    }
+    fn anchors(d: &Data, mi: usize, r: Role) -> Vec<(f32, f32)> {
+        let m = &d.maps[mi];
+        let kp: Vec<[f32; 4]> = m.zones.iter().filter(|z| z.name == "Khu phố").map(|z| z.rect).collect();
+        let in_kp = |x: f32, y: f32| kp.iter().any(|r| x >= r[0] && y >= r[1] && x <= r[0] + r[2] && y <= r[1] + r[3]);
+        let mut out = vec![];
+        for k in Self::kinds(r) {
+            match *k {
+                "PORTAL" => out.extend(m.portals.iter().map(|p| (p.rect[0] + p.rect[2] / 2.0, p.rect[1] + p.rect[3] / 2.0))),
+                "WATER" => out.extend(m.water.iter().flat_map(|w| w.pts.iter().step_by(3).copied())),
+                // trong thành (vùng nhỏ hơn nửa map, không phải khu phố): lưới 320 px
+                "CITY" => {
+                    for z in m.zones.iter().filter(|z| z.name != "Khu phố" && z.rect[2] * z.rect[3] < m.w * m.h * 0.5) {
+                        let mut y = z.rect[1] + 200.0;
+                        while y < z.rect[1] + z.rect[3] - 150.0 {
+                            let mut x = z.rect[0] + 200.0;
+                            while x < z.rect[0] + z.rect[2] - 150.0 {
+                                out.push((x, y));
+                                x += 320.0;
+                            }
+                            y += 320.0;
+                        }
+                    }
+                }
+                _ => out.extend(m.deco.iter().filter(|(dk, _, _)| dk.contains(k) && !dk.contains("burnt") && !dk.contains("wreck")).map(|(_, x, y)| (*x, *y))),
+            }
+        }
+        out.retain(|&(x, y)| !in_kp(x, y));
+        out
+    }
+    fn ok(&mut self, d: &Data, mi: usize, x: f32, y: f32) -> bool {
+        let m = &d.maps[mi];
+        let rc = self.reach.entry(mi).or_insert_with(|| m.nav.flood(m.nav.cell_of(m.spawn.0, m.spawn.1)));
+        if !(x > 100.0 && y > 100.0 && x < m.w - 100.0 && y < m.h - 100.0) || m.blocked(x, y, 30.0) || m.portal_at(x, y).is_some() || !m.nav.reach_near(rc, x, y, 40.0) {
+            return false;
+        }
+        if m.col.obs.iter().any(|o| o.shape.hits(x, y, 26.0)) || m.spawns.iter().any(|s| dist(s.x, s.y, x, y) < s.r + 260.0) {
+            return false;
+        }
+        let used = self.used.entry(mi).or_insert_with(|| {
+            let mut v: Vec<(f32, f32)> = d.npcs.iter().filter(|n| n.map == m.id).map(|n| (n.x, n.y)).collect();
+            v.extend(m.nodes.iter().map(|n| (n.x, n.y)));
+            v
+        });
+        !used.iter().any(|(ux, uy)| dist(*ux, *uy, x, y) < 110.0)
+    }
+    /// Giữ chỗ (NPC đặt tay) để NPC tự động không đứng chen.
+    pub fn reserve(&mut self, d: &Data, mi: usize, x: f32, y: f32) {
+        let m = &d.maps[mi];
+        self.used
+            .entry(mi)
+            .or_insert_with(|| {
+                let mut v: Vec<(f32, f32)> = d.npcs.iter().filter(|n| n.map == m.id).map(|n| (n.x, n.y)).collect();
+                v.extend(m.nodes.iter().map(|n| (n.x, n.y)));
+                v
+            })
+            .push((x, y));
+    }
+    /// Chỗ đứng cho NPC `id` vai `r` trên map `mi`.
+    pub fn place(&mut self, d: &Data, mi: usize, id: &str, r: Role) -> Option<(f32, f32)> {
+        let order: &[Role] = match r {
+            Role::Lord => &[Role::Lord, Role::Soldier],
+            Role::Soldier => &[Role::Soldier, Role::Lord],
+            Role::Boat => &[Role::Boat, Role::Folk],
+            Role::Folk => &[Role::Folk],
+        };
+        let h = id.bytes().fold(7u32, |a, b| a.wrapping_mul(31).wrapping_add(b as u32));
+        for (pass, &rr) in order.iter().enumerate() {
+            let mut an = Self::anchors(d, mi, rr);
+            if an.is_empty() {
+                continue;
+            }
+            let n = an.len();
+            an.rotate_left(h as usize % n);
+            for cap in 1..=3u32 {
+                for &(ax, ay) in an.iter() {
+                    let key = (mi, ax as i32, ay as i32);
+                    if self.load.get(&key).copied().unwrap_or(0) >= cap {
+                        continue;
+                    }
+                    let mut rad = 70.0;
+                    while rad <= 230.0 {
+                        for a in 0..16 {
+                            let ang = (a as f32 + (h % 16) as f32 * 0.5 + pass as f32) / 16.0 * std::f32::consts::TAU;
+                            let (x, y) = (ax + ang.cos() * rad, ay + ang.sin().abs() * rad * if a % 2 == 0 { 1.0 } else { -0.6 });
+                            if self.ok(d, mi, x, y) {
+                                *self.load.entry(key).or_insert(0) += 1;
+                                self.used.get_mut(&mi).unwrap().push((x, y));
+                                return Some((x.round(), y.round()));
+                            }
+                        }
+                        rad += 40.0;
+                    }
+                    // neo không còn chỗ: đánh dấu đầy
+                    self.load.insert(key, 99);
+                }
+            }
+        }
+        None
+    }
+}
+
 /// Một dòng placements.tsv: kind, id, map (mã thô như trong reg), x, y, x2, y2.
 struct Place {
     x: f32,
@@ -450,9 +604,34 @@ pub fn load(d: &mut Data) {
         let (title, role) = (col(c, 2), col(c, 4));
         !(title.is_empty() || role == "nguoi_dan" || title.starts_with("Lính") || title.starts_with("Dân"))
     };
+    // NPC tự động: chỗ hợp vai trước (phủ / doanh / bến / chợ…), khu phố chỉ cho NPC không còn chỗ hợp vai
+    let mut roles = RolePlacer::default();
+    let mut role_pos: HashMap<(String, String), (f32, f32)> = HashMap::new();
+    let mut hand_npcs: Vec<(&(String, String, String), &Vec<Place>)> = places.iter().filter(|((k, _, _), _)| k == "npc").collect();
+    hand_npcs.sort_by(|a, b| a.0.cmp(b.0));
+    for ((_, _, mr), v) in hand_npcs {
+        if let (Some(mi), Some(p)) = (d.map_idx(&alias(d, mr)), v.first()) {
+            roles.reserve(d, mi, p.x, p.y);
+        }
+    }
+    for (_, _, c) in reg("npcs.tsv") {
+        let (id, map_raw) = (col(&c, 0), col(&c, 3));
+        if old_npcs.contains(id) || places.contains_key(&("npc".to_string(), id.to_string(), map_raw.to_string())) || role_pos.contains_key(&(id.to_string(), map_raw.to_string())) {
+            continue;
+        }
+        let map = alias(d, map_raw);
+        let Some(mi) = d.map_idx(&map) else { continue };
+        if d.npcs.iter().any(|n| n.id == id && n.map == map) || role_pos.iter().any(|((i, mr), _)| i == id && alias(d, mr) == map) {
+            continue;
+        }
+        if let Some(p) = roles.place(d, mi, id, npc_role(col(&c, 1), col(&c, 2), col(&c, 4))) {
+            role_pos.insert((id.to_string(), map_raw.to_string()), p);
+        }
+    }
     let mut want: BTreeMap<usize, (usize, usize, HashSet<String>)> = BTreeMap::new();
     for (_, _, c) in reg("npcs.tsv") {
         let (id, map_raw) = (col(&c, 0), col(&c, 3));
+        // khu phố giữ cỡ như cũ (toạ độ đặt tay ở dải này vẫn đúng); NPC có chỗ hợp vai không lấy chỗ ở đây
         if old_npcs.contains(id) || places.contains_key(&("npc".to_string(), id.to_string(), map_raw.to_string())) {
             continue;
         }
@@ -493,6 +672,7 @@ pub fn load(d: &mut Data) {
                 sk.placed.insert(format!("npc:{id}@{map_raw}"));
                 snap(d, &mut reach, mi, p.x, p.y, 24.0, &format!("NPC {id}@{map_raw}"), &mut warn)
             }
+            None if role_pos.contains_key(&(id.to_string(), map_raw.to_string())) => role_pos[&(id.to_string(), map_raw.to_string())],
             None => match slots.get_mut(&mi).and_then(|sl| sl.take(important(&c))) {
                 Some(p) => p,
                 None => placer.place(d, mi, Spot::Npc),
@@ -926,6 +1106,23 @@ pub struct SkRun {
     pub next_spawn: u64,
     /// Giây lẻ đang giữ điểm (defend).
     pub hold: f32,
+    /// Đang trong bản sao cảnh.
+    pub scene: Option<SceneRun>,
+}
+
+pub struct SceneRun {
+    pub qid: String,
+    pub inst: usize,
+    /// Chỗ vào cảnh (hồi sinh khi chết).
+    pub sx: f32,
+    pub sy: f32,
+    /// Chỗ cũ: (map, kênh, x, y).
+    pub back: (usize, usize, f32, f32),
+}
+
+/// Kiểu nhiệm vụ cảnh chạy trong bản sao.
+pub fn scene_kind(def: &QuestDef) -> bool {
+    def.scene && matches!(def.kind.as_str(), "kill" | "duel" | "collect")
 }
 
 pub struct EscortRun {
@@ -972,6 +1169,116 @@ fn set_prog(p: &mut crate::player::Player, qid: &str, v: u32) {
 }
 
 impl World {
+    /// Vào bản sao cảnh của nhiệm vụ `qid` (phải đang ở map nhiệm vụ, nhiệm vụ chưa xong). `manual` = gói `scene_enter`.
+    pub fn sk_scene_enter(&mut self, eid: u32, qid: &str, manual: bool) -> bool {
+        let data = self.data;
+        let Some(def) = data.quests.get(qid) else { return false };
+        let Some(p) = self.players.get(&eid) else { return false };
+        let say = |p: &crate::player::Player, m: &str| {
+            if manual {
+                p.toast(m, "bad");
+            }
+        };
+        if !scene_kind(def) || p.dead || p.sk.scene.is_some() {
+            say(p, "Không vào cảnh được");
+            return false;
+        }
+        let Some(qp) = p.s.quests_active.iter().find(|q| q.id == qid) else {
+            say(p, "Chưa nhận nhiệm vụ này");
+            return false;
+        };
+        let done = if def.kind == "collect" { crate::items::count(&p.s.bag, &def.target) >= def.count } else { qp.prog >= def.count };
+        let from = p.ch;
+        let mi = self.chans[from].map;
+        if done || data.maps[mi].id != def.map {
+            let m = data.map_idx(&def.map).map(|i| data.maps[i].name.clone()).unwrap_or_default();
+            say(p, &if done { "Nhiệm vụ đã xong".to_string() } else { format!("Hãy tới {m} để vào cảnh") });
+            return false;
+        }
+        let (px, py, num, plv) = (p.s.x, p.s.y, self.chans[from].num, p.s.lv);
+        let (sx, sy) = if data.maps[mi].in_safe(px, py) { self.sk_spot_near(mi, px, py, 400.0, 900.0) } else { (px, py) };
+        let inst = match self.scene_free.iter().position(|&i| self.chans[i].map == mi) {
+            Some(k) => self.scene_free.swap_remove(k),
+            None => {
+                let i = self.add_channel(mi, usize::MAX);
+                self.inst.remove(&(mi, usize::MAX));
+                i
+            }
+        };
+        let c = &mut self.chans[inst];
+        c.scene = true;
+        c.num = num;
+        c.monsters.clear();
+        c.ground.clear();
+        c.ground_ver += 1;
+        self.sk_cleanup(eid, Some(qid));
+        let p = self.players.get_mut(&eid).unwrap();
+        p.sk.scene = Some(SceneRun { qid: qid.to_string(), inst, sx, sy, back: (mi, num, px, py) });
+        p.sk.next_spawn = self.now;
+        self.place(eid, inst, sx, sy);
+        let p = &self.players[&eid];
+        p.send(&json!({"t": "scene", "state": "enter", "quest": qid, "name": def.name, "map": def.map, "lv": plv}));
+        p.toast(&format!("Vào cảnh: {}", def.name), "info");
+        true
+    }
+
+    /// Rời bản sao cảnh về chỗ cũ. `result`: done · leave.
+    pub fn sk_scene_leave(&mut self, eid: u32, result: &str) {
+        let Some(p) = self.players.get_mut(&eid) else { return };
+        let Some(sc) = p.sk.scene.take() else { return };
+        if p.dead {
+            p.dead = false;
+            p.recalc(self.data);
+            p.s.hp = p.st.hp;
+        }
+        self.sk_cleanup(eid, Some(&sc.qid));
+        let (map, _, x, y) = sc.back;
+        self.transfer(eid, map, x, y);
+        let p = &self.players[&eid];
+        p.send(&json!({"t": "scene", "state": "leave", "quest": sc.qid, "result": result}));
+        p.toast(if result == "done" { "Hoàn thành cảnh — đã về chỗ cũ" } else { "Đã rời cảnh" }, if result == "done" { "good" } else { "info" });
+    }
+
+    /// Instance cảnh hết người → dọn, giữ lại dùng lần sau.
+    pub fn sk_scene_release(&mut self, inst: usize) {
+        if !self.chans[inst].scene || self.players.values().any(|p| p.ch == inst) || self.scene_free.contains(&inst) {
+            return;
+        }
+        let c = &mut self.chans[inst];
+        c.monsters.clear();
+        c.ground.clear();
+        c.fx.clear();
+        self.scene_free.push(inst);
+    }
+
+    /// Chết trong cảnh: hồi sinh tại chỗ vào cảnh, tiến độ về 0. Trả về false nếu không ở trong cảnh.
+    pub fn sk_scene_respawn(&mut self, eid: u32) -> bool {
+        let Some(p) = self.players.get_mut(&eid) else { return false };
+        let Some(sc) = &p.sk.scene else { return false };
+        let (qid, sx, sy) = (sc.qid.clone(), sc.sx, sc.sy);
+        p.s.x = sx;
+        p.s.y = sy;
+        set_prog(p, &qid, 0);
+        p.sk.next_spawn = self.now + 1500;
+        p.toast("Tử trận trong cảnh — làm lại từ đầu", "info");
+        self.sk_cleanup(eid, Some(&qid));
+        true
+    }
+
+    /// Thoát game khi đang trong cảnh: lưu ở chỗ cũ.
+    pub fn sk_scene_logout(&mut self, eid: u32) {
+        let data = self.data;
+        let Some(p) = self.players.get_mut(&eid) else { return };
+        let Some(sc) = p.sk.scene.take() else { return };
+        let (map, num, x, y) = sc.back;
+        p.s.map = data.maps[map].id.clone();
+        p.s.x = x;
+        p.s.y = y;
+        p.ch = self.inst.get(&(map, num)).copied().unwrap_or(map);
+        self.sk_cleanup(eid, Some(&sc.qid));
+        self.sk_scene_release(sc.inst);
+    }
+
     /// Nhận nhiệm vụ: phần tạm (xong ngay / đưa vật phẩm).
     pub fn sk_on_accept(&mut self, eid: u32, qid: &str) {
         let data = self.data;
@@ -1128,6 +1435,28 @@ impl World {
         let in_safe = data.maps[mi].in_safe(px, py);
         let active: Vec<(String, u32)> = p.s.quests_active.iter().map(|q| (q.id.clone(), q.prog)).collect();
         let alive = |qid: &str, p: &crate::player::Player| p.sk.mons.iter().filter(|(_, q)| q == qid).count();
+        // bản sao cảnh: xong / hủy nhiệm vụ → về chỗ cũ
+        if p.sk.scene.as_ref().is_some_and(|sc| sc.inst != p.ch) {
+            // rời bản sao bằng đường khác (cổng map…)
+            let p = self.players.get_mut(&eid).unwrap();
+            let sc = p.sk.scene.take().unwrap();
+            p.send(&json!({"t": "scene", "state": "leave", "quest": sc.qid, "result": "leave"}));
+            self.sk_cleanup(eid, Some(&sc.qid));
+            return;
+        }
+        if let Some(sc) = &p.sk.scene {
+            let res = match (data.quests.get(&sc.qid), active.iter().find(|(q, _)| *q == sc.qid)) {
+                (Some(def), Some((_, prog))) => {
+                    let done = if def.kind == "collect" { crate::items::count(&p.s.bag, &def.target) >= def.count } else { *prog >= def.count };
+                    if done { Some("done") } else { None }
+                }
+                _ => Some("leave"),
+            };
+            if let Some(res) = res {
+                return self.sk_scene_leave(eid, res);
+            }
+        }
+        let in_scene = p.sk.scene.is_some();
         for (qid, prog) in active {
             let Some(def) = data.quests.get(&qid) else { continue };
             if prog >= def.count {
@@ -1192,8 +1521,14 @@ impl World {
                 "collect" => {
                     // cảnh, hoặc quái rơi vật phẩm không có bãi trên map nhiệm vụ: sinh riêng quái rơi quanh người chơi
                     let Some(md) = data.sk.mob.get(&qid).and_then(|m| data.monsters.get(m)) else { continue };
+                    if def.scene && !in_scene {
+                        if def.map == mid && !in_safe && self.sk_scene_enter(eid, &qid, false) {
+                            return;
+                        }
+                        continue;
+                    }
                     let camp = data.maps[mi].spawns.iter().any(|s| s.mon == md.id);
-                    if def.map != mid || in_safe || camp {
+                    if def.map != mid || in_safe || (camp && !in_scene) {
                         continue;
                     }
                     let p = self.players.get(&eid).unwrap();
@@ -1209,6 +1544,12 @@ impl World {
                 "kill" | "duel" => {
                     // cảnh (tối giản) hoặc quái không có bãi trên map thường: quái riêng quanh người chơi
                     let Some(md) = data.monsters.get(&def.target) else { continue };
+                    if def.scene && !in_scene {
+                        if def.map == mid && !in_safe && self.sk_scene_enter(eid, &qid, false) {
+                            return;
+                        }
+                        continue;
+                    }
                     if def.map != mid || in_safe || !(def.scene || !data.sk.spawned.contains(&def.target)) {
                         continue;
                     }
@@ -1355,6 +1696,85 @@ mod tests {
     use crate::data::Data;
     use crate::world::dist;
     use std::collections::HashMap;
+
+    /// Bản sao cảnh (T5): vào → chết (hồi sinh trong cảnh) → xong → về chỗ cũ; vào lại dùng lại instance; scene_leave.
+    #[test]
+    fn su_ky_scene_instance_roundtrip() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let _g = rt.enter();
+        let data: &'static Data = Box::leak(Box::new(Data::new()));
+        let dir = std::env::temp_dir().join(format!("sk_scene_test_{}", std::process::id()));
+        let (db, guilds, market) = crate::db::open(dir.to_str().unwrap()).unwrap();
+        let (ev_tx, _ev_rx) = tokio::sync::mpsc::unbounded_channel();
+        let mut w = crate::world::World::new(data, db, guilds, market, ev_tx);
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<String>();
+        // nhiệm vụ cảnh kiểu kill có map thật
+        let def = data.quests.values().filter(|q| super::scene_kind(q) && q.kind == "kill" && data.map_idx(&q.map).is_some()).min_by_key(|q| &q.id).unwrap();
+        let mi = data.map_idx(&def.map).unwrap();
+        let map = &data.maps[mi];
+        // một chỗ ngoài vùng an toàn, không bị chặn
+        let (x, y) = (0..4000)
+            .map(|i| ((i % 60) as f32 * map.w / 60.0 + 30.0, (i / 60) as f32 * map.h / 60.0 + 30.0))
+            .find(|&(x, y)| !map.blocked(x, y, 20.0) && !map.in_safe(x, y))
+            .unwrap();
+        let mut s = crate::player::PlayerSave::default();
+        s.name = "SceneTest".into();
+        s.cls = "chien".into();
+        s.lv = def.lv.max(1);
+        s.normalize(data);
+        s.map = map.id.clone();
+        s.x = x;
+        s.y = y;
+        s.quests_active.push(crate::player::QuestProg { id: def.id.clone(), prog: 0 });
+        let eid = 1;
+        let mut p = crate::player::Player::new(eid, 1, tx, s);
+        p.recalc(data);
+        p.s.hp = p.st.hp;
+        let home = w.instance(mi, 0);
+        p.ch = home;
+        w.players.insert(eid, p);
+        // ra ngoài vùng an toàn trên map nhiệm vụ → tự vào cảnh
+        w.sk_player(eid, 0.2);
+        let sc = w.players[&eid].sk.scene.as_ref().expect("phải vào cảnh").inst;
+        assert_ne!(sc, home);
+        assert!(w.chans[sc].scene && w.players[&eid].ch == sc);
+        assert!(!w.inst.values().any(|&i| i == sc), "cảnh không được nằm trong danh sách kênh");
+        assert!(w.chans[sc].monsters.is_empty(), "bản sao không có quái thường");
+        let mut got = String::new();
+        while let Ok(m) = rx.try_recv() {
+            got.push_str(&m);
+        }
+        assert!(got.contains("\"t\":\"scene\"") && got.contains("\"state\":\"enter\""), "thiếu gói scene enter");
+        // quái nhiệm vụ sinh trong bản sao, theo cấp người chơi, chỉ của người này
+        w.now += 5000;
+        w.sk_player(eid, 0.2);
+        let mons: Vec<_> = w.chans[sc].monsters.iter().filter(|m| !m.dead).collect();
+        assert!(!mons.is_empty(), "không sinh quái cảnh");
+        assert!(mons.iter().all(|m| m.owner == eid && m.def.id == def.target));
+        // chết → hồi sinh ngay trong cảnh, tiến độ về 0
+        {
+            let p = w.players.get_mut(&eid).unwrap();
+            p.s.quests_active[0].prog = 1;
+            p.dead = true;
+        }
+        w.respawn(eid);
+        let p = &w.players[&eid];
+        assert!(!p.dead && p.ch == sc && p.s.quests_active[0].prog == 0, "chết trong cảnh phải làm lại tại chỗ");
+        // xong → về chỗ cũ
+        w.players.get_mut(&eid).unwrap().s.quests_active[0].prog = def.count;
+        w.sk_player(eid, 0.2);
+        let p = &w.players[&eid];
+        assert!(p.sk.scene.is_none() && p.ch == home, "xong cảnh phải về kênh cũ");
+        assert!((p.s.x - x).abs() < 1.0 && (p.s.y - y).abs() < 1.0 && p.s.map == map.id, "về đúng chỗ cũ");
+        assert!(w.scene_free.contains(&sc), "instance trống được giữ lại");
+        // vào lại (gói scene_enter) dùng lại instance; scene_leave → về
+        w.players.get_mut(&eid).unwrap().s.quests_active[0].prog = 0;
+        assert!(w.sk_scene_enter(eid, &def.id, true));
+        assert_eq!(w.players[&eid].ch, sc);
+        w.sk_scene_leave(eid, "leave");
+        assert_eq!(w.players[&eid].ch, home);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn su_ky_loads_2000_and_main_chain_reaches_280() {
@@ -1746,6 +2166,49 @@ mod gen {
         }
     }
 
+    /// Dời dòng `npc` đặt tay (từ mục 193–200 trở đi) đang đứng trong dải "Khu phố" sang chỗ hợp vai (`RolePlacer`).
+    /// `SK_OUT=file cargo test --release regen_npc_rows -- --ignored` rồi chép file vào content/su_ky/placements.tsv.
+    #[test]
+    #[ignore]
+    fn regen_npc_rows() {
+        let d = Data::new();
+        let src = std::fs::read_to_string(content_dir().unwrap().join("placements.tsv")).unwrap();
+        let mut rp = RolePlacer::default();
+        let (mut on, mut moved, mut kept) = (false, 0, 0);
+        let mut out = vec![];
+        for line in src.lines() {
+            if line.starts_with("# ---------------- 193–200") {
+                on = true;
+            }
+            let c: Vec<&str> = line.split('\t').collect();
+            if !on || c.len() < 5 || c[0] != "npc" {
+                out.push(line.to_string());
+                continue;
+            }
+            let map = map_alias(&d, c[2]);
+            let mi = d.map_idx(&map).unwrap();
+            let (x, y) = (c[3].parse::<f32>().unwrap(), c[4].parse::<f32>().unwrap());
+            let in_kp = d.maps[mi].zones.iter().any(|z| z.name == "Khu phố" && x >= z.rect[0] && y >= z.rect[1] && x <= z.rect[0] + z.rect[2] && y <= z.rect[1] + z.rect[3]);
+            let n = d.npcs.iter().find(|n| n.id == c[1]);
+            let role = n.map(|n| npc_role(&n.name, &n.title, "")).unwrap_or(Role::Lord);
+            match (in_kp, rp.place(&d, mi, c[1], role)) {
+                (true, Some((nx, ny))) => {
+                    let mut c2: Vec<String> = c.iter().map(|s| s.to_string()).collect();
+                    c2[3] = nx.to_string();
+                    c2[4] = ny.to_string();
+                    out.push(c2.join("\t"));
+                    moved += 1;
+                }
+                _ => {
+                    out.push(line.to_string());
+                    kept += 1;
+                }
+            }
+        }
+        println!("dời {moved}, giữ {kept}");
+        std::fs::write(std::env::var("SK_OUT").unwrap_or("/tmp/placements.tsv".into()), out.join("\n") + "\n").unwrap();
+    }
+
     /// Sinh dòng placements.tsv cho các nhiệm vụ năm `SK_GEN` (vd 193-200) còn thiếu: NPC giao / NPC talk / điểm / hộ tống.
     #[test]
     #[ignore]
@@ -1754,6 +2217,7 @@ mod gen {
         let (lo, hi) = rng.split_once('-').map(|(a, b)| (a.parse::<u16>().unwrap(), b.parse::<u16>().unwrap())).unwrap();
         let d = Data::new();
         let mut c = Ctx { d: &d, reach: HashMap::new(), used: HashMap::new() };
+        let mut rp = RolePlacer::default();
         let mut done: HashSet<String> = HashSet::new();
         let mut out: Vec<String> = vec![];
         let mut salt = 0u32;
@@ -1772,7 +2236,15 @@ mod gen {
                 if on(id, &q.map) || !done.insert(k) {
                     return;
                 }
-                let (x, y) = c.npc_spot(mi, salt);
+                // chỗ hợp vai trước (phủ / doanh / bến / chợ), hết chỗ mới về nhà gần khu an toàn
+                let role = d.npcs.iter().find(|n| n.id == id).map(|n| npc_role(&n.name, &n.title, "")).unwrap_or(Role::Lord);
+                let (x, y) = match rp.place(c.d, mi, id, role) {
+                    Some(p) => {
+                        c.ok(mi, p.0, p.1, true, 0.0); // mở danh sách chỗ đã dùng của map
+                        c.take(mi, p.0, p.1, true)
+                    }
+                    None => c.npc_spot(mi, salt),
+                };
                 out.push(format!("npc\t{id}\t{}\t{x}\t{y}\t\t\t{}", q.map_raw, q.name));
             };
             if !d.npcs.iter().any(|n| n.id == q.npc && d.map_idx(&n.map).map(|j| d.maps[j].region == d.maps[mi].region).unwrap_or(false)) {

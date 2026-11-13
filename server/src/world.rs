@@ -57,6 +57,8 @@ pub struct Channel {
     /// Đồ nằm trên đất (ground.rs) + số phiên bản (đổi → gửi lại cho client).
     pub ground: Vec<crate::ground::GroundItem>,
     pub ground_ver: u64,
+    /// Bản sao cảnh Sử Ký (su_ky.rs `sk_scene_*`): không nằm trong `World.inst`, không có quái thường, không chọn kênh vào.
+    pub scene: bool,
 }
 
 #[derive(Default)]
@@ -119,6 +121,8 @@ pub struct World {
     pub cfg: crate::admin::AdminCfg,
     /// Where "Lưu" writes the admin config (Some only when admin is enabled).
     pub admin_cfg_path: Option<std::path::PathBuf>,
+    /// Bản sao cảnh đã trống, dùng lại cho lần vào cảnh sau (cùng map).
+    pub scene_free: Vec<usize>,
 }
 
 pub fn dist(ax: f32, ay: f32, bx: f32, by: f32) -> f32 {
@@ -201,6 +205,7 @@ impl World {
             perf_t: Instant::now(),
             cfg: Default::default(),
             admin_cfg_path: None,
+            scene_free: vec![],
         };
         for mi in 0..data.maps.len() {
             w.add_channel(mi, 0);
@@ -259,9 +264,10 @@ impl World {
             fx: vec![],
             ground: vec![],
             ground_ver: 1,
+            scene: false,
         });
         self.inst.insert((map, num), inst);
-        if inst >= data.maps.len() {
+        if inst >= data.maps.len() && num != usize::MAX {
             println!("[world] mở {} kênh {}", m.name, num + 1);
         }
         inst
@@ -277,7 +283,7 @@ impl World {
 
     /// Number of channel numbers in use (over all maps).
     fn chan_nums(&self) -> usize {
-        self.chans.iter().map(|c| c.num + 1).max().unwrap_or(1)
+        self.chans.iter().filter(|c| !c.scene).map(|c| c.num + 1).max().unwrap_or(1)
     }
 
     pub fn chan_counts(&self) -> Vec<usize> {
@@ -308,7 +314,7 @@ impl World {
             .chans
             .iter()
             .enumerate()
-            .filter(|(i, c)| c.map == map && counts[*i] < self.cap)
+            .filter(|(i, c)| c.map == map && !c.scene && counts[*i] < self.cap)
             .min_by_key(|(i, c)| (counts[*i], c.num))
             .map(|(i, _)| i);
         if let Some(i) = best {
@@ -328,27 +334,14 @@ impl World {
         let data = self.data;
         let Some(from) = self.players.get(&eid).map(|p| p.ch) else { return };
         let num = self.chans[from].num;
-        for m in self.chans[from].monsters.iter_mut() {
-            if m.target == Some(eid) {
-                m.target = None;
-                m.returning = true;
-            }
-        }
         let counts = self.chan_counts();
         let full = self.inst.get(&(map, num)).map(|&i| counts[i] >= self.cap).unwrap_or(false);
         let to = if full { self.pick_channel(map) } else { self.instance(map, num) };
         let new_num = self.chans[to].num;
         let md = &data.maps[map];
+        self.place(eid, to, x, y);
         let p = self.players.get_mut(&eid).unwrap();
-        p.ch = to;
-        p.s.map = md.id.clone();
-        p.s.x = x;
-        p.s.y = y;
-        p.known.clear();
-        p.gathering = None;
         p.portal_cd = now + PORTAL_CD_MS;
-        p.dirty = true;
-        p.send(&json!({"t": "map_change", "map": data.map_json[map], "x": x.round(), "y": y.round(), "ch": new_num + 1}));
         if full {
             p.toast(&format!("Kênh {} của {} đã đầy — chuyển sang kênh {}", num + 1, md.name, new_num + 1), "info");
         }
@@ -357,6 +350,32 @@ impl World {
         p.send(&cj);
         if self.players.len() <= 20 {
             println!("[map] {} → {} (kênh {})", p.s.name, md.id, new_num + 1);
+        }
+    }
+
+    /// Đặt người chơi vào instance `to` tại (x,y) và gửi `map_change` (không gửi danh sách kênh).
+    pub fn place(&mut self, eid: u32, to: usize, x: f32, y: f32) {
+        let data = self.data;
+        let Some(from) = self.players.get(&eid).map(|p| p.ch) else { return };
+        for m in self.chans[from].monsters.iter_mut() {
+            if m.target == Some(eid) {
+                m.target = None;
+                m.returning = true;
+            }
+        }
+        let map = self.chans[to].map;
+        let num = self.chans[to].num;
+        let p = self.players.get_mut(&eid).unwrap();
+        p.ch = to;
+        p.s.map = data.maps[map].id.clone();
+        p.s.x = x;
+        p.s.y = y;
+        p.known.clear();
+        p.gathering = None;
+        p.dirty = true;
+        p.send(&json!({"t": "map_change", "map": data.map_json[map], "x": x.round(), "y": y.round(), "ch": num + 1}));
+        if from != to && self.chans[from].scene {
+            self.sk_scene_release(from);
         }
     }
 
@@ -371,6 +390,9 @@ impl World {
         let num = target - 1;
         if num == cur_num {
             return p.toast("Bạn đang ở kênh này", "info");
+        }
+        if self.chans[p.ch].scene {
+            return p.toast("Đang trong cảnh — rời cảnh trước", "bad");
         }
         if p.dead {
             return p.toast("Không thể đổi kênh khi đã tử trận", "bad");
@@ -540,6 +562,11 @@ impl World {
             "guild_query" => self.guild_query(eid),
             "chat" => self.chat(eid, v),
             "channel_switch" => self.channel_switch(eid, v),
+            "scene_enter" => {
+                let q = vs(v, "quest").to_string();
+                self.sk_scene_enter(eid, &q, true);
+            }
+            "scene_leave" => self.sk_scene_leave(eid, "leave"),
             "channel_list" => {
                 if let Some(p) = self.players.get(&eid) {
                     p.send(&self.channels_json(p.ch));
@@ -752,6 +779,7 @@ impl World {
     }
 
     fn logout(&mut self, eid: u32) {
+        self.sk_scene_logout(eid);
         if let Some(mut p) = self.players.remove(&eid) {
             World::stash_cds(&mut p, self.now);
             self.db.save_player(&p.s);

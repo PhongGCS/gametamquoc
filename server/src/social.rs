@@ -439,7 +439,7 @@ impl World {
     }
 
     /// Test-only chat commands, enabled only when the server runs with `TEST_CHEATS=1` (default off; never in production).
-    /// `/tp <map> <x> <y> [name]`, `/mount <item|off> [name]`, `/lv <n> [name]`, `/gear <lv> [b] [name]`, `/exp <n> [name]`, `/fx <skill> [name]` (fx at the player).
+    /// `/tp <map> <x> <y> [name]`, `/mount <item|off> [name]`, `/lv <n> [name]`, `/gear <lv> [b] [name]`, `/exp <n> [name]`, `/fx <skill> [name]` (fx at the player), `/scene <quest> [name]` (vào bản sao cảnh).
     fn test_cheat(&mut self, eid: u32, text: &str) {
         let data = self.data;
         let a: Vec<&str> = text.split_whitespace().collect();
@@ -492,6 +492,20 @@ impl World {
                 let n: u64 = a[1].parse().unwrap_or(0);
                 let t = target(self, 2);
                 self.give_exp(t, n);
+            }
+            "/scene" if a.len() >= 2 => {
+                // `/scene <nhiệm vụ> [name]`: nhận nhiệm vụ cảnh (bỏ qua điều kiện), tới map của nó rồi vào bản sao
+                let Some(def) = data.quests.get(a[1]) else { return };
+                let Some(mi) = data.map_idx(&def.map) else { return };
+                let t = target(self, 2);
+                let (x, y) = data.maps[mi].spawn;
+                self.transfer(t, mi, x, y);
+                let Some(p) = self.players.get_mut(&t) else { return };
+                if !p.s.quests_active.iter().any(|q| q.id == def.id) {
+                    p.s.quests_active.push(crate::player::QuestProg { id: def.id.clone(), prog: 0 });
+                    p.dirty = true;
+                }
+                self.sk_scene_enter(t, a[1], true);
             }
             "/fx" if a.len() >= 2 => {
                 let t = target(self, 2);

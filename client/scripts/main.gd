@@ -50,6 +50,12 @@ func _ready() -> void:
 			# PROBE_TP="map:x:y,map:x:y" (server TEST_CHEATS=1): dịch tới từng chỗ rồi chụp <shot>_<map>_<x>_<y>.png
 			Net.send("chat", {"ch": "world", "text": "/lv %s" % (OS.get_environment("PROBE_LV") if OS.get_environment("PROBE_LV") != "" else "99")})
 			for spot in OS.get_environment("PROBE_TP").split(",", false):
+				if spot.begins_with("/"):
+					# lệnh thử (vd "/scene s257_01_2") → chụp <shot>_cmd_<lệnh>.png
+					Net.send("chat", {"ch": "world", "text": spot})
+					await get_tree().create_timer(6.0).timeout
+					get_viewport().get_texture().get_image().save_png("%s_cmd_%s.png" % [shot, spot.substr(1).replace(" ", "_")])
+					continue
 				var a := spot.split(":")
 				if a.size() < 3:
 					continue

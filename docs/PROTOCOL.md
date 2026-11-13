@@ -310,7 +310,12 @@ Loại nhiệm vụ mới (tiến độ vẫn ở `me.quests.active[].prog`):
 - `escort`: tới gần `from` (≤ 200px) để bắt đầu; đoàn đi theo đường tới `to` khi người chơi ở gần (≤ 320px), mỗi 15 s có 2 quái phục kích, quái sát đoàn làm mất máu. Hết máu / rời map / chết → thất bại (`quest_escort state=fail`), quay lại `from` để làm lại.
 - `duel`: như `kill` số lượng 1 (boss/tướng).
 - `choose`: gửi `quest_choose`.
-- `scene=1` (bản TỐI GIẢN, chưa có bản sao): quái của nhiệm vụ `kill/duel` sinh riêng cho người nhận (chỉ người đó đánh được), cấp theo người chơi, quanh người chơi khi ở đúng `map` và ngoài khu an toàn; xoá khi xong / hủy / rời kênh. Quái mới chưa có bãi trên map thường cũng sinh theo cách này. Người khác vẫn thấy quái đó trong `snap`.
+- `scene=1` + kiểu `kill` / `duel` / `collect` — **bản sao cảnh** (mỗi người một bản; chưa có tổ đội):
+  - Vào: ra ngoài khu an toàn trên đúng `map` của nhiệm vụ đang nhận (tự động), hoặc client gửi `{"t":"scene_enter","quest":"<id>"}` khi đang ở `map` đó. Server chuyển người chơi sang một instance riêng dựng từ map gốc (không có quái thường, không nằm trong danh sách `channels`, không đổi kênh được), gửi `map_change` (cùng map, `ch` = kênh cũ) rồi `{"t":"scene","state":"enter","quest","name","map","lv"}`. Quái nhiệm vụ sinh riêng quanh người chơi, cấp = cấp người chơi.
+  - Chết trong cảnh: `respawn` hồi sinh ngay tại chỗ vào cảnh, `prog` về 0 (làm lại).
+  - Ra: nhiệm vụ xong (`result":"done"`), hủy nhiệm vụ hoặc client gửi `{"t":"scene_leave"}` (`"result":"leave"`) → về đúng map / kênh / toạ độ trước khi vào: `map_change` + `channels` rồi `{"t":"scene","state":"leave","quest","result"}`. Thoát game trong cảnh → lưu ở chỗ cũ.
+  - Client: khi `scene enter` hiện tên cảnh + nút "Rời cảnh" (gửi `scene_leave`); ẩn khi `scene leave`.
+- Kiểu khác có `scene=1` (talk / reach / defend / escort…) và quái mới chưa có bãi trên map thường: quái riêng cho người nhận (chỉ người đó đánh được) trên map chung, quanh người chơi; xoá khi xong / hủy / rời kênh.
 
 ## 6. Sprite override (client)
 
