@@ -165,6 +165,8 @@ static func outline_tex(code: String, tx: Texture2D) -> Texture2D:
 ## glow.a > 0: viền vũ khí màu độ hiếm.
 static func draw(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, dir: String, anim: String, t: float,
 		flip: bool, loop: bool, fps: float, modulate: Color, offset: Vector2, glow: Color) -> bool:
+	if gear.get("s") is Dictionary and _draw_v2(ci, cls, gender, gear, dir, anim, t, flip, loop, fps, modulate, offset, glow):
+		return true
 	var plan := _plan(cls, gender, gear, dir)
 	if plan.is_empty():
 		return false
@@ -239,5 +241,86 @@ static func draw(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, 
 		ci.draw_set_transform_matrix(base)
 	if hov or cape_up:
 		ci.draw_texture_rect_region(plan.head, dst, src, modulate)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+	return true
+
+
+# ---------------------------------------------------------------- trang bị v2 (design/gdd/gear-v2.md)
+## Mỗi ô một lớp sheet riêng (bake qua rig hero_chien_nam, dùng chung 3 hệ × 2 giới):
+##   hero_g2_body_<giới>_<dir>, hero_g2_<ô>_<hệ>_<giới>_p<n>_<dir>; áo choàng / dây chuyền / ngọc bội hệ "x".
+## gear.s = {"h": mũ, "a": áo (+ quần), "b": giày, "g": bao tay, "l": đai, "c": áo choàng, "n": dây chuyền, "j": ngọc bội} → phẩm.
+const V2_ORDER := [["pants", "a"], ["boots", "b"], ["armor", "a"], ["belt", "l"], ["jade", "j"], ["neck", "n"], ["gloves", "g"]]
+const V2_SHARED := ["cape", "neck", "jade"]
+
+
+static func _v2_tex(slot: String, cls: String, gender: String, tier: int, dir: String) -> Texture2D:
+	var c := "x" if slot in V2_SHARED else cls
+	for p in range(tier, 0, -1):  # thiếu phẩm → lùi phẩm thấp hơn
+		var tx := SpriteSheets.tex("hero_g2_%s_%s_%s_p%d_%s" % [slot, c, gender, p, dir])
+		if tx != null:
+			return tx
+	return null
+
+
+static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, dir: String, anim: String, t: float,
+		flip: bool, loop: bool, fps: float, modulate: Color, offset: Vector2, glow: Color) -> bool:
+	var s: Dictionary = gear.s
+	var bcode := "hero_g2_body_%s" % gender
+	var body := SpriteSheets.tex("%s_%s" % [bcode, dir])
+	if body == null:
+		return false
+	var spec = SpriteSheets.HERO_ROWS.get(anim, SpriteSheets.HERO_ROWS["idle"])
+	var row := int(spec[0])
+	var frames: int = maxi(1, int(spec[1]))
+	var cell := SpriteSheets.cell_size(bcode, body)
+	var f := int(t * fps)
+	f = (f % frames) if loop else mini(f, frames - 1)
+	var src := Rect2(f * cell.x, row * cell.y, cell.x, cell.y)
+	var sc := SpriteSheets.world_scale(bcode, cell)
+	var pv := SpriteSheets.pivot(bcode, cell)
+	var base := Transform2D(0.0, Vector2(-sc if flip else sc, sc), 0.0, offset) * Transform2D(0.0, -pv)
+	var dst := Rect2(Vector2.ZERO, cell)
+	ci.draw_set_transform_matrix(base)
+	var cape := _v2_tex("cape", cls, gender, int(s.get("c", 0)), dir) if int(s.get("c", 0)) > 0 else null
+	if cape != null and dir != "up":
+		ci.draw_texture_rect_region(cape, dst, src, modulate)
+	ci.draw_texture_rect_region(body, dst, src, modulate)
+	for it in V2_ORDER:
+		var tier := int(s.get(it[1], 0))
+		if tier <= 0:
+			continue
+		var tx := _v2_tex(it[0], cls, gender, tier, dir)
+		if tx != null:
+			ci.draw_texture_rect_region(tx, dst, src, modulate)
+	# vũ khí: dùng điểm tay rig chien (thân v2 dựng trên rig hero_chien_nam cho cả 2 giới)
+	var plan := _plan("chien", "nam", {"w": str(gear.get("w", "")), "a": 1, "h": 1}, dir)
+	var fr = null
+	var cdef = anchor().get("classes", {}).get("chien", {})
+	if cdef is Dictionary:
+		var frs = cdef.get("dirs", {}).get(dir, {}).get("frames", {}).get(ROW_KEY.get(anim, "idle"), [])
+		if frs is Array and f < frs.size():
+			fr = frs[f]
+	var wtex = plan.get("weapon") if not plan.is_empty() else null
+	if str(gear.get("w", "")) != "" and wtex != null and fr is Dictionary and fr.get("visible", true) == true:
+		var m = fr.get("m", [1.0, 0.0, 0.0, 1.0])
+		var tw := Transform2D(Vector2(float(m[0]), float(m[2])), Vector2(float(m[1]), float(m[3])),
+			Vector2(float(fr.get("x", 64)), float(fr.get("y", 90))))
+		if plan.rot != 0.0:
+			tw = tw * Transform2D(deg_to_rad(plan.rot), Vector2.ZERO)
+		tw = tw * Transform2D(0.0, -plan.grip)
+		ci.draw_set_transform_matrix(base * tw)
+		if glow.a > 0.0:
+			var ol := outline_tex(plan.wcode, wtex)
+			if ol != null:
+				ci.draw_texture(ol, Vector2(-1, -1), Color(glow, glow.a * modulate.a))
+		ci.draw_texture(wtex, Vector2.ZERO, modulate)
+		ci.draw_set_transform_matrix(base)
+	var helm := _v2_tex("helmet", cls, gender, int(s.get("h", 0)), dir) if int(s.get("h", 0)) > 0 else null
+	if helm == null:  # chưa đội mũ → tóc (tạm dùng tóc v1 của rig chien; tóc v2 bake sau)
+		helm = SpriteSheets.tex("hair_chien_%s_%s" % [gender, dir])
+	if helm != null:
+		ci.draw_texture_rect_region(helm, dst, src, modulate)
+	if cape != null and dir == "up":
+		ci.draw_texture_rect_region(cape, dst, src, modulate)
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 	return true

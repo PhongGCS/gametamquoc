@@ -253,6 +253,19 @@ pub fn visual(d: &Data, equip: &BTreeMap<String, Stack>) -> Value {
     if best >= 1 {
         o.insert("r".into(), json!(crate::craft::QUALITY_COLORS[best as usize]));
     }
+    // Trang bị v2 (design/gdd/gear-v2.md): phẩm từng ô để client chồng lớp sheet riêng (áo kéo theo quần).
+    let mut s = Map::new();
+    for (slot, k) in [("helmet", "h"), ("armor", "a"), ("boots", "b"), ("gloves", "g"), ("belt", "l"), ("cape", "c"), ("neck", "n"), ("jade", "j")] {
+        let Some(st) = equip.get(slot) else { continue };
+        let Some(def) = d.items.get(&st.item) else { continue };
+        let p = def.tier;
+        if p > 0 {
+            s.insert(k.into(), json!(p.min(6)));
+        }
+    }
+    if !s.is_empty() {
+        o.insert("s".into(), Value::Object(s));
+    }
     if o.is_empty() {
         Value::Null
     } else {
@@ -307,7 +320,7 @@ mod tests {
         eq.insert("weapon".to_string(), Stack::new("eq_thuong_70", 1));
         eq.insert("armor".to_string(), Stack::new("eq_armor_chien_60", 1));
         eq.insert("helmet".to_string(), Stack::new("eq_helmet_chien_10", 1));
-        assert_eq!(visual(&d, &eq), json!({"w": "thuong_p3", "a": 3, "h": 1}));
+        assert_eq!(visual(&d, &eq), json!({"w": "thuong_p3", "a": 3, "h": 1, "s": {"a": 3, "h": 1}}));
         eq.get_mut("armor").unwrap().q = 2;
         assert_eq!(visual(&d, &eq)["r"], json!(C_GOLD));
     }

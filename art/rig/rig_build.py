@@ -202,6 +202,8 @@ def crop_scale(rgba, s, origin, full=False):
     full=True (spec "crop_full", tuỳ chọn): không cắt sát, dùng nguyên khung ảnh gốc -> lưới lấy mẫu cố định,
     các biến thể ảnh gốc cùng khung (giáp có / không mũ) cho điểm ảnh thân GIỐNG HỆT nhau."""
     ys, xs = np.nonzero(rgba[..., 3] > 0)
+    if len(ys) == 0:  # bộ phận trống (lớp trang bị v2 không phủ tới bộ phận này) → ô 1px trong suốt
+        return np.zeros((1, 1, 4), np.uint8), (0.0, 0.0)
     pad = 4
     y0, y1 = max(0, ys.min() - pad), min(rgba.shape[0], ys.max() + pad + 1)
     x0, x1 = max(0, xs.min() - pad), min(rgba.shape[1], xs.max() + pad + 1)
