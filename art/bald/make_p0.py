@@ -13,9 +13,9 @@ def p0(h,d,layer=''):
     rgb=a[...,:3]; al=a[...,3]
     mx=rgb.max(-1); mn=rgb.min(-1); V=mx/255; Sat=(mx-mn)/np.maximum(mx,1)
     L=(0.3*rgb[...,0]+0.59*rgb[...,1]+0.11*rgb[...,2])/255
-    same=(np.abs(rgb-base[...,:3]).sum(-1)<40)&(base[...,3]>200)
+    same=(np.abs(rgb-base[...,:3]).sum(-1)<12)&(base[...,3]>200)
     r,g,b=rgb[...,0],rgb[...,1],rgb[...,2]
-    skin=same&(Sat>0.2)&(V>0.55)&(r>=g)&(g>=b)&(g>0.6*r)  # da: trùng sheet gốc, màu da
+    skin=same  # đầu trọc / tay: trùng từng điểm với sheet tham chiếu hero_<h>_<dir> (= sheet P1 mới, cùng đầu trọc) → giữ màu
     cloth=(al>20)&(V>0.22)&~skin
     # tóc đen / nét viền tối giữ nguyên
     cloth&=~((V<0.32)&(Sat<0.6))

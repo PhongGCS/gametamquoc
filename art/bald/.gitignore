@@ -5,3 +5,7 @@ src/
 out/
 godot/
 log_*.txt
+src_old/
+src_prefront/
+scaled/
+face/hair_*.png

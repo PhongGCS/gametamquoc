@@ -27,18 +27,21 @@ OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else SPR
 CELL = 128
 DIRS = ["down", "side", "up"]
 # lưới → phẩm của từng hàng (None = bỏ hàng đó, đã có lưới mới hơn), lật cột nghiêng (GPT vẽ quay trái)
-GRIDS = {"chien": [("hat_chien_v2.png", [1, 3, 4, 5, 6], True)], "muu": [("hat_muu_v2.png", [3, 4, 5, 6], True)],
+GRIDS = {"chien": [("hat_chien_v2.png", [None, 3, 4, 5, 6], True), ("hat_chien_p12_v3.png", [1, 2], False)],
+         "muu": [("hat_muu_v2.png", [3, 4, 5, 6], True), ("hat_muu_p12_v3.png", [1, 2], False)],
          "cung": [("hat_cung_v2.png", [3, None, 5, 6], True),
-                  ("hat_cung_p4_v3.png", [4], True)]}  # P4 vẽ lại ôm sọ + vạt che gáy (GPT edit, ref = mũ cũ + đầu trọc)
+                  ("hat_cung_p4_v3.png", [4], True),
+                  ("hat_cung_p12_v3.png", [1, 2], False)]}  # P1–P2 vẽ lại 2026-11-13 (nhìn nghiêng quay phải)  # P4 vẽ lại ôm sọ + vạt che gáy (GPT edit, ref = mũ cũ + đầu trọc)
 RIM_K = {"down": 1.06}
 VIEW_K = {"down": 1.0, "side": 1.0, "up": 1.0}
 RIM_DY = {"down": 3, "side": 3, "up": 3}
 # chỉnh tay từng mũ (AD xem bảng review): (hệ, phẩm) → (tỉ lệ thêm, dời x hướng nghiêng, dời y)
-TWEAK = {("chien", 1): (0.72, 0, 1), ("muu", 3): (0.8, 0, 1), ("cung", 3): (0.66, 0, 2),
+TWEAK = {("cung", 1): (0.9, 0, 0), ("muu", 3): (0.8, 0, 1), ("cung", 3): (0.66, 0, 2),
          ("cung", 5): (0.8, 0, 2), ("cung", 6): (0.8, 0, 2)}
 # chỉnh riêng TỪNG BỘ (soát bằng art/gear/tools/hat_review.py): (hệ, phẩm, giới, hướng) → (tỉ lệ thêm, dời x, dời y)
 # dời x hướng nghiêng: + = về phía mặt; dời y: + = xuống; [tỉ lệ dọc] (mặc định 1). Áp sau TWEAK của (hệ, phẩm).
 FIT = {
+    ("chien", 1, "nu", "side"): (1.0, 0, -2), ("chien", 2, "nu", "side"): (1.0, 0, -2),
 }
 # nghiêng: bề ngang thân mũ = bề ngang đầu CHÍNH GIỚI ĐÓ ở đường trán (gáy → trán) × SIDE_COVER;
 # chiều cao trên vành ≤ chiều cao hướng thẳng × SIDE_H_MAX (nón / chóp không vổng cao hơn khi quay nghiêng)
@@ -184,18 +187,51 @@ def head_metrics(cls, g, d):
     arm = Image.fromarray(frame(np.asarray(Image.open(SPR / f"hero_{cls}_{g}_p1_{d}.png").convert("RGBA")), 0, 0))
     arm.alpha_composite(Image.fromarray(np.ascontiguousarray(f0)))
     arm = np.asarray(arm)
+    # tâm theo SỌ TRỌC (thân P1, 10 hàng đầu), không theo khung lớp tóc (đuôi ngựa / búi kéo lệch tâm)
+    body = frame(np.asarray(Image.open(SPR / f"hero_{cls}_{g}_p1_{d}.png").convert("RGBA")), 0, 0)[..., 3] > 40
+    bt = int(np.nonzero(body.any(1))[0][0])
+    cx = float(np.nonzero(body[bt:bt + 10])[1].mean())
     a = arm.astype(int)
     skin = (a[..., 3] > 200) & (a[..., 0] > 170) & (a[..., 1] > 105) & (a[..., 2] > 60) & (a[..., 0] > a[..., 1]) & (a[..., 1] > a[..., 2])
+    # đường trán = lông mày − 2, đo trên MẶT TRỌC (thân P1): hàng đầu tiên có ≥ 3 điểm không-da kẹp giữa da mặt.
+    # Không đo chân tóc (tóc rẽ ngôi / mái làm trán nữ "cao" hơn → mũ bị đẩy lên, trông to hơn).
+    bb = frame(np.asarray(Image.open(SPR / f"hero_{cls}_{g}_p1_{d}.png").convert("RGBA")), 0, 0).astype(int)
+    bal = bb[..., 3] > 0
+    bskin = bal & (bb[..., 0] > 170) & (bb[..., 1] > 105) & (bb[..., 2] > 60) & (bb[..., 0] > bb[..., 1]) & (bb[..., 1] > bb[..., 2])
+    brow = None
+    for y in range(bt + 8, bt + 40):
+        xs_ = np.nonzero(bskin[y])[0]
+        if len(xs_) >= 6 and (bal[y, xs_[0]:xs_[-1] + 1] & ~bskin[y, xs_[0]:xs_[-1] + 1]).sum() >= 3:
+            brow = y
+            break
+    if d == "down":  # nhìn thẳng: chính diện là MẶT — tâm mũ = tâm hai mắt (đầu vẽ hơi quay → mặt lệch khỏi tâm sọ 1–2 px)
+        ex = []
+        for y in range(bt + 14, bt + 26):
+            xs_ = np.nonzero(bskin[y])[0]
+            if len(xs_) >= 6:
+                ex += list(np.nonzero(bal[y, xs_[0]:xs_[-1] + 1] & ~bskin[y, xs_[0]:xs_[-1] + 1])[0] + xs_[0])
+        if ex:
+            cx = float(np.mean(ex))
     col = skin[:, int(cx) - 6:int(cx) + 7].any(axis=1)
-    if d != "up" and col.any():
+    if d != "up" and brow is not None:
+        cut = brow - 2
+    elif d != "up" and col.any():
         cut = int(np.argmax(col)) - 2
     else:
         col = (arm[..., 3] > 40)[:, int(cx) - 4:int(cx) + 5].any(axis=1)
         cut = int(np.argmax(col)) if col.any() and d != "up" else None
-    return hair, top, x1 - x0 + 1, cx, cut
+    return hair, bt, x1 - x0 + 1, cx, cut  # đỉnh = đỉnh SỌ TRỌC (hướng sau suy đường trán từ đây)
 
 
-def face_window(cls, g, d, y0):
+def skull_w(cls, g, d):
+    """bề ngang SỌ TRỌC (thân P1 đầu trọc, hàng rộng nhất từ đỉnh tới trán) — mũ đội lên sọ, không lên tóc."""
+    b = frame(np.asarray(Image.open(SPR / f"hero_{cls}_{g}_p1_{d}.png").convert("RGBA")), 0, 0)[..., 3] > 40
+    t = int(np.nonzero(b.any(1))[0][0])
+    cut = head_metrics(cls, g, d)[4] or t + 16
+    return max(int(b[y].sum()) for y in range(t, cut))
+
+
+def face_window(cls, g, d, y0, eyes=False):
     """Vùng da mặt (khung idle#0: thân P1 + lớp tóc — da còn lộ khi có tóc, KHÔNG tính da đầu trọc) từ hàng y0, nở 1 px."""
     arm = Image.fromarray(frame(np.asarray(Image.open(SPR / f"hero_{cls}_{g}_p1_{d}.png").convert("RGBA")), 0, 0))
     hair = frame(np.asarray(Image.open(SPR / f"hair_{cls}_{g}_{d}.png").convert("RGBA")), 0, 0)
@@ -204,6 +240,12 @@ def face_window(cls, g, d, y0):
     r, gg, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
     skin = (al > 200) & (r > 170) & (gg > 105) & (b > 60) & (r > gg) & (gg > b)
     skin[:y0] = False
+    if eyes:  # mắt / lông mày nằm giữa da (khe ≤ 7 px theo hàng) cũng là mặt — vành không được che mắt
+        for y in range(y0, skin.shape[0]):
+            xs = np.where(skin[y])[0]
+            for x0_, x1_ in zip(xs[:-1], xs[1:]):
+                if 1 < x1_ - x0_ <= 8:
+                    skin[y, x0_:x1_] = True
     grow = skin.copy()
     grow[1:] |= skin[:-1]
     grow[:-1] |= skin[1:]
@@ -243,6 +285,45 @@ def place(img, ang, c0, d):
     return a
 
 
+def strip_lining(a, d):
+    """bỏ lòng mũ tối (mặt dưới / miệng mũ GPT vẽ) dưới vành: mỗi cột giữa, từ đáy alpha đi lên, bỏ điểm tối
+    tới khi gặp vành sáng; điểm đáy mới tô nét viền. Hướng thẳng: 80% giữa; nghiêng: nửa phía mặt (phải)."""
+    a = a.copy()
+    al = a[..., 3] > 0
+    if not al.any():
+        return a
+    lum = a[..., :3].astype(float) @ [0.3, 0.59, 0.11]
+    ref = np.median(lum[al])
+    xs = np.where(al.any(0))[0]
+    x0, x1 = xs[0], xs[-1]
+    w = x1 - x0
+    lo, hi = (x0 + int(w * 0.1), x1 - int(w * 0.1)) if d == "down" else (x0 + int(w * 0.5), x1 - int(w * 0.05))
+    bot = {}
+    for x in range(lo, hi + 1):
+        ys = np.where(al[:, x])[0]
+        if not len(ys):
+            continue
+        y = ys[-1]
+        n = 0
+        while y > ys[0] and al[y, x] and lum[y, x] < ref * 0.75 and n < a.shape[0] // 6:
+            y -= 1
+            n += 1
+        bot[x] = y
+    if not bot:
+        return a
+    # đáy mới làm mượt theo trung vị 5 cột (khỏi răng cưa / chấm đen lẻ dưới vành), rồi tô nét viền đáy
+    xs_ = sorted(bot)
+    for x in xs_:
+        win = [bot[k] for k in range(x - 2, x + 3) if k in bot]
+        yb = int(np.median(win))
+        col = np.where(al[:, x])[0]
+        a[yb + 1:, x, 3] = 0
+        if yb >= col[0]:
+            a[yb, x, :3] = (59, 36, 22)
+            a[yb, x, 3] = 255
+    return a
+
+
 def over(dst, src):
     m = src[..., 3] > 0
     dst[m] = src[m]
@@ -262,6 +343,8 @@ def main():
                 a = cut_hat(key(grid.crop(box)))
                 if d == "side" and flip:
                     a = a[:, ::-1]
+                if d != "up" and "p12" in fn:  # chỉ lưới P1–P2 mới (P3–P6 đã duyệt, giữ nguyên)
+                    a = strip_lining(a, d)
                 hats[d] = a
             # vành đo trên hình nhìn thẳng (tin nhất); nghiêng / sau dùng cùng tỉ lệ + cùng vị trí vành tương đối
             ry_d, _, rw_d = rim(hats["down"])
@@ -271,7 +354,8 @@ def main():
                 # tỉ lệ chung 3 hướng = nhỏ nhất sau khi chặn đỉnh (mũ cao vượt mép trên ô thì co, cả 3 hướng cùng cỡ)
                 hm = {d: head_metrics(cls, g, d) for d in DIRS}
                 _, dtop, dhw, _, dcut = hm["down"]
-                s_g = dhw * RIM_K["down"] / rw_d * tk
+                nam_hw = head_metrics(cls, "nam", "down")[2]
+                s_g = nam_hw * RIM_K["down"] / rw_d * tk  # sọ một bản (art/bald/skull.json) → nam / nữ cùng cỡ mũ
                 for d in DIRS:
                     cut = hm[d][4] if hm[d][4] is not None else hm[d][1] + (dcut - dtop)
                     ry = min(hats[d].shape[0] - 1, int(round(frac * hats[d].shape[0])))
@@ -291,14 +375,11 @@ def main():
                     sy = syk
                     if d == "side":
                         # nghiêng: thân mũ (hàng rộng nhất ở 60% dưới — không tính mũi lưỡi trai / dải lụa) phủ gáy → trán
-                        hf0 = frame(hair, 0, 0)[..., 3] > 40
+                        # đo trên SỌ TRỌC (thân P1), không đo tóc: sọ một bản → nam / nữ cùng bề ngang, khỏi chỉnh riêng nữ
+                        hf0 = frame(np.asarray(Image.open(SPR / f"hero_{cls}_{g}_p1_{d}.png").convert("RGBA")), 0, 0)[..., 3] > 40
                         rows = [y for y in range(max(0, cut - 6), cut + 1) if hf0[y].any()]
                         hx0 = min(int(np.argmax(hf0[y])) for y in rows)
                         hx1 = max(CELL - 1 - int(np.argmax(hf0[y][::-1])) for y in rows)
-                        if g == "nu":  # đuôi tóc / búi sau gáy không tính là đầu: gáy nữ ≤ gáy nam lùi 3 px
-                            nb = back_of_head(cls, cut)
-                            if nb is not None:
-                                hx0 = max(hx0, nb - 3)
                         wide = max(range(int(a.shape[0] * 0.4), a.shape[0]), key=lambda y: row_run(a, y)[1])
                         rstart, rlen = row_run(a, wide)
                         s = (hx1 - hx0 + 1) * SIDE_COVER / max(1, rlen) * sk
@@ -362,8 +443,9 @@ def main():
                     ox, oy = x + ddx, y + ddy
                     hat0 = paste(hh, ox, oy)
                     if d != "up":
-                        win = face_window(cls, g, d, cut + BROW)
+                        win = face_window(cls, g, d, cut + BROW, eyes="p12" in fn)
                         hat0[win, 3] = 0
+                    winh = face_window(cls, g, d, cut, eyes=True) if (d != "up" and "p12" in fn) else None
                     # chuẩn ghép lớp: sheet mũ CHỈ có mũ (đội mũ = không vẽ lớp tóc; thân là đầu trọc).
                     # Mỗi khung: phép quay + dời của đầu (đo trên lớp tóc) áp cho mũ.
                     sheet = np.zeros_like(hair)
@@ -381,6 +463,8 @@ def main():
                                 keep = np.zeros((CELL, CELL), bool)
                                 keep[cut + RIM_DY[d]:] = True
                                 keep = rot_mask(keep, ang, c0)
+                                if winh is not None:  # tóc không lấn lên trán / mặt (khung nhún lệch lộ mảng tóc mái)
+                                    keep &= ~rot_mask(winh, ang, c0)
                                 keep = np.roll(np.roll(keep, int(round(dy)), 0), int(round(dx)), 1)
                                 hf = frame(hair, r, c).copy()
                                 hf[~keep, 3] = 0
@@ -389,7 +473,7 @@ def main():
                             sheet[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL] = hatf
                     name = f"helm_{cls}_p{tier}_{d}.png" if g == "nam" else f"helm_{cls}_p{tier}_nu_{d}.png"
                     Image.fromarray(sheet).save(OUT / name)
-                    print(name, f"scale {s:.3f} (k {kbest:.2f}, dời {ddx},{ddy}) sy {sy:.2f} sọ lộ {exposed}")
+                    print(name, f"cut {cut} oy {oy} ry {ry} scale {s:.3f} (k {kbest:.2f}, dời {ddx},{ddy}) sy {sy:.2f} sọ lộ {exposed}")
 
 
 if __name__ == "__main__":
