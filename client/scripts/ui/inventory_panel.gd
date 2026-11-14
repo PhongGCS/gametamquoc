@@ -288,11 +288,8 @@ func _refresh_detail() -> void:
 		if G.equip().get("mount", null) is Dictionary:
 			actions.add_child(UI.btn("Xuống ngựa" if G.me.get("riding", false) else "Cưỡi ngựa", func(): Net.send("ride")))
 		return
-	var txt := G.item_detail_text(stck).replace("#B9A27E", "#5A3A22").replace("#FFD34D", "#8A5A34")
-	# nền giấy sáng: màu độ hiếm nhạt (Thường = trắng ngà) không đọc được → đổi tên sang nâu đậm
-	var nc := G.stack_color(stck)
-	if nc.get_luminance() > 0.7:
-		txt = txt.replace("[color=#%s]" % nc.to_html(false), "[color=#3A2A1A]")
+	# nền giấy sáng: đổi màu chữ sáng (xám vàng, xanh lá +cường hoá, độ hiếm nhạt) sang màu mực
+	var txt := UI.ink_bb(G.item_detail_text(stck), G.stack_color(stck))
 	var d := G.item_def(stck.get("item", ""))
 	var kind := str(d.get("kind", ""))
 	if sel_kind == "bag" and G.is_equip_kind(kind):

@@ -53,7 +53,7 @@ func _ready() -> void:
 func _build_buy() -> void:
 	var items = G.defs.get("shops", {}).get(npc_id, [])
 	if not (items is Array):
-		return
+		items = []
 	for id in items:
 		var d := G.item_def(id)
 		if int(d.get("tier", 0)) > 0 and d.get("cls") is String and str(d.get("cls")) != str(G.me.get("cls", "")):
@@ -73,6 +73,8 @@ func _build_buy() -> void:
 		var price := int(d.get("price", 0))
 		h.add_child(UI.btn("Mua\n%d vàng" % price, func(): Net.send("shop_buy", {"shop": npc_id, "item": id, "qty": clamp(UI.to_int(q, 1), 1, 999)}), 130, 64))
 		list.add_child(p)
+	if list.get_child_count() == 0:
+		list.add_child(UI.label("Cửa hàng chưa có hàng nào hợp với hệ của bạn.", 18, Pal.UI_TEXT_DIM))
 
 
 func refresh() -> void:

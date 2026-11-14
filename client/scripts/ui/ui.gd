@@ -57,6 +57,17 @@ static func rich(bb: String, ink := false) -> RichTextLabel:
 	return r
 
 
+## BBCode chi tiết vật phẩm (màu cho nền gỗ tối) → màu mực đọc được trên nền giấy sáng.
+## `light` = màu tên / dòng phụ quá nhạt (vd Thường trắng ngà) → nâu đậm.
+static func ink_bb(bb: String, light: Color = Color.TRANSPARENT) -> String:
+	const MAP := {"#B9A27E": "#5A3A22", "#FFD34D": "#8A5A34", "#5FC95F": "#2E7D32", "#D9433A": "#B03A2E", "#E5735C": "#B03A2E"}
+	for k in MAP:
+		bb = bb.replace(k, MAP[k])
+	if light.a > 0 and light.get_luminance() > 0.7:
+		bb = bb.replace("[color=#%s]" % light.to_html(false), "[color=#3A2A1A]")
+	return bb
+
+
 ## Hộp giấy cổ chứa chữ mực.
 static func paper(bb: String) -> PanelContainer:
 	var p := PanelContainer.new()

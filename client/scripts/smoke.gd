@@ -164,6 +164,7 @@ func run(m) -> void:
 			for i in cp.tabs.get_tab_count():
 				cp.tabs.current_tab = i
 				await _wait(0.05)
+				_check_layout(cp, "npc %s tab %d" % [n.id, i])
 	# forge enhance chọn món +6 trong túi (dùng stone_high)
 	_emit({"t": "npc_open", "npc": "tho_ren"})
 	await _wait(0.1)
@@ -223,6 +224,46 @@ func run(m) -> void:
 	assert(ip.preview.dir_i == 1, "chạm hình để xoay")
 	await _wait(0.6)
 	print("SMOKE doll ok")
+	# bố cục giao diện vật phẩm: tên rất dài, số lượng 999, +15 — không nhãn nào bị bóp còn vài px
+	G.defs.items["zz_long"] = {"name": "Thanh Long Yển Nguyệt Đao Thiên Tướng Hoàn Mỹ Truyền Thuyết Bất Diệt", "kind": "weapon",
+		"cls": "chien", "lv": 1, "tier": 6, "wtype": "dao", "color": "#FF9A2E", "stats": {"atk": 9999, "hp": 9999, "crit": 9.5}, "stack": 1}
+	G.defs.items["zz_pot"] = {"name": "Đại Hoàn Đan Cửu Chuyển Tục Mệnh Thần Dược", "kind": "consumable", "heal_hp": 9999, "stack": 999}
+	var lme := FakeData.me("chien")
+	lme.bag[20] = {"item": "zz_long", "qty": 1, "plus": 15}
+	lme.bag[21] = {"item": "zz_pot", "qty": 999, "plus": 0}
+	lme["storage"] = [{"item": "zz_pot", "qty": 999, "plus": 0}, {"item": "zz_long", "qty": 1, "plus": 15}]
+	_emit(lme)
+	_emit({"t": "market", "listings": [{"id": 3, "seller": "NguoiBanCoTenRatDaiDaiDai", "item": {"item": "zz_long", "qty": 1, "plus": 15}, "price": 999999999}],
+		"mine": [{"id": 4, "seller": "TuongQuan", "item": {"item": "zz_pot", "qty": 999, "plus": 0}, "price": 99999}]})
+	hud.open_panel("inventory")
+	for k in [20, 21]:
+		hud.current_panel._select("bag", k)
+		await _wait(0.1)
+		_check_layout(hud.current_panel, "inventory bag %d" % k)
+	hud.current_panel._select("equip", "weapon")
+	await _wait(0.1)
+	_check_layout(hud.current_panel, "inventory weapon")
+	hud.open_panel("market")
+	var mp = hud.current_panel
+	var mt = mp.find_children("*", "TabContainer", true, false)
+	for tcn in mt:
+		for i in tcn.get_tab_count():
+			tcn.current_tab = i
+			for gc in tcn.get_child(i).find_children("*", "GridContainer", true, false):
+				if gc.get_child_count() > 20:
+					gc.get_child(20).pressed.emit()
+			await _wait(0.1)
+			_check_layout(mp, "market tab %d" % i)
+	for n in G.npcs():  # kho / cửa hàng / lò rèn với dữ liệu dài
+		_emit({"t": "npc_open", "npc": n.id})
+		await _wait(0.1)
+		var np = hud.current_panel
+		if np and np.get("tabs"):
+			for i in np.tabs.get_tab_count():
+				np.tabs.current_tab = i
+				await _wait(0.05)
+				_check_layout(np, "npc %s tab %d (dài)" % [n.id, i])
+	print("SMOKE item layout ok")
 	# màn chọn / tạo nhân vật (account.rs `chars`)
 	var cs = load("res://scripts/char_select.gd").new()
 	add_child(cs)
@@ -264,6 +305,25 @@ func run(m) -> void:
 	await _wait(0.2)
 	print("SMOKE OK")
 	get_tree().quit(0)
+
+
+## Kiểm bố cục: nhãn có chữ (> 3 ký tự) mà rộng < 20 px = bị HBox bóp (chữ dựng đứng); cửa sổ phải nằm trong màn hình.
+func _check_layout(root: Node, tag: String) -> void:
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	if root.get("window") is Control:
+		var wr: Rect2 = root.window.get_global_rect()
+		assert(wr.size.x <= vs.x + 1 and wr.size.y <= vs.y + 1, "%s: cửa sổ %s vượt màn hình %s" % [tag, wr.size, vs])
+	for c in root.find_children("*", "Control", true, false):
+		if not c.is_visible_in_tree():
+			continue
+		var txt := ""
+		if c is Label or c is Button:
+			txt = c.text
+		elif c is RichTextLabel:
+			txt = c.get_parsed_text()
+		if txt.strip_edges().length() > 3 and c.size.x < 20:
+			push_error("%s: nhãn bị bóp %.0fpx: %s" % [tag, c.size.x, txt.left(40)])
+			assert(false, "%s: label squeezed" % tag)
 
 
 ## Tìm Button theo chữ trong cây node.

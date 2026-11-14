@@ -304,7 +304,9 @@ func _socket_info(st) -> void:
 		var cur := str(sock[i])
 		row.add_child(UI.field_label(G.gem_text(cur, tier) if cur != "" else "trống", 15, 0, Pal.UI_TITLE if cur != "" else Pal.UI_TEXT_DIM))
 		extra.add_child(row)
-		var gr := UI.hbox(4)
+		var gr := HFlowContainer.new()  # nhiều loại ngọc: xuống hàng thay vì kéo giãn cột phải ra ngoài cửa sổ
+		gr.add_theme_constant_override("h_separation", 4)
+		gr.add_theme_constant_override("v_separation", 4)
 		for g in gems:
 			var gid := str(g[0])
 			var n := G.count_item(gid)
