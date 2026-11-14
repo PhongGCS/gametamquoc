@@ -13,13 +13,16 @@ ap.add_argument('--top', type=float, default=0.03, help='mép trên (vai / cổ 
 ap.add_argument('--w', type=float, default=1.34, help='bề rộng áo / bề rộng thân (gồm tay) ở ngực')
 ap.add_argument('--flip', action='store_true', help='lật mặt nghiêng (Muse vẽ quay trái)')
 ap.add_argument('--keep-purple', action='store_true', help='món màu tím: không xoá pha hồng / tím')
-ap.add_argument('--neckw', type=float, default=1.0, help='bề ngang vùng khoét cổ / bề ngang cổ thân')
+ap.add_argument('--neckw', type=float, default=None, help='bề ngang vùng khoét cổ / bề ngang cổ thân')
 ap.add_argument('--neckdy', type=float, default=0.07, help='lòng cổ tối tới tới dưới cổ bao nhiêu (theo đoạn cổ→chân)')
-ap.add_argument('--neckcut', type=float, default=0.02)
+ap.add_argument('--neckcut', type=float, default=None)
 ap.add_argument('--dark', type=int, default=170, help='ngưỡng tổng RGB lòng cổ tối')
 ap.add_argument('--out', default='out/norm')
 a = ap.parse_args()
 g = 'nu' if '_nu_' in a.name else 'nam'
+# nữ: cổ thon + cằm thấp → ở ô 1x hai mép cổ áo dựng sát cằm thành vệt "râu" → khoét rộng / sâu hơn
+if a.neckw is None: a.neckw = 1.8 if g == 'nu' else 1.0
+if a.neckcut is None: a.neckcut = 0.05 if g == 'nu' else 0.02
 
 im = np.asarray(Image.open(a.src).convert('RGB')).astype(int)
 mag = ((im[..., 0] - im[..., 1] > 70) & (im[..., 2] - im[..., 1] > 60)) | ((im[..., 0] > 170) & (im[..., 2] > 170) & (im[..., 1] < 110))
@@ -103,7 +106,7 @@ for j, d in enumerate(['down', 'side', 'up'], 1):
         yy, xx = np.mgrid[:A.shape[0], :A.shape[1]]
         band = np.abs(xx - ncx) < nhw * a.neckw
         A[(yy < neck) & al & band, 3] = 0
-        A[(yy < neck + a.neckcut * L) & (np.abs(xx - ncx) < nhw * 0.8), 3] = 0   # cổ áo sau (vạch ngang ngay dưới cằm)
+        A[(yy < neck + a.neckcut * L) & (np.abs(xx - ncx) < nhw * a.neckw * 0.8), 3] = 0   # cổ áo sau (vạch ngang ngay dưới cằm)
         lum = A[..., :3].astype(int).sum(-1)
         dark = (A[..., 3] > 0) & (lum < a.dark) & band & (yy < neck + a.neckdy * L)
         A[dark, 3] = 0
