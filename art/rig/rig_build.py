@@ -95,8 +95,11 @@ def cut_parts(src, parts, line_px, frag_nearest=False, body=None):
         ok = np.isin(owner, okset) & opaque
         lab, n = ndimage.label(opaque, structure=np.ones((3, 3)))
         badp = np.zeros((H, W), bool)
+        # quần (chỉ quần có 'torso' trong danh sách được phép): Muse vẽ sạch, không lẫn nét tay trọc; hướng nghiêng tay
+        # buông che hông → cả mảng quần >50% trong đa giác tay → bị bỏ hết. Miễn luật rác này cho quần.
+        skip_junk = "torso" in allow
         for i, p in enumerate(parts):
-            if i not in okset and p.get("name", "").startswith("arm") and p.get("poly") is not None:
+            if not skip_junk and i not in okset and p.get("name", "").startswith("arm") and p.get("poly") is not None:
                 badp |= poly_mask((H, W), p["poly"])
         # chỉ xét đa giác TAY (rác hay gặp = nét viền tay trọc, nằm sát mép ngoài đa giác tay → nới 30 px); bao tay
         # (được phép = tay) không bỏ gì theo luật này
