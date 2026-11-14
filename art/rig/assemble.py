@@ -56,8 +56,8 @@ def main():
             for f in range(nf):
                 fr = np.asarray(Image.open(Path(a.frames) / f"{a.code}_{d}" / f"{anim}_{f}.png").convert("RGBA"))
                 c2 = resize_premult(fr, (C2, C2))
-                if not a.no_outline:
-                    c2 = add_outer_outline(c2, STROKE2)
+                if not a.no_outline and c2[..., 3].max() > 0:   # khung trống (lớp không thấy ở hướng này): edt không có
+                    c2 = add_outer_outline(c2, STROKE2)           # nền → vẽ chấm viền ở góc trên-trái ô
                 c2, c1 = finish_cell(c2, (C, C), palette=not a.no_palette)
                 edge = (c1[0, :, 3].max(), c1[-1, :, 3].max(), c1[:, 0, 3].max(), c1[:, -1, 3].max())
                 if max(edge) > 0:

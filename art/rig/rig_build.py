@@ -96,9 +96,11 @@ def cut_parts(src, parts, line_px, frag_nearest=False, body=None):
         lab, n = ndimage.label(opaque, structure=np.ones((3, 3)))
         badp = np.zeros((H, W), bool)
         for i, p in enumerate(parts):
-            if i not in okset and p.get("poly") is not None and not (p.get("image") or p.get("copy_of")):
+            if i not in okset and p.get("name", "").startswith("arm") and p.get("poly") is not None:
                 badp |= poly_mask((H, W), p["poly"])
-        badp = ndimage.binary_dilation(badp, iterations=30)   # nét viền tay trọc nằm sát mép ngoài đa giác tay
+        # chỉ xét đa giác TAY (rác hay gặp = nét viền tay trọc, nằm sát mép ngoài đa giác tay → nới 30 px); bao tay
+        # (được phép = tay) không bỏ gì theo luật này
+        badp = ndimage.binary_dilation(badp, iterations=30) if badp.any() else badp
         tot = ndimage.sum(opaque, lab, range(1, n + 1))
         inbad = ndimage.sum(opaque & badp, lab, range(1, n + 1))
         good = np.zeros(n + 1, bool)
