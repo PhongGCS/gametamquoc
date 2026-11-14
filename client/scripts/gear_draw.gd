@@ -358,7 +358,9 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 	# vũ khí: dùng điểm tay rig chien (thân v2 dựng trên rig hero_chien_nam cho cả 2 giới)
 	var plan := _plan("chien", "nam", {"w": str(gear.get("w", "")), "a": 1, "h": 1}, dir)
 	var fr = null
-	var cdef = anchor().get("classes", {}).get("chien", {})
+	# g2_<giới>: điểm tay theo thân v2 (xương / đa giác tay make_spec.ARM_FIX khác rig chien gốc ở hướng trước / lưng)
+	var acl = anchor().get("classes", {})
+	var cdef = acl.get("g2_" + gender, acl.get("chien", {}))
 	if cdef is Dictionary:
 		var frs = cdef.get("dirs", {}).get(dir, {}).get("frames", {}).get(ROW_KEY.get(anim, "idle"), [])
 		if frs is Array and f < frs.size():
