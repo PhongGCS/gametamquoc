@@ -9,6 +9,8 @@ from PIL import Image
 from scipy import ndimage as nd
 ERODE, CUT, MIN, FADE = 6, 0.30, 150, 22
 SIDE_NONE = {'nu_bui_tram', 'nu_bui_mai_bang'}
+# tóc ngắn tới vai: hướng trước / lưng phần ngoài mũ chỉ là cung tóc mảnh hai bên đầu (lòi dưới vành mũ) → bỏ hẳn mọi hướng
+ALL_NONE = {'nu_bui_tram', 'nu_bui_mai_bang'}
 STY = sys.argv[1:] or ['nam_bui_lech', 'nam_duoi_ngua', 'nam_ngan_roi', 'nu_bui_tram', 'nu_bui_mai_bang', 'nu_buoc_nua']
 
 
@@ -37,6 +39,7 @@ for s in STY:
         # (mũ nghiêng hẹp hơn bề ngang tóc) → mảng tối phẳng; cắt thấp hơn thì thành mảnh lơ lửng dưới mũ → bỏ hẳn (như nam).
         # Búi nửa (tóc dài quá lưng) giữ: đuôi tóc buông dưới mũ tự nhiên.
         if d == 'side' and s in SIDE_NONE: keep[:] = False
+        if s in ALL_NONE: keep[:] = False
         keep[:ex + t + int(CUT * hh)] = False
         lab, k = nd.label(keep)
         if k:
