@@ -87,21 +87,22 @@ def cut_parts(src, parts, line_px, frag_nearest=False, body=None):
     allow = frag_nearest if isinstance(frag_nearest, (list, tuple)) else None
     if allow:
         # món chỉ thuộc vài bộ phận (quần: thân + chân, bao tay: tay…). Xét theo MẢNG LIỀN của ảnh gốc:
-        # - mảng không có điểm nào trong bộ phận hợp lệ = rác tách lớp (nét viền tay lẫn vào lớp quần) → bỏ;
-        # - mảng có phần hợp lệ: điểm rơi vào đa giác bộ phận khác (vạt quần dưới bàn tay buông) → bộ phận hợp lệ gần
-        #   nhất, không thì vạt quần bay theo tay khi vung.
+        # - mảng nằm phần lớn (>50%) trong đa giác bộ phận KHÔNG được phép = rác tách lớp (nét viền tay trọc lẫn vào
+        #   lớp quần) → bỏ;
+        # - còn lại: điểm rơi vào bộ phận khác (vạt quần dưới bàn tay buông) → bộ phận hợp lệ gần nhất, không thì vạt
+        #   quần bay theo tay khi vung.
         okset = [i for i, p in enumerate(parts) if any(p.get("name", "").startswith(a) for a in allow)]
         ok = np.isin(owner, okset) & opaque
         lab, n = ndimage.label(opaque, structure=np.ones((3, 3)))
+        badp = np.zeros((H, W), bool)
+        for i, p in enumerate(parts):
+            if i not in okset and p.get("poly") is not None and not (p.get("image") or p.get("copy_of")):
+                badp |= poly_mask((H, W), p["poly"])
+        badp = ndimage.binary_dilation(badp, iterations=30)   # nét viền tay trọc nằm sát mép ngoài đa giác tay
+        tot = ndimage.sum(opaque, lab, range(1, n + 1))
+        inbad = ndimage.sum(opaque & badp, lab, range(1, n + 1))
         good = np.zeros(n + 1, bool)
-        # mốc = đa giác của bộ phận được phép có đa giác (chân / tay); nét viền tay trọc ở vùng vai (ngoài mọi đa giác →
-        # thân) không chạm mốc → bỏ
-        anc = np.zeros((H, W), bool)
-        for i in okset:
-            if parts[i].get("poly") is not None:
-                anc |= poly_mask((H, W), parts[i]["poly"])
-        good[np.unique(lab[(anc if anc.any() else ok) & opaque])] = True
-        good[0] = False
+        good[1:] = inbad <= 0.5 * tot
         owner[opaque & ~good[lab]] = -1
         fix = opaque & good[lab] & ~ok
         if fix.any() and ok.any():
