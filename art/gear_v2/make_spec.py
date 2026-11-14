@@ -38,9 +38,21 @@ ARM_FIX = {
                    'arm_r': ([(560, 680), (620, 655), (670, 900), (610, 900), (600, 805), (567, 730)], (590, 662))},
     ('nam', 'up'): {'arm_l': ([(325, 675), (235, 635), (195, 880), (260, 880), (285, 780), (315, 710)], (280, 650)),
                     'arm_r': ([(585, 675), (675, 635), (715, 880), (650, 880), (625, 780), (595, 710)], (630, 650))},
+    # nghiêng: tay gần (arm_n) của rig gốc trùm từ khuỷu xuống tận ống quần, còn tay thân trọc v2 cao hơn (cẳng tay từ mép
+    # tay áo ~y645 tới bàn tay ~y880) → vung tay (atk / cast / gather) bê theo cả một khối quần / áo hình chữ nhật.
+    # Đa giác ôm sát cẳng tay + bàn tay v2, xương ở vai (dưới tay áo). arm_f vẫn là copy_of arm_n.
+    ('nam', 'side'): {'arm_n': ([(372, 648), (456, 648), (462, 760), (484, 792), (486, 884), (394, 884), (370, 780)], (414, 628))},
+    ('nu', 'side'): {'arm_n': ([(384, 643), (448, 643), (453, 760), (472, 792), (472, 902), (394, 902), (382, 780)], (416, 623))},
 }
+# chỗ trống sau tay (nghiêng) khi tay vung đi: tô phẳng màu áo (trên vạt áo) / màu quần (dưới) lấy mẫu trên thân.
+# Không "inpaint": lan màu kéo theo viền hồng tím ở mép ảnh thân → vệt tím trên hông.
+TORSO_FILL = {('nam', 'side'): [{"poly": [(366, 640), (470, 640), (478, 805), (366, 805)], "sample": (500, 760)},
+                                {"poly": [(366, 805), (478, 805), (492, 892), (366, 892)], "sample": (530, 850)}],
+              ('nu', 'side'): [{"poly": [(378, 636), (460, 636), (468, 810), (378, 810)], "sample": (495, 720)},
+                               {"poly": [(378, 810), (468, 810), (478, 908), (378, 908)], "sample": (520, 870)}]}
 gender = 'nu' if ('_nu_' in code or code.endswith('_nu')) else 'nam'
 ARM = {} if head_only else {d: v for (g, d), v in ARM_FIX.items() if g == gender}
+TFILL = {} if head_only else {d: v for (g, d), v in TORSO_FILL.items() if g == gender}
 open(f'../rig/specs/g2/{code}.py', 'w').write(f'''"""Spec sinh tự động (art/gear_v2/make_spec.py): lớp trang bị v2 cắt theo rig hero_chien_nam."""
 import copy, importlib.util
 from pathlib import Path
@@ -54,6 +66,7 @@ SRC = {src!r}
 FIX = {FIX!r}
 HEAD_ONLY = {head_only!r}
 ARM = {ARM!r}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
+TFILL = {TFILL!r}   # make_spec.TORSO_FILL
 PAD_TOP = {PAD_TOP}
 PAD_X = {300 if head_only else 0}
 HEAD_SHIFT = {HEAD_SHIFT}
@@ -96,6 +109,8 @@ for d, D in DIRS.items():
             p["poly"], b = ARM[d][p["name"]]
             p.pop("fills", None)
             D["bones"][p["name"]] = (D["bones"][p["name"]][0], b)
+        if p.get("name") == "torso" and d in TFILL:
+            p["fills"] = TFILL[d]
     # rig_build.cut_parts: mảnh vụn → bộ phận có mảng lớn gần nhất; danh sách = bộ phận được phép của món (mảng rời
     # ở bộ phận khác = rác tách lớp → bỏ)
     D["frag_nearest"] = False if HEAD_ONLY else {ALLOW.get(code.split("_")[1], True)!r}
