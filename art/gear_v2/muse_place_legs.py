@@ -137,7 +137,10 @@ for j, d in enumerate(['down', 'side', 'up'], 1):
         # quần lót thân còn lộ trong tầm quần (khe giữa vạt và ống, mép phồng) → tô màu vải gần nhất
         hole = brm & (A[..., 3] < 128) & (yy >= y0) & (yy <= y1)
         if hole.any():
-            good = (A[..., 3] >= 200) & (A[..., :3].astype(int).sum(-1) >= 120)
+            # chỉ lấy màu VẢI chính (gần trung vị màu quần) → không kéo vệt viền vàng / bạc của vạt vào chỗ lấp
+            op = A[..., 3] >= 200
+            med = np.median(A[op][:, :3].astype(int), axis=0)
+            good = op & (np.abs(A[..., :3].astype(int) - med).sum(-1) < 90)
             _, (iy, ix) = nd.distance_transform_edt(~good, return_indices=True)
             A = A.copy(); A[hole, :3] = A[iy[hole], ix[hole], :3]; A[hole, 3] = 255
         cv = Image.fromarray(A)
