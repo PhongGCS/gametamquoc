@@ -50,8 +50,10 @@ def load_rgba(path):
     return a
 
 
-def cut_parts(src, parts, line_px):
-    """src RGBA (gốc). parts: list dict(name, poly|None, fills). Trả {name: rgba full-size}."""
+def cut_parts(src, parts, line_px, frag_nearest=False):
+    """src RGBA (gốc). parts: list dict(name, poly|None, fills). Trả {name: rgba full-size}.
+    frag_nearest (lớp trang bị v2): mảnh rời nhỏ (nét viền vụn, đế giày tách) của BẤT KỲ bộ phận nào → nhập vào bộ phận
+    có mảng lớn gần nhất, để mảnh đi theo đúng xương thay vì đứng yên / bay theo bộ phận khác khi cử động."""
     H, W = src.shape[:2]
     opaque = src[..., 3] > 127
     owner = np.full((H, W), -1, int)
@@ -64,7 +66,37 @@ def cut_parts(src, parts, line_px):
             continue
         m = poly_mask((H, W), p["poly"]) & opaque & (owner < 0)
         owner[m] = i
-    if rest_idx is not None:
+    if frag_nearest:
+        # lớp trang bị: điểm nằm ngoài mọi đa giác (đế giày dưới bàn chân, vạt áo ngoài thân…) → bộ phận có đa giác GẦN
+        # NHẤT, không dồn về phần còn lại (thân) — không thì mảnh đứng yên khi chân / tay cử động
+        L = np.full((H, W), -1, int)
+        for i, p in enumerate(parts):
+            if p.get("image") or p.get("copy_of") or p.get("poly") is None:
+                continue
+            L[poly_mask((H, W), p["poly"]) & (L < 0)] = i
+        out_m = (owner < 0) & opaque
+        if out_m.any() and (L >= 0).any():
+            _, (iy, ix) = ndimage.distance_transform_edt(L < 0, return_indices=True)
+            owner[out_m] = L[iy[out_m], ix[out_m]]
+    allow = frag_nearest if isinstance(frag_nearest, (list, tuple)) else None
+    if allow:
+        # món chỉ thuộc vài bộ phận (quần: thân + chân, bao tay: tay…). Xét theo MẢNG LIỀN của ảnh gốc:
+        # - mảng không có điểm nào trong bộ phận hợp lệ = rác tách lớp (nét viền tay lẫn vào lớp quần) → bỏ;
+        # - mảng có phần hợp lệ: điểm rơi vào đa giác bộ phận khác (vạt quần dưới bàn tay buông) → bộ phận hợp lệ gần
+        #   nhất, không thì vạt quần bay theo tay khi vung.
+        okset = [i for i, p in enumerate(parts) if any(p.get("name", "").startswith(a) for a in allow)]
+        ok = np.isin(owner, okset) & opaque
+        lab, n = ndimage.label(opaque, structure=np.ones((3, 3)))
+        good = np.zeros(n + 1, bool)
+        good[np.unique(lab[ok])] = True
+        good[0] = False
+        owner[opaque & ~good[lab]] = -1
+        fix = opaque & good[lab] & ~ok
+        if fix.any() and ok.any():
+            _, (iy, ix) = ndimage.distance_transform_edt(~ok, return_indices=True)
+            owner[fix] = owner[iy[fix], ix[fix]]
+        opaque = opaque & good[lab]
+    if rest_idx is not None and not frag_nearest:   # lớp trang bị: bước frag_nearest bên dưới lo mảnh vụn
         owner[(owner < 0) & opaque] = rest_idx
         # mảnh rời nhỏ (đa giác cắt dính mẩu của bộ phận khác) -> trả về thân, tránh mẩu vụn bay theo
         for i, p in enumerate(parts):
@@ -88,6 +120,25 @@ def cut_parts(src, parts, line_px):
                     if ring.any():
                         owner[m] = np.bincount(owner[ring]).argmax()
 
+    if frag_nearest:
+        main = np.zeros((H, W), bool)
+        for i in np.unique(owner[owner >= 0]):
+            lab, n = ndimage.label(owner == i, structure=np.ones((3, 3)))
+            sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+            keep = [j + 1 for j, sz in enumerate(sizes) if sz == sizes.max() or sz >= max(0.15 * sizes.max(), 400)]
+            main |= np.isin(lab, keep)
+        frag = (owner >= 0) & ~main
+        if frag.any() and main.any():
+            _, (iy, ix) = ndimage.distance_transform_edt(~main, return_indices=True)
+            lab, n = ndimage.label(frag, structure=np.ones((3, 3)))
+            for j in range(1, n + 1):
+                m = lab == j
+                owner[m] = np.bincount(owner[iy[m], ix[m]]).argmax()
+        # hạt vụn cô lập (vài điểm ảnh ở ô 1x) → bỏ
+        lab, n = ndimage.label(owner >= 0, structure=np.ones((3, 3)))
+        if n:
+            sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+            owner[np.isin(lab, [j + 1 for j, sz in enumerate(sizes) if sz < 300])] = -1
     out = {}
     for i, p in enumerate(parts):
         if p.get("image") or p.get("copy_of"):
@@ -324,7 +375,7 @@ def build_direction(code, dname, D, common):
     origin = (D["feet_x"], D.get("feet_y") or ys.max())   # gốc chân trong ảnh gốc
     to4 = lambda p: ((p[0] - origin[0]) * s, (p[1] - origin[1]) * s)
 
-    parts, _ = cut_parts(src, D["parts"], line_px=D.get("line_px", 9))
+    parts, _ = cut_parts(src, D["parts"], line_px=D.get("line_px", 9), frag_nearest=D.get("frag_nearest", False))
     out_dir = GODOT / "parts" / f"{code}_{dname}"
     out_dir.mkdir(parents=True, exist_ok=True)
 

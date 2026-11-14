@@ -21,6 +21,7 @@ DIE_LIE = 3   # = gear_draw.gd V2_DIE_LIE
 DIE_X = 24 if head_only else 0   # tóc dài / đuôi ngựa cũng ngả ra ngoài ô khi nằm → mọi lớp đầu dời phải ở khung nằm
 # hướng "down": xác ngã đầu về bên PHẢI ô → dời sang TRÁI. Mọi hướng: nâng thêm DIE_UP px (đuôi ngựa nằm chạm đáy ô).
 DIE_UP = 12   # = gear_draw.gd V2_DIE_UP
+ALLOW = {'pants': ['torso', 'leg'], 'boots': ['leg'], 'belt': ['torso'], 'neck': ['torso'], 'jade': ['torso', 'leg'], 'gloves': ['arm']}
 src = dict(zip(('down', 'side', 'up'), names))
 open(f'../rig/specs/g2/{code}.py', 'w').write(f'''"""Spec sinh tự động (art/gear_v2/make_spec.py): lớp trang bị v2 cắt theo rig hero_chien_nam."""
 import copy, importlib.util
@@ -67,6 +68,9 @@ for d, D in DIRS.items():
                 p["poly"] = [(q[0] + X, q[1] + Y) for q in p["poly"]]
             p.pop("fills", None)   # chỉ có ở lớp đầu (HEAD_ONLY) → không cắt theo bộ phận, bỏ vùng lấp
     D["parts"] = [p for p in D["parts"] if not p.get("image")]
+    # rig_build.cut_parts: mảnh vụn → bộ phận có mảng lớn gần nhất; danh sách = bộ phận được phép của món (mảng rời
+    # ở bộ phận khác = rác tách lớp → bỏ)
+    D["frag_nearest"] = False if HEAD_ONLY else {ALLOW.get(code.split("_")[1], True)!r}
     if HEAD_ONLY:
         # tóc / mũ: KHÔNG cắt theo bộ phận cơ thể (cắt ngang vai, mất phần ngoài tay, nét viền chéo ở đường cắt):
         # cả lớp đi theo xương đầu; các bộ phận khác rỗng
