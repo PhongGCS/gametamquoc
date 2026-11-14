@@ -11,15 +11,15 @@ chien,6) echo "polished steel-blue silver general's helmet with ornate gold trim
 cung,1) echo "dark green cloth turban-cap worn on TOP of the head, covering the hair and forehead, knot at the back with two short hanging ends";;
 cung,2) echo "green cloth hood-cap with a brown leather headband, snug on the head, face fully open";;
 cung,3) echo "light iron cap helmet with a green tassel";;
-cung,4) echo "polished steel light helmet with a green plume and wooden brown trim";;
-cung,5) echo "dark green lacquered helmet with a gold eagle crest";;
+cung,4) echo "polished steel archer helmet shaped like a rounded cap that hugs the skull, brown leather trim along the rim, a SHORT small green feather tuft on top; the face from the eyebrows to the chin is completely open and empty (magenta shows through), no glass, no visor";;
+cung,5) echo "dark green lacquered helmet hugging the skull with a small gold eagle emblem on the brow above the forehead; the face from the eyebrows to the chin is completely open and empty (magenta shows through): no face guard, no strap, no mask, nothing across the eyes or mouth";;
 cung,6) echo "jade-green and gold divine archer helmet with two SHORT green-and-gold feathers, feathers no wider than the helmet";;
 muu,1) echo "simple soft black cloth scholar cap (futou) sitting on top of the head like a rounded cap, two short black ribbons at the back";;
 muu,2) echo "black gauze scholar cap covering only the top and back of the head, face and chin fully open, two short black ribbons at the back";;
-muu,3) echo "black official's guan hat with a silver pin, covering the top of the head";;
+muu,3) echo "black official's soft cap that fully covers the top, sides and back of the head down to the ears, with a small silver ornament on the front";;
 muu,4) echo "black lacquered official guan hat sitting on top of the head with a gold pin and two short flat side wings";;
 muu,5) echo "black and gold scholar guan hat with a small gold crown and a dragon pin, covering the top of the head";;
-muu,6) echo "gold and jade-green immortal sage crown-hat that fully covers the top of the head";;
+muu,6) echo "jade-green sage cap that fully covers the top and back of the head, with a SMALL low gold crown band on the front; compact, not tall, no tall ornaments, no wings";;
 esac; }
 one() { c=$1; p=$2; o=raw/muse/helmet_${c}_p${p}.png
   [ -f $o ] && return

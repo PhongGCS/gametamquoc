@@ -1,7 +1,11 @@
 """muse_place.py: món đồ Muse vẽ riêng (3 hướng trước/nghiêng/sau trên nền magenta, 1 ảnh) → lớp out/norm/<name>_<dir>.png
 đặt khớp vào ĐẦU của thân gốc (out/norm/body_<g>_<dir>.png). Không có bước so với thân → không rãnh / mắt sót.
 Dùng: python muse_place.py raw/muse/helmet_chien_nam_p5.png helmet_chien_nam_p5 [--wk 1.18] [--top 0.10]
-  wk  = bề rộng mũ / bề rộng sọ;  top = mũ trùm cao hơn đỉnh sọ bao nhiêu (theo chiều cao sọ)."""
+  wk  = bề rộng mũ / bề rộng sọ;  top = mũ trùm cao hơn đỉnh sọ bao nhiêu (theo chiều cao sọ).
+  --one-scale: đo tỉ lệ ở hướng TRƯỚC rồi dùng chung cho nghiêng / sau (Muse vẽ 3 hướng cùng cỡ; đo riêng hướng nghiêng
+               bị phần che gáy / lông mũ làm phồng → mũ nghiêng to quá).  --wk-side / --wk-up: hệ số riêng từng hướng.
+  --grey: tóc — đưa về xám trung tính độ sáng trung vị 0.53 (client nhuộm bằng modulate HAIR_COLORS).
+Ảnh ra cao hơn khung thân EXTRA hàng phía trên (lông mũ / búi cao không bị cắt; to_rig.py tự trừ)."""
 import argparse, numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -12,6 +16,14 @@ ap.add_argument('name')
 ap.add_argument('--wk', type=float, default=1.18)
 ap.add_argument('--top', type=float, default=0.10)
 ap.add_argument('--out', default='out/norm')
+ap.add_argument('--one-scale', action='store_true')
+ap.add_argument('--wk-side', type=float)
+ap.add_argument('--wk-up', type=float)
+ap.add_argument('--dx', type=float, default=0, help='dời ngang hướng nghiêng (theo bề rộng sọ, + = ra trước)')
+ap.add_argument('--grey', action='store_true')
+ap.add_argument('--flip-side', action='store_true', help='Muse vẽ hướng nghiêng quay TRÁI → lật cho quay phải')
+ap.add_argument('--top-side', type=float)
+ap.add_argument('--top-up', type=float)
 a = ap.parse_args()
 g = 'nu' if '_nu_' in a.name else 'nam'
 
@@ -32,7 +44,15 @@ for i in range(1, k + 1):
         continue
     x = np.nonzero(lab == i)[1].mean()
     assign[lab == i] = 1 + int(np.argmin([abs(x - cx[b]) for b in big]))
+if a.grey:
+    L = im @ np.array([.299, .587, .114]) / 255
+    med = np.median(L[~mag & fg])
+    L = L ** (np.log(0.53) / np.log(max(1e-3, min(0.95, med))))
+    im = np.clip(L[..., None] * np.array([1.03, 1.0, 0.95]) * 255, 0, 255).astype(int)
 rgba = np.dstack([im, np.zeros(im.shape[:2], int)]).astype(np.uint8)
+EXTRA = 170
+EXTRA_X = 100   # mỗi bên trái / phải (đuôi tóc / lông mũ vươn ra sau)
+S0 = None
 
 
 def skull(body):
@@ -54,6 +74,8 @@ for j, d in enumerate(['down', 'side', 'up'], 1):
     ys, xs = np.nonzero(m)
     piece = rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
     piece[..., 3] = np.where(m[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 255, 0)
+    if d == 'side' and a.flip_side:
+        piece = piece[:, ::-1].copy()
     body = np.asarray(Image.open(f'out/norm/body_{g}_{d}.png').convert('RGBA'))
     x0, x1, top, hh = skull(body)
     sw = x1 - x0 + 1
@@ -66,7 +88,11 @@ for j, d in enumerate(['down', 'side', 'up'], 1):
     pr = core.sum(1)
     body_rows = np.nonzero(pr > 0.5 * pr.max())[0]          # thân vòm (lông mũ hẹp → loại)
     pw = np.median(pr[body_rows[0]:body_rows[0] + max(1, (body_rows[-1] - body_rows[0]) // 2)])
-    s = sw * a.wk / pw
+    wk = {'side': a.wk_side, 'up': a.wk_up}.get(d) or a.wk
+    s = sw * wk / pw
+    if a.one_scale:
+        if S0 is None: S0 = s
+        else: s = S0 * wk / a.wk
     P = Image.fromarray(piece).resize((max(1, round(piece.shape[1] * s)), max(1, round(piece.shape[0] * s))), Image.LANCZOS)
     Pc = np.asarray(P)[..., :3].astype(int)
     pl = (Pc[..., 0] > 140) & (Pc[..., 1] < 90) & (Pc[..., 2] < 90)
@@ -77,9 +103,13 @@ for j, d in enumerate(['down', 'side', 'up'], 1):
     r0 = dome + max(1, int((len(rows) - dome) * 0.3))
     wide = np.nonzero(pa[r0])[0]
     cxp = (wide[0] + wide[-1]) / 2
-    ox = round((x0 + x1) / 2 - cxp)
-    oy = round(top - a.top * hh - dome)
-    cv = Image.new('RGBA', (body.shape[1], body.shape[0]), (0, 0, 0, 0))
+    ox = round((x0 + x1) / 2 - cxp + (a.dx * sw if d == 'side' else 0)) + EXTRA_X
+    tp = {'side': a.top_side, 'up': a.top_up}.get(d)
+    tp = a.top if tp is None else tp
+    oy = round(top - tp * hh - dome) + EXTRA
+    cv = Image.new('RGBA', (body.shape[1] + 2 * EXTRA_X, body.shape[0] + EXTRA), (0, 0, 0, 0))
+    if ox < 0 or ox + P.width > cv.width: print('  CẮT NGANG', d)
+    if oy < 0: print('  CẮT ĐỈNH', -oy, 'px', d)
     cv.alpha_composite(P, (max(0, ox), max(0, oy))) if ox >= 0 and oy >= 0 else cv.paste(P, (ox, oy), P)
     cv.save(f'{a.out}/{a.name}_{d}.png')
     print(d, 'skull w', sw, 'scale %.3f' % s, 'pos', ox, oy)

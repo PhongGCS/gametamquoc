@@ -10,9 +10,38 @@ DIRS = copy.deepcopy(_m.DIRS)
 SRC = {'down': 'helmet_muu_nam_p4_down', 'side': 'helmet_muu_nam_p4_side', 'up': 'helmet_muu_nam_p4_up'}
 FIX = {'down': (1038, 1127), 'side': (1033, 1123), 'up': (1054, 1127)}
 HEAD_ONLY = True
+PAD_TOP = 480
+PAD_X = 300
+HEAD_SHIFT = 24
+DIE_LIE = 3
+DIE_X = 24
+DIE_UP = 12
+HEIGHT4 = (96 * 2 - 2 * 4) * 2   # = rig_build.HEIGHT4 (4 px ô render = 1 px ô 1x)
+if DIE_X:
+    def _undo(fn, root, dx):
+        def f(i, nf, role):
+            fr = fn(i, nf, role); fr = dict(fr); bs = dict(fr.get("bones", {}))
+            if i >= DIE_LIE:
+                t = dict(bs.get(root, {})); t["y"] = t.get("y", 0.0) - HEAD_SHIFT - DIE_UP; t["x"] = t.get("x", 0.0) + dx
+                bs[root] = t; fr["bones"] = bs
+            return fr
+        return f
+    ANIMS = {d: dict(A) for d, A in ANIMS.items()}
+    for d, A in ANIMS.items():
+        root = next(b for b, (par, _) in DIRS[d]["bones"].items() if par is None)
+        nf, fps, loop, fn = A["die"]; A["die"] = (nf, fps, loop, _undo(fn, root, -DIE_X if d == "down" else DIE_X))
 for d, D in DIRS.items():
     D["src"] = "/Users/phongdo/Downloads/pagoda/server-hero-tam-quoc/art/gear_v2/out/rigsrc/" + SRC[d] + ".png"
     D["fig_h"], D["feet_y"] = FIX[d]
+    if PAD_TOP:   # ảnh nguồn có thêm PAD_TOP hàng trống phía trên → dời mọi toạ độ y của rig xuống tương ứng
+        X, Y = PAD_X, PAD_TOP          # = to_rig.py: khung rig rộng thêm PAD_X mỗi bên, cao thêm PAD_TOP phía trên
+        D["feet_y"] += Y - round(HEAD_SHIFT * 4 * D["fig_h"] / HEIGHT4)
+        D["feet_x"] += X
+        D["bones"] = {b: (par, (q[0] + X, q[1] + Y)) for b, (par, q) in D["bones"].items()}
+        for p in D["parts"]:
+            if p.get("poly"):
+                p["poly"] = [(q[0] + X, q[1] + Y) for q in p["poly"]]
+            p.pop("fills", None)   # chỉ có ở lớp đầu (HEAD_ONLY) → không cắt theo bộ phận, bỏ vùng lấp
     D["parts"] = [p for p in D["parts"] if not p.get("image")]
     if HEAD_ONLY:
         # tóc / mũ: KHÔNG cắt theo bộ phận cơ thể (cắt ngang vai, mất phần ngoài tay, nét viền chéo ở đường cắt):

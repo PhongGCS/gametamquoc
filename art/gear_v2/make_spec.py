@@ -10,6 +10,17 @@ for d in ('down', 'side', 'up'):
     a = np.asarray(Image.open(f'../buoc2/work/rgba/chien_nam_{d}_rig_v1.png'))[..., 3] > 127; ys = np.nonzero(a)[0]
     FIX[d] = (int(ys.max() - ys.min() + 1), int(ys.max()))
 head_only = 'hair2' in code or 'helmet' in code
+PAD_TOP = 480 if head_only else 0   # = to_rig.py PAD_TOP: khung rig tóc / mũ cao thêm phía trên (lông mũ / búi tóc cao không bị cắt)
+# mũ: cả lớp vẽ thấp xuống HEAD_SHIFT px (ô 1x) trong ô 128 → thêm chỗ phía trên cho lông mũ / tua cao (ô thân chỉ còn
+# ~14 px trên đỉnh đầu ở khung "cast" cao nhất); client (gear_draw.gd V2_HEAD_SHIFT) vẽ lớp mũ cao lên đúng chừng ấy.
+# Riêng hàng "die" từ khung DIE_LIE (đã nằm xuống: đầu sát đáy, lông mũ ngả sang trái ra ngoài ô): thay vì dời xuống thì
+# dời sang PHẢI HEAD_SHIFT px (bù bằng xương gốc); client dời ngược lại đúng khung đó.
+# Tóc: búi / đuôi đã vừa ô, tóc dài chạm đáy nếu dời → không dời.
+HEAD_SHIFT = 24 if 'helmet' in code else 0
+DIE_LIE = 3   # = gear_draw.gd V2_DIE_LIE
+DIE_X = 24 if head_only else 0   # tóc dài / đuôi ngựa cũng ngả ra ngoài ô khi nằm → mọi lớp đầu dời phải ở khung nằm
+# hướng "down": xác ngã đầu về bên PHẢI ô → dời sang TRÁI. Mọi hướng: nâng thêm DIE_UP px (đuôi ngựa nằm chạm đáy ô).
+DIE_UP = 12   # = gear_draw.gd V2_DIE_UP
 src = dict(zip(('down', 'side', 'up'), names))
 open(f'../rig/specs/g2/{code}.py', 'w').write(f'''"""Spec sinh tự động (art/gear_v2/make_spec.py): lớp trang bị v2 cắt theo rig hero_chien_nam."""
 import copy, importlib.util
@@ -23,9 +34,38 @@ DIRS = copy.deepcopy(_m.DIRS)
 SRC = {src!r}
 FIX = {FIX!r}
 HEAD_ONLY = {head_only!r}
+PAD_TOP = {PAD_TOP}
+PAD_X = {300 if head_only else 0}
+HEAD_SHIFT = {HEAD_SHIFT}
+DIE_LIE = {DIE_LIE}
+DIE_X = {DIE_X}
+DIE_UP = {DIE_UP}
+HEIGHT4 = (96 * 2 - 2 * 4) * 2   # = rig_build.HEIGHT4 (4 px ô render = 1 px ô 1x)
+if DIE_X:
+    def _undo(fn, root, dx):
+        def f(i, nf, role):
+            fr = fn(i, nf, role); fr = dict(fr); bs = dict(fr.get("bones", {{}}))
+            if i >= DIE_LIE:
+                t = dict(bs.get(root, {{}})); t["y"] = t.get("y", 0.0) - HEAD_SHIFT - DIE_UP; t["x"] = t.get("x", 0.0) + dx
+                bs[root] = t; fr["bones"] = bs
+            return fr
+        return f
+    ANIMS = {{d: dict(A) for d, A in ANIMS.items()}}
+    for d, A in ANIMS.items():
+        root = next(b for b, (par, _) in DIRS[d]["bones"].items() if par is None)
+        nf, fps, loop, fn = A["die"]; A["die"] = (nf, fps, loop, _undo(fn, root, -DIE_X if d == "down" else DIE_X))
 for d, D in DIRS.items():
     D["src"] = "{G}/" + SRC[d] + ".png"
     D["fig_h"], D["feet_y"] = FIX[d]
+    if PAD_TOP:   # ảnh nguồn có thêm PAD_TOP hàng trống phía trên → dời mọi toạ độ y của rig xuống tương ứng
+        X, Y = PAD_X, PAD_TOP          # = to_rig.py: khung rig rộng thêm PAD_X mỗi bên, cao thêm PAD_TOP phía trên
+        D["feet_y"] += Y - round(HEAD_SHIFT * 4 * D["fig_h"] / HEIGHT4)
+        D["feet_x"] += X
+        D["bones"] = {{b: (par, (q[0] + X, q[1] + Y)) for b, (par, q) in D["bones"].items()}}
+        for p in D["parts"]:
+            if p.get("poly"):
+                p["poly"] = [(q[0] + X, q[1] + Y) for q in p["poly"]]
+            p.pop("fills", None)   # chỉ có ở lớp đầu (HEAD_ONLY) → không cắt theo bộ phận, bỏ vùng lấp
     D["parts"] = [p for p in D["parts"] if not p.get("image")]
     if HEAD_ONLY:
         # tóc / mũ: KHÔNG cắt theo bộ phận cơ thể (cắt ngang vai, mất phần ngoài tay, nét viền chéo ở đường cắt):

@@ -277,6 +277,12 @@ const HAIR_STYLES := {
 	"nu": ["bui_tram", "bui_mai_bang", "buoc_nua"]}
 ## Mũ hở đỉnh / đội cao (che < 70% da đầu ở một hướng, đo trên lớp mũ — art/gear_v2): dưới mũ vẽ tóc ĐẦY ĐỦ, không chỉ tóc gáy
 const HELM_OPEN := []  # mũ Muse trùm kín đỉnh đầu
+## Sheet mũ v2 bake thấp xuống 24 px (ô 128) để lông mũ / tua cao không chạm mép trên ô (art/gear_v2/make_spec.py
+## HEAD_SHIFT) → vẽ cao lên đúng chừng ấy; hàng "dead" từ khung V2_DIE_LIE (nằm, lông mũ ngả trái) bake dời sang PHẢI
+## + nâng V2_DIE_UP thay vì dời xuống → vẽ ngược lại (sang trái; hướng down sang phải; hạ V2_DIE_UP). Tóc chỉ dời ở các khung nằm đó (như mũ), các hàng khác không dời.
+const V2_HEAD_SHIFT := 24.0
+const V2_DIE_LIE := 3
+const V2_DIE_UP := 12.0
 ## nhân lên tóc xám (~0.54) → đen, nâu, nâu đỏ, bạc, vàng kim, lam đậm
 const HAIR_COLORS := [Color(0.42, 0.38, 0.38), Color(0.95, 0.66, 0.45), Color(1.2, 0.55, 0.4),
 	Color(1.35, 1.35, 1.42), Color(1.55, 1.2, 0.55), Color(0.5, 0.62, 1.05)]
@@ -350,12 +356,19 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 	var hc: Color = HAIR_COLORS[clampi(int(gear.get("hc", 0)), 0, HAIR_COLORS.size() - 1)]
 	var open := helm != null and ("%s_%s_p%d" % [cls, gender, mini(int(s.get("h", 0)), 6)]) in HELM_OPEN
 	var hair := SpriteSheets.tex("hero_g2_hair2_%s_%s_%s_%s" % [gender, "nape" if helm != null and not open else "full", hs, dir])
+	var dst_head := Rect2(Vector2(0.0, -V2_HEAD_SHIFT * cell.y / 128.0), cell)
+	var dst_hair := dst
+	if anim == "dead" and f >= V2_DIE_LIE:
+		dst_head = Rect2(Vector2((1.0 if dir == "down" else -1.0) * V2_HEAD_SHIFT * cell.x / 128.0, V2_DIE_UP * cell.y / 128.0), cell)
+		dst_hair = dst_head
 	if hair != null:
-		ci.draw_texture_rect_region(hair, dst, src, modulate * hc)
-	elif helm == null:  # thiếu sheet tóc v2 → tóc v1
-		helm = SpriteSheets.tex("hair_chien_%s_%s" % [gender, dir])
+		ci.draw_texture_rect_region(hair, dst_hair, src, modulate * hc)
+	elif helm == null:  # thiếu sheet tóc v2 → tóc v1 (sheet v1 không dời)
+		var h1 := SpriteSheets.tex("hair_chien_%s_%s" % [gender, dir])
+		if h1 != null:
+			ci.draw_texture_rect_region(h1, dst, src, modulate)
 	if helm != null:
-		ci.draw_texture_rect_region(helm, dst, src, modulate)
+		ci.draw_texture_rect_region(helm, dst_head, src, modulate)
 	if cape != null and dir == "up":
 		ci.draw_texture_rect_region(cape, dst, src, modulate)
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
