@@ -129,7 +129,7 @@ func _rebuild_cards() -> void:
 	if chars.size() < max_chars:
 		var add := Button.new()
 		add.text = "+\nTạo nhân vật"
-		add.custom_minimum_size = Vector2(228, 400)
+		add.custom_minimum_size = Vector2(248, 400)
 		add.add_theme_font_size_override("font_size", 22)
 		add.pressed.connect(func(): _show_create(true))
 		_cards.add_child(add)
@@ -140,7 +140,7 @@ func _card(i: int, c: Dictionary) -> Control:
 	var b := Button.new()
 	b.toggle_mode = true
 	b.button_pressed = i == selected
-	b.custom_minimum_size = Vector2(228, 400)
+	b.custom_minimum_size = Vector2(248, 400)
 	b.pressed.connect(func():
 		selected = i
 		for k in _cards.get_child_count():
@@ -149,6 +149,8 @@ func _card(i: int, c: Dictionary) -> Control:
 				cb.button_pressed = k == i)
 	var v := VBoxContainer.new()
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 10  # chữ (tên dài cắt "…") cách mép thẻ
+	v.offset_right = -10
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)
 	var pv = CharPreview.new()

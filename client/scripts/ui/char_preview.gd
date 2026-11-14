@@ -116,9 +116,20 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([tip + Vector2(-3.5, -2.5), tip + Vector2(3.0, -1.0), tip + Vector2(-0.5, 3.5)]), col)
 
 
+## Hướng nghiêng + vũ khí cán dài (thương / đao, kể cả đao mặc định của Mãnh Tướng): đòn đánh vung quá mép khung.
+func _long_side() -> bool:
+	if DIRS[dir_i][0] != "side":
+		return false
+	var w := str(gear.get("w", ""))
+	var t := w.get_slice("_p", 0) if w != "" else str(GearDraw.WEAPON_A.get(cls, ""))
+	return t in ["thuong", "dao"]
+
+
 func _draw_fig() -> void:
 	var d: Array = DIRS[dir_i]
 	var anim: String = SHOW[_phase][0]
+	if anim == "atk" and _long_side():
+		anim = "idle"  # thương / đao dài vung ngang hướng nghiêng vượt mép khung → đứng yên thay đòn đánh
 	var loop := anim != "atk"
 	var fps := 12.0 if anim == "atk" else 10.0
 	if not GearDraw.draw(_fig, cls, gender, gear, d[0], anim, _t, d[1], loop, fps, Color.WHITE, Vector2.ZERO, _glow()):
