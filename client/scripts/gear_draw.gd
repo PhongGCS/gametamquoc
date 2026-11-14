@@ -145,6 +145,22 @@ const THRUST_ANG := {"side": [72.0, 76.0, 80.0, 92.0, 92.0, 86.0], "down": [158.
 	"up": [8.0, 6.0, 4.0, 0.0, 0.0, 4.0]}
 const THRUST_PUSH := [0.0, -5.0, -9.0, 12.0, 16.0, 6.0]
 
+## Động tác NGẮM / BẮN của cung, nỏ khi đánh / ra chiêu (thay cho vung kiếm: cung bị quét ngang qua người).
+## Vị trí tay vẫn theo frame rig, góc giữ cố định theo hướng nhìn; frame 3 = buông dây → giật lùi (AIM_KICK, px
+## ngược hướng bắn) + hất nhẹ đầu vũ khí (AIM_TILT, độ). Cung: thân dọc giơ trước mặt; hướng side lật gương để
+## lưng cung quay về phía trước, dây về phía người. Nỏ: ảnh gốc báng dọc mũi lên → side 90° (chĩa ngang tới trước).
+## Góc ở đây là góc cuối (bỏ qua dir_rot trong sprites.json). Hướng bắn: side = +x, down = +y, up = -y.
+const AIM_ANG := {"cung": {"side": 0.0, "down": 8.0, "up": -8.0}, "no": {"side": 88.0, "down": 172.0, "up": 6.0}}
+const AIM_FLIP := {"cung": {"side": true}}
+const AIM_KICK := [0.0, -1.0, -2.0, -5.0, -2.5, -0.5]
+const AIM_TILT := [0.0, 0.0, 0.0, -6.0, -3.0, -1.0]
+const AIM_FWD := {"side": Vector2(1, 0), "down": Vector2(0, 1), "up": Vector2(0, -1)}
+const AIM_REACH := {"side": 9.0, "down": 2.0, "up": 2.0}  # đẩy vũ khí ra trước tay (side: tay ra chiêu sát mặt)
+
+
+static func _aiming(wtype: String, dir: String, anim: String) -> bool:
+	return AIM_ANG.has(wtype) and anim in ["atk", "cast"] and AIM_FWD.has(dir)
+
 
 ## Biến đổi điểm tay → vũ khí của 1 frame (hand_anchor.json); thương khi đánh / ra chiêu → động tác đâm.
 static func _hand_xf(fr: Dictionary, wtype: String, dir: String, anim: String, f: int) -> Transform2D:
@@ -156,6 +172,12 @@ static func _hand_xf(fr: Dictionary, wtype: String, dir: String, anim: String, f
 		var a := deg_to_rad(float(angs[i]))
 		var tip := Vector2(sin(a), -cos(a))  # hướng mũi thương sau khi xoay
 		return Transform2D(a, pos + tip * float(THRUST_PUSH[clampi(f, 0, THRUST_PUSH.size() - 1)]))
+	if _aiming(wtype, dir, anim):
+		var k := clampi(f, 0, AIM_KICK.size() - 1)
+		var tilt := float(AIM_TILT[k]) * (1.0 if dir != "up" else -1.0)
+		var a := deg_to_rad(float(AIM_ANG[wtype][dir]) + tilt)
+		var mx := -1.0 if AIM_FLIP.get(wtype, {}).get(dir, false) else 1.0
+		return Transform2D(a, Vector2(mx, 1.0), 0.0, pos + AIM_FWD[dir] * (float(AIM_REACH[dir]) + float(AIM_KICK[k])))
 	return Transform2D(Vector2(float(m[0]), float(m[2])), Vector2(float(m[1]), float(m[3])), pos)
 
 
@@ -242,7 +264,7 @@ static func draw(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, 
 			glow = Color(1.0, 0.82, 0.3, 0.7)
 	if wtex != null and fr is Dictionary and fr.get("visible", true) == true:
 		var tw := _hand_xf(fr, str(plan.get("wtype", "")), dir, anim, f)
-		if plan.rot != 0.0:
+		if plan.rot != 0.0 and not _aiming(str(plan.get("wtype", "")), dir, anim):
 			tw = tw * Transform2D(deg_to_rad(plan.rot), Vector2.ZERO)
 		tw = tw * Transform2D(0.0, -plan.grip)
 		ci.draw_set_transform_matrix(base * tw)
@@ -342,7 +364,7 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 	var wtex = plan.get("weapon") if not plan.is_empty() else null
 	if str(gear.get("w", "")) != "" and wtex != null and fr is Dictionary and fr.get("visible", true) == true:
 		var tw := _hand_xf(fr, str(plan.get("wtype", "")), dir, anim, f)
-		if plan.rot != 0.0:
+		if plan.rot != 0.0 and not _aiming(str(plan.get("wtype", "")), dir, anim):
 			tw = tw * Transform2D(deg_to_rad(plan.rot), Vector2.ZERO)
 		tw = tw * Transform2D(0.0, -plan.grip)
 		ci.draw_set_transform_matrix(base * tw)
