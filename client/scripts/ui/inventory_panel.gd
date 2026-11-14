@@ -45,7 +45,7 @@ func build() -> void:
 	var mid := UI.vbox(4)
 	doll.add_child(mid)
 	preview = CharPreview.new()
-	preview.custom_minimum_size.x = 212  # "Bộ Thiên Tướng" giữa 2 nút ◀ ▶ không bị cắt
+	preview.custom_minimum_size.x = 228  # "Bộ Thiên Tướng" giữa 2 nút ◀ ▶ không bị cắt; vũ khí vung ngang không chạm mép
 	mid.add_child(preview)
 	var nav := UI.hbox(4)
 	mid.add_child(nav)

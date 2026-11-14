@@ -9,7 +9,7 @@ const DIRS := [["down", false], ["side", false], ["up", false], ["side", true]]
 ## Hoạt ảnh trình diễn [tên, giây]; "atk" 6 frame × 12 fps = 0.5 s chạy đúng 1 lượt
 const SHOW := [["idle", 2.4], ["walk", 2.4], ["atk", 0.5], ["idle", 0.8]]
 const FOOT_PAD := 16.0  # chân cách đáy khung
-const FIG_H := 109.0  # cao nhất trong ô 128: đỉnh mũ y 11 (helm_cung_p4_nu), chân y 120
+const FIG_H := 133.0  # cao nhất: đỉnh lông mũ y 11 (helm_cung_p4_nu) − V2_HEAD_SHIFT 24 (lớp mũ vẽ cao lên) → −13, chân y 120
 
 var cls := "chien"
 var gender := "nam"
@@ -24,7 +24,7 @@ var _bg: StyleBoxFlat
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(196, 240)  # 2× cần 109×2 + FOOT_PAD + 4
+	custom_minimum_size = Vector2(228, 288)  # 2× cần 133×2 + FOOT_PAD + 4 (lông mũ không chạm mép); rộng 228: vũ khí 80 px vung ngang khi đánh không chạm mép
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
 	tooltip_text = "Chạm để xoay nhân vật"

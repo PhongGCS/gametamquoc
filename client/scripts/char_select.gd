@@ -129,7 +129,7 @@ func _rebuild_cards() -> void:
 	if chars.size() < max_chars:
 		var add := Button.new()
 		add.text = "+\nTạo nhân vật"
-		add.custom_minimum_size = Vector2(196, 352)
+		add.custom_minimum_size = Vector2(228, 400)
 		add.add_theme_font_size_override("font_size", 22)
 		add.pressed.connect(func(): _show_create(true))
 		_cards.add_child(add)
@@ -140,7 +140,7 @@ func _card(i: int, c: Dictionary) -> Control:
 	var b := Button.new()
 	b.toggle_mode = true
 	b.button_pressed = i == selected
-	b.custom_minimum_size = Vector2(196, 352)
+	b.custom_minimum_size = Vector2(228, 400)
 	b.pressed.connect(func():
 		selected = i
 		for k in _cards.get_child_count():
@@ -163,6 +163,7 @@ func _card(i: int, c: Dictionary) -> Control:
 		l.text = line[0]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # tên dài: cắt cuối có "…", không cắt 2 đầu
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.add_theme_font_size_override("font_size", line[1])
 		l.add_theme_color_override("font_color", line[2])
@@ -208,7 +209,7 @@ func _build_create() -> Control:
 	body.add_theme_constant_override("separation", 14)
 	v.add_child(body)
 	_preview = CharPreview.new()
-	_preview.custom_minimum_size = Vector2(220, 300)
+	_preview.custom_minimum_size = Vector2(240, 300)
 	body.add_child(_preview)
 	var f := VBoxContainer.new()
 	f.add_theme_constant_override("separation", 8)
@@ -237,7 +238,7 @@ func _build_create() -> Control:
 		b.toggle_mode = true
 		b.text = "%s\n%s" % [c[1], c[2]]
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size = Vector2(0, 76)
+		b.custom_minimum_size = Vector2(0, 86)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 14)
 		b.pressed.connect(func(): _set_cls(c[0]))
