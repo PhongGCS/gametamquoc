@@ -10,7 +10,8 @@ DIRS = copy.deepcopy(_m.DIRS)
 SRC = {'down': 'armor_muu_nam_p4_down', 'side': 'armor_muu_nam_p4_side', 'up': 'armor_muu_nam_p4_up'}
 FIX = {'down': (1038, 1127), 'side': (1033, 1123), 'up': (1054, 1127)}
 HEAD_ONLY = False
-ARM = {'down': {'arm_l': ([(335, 645), (402, 685), (395, 710), (367, 795), (360, 900), (280, 900), (290, 795)], (362, 660)), 'arm_r': ([(640, 695), (735, 665), (760, 900), (690, 900), (665, 800), (645, 710)], (690, 672))}, 'up': {'arm_l': ([(325, 675), (235, 635), (195, 880), (260, 880), (285, 780), (315, 710)], (280, 650)), 'arm_r': ([(585, 675), (675, 635), (715, 880), (650, 880), (625, 780), (595, 710)], (630, 650))}}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
+ARM = {'down': {'arm_l': ([(335, 645), (402, 685), (395, 710), (367, 795), (360, 900), (280, 900), (290, 795)], (362, 660)), 'arm_r': ([(640, 695), (735, 665), (760, 900), (690, 900), (665, 800), (645, 710)], (690, 672))}, 'up': {'arm_l': ([(325, 675), (235, 635), (195, 880), (260, 880), (285, 780), (315, 710)], (280, 650)), 'arm_r': ([(585, 675), (675, 635), (715, 880), (650, 880), (625, 780), (595, 710)], (630, 650))}, 'side': {'arm_n': ([(372, 648), (456, 648), (462, 760), (484, 792), (486, 884), (394, 884), (370, 780)], (414, 628))}}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
+TFILL = {'side': [{'poly': [(366, 640), (470, 640), (478, 805), (366, 805)], 'sample': (500, 760)}, {'poly': [(366, 805), (478, 805), (492, 892), (366, 892)], 'sample': (530, 850)}]}   # make_spec.TORSO_FILL
 PAD_TOP = 0
 PAD_X = 0
 HEAD_SHIFT = 0
@@ -53,6 +54,8 @@ for d, D in DIRS.items():
             p["poly"], b = ARM[d][p["name"]]
             p.pop("fills", None)
             D["bones"][p["name"]] = (D["bones"][p["name"]][0], b)
+        if p.get("name") == "torso" and d in TFILL:
+            p["fills"] = TFILL[d]
     # rig_build.cut_parts: mảnh vụn → bộ phận có mảng lớn gần nhất; danh sách = bộ phận được phép của món (mảng rời
     # ở bộ phận khác = rác tách lớp → bỏ)
     D["frag_nearest"] = False if HEAD_ONLY else True

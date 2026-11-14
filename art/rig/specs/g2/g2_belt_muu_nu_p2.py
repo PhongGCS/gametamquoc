@@ -10,7 +10,8 @@ DIRS = copy.deepcopy(_m.DIRS)
 SRC = {'down': 'belt_muu_nu_p2_down', 'side': 'belt_muu_nu_p2_side', 'up': 'belt_muu_nu_p2_up'}
 FIX = {'down': (1038, 1127), 'side': (1033, 1123), 'up': (1054, 1127)}
 HEAD_ONLY = False
-ARM = {'down': {'arm_l': ([(372, 662), (437, 662), (432, 695), (407, 790), (402, 900), (340, 900), (350, 790)], (400, 662)), 'arm_r': ([(620, 670), (705, 650), (735, 900), (675, 900), (662, 805), (632, 700)], (665, 664))}, 'up': {'arm_l': ([(345, 680), (285, 655), (235, 900), (295, 900), (305, 805), (338, 730)], (315, 662)), 'arm_r': ([(560, 680), (620, 655), (670, 900), (610, 900), (600, 805), (567, 730)], (590, 662))}}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
+ARM = {'down': {'arm_l': ([(372, 662), (437, 662), (432, 695), (407, 790), (402, 900), (340, 900), (350, 790)], (400, 662)), 'arm_r': ([(620, 670), (705, 650), (735, 900), (675, 900), (662, 805), (632, 700)], (665, 664))}, 'up': {'arm_l': ([(345, 680), (285, 655), (235, 900), (295, 900), (305, 805), (338, 730)], (315, 662)), 'arm_r': ([(560, 680), (620, 655), (670, 900), (610, 900), (600, 805), (567, 730)], (590, 662))}, 'side': {'arm_n': ([(384, 643), (448, 643), (453, 760), (472, 792), (472, 902), (394, 902), (382, 780)], (416, 623))}}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
+TFILL = {'side': [{'poly': [(378, 636), (460, 636), (468, 810), (378, 810)], 'sample': (495, 720)}, {'poly': [(378, 810), (468, 810), (478, 908), (378, 908)], 'sample': (520, 870)}]}   # make_spec.TORSO_FILL
 PAD_TOP = 0
 PAD_X = 0
 HEAD_SHIFT = 0
@@ -53,6 +54,8 @@ for d, D in DIRS.items():
             p["poly"], b = ARM[d][p["name"]]
             p.pop("fills", None)
             D["bones"][p["name"]] = (D["bones"][p["name"]][0], b)
+        if p.get("name") == "torso" and d in TFILL:
+            p["fills"] = TFILL[d]
     # rig_build.cut_parts: mảnh vụn → bộ phận có mảng lớn gần nhất; danh sách = bộ phận được phép của món (mảng rời
     # ở bộ phận khác = rác tách lớp → bỏ)
     D["frag_nearest"] = False if HEAD_ONLY else 'whole'
