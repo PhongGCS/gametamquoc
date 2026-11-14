@@ -155,6 +155,10 @@ const AIM_FLIP := {"cung": {"side": true}}
 const AIM_KICK := [0.0, -1.0, -2.0, -5.0, -2.5, -0.5]
 const AIM_TILT := [0.0, 0.0, 0.0, -6.0, -3.0, -1.0]
 const AIM_FWD := {"side": Vector2(1, 0), "down": Vector2(0, 1), "up": Vector2(0, -1)}
+## side: tay rig kiếm lúc lấy đà (atk 1–2) vòng ra SAU lưng (x ≈ 33–40 < tâm thân 64) và ra chiêu giơ sát cằm
+## (y ≈ 56) → ghìm điểm cầm vào khung trước ngực: x ≥ AIM_SIDE_X, AIM_SIDE_Y[0] ≤ y ≤ AIM_SIDE_Y[1] (px ô 128).
+const AIM_SIDE_X := 72.0
+const AIM_SIDE_Y := [70.0, 90.0]
 const AIM_REACH := {"side": 9.0, "down": 2.0, "up": 2.0}  # đẩy vũ khí ra trước tay (side: tay ra chiêu sát mặt)
 
 
@@ -176,6 +180,8 @@ static func _hand_xf(fr: Dictionary, wtype: String, dir: String, anim: String, f
 		var k := clampi(f, 0, AIM_KICK.size() - 1)
 		var tilt := float(AIM_TILT[k]) * (1.0 if dir != "up" else -1.0)
 		var a := deg_to_rad(float(AIM_ANG[wtype][dir]) + tilt)
+		if dir == "side":
+			pos = Vector2(maxf(pos.x, AIM_SIDE_X), clampf(pos.y, float(AIM_SIDE_Y[0]), float(AIM_SIDE_Y[1])))
 		var mx := -1.0 if AIM_FLIP.get(wtype, {}).get(dir, false) else 1.0
 		return Transform2D(a, Vector2(mx, 1.0), 0.0, pos + AIM_FWD[dir] * (float(AIM_REACH[dir]) + float(AIM_KICK[k])))
 	return Transform2D(Vector2(float(m[0]), float(m[2])), Vector2(float(m[1]), float(m[3])), pos)
