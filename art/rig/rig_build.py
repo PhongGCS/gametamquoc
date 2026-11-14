@@ -136,7 +136,7 @@ def cut_parts(src, parts, line_px, frag_nearest=False, body=None):
         for i in np.unique(owner[owner >= 0]):
             lab, n = ndimage.label(owner == i, structure=np.ones((3, 3)))
             sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
-            keep = [j + 1 for j, sz in enumerate(sizes) if sz == sizes.max() or sz >= max(0.15 * sizes.max(), 400)]
+            keep = [j + 1 for j, sz in enumerate(sizes) if sz >= 3000 and (sz == sizes.max() or sz >= 0.15 * sizes.max())]   # bộ phận chỉ dính mẩu viền (<3000 điểm gốc ≈ 25 px ô 1x: tay đầu trọc hướng lưng lệch đa giác) → không làm mảng chính, mẩu nhập bộ phận gần nhất
             main |= np.isin(lab, keep)
         frag = (owner >= 0) & ~main
         if frag.any() and main.any():
