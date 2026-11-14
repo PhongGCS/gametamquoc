@@ -1,4 +1,4 @@
-"""muse_icons.py — icon mũ / áo choàng v2 lấy thẳng từ ảnh Muse thô đã dùng để bake lớp mặc (raw/muse/helmet_*, cape_p*)
+"""muse_icons.py — icon mũ / áo choàng / áo giáp v2 lấy thẳng từ ảnh Muse thô đã dùng để bake lớp mặc (raw/muse/helmet_*, cape_p*)
 → icon khớp đúng màu / kiểu món đang mặc. Mũ: hình nghiêng (giữa); áo choàng: hướng lưng (phải, thấy hoa văn).
 Tách nền magenta, 128x128 trong suốt, lề 6 px, căn giữa đáy. Ghi thẳng client/assets/sprites/icon_*.png."""
 import numpy as np
@@ -37,8 +37,12 @@ def panels(rgba):
     return out
 
 
-def icon(src, idx, dst, pad=6, S=128):
+def icon(src, idx, dst, pad=6, S=128, unpink=False):
     rg = key(Image.open(src))
+    if unpink:   # bóng magenta trong cổ / ống tay áo giáp → tối như lòng áo
+        a = np.asarray(rg).copy(); r, g, b = (a[..., i].astype(int) for i in range(3))
+        m = (abs(r - b) < 45) & (np.minimum(r, b) - g > 40) & (a[..., 3] > 0)
+        a[m, :3] = (48, 26, 22); rg = Image.fromarray(a, 'RGBA')
     ps = panels(rg)
     assert len(ps) == 3, (src, len(ps))
     sl = ps[idx]
@@ -50,6 +54,12 @@ def icon(src, idx, dst, pad=6, S=128):
 
 
 if __name__ == '__main__':
+    import sys
+    # áo giáp sinh lại bằng Muse (muse_armor.sh): icon = mặt trước
+    for f in sorted((H / 'raw/muse').glob('armor_*_p*.png')):
+        icon(f, 0, OUT / f'icon_{f.stem}.png', unpink=f.stem != 'armor_muu_p6')
+    if 'armor' in sys.argv[1:]:
+        sys.exit(print('ok armor'))
     for p in range(1, 7):
         icon(H / f'raw/muse/cape_p{p}.png', 2, OUT / f'icon_cape_p{p}.png')
         for c in ['chien', 'muu', 'cung']:
