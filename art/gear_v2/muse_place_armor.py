@@ -13,6 +13,10 @@ ap.add_argument('--top', type=float, default=0.03, help='mép trên (vai / cổ 
 ap.add_argument('--w', type=float, default=1.34, help='bề rộng áo / bề rộng thân (gồm tay) ở ngực')
 ap.add_argument('--flip', action='store_true', help='lật mặt nghiêng (Muse vẽ quay trái)')
 ap.add_argument('--keep-purple', action='store_true', help='món màu tím: không xoá pha hồng / tím')
+ap.add_argument('--neckw', type=float, default=1.0, help='bề ngang vùng khoét cổ / bề ngang cổ thân')
+ap.add_argument('--neckdy', type=float, default=0.07, help='lòng cổ tối tới tới dưới cổ bao nhiêu (theo đoạn cổ→chân)')
+ap.add_argument('--neckcut', type=float, default=0.02)
+ap.add_argument('--dark', type=int, default=170, help='ngưỡng tổng RGB lòng cổ tối')
 ap.add_argument('--out', default='out/norm')
 a = ap.parse_args()
 g = 'nu' if '_nu_' in a.name else 'nam'
@@ -90,5 +94,25 @@ for j, d in enumerate(['down', 'side', 'up'], 1):
     ox = round((cx0 + cx1) / 2 - P.width / 2)
     cv = Image.new('RGBA', (body.shape[1], body.shape[0]), (0, 0, 0, 0))
     cv.paste(P, (ox, round(y0)), P)
+    if d == 'down':
+        # cổ áo nhìn trước: Muse tô lòng cổ (mặt trong phía sau) tối, mép trên trùm lên cằm → sau viền ngoài thành "râu".
+        # Bỏ phần áo đè lên đầu (trên dòng cổ, chỗ thân gốc có pixel) + mảng tối của lòng cổ trong bề ngang cổ → lộ cổ thân.
+        al = body[..., 3] > 0
+        nx = np.nonzero(al[neck])[0]; ncx = (nx[0] + nx[-1]) / 2; nhw = (nx[-1] - nx[0] + 1) / 2
+        A = np.asarray(cv).copy()
+        yy, xx = np.mgrid[:A.shape[0], :A.shape[1]]
+        band = np.abs(xx - ncx) < nhw * a.neckw
+        A[(yy < neck) & al & band, 3] = 0
+        A[(yy < neck + a.neckcut * L) & (np.abs(xx - ncx) < nhw * 0.8), 3] = 0   # cổ áo sau (vạch ngang ngay dưới cằm)
+        lum = A[..., :3].astype(int).sum(-1)
+        dark = (A[..., 3] > 0) & (lum < a.dark) & band & (yy < neck + a.neckdy * L)
+        A[dark, 3] = 0
+        # mảnh vụn còn lại trong vùng cổ (sót sau khi bỏ lòng tối) → bỏ
+        op = A[..., 3] > 0
+        lab, k = nd.label(op)
+        if k > 1:
+            sz = nd.sum(op, lab, range(1, k + 1)); big = 1 + int(np.argmax(sz))
+            A[op & (lab != big) & band & (yy < neck + a.neckdy * L * 2), 3] = 0
+        cv = Image.fromarray(A)
     cv.save(f'{a.out}/{a.name}_{d}.png')
     print(d, 'sx %.3f sy %.3f' % (sx, sy), 'pos', ox, round(y0))

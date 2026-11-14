@@ -10,6 +10,7 @@ DIRS = copy.deepcopy(_m.DIRS)
 SRC = {'down': 'armor_chien_nu_p6_down', 'side': 'armor_chien_nu_p6_side', 'up': 'armor_chien_nu_p6_up'}
 FIX = {'down': (1038, 1127), 'side': (1033, 1123), 'up': (1054, 1127)}
 HEAD_ONLY = False
+ARM = {'down': {'arm_l': ([(372, 662), (437, 662), (432, 695), (407, 790), (402, 900), (340, 900), (350, 790)], (400, 662)), 'arm_r': ([(620, 670), (705, 650), (735, 900), (675, 900), (662, 805), (632, 700)], (665, 664))}, 'up': {'arm_l': ([(345, 680), (285, 655), (235, 900), (295, 900), (305, 805), (338, 730)], (315, 662)), 'arm_r': ([(560, 680), (620, 655), (670, 900), (610, 900), (600, 805), (567, 730)], (590, 662))}}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
 PAD_TOP = 0
 PAD_X = 0
 HEAD_SHIFT = 0
@@ -47,6 +48,11 @@ for d, D in DIRS.items():
                 p["poly"] = [(q[0] + X, q[1] + Y) for q in p["poly"]]
             p.pop("fills", None)   # chỉ có ở lớp đầu (HEAD_ONLY) → không cắt theo bộ phận, bỏ vùng lấp
     D["parts"] = [p for p in D["parts"] if not p.get("image")]
+    for p in D["parts"]:
+        if p.get("name") in ARM.get(d, {}):
+            p["poly"], b = ARM[d][p["name"]]
+            p.pop("fills", None)
+            D["bones"][p["name"]] = (D["bones"][p["name"]][0], b)
     # rig_build.cut_parts: mảnh vụn → bộ phận có mảng lớn gần nhất; danh sách = bộ phận được phép của món (mảng rời
     # ở bộ phận khác = rác tách lớp → bỏ)
     D["frag_nearest"] = False if HEAD_ONLY else True
