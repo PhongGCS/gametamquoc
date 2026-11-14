@@ -53,8 +53,35 @@ def icon(src, idx, dst, pad=6, S=128, unpink=False):
     o.save(dst)
 
 
+def icon_acc(src, dst, pad=6, S=128):
+    """phụ kiện (muse_acc.sh): bao tay = cả đôi; đai / dây chuyền = mặt trước (mảng trên cùng nếu Muse xếp cột, trái nhất nếu xếp hàng);
+    ngọc bội = cả mặt dây."""
+    rg = key(Image.open(src))
+    al = np.asarray(rg)[..., 3] > 0
+    lab, n = ndimage.label(ndimage.binary_dilation(al, iterations=6))
+    sizes = ndimage.sum(al, lab, range(1, n + 1))
+    objs = [o for o, s in zip(ndimage.find_objects(lab), sizes) if s > al.sum() * 0.03]
+    if src.stem.startswith(('belt_', 'neck_')):
+        cy = [(o[0].start + o[0].stop) / 2 for o in objs]; cx = [(o[1].start + o[1].stop) / 2 for o in objs]
+        vert = np.ptp(cy) > np.ptp(cx)
+        o0 = min(objs, key=lambda o: o[0].start if vert else o[1].start)
+        objs = [o0]
+    y0 = min(o[0].start for o in objs); y1 = max(o[0].stop for o in objs)
+    x0 = min(o[1].start for o in objs); x1 = max(o[1].stop for o in objs)
+    c = rg.crop((x0, y0, x1, y1))
+    c.thumbnail((S - 2 * pad, S - 2 * pad), Image.LANCZOS)
+    o = Image.new('RGBA', (S, S))
+    o.alpha_composite(c, ((S - c.width) // 2, (S - c.height) // 2))
+    o.save(dst)
+
+
 if __name__ == '__main__':
     import sys
+    if 'acc' in sys.argv[1:]:
+        for f in sorted((H / 'raw/muse').glob('*.png')):
+            if f.stem.startswith(('gloves_', 'belt_', 'neck_p', 'jade_p')):
+                icon_acc(f, OUT / f'icon_{f.stem}.png')
+        sys.exit(print('ok acc'))
     # áo giáp sinh lại bằng Muse (muse_armor.sh): icon = mặt trước
     for f in sorted((H / 'raw/muse').glob('armor_*_p*.png')):
         icon(f, 0, OUT / f'icon_{f.stem}.png', unpink=f.stem != 'armor_muu_p6')
