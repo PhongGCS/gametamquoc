@@ -335,6 +335,10 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 		var frs = cdef.get("dirs", {}).get(dir, {}).get("frames", {}).get(ROW_KEY.get(anim, "idle"), [])
 		if frs is Array and f < frs.size():
 			fr = frs[f]
+	# khung tay giơ trước mặt (hand_anchor helm_over_weapon = false: chém / ra chiêu nghiêng) → vũ khí vẽ ĐÈ lên tóc / mũ như v1
+	var hov: bool = not (fr is Dictionary) or fr.get("helm_over_weapon", true) == true
+	if not hov:
+		_draw_v2_head(ci, cls, gender, gear, s, dir, anim, f, cell, dst, src, modulate)
 	var wtex = plan.get("weapon") if not plan.is_empty() else null
 	if str(gear.get("w", "")) != "" and wtex != null and fr is Dictionary and fr.get("visible", true) == true:
 		var tw := _hand_xf(fr, str(plan.get("wtype", "")), dir, anim, f)
@@ -348,6 +352,17 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 				ci.draw_texture(ol, Vector2(-1, -1), Color(glow, glow.a * modulate.a))
 		ci.draw_texture(wtex, Vector2.ZERO, modulate)
 		ci.draw_set_transform_matrix(base)
+	# hướng lưng: áo choàng phủ lưng / tay nhưng DƯỚI tóc + mũ (tóc dài buông đè lên áo choàng, không bị áo choàng che mất)
+	if cape != null and dir == "up":
+		ci.draw_texture_rect_region(cape, dst, src, modulate)
+	if hov:
+		_draw_v2_head(ci, cls, gender, gear, s, dir, anim, f, cell, dst, src, modulate)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+	return true
+
+## Tóc + mũ v2 (vẽ sau hoặc trước vũ khí tuỳ helm_over_weapon của khung).
+static func _draw_v2_head(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, s: Dictionary, dir: String, anim: String,
+		f: int, cell: Vector2, dst: Rect2, src: Rect2, modulate: Color) -> void:
 	var helm := _v2_tex("helmet", cls, gender, int(s.get("h", 0)), dir) if int(s.get("h", 0)) > 0 else null
 	var styles: Array = HAIR_STYLES.get(gender, HAIR_STYLES["nam"])
 	var hs := str(gear.get("hs", ""))
@@ -369,7 +384,3 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 			ci.draw_texture_rect_region(h1, dst, src, modulate)
 	if helm != null:
 		ci.draw_texture_rect_region(helm, dst_head, src, modulate)
-	if cape != null and dir == "up":
-		ci.draw_texture_rect_region(cape, dst, src, modulate)
-	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
-	return true

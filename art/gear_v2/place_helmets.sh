@@ -4,6 +4,7 @@
 # Tham số riêng từng mũ: thêm vào hàm args.
 cd "$(dirname "$0")"; P=${PY:-python3}
 args() { case $1 in
+  muu2|muu3) echo "--flip-side";;  # Muse vẽ hướng nghiêng quay trái (lỗ mặt / huy hiệu bên trái)
   *) echo "";;
 esac; }
 for c in chien cung muu; do for p in 1 2 3 4 5 6; do

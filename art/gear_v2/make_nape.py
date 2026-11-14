@@ -8,6 +8,7 @@ import glob, sys, numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 ERODE, CUT, MIN, FADE = 6, 0.30, 150, 22
+SIDE_NONE = {'nu_bui_tram', 'nu_bui_mai_bang'}
 STY = sys.argv[1:] or ['nam_bui_lech', 'nam_duoi_ngua', 'nam_ngan_roi', 'nu_bui_tram', 'nu_bui_mai_bang', 'nu_buoc_nua']
 
 
@@ -32,6 +33,10 @@ for s in STY:
         ex = H - Image.open(f'out/norm/body_{g}_{d}.png').height   # EXTRA phía trên (muse_place)
         keep = (full[..., 3] > 0) & ~inter
         if g == 'nam': keep[:] = False
+        # nữ tóc ngắn tới vai (búi trâm, búi mái bằng), hướng nghiêng: phần tóc ngoài mũ chỉ là mảng tóc mai/bob lòi sau lưng mũ
+        # (mũ nghiêng hẹp hơn bề ngang tóc) → mảng tối phẳng; cắt thấp hơn thì thành mảnh lơ lửng dưới mũ → bỏ hẳn (như nam).
+        # Búi nửa (tóc dài quá lưng) giữ: đuôi tóc buông dưới mũ tự nhiên.
+        if d == 'side' and s in SIDE_NONE: keep[:] = False
         keep[:ex + t + int(CUT * hh)] = False
         lab, k = nd.label(keep)
         if k:
