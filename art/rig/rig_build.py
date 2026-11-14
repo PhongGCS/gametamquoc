@@ -50,7 +50,7 @@ def load_rgba(path):
     return a
 
 
-def cut_parts(src, parts, line_px, frag_nearest=False):
+def cut_parts(src, parts, line_px, frag_nearest=False, body=None):
     """src RGBA (gốc). parts: list dict(name, poly|None, fills). Trả {name: rgba full-size}.
     frag_nearest (lớp trang bị v2): mảnh rời nhỏ (nét viền vụn, đế giày tách) của BẤT KỲ bộ phận nào → nhập vào bộ phận
     có mảng lớn gần nhất, để mảnh đi theo đúng xương thay vì đứng yên / bay theo bộ phận khác khi cử động."""
@@ -66,18 +66,24 @@ def cut_parts(src, parts, line_px, frag_nearest=False):
             continue
         m = poly_mask((H, W), p["poly"]) & opaque & (owner < 0)
         owner[m] = i
-    if frag_nearest:
-        # lớp trang bị: điểm nằm ngoài mọi đa giác (đế giày dưới bàn chân, vạt áo ngoài thân…) → bộ phận có đa giác GẦN
-        # NHẤT, không dồn về phần còn lại (thân) — không thì mảnh đứng yên khi chân / tay cử động
-        L = np.full((H, W), -1, int)
-        for i, p in enumerate(parts):
-            if p.get("image") or p.get("copy_of") or p.get("poly") is None:
-                continue
-            L[poly_mask((H, W), p["poly"]) & (L < 0)] = i
-        out_m = (owner < 0) & opaque
-        if out_m.any() and (L >= 0).any():
-            _, (iy, ix) = ndimage.distance_transform_edt(L < 0, return_indices=True)
-            owner[out_m] = L[iy[out_m], ix[out_m]]
+    if rest_idx is not None:
+        owner[(owner < 0) & opaque] = rest_idx
+    if body is not None and rest_idx is not None:
+        # body = mặt nạ hero gốc của rig (cùng khung). Thân (rest) = phần hero ngoài mọi đa giác. Điểm lớp trang bị
+        # rơi vào đa giác TAY nhưng nằm trong bề ngang thân ở cùng hàng (vạt giáp hai bên hông) → thân
+        anyp = np.zeros((H, W), bool)
+        for p in parts:
+            if p.get("poly") is not None and not (p.get("image") or p.get("copy_of")):
+                anyp |= poly_mask((H, W), p["poly"])
+        tb = body & ~anyp
+        inr = np.zeros((H, W), bool)   # trong bề ngang thân trọc theo từng hàng
+        for y in np.nonzero(tb.any(1))[0]:
+            xs = np.nonzero(tb[y])[0]
+            inr[y, xs.min():xs.max() + 1] = True
+        arm_ids = [i for i, p in enumerate(parts) if p.get("name", "").startswith("arm") and p.get("poly") is not None]
+        owner[np.isin(owner, arm_ids) & inr] = rest_idx
+    if frag_nearest == "whole" and rest_idx is not None:
+        owner[opaque] = rest_idx   # thắt lưng / dây cổ / ngọc bội: không cắt, cả lớp theo thân
     allow = frag_nearest if isinstance(frag_nearest, (list, tuple)) else None
     if allow:
         # món chỉ thuộc vài bộ phận (quần: thân + chân, bao tay: tay…). Xét theo MẢNG LIỀN của ảnh gốc:
@@ -88,7 +94,13 @@ def cut_parts(src, parts, line_px, frag_nearest=False):
         ok = np.isin(owner, okset) & opaque
         lab, n = ndimage.label(opaque, structure=np.ones((3, 3)))
         good = np.zeros(n + 1, bool)
-        good[np.unique(lab[ok])] = True
+        # mốc = đa giác của bộ phận được phép có đa giác (chân / tay); nét viền tay trọc ở vùng vai (ngoài mọi đa giác →
+        # thân) không chạm mốc → bỏ
+        anc = np.zeros((H, W), bool)
+        for i in okset:
+            if parts[i].get("poly") is not None:
+                anc |= poly_mask((H, W), parts[i]["poly"])
+        good[np.unique(lab[(anc if anc.any() else ok) & opaque])] = True
         good[0] = False
         owner[opaque & ~good[lab]] = -1
         fix = opaque & good[lab] & ~ok
@@ -97,7 +109,6 @@ def cut_parts(src, parts, line_px, frag_nearest=False):
             owner[fix] = owner[iy[fix], ix[fix]]
         opaque = opaque & good[lab]
     if rest_idx is not None and not frag_nearest:   # lớp trang bị: bước frag_nearest bên dưới lo mảnh vụn
-        owner[(owner < 0) & opaque] = rest_idx
         # mảnh rời nhỏ (đa giác cắt dính mẩu của bộ phận khác) -> trả về thân, tránh mẩu vụn bay theo
         for i, p in enumerate(parts):
             if i == rest_idx or p.get("poly") is None:
@@ -150,7 +161,12 @@ def cut_parts(src, parts, line_px, frag_nearest=False):
         for f in p.get("fills", []):
             # chỉ tô bù TRONG đường bao gốc (phần bị che luôn nằm trong đó), không lòi ra ngoài thân
             fm = poly_mask((H, W), f["poly"]) & (rgba[..., 3] == 0) & opaque
-            if f.get("inpaint"):
+            if not fm.any():
+                continue
+            sx, sy = f.get("sample", (0, 0))
+            if f.get("inpaint") or src[sy, sx, 3] < 128:   # điểm mẫu trong suốt (lớp trang bị) → lan màu, không ra ô đen
+                if not own.any():
+                    continue
                 # lan màu: mỗi điểm lấy màu điểm gần nhất của chính bộ phận (bỏ nét viền tối),
                 # để thắt lưng / giáp kéo dài liền mạch thay vì một mảng phẳng
                 lum = rgba[..., :3].astype(float).mean(-1)
@@ -158,7 +174,6 @@ def cut_parts(src, parts, line_px, frag_nearest=False):
                 _, (iy, ix) = ndimage.distance_transform_edt(~good, return_indices=True)
                 rgba[fm, :3] = rgba[iy[fm], ix[fm], :3]
             else:
-                sx, sy = f["sample"]
                 rgba[fm, :3] = src[sy, sx, :3]
             rgba[fm, 3] = 255
             filled |= fm
@@ -375,7 +390,12 @@ def build_direction(code, dname, D, common):
     origin = (D["feet_x"], D.get("feet_y") or ys.max())   # gốc chân trong ảnh gốc
     to4 = lambda p: ((p[0] - origin[0]) * s, (p[1] - origin[1]) * s)
 
-    parts, _ = cut_parts(src, D["parts"], line_px=D.get("line_px", 9), frag_nearest=D.get("frag_nearest", False))
+    body = None
+    if D.get("body_src"):
+        body = load_rgba(D["body_src"])[..., 3] > 127
+        if D.get("mirror"):
+            body = body[:, ::-1].copy()
+    parts, _ = cut_parts(src, D["parts"], line_px=D.get("line_px", 9), frag_nearest=D.get("frag_nearest", False), body=body)
     out_dir = GODOT / "parts" / f"{code}_{dname}"
     out_dir.mkdir(parents=True, exist_ok=True)
 

@@ -21,7 +21,9 @@ DIE_LIE = 3   # = gear_draw.gd V2_DIE_LIE
 DIE_X = 24 if head_only else 0   # tóc dài / đuôi ngựa cũng ngả ra ngoài ô khi nằm → mọi lớp đầu dời phải ở khung nằm
 # hướng "down": xác ngã đầu về bên PHẢI ô → dời sang TRÁI. Mọi hướng: nâng thêm DIE_UP px (đuôi ngựa nằm chạm đáy ô).
 DIE_UP = 12   # = gear_draw.gd V2_DIE_UP
-ALLOW = {'pants': ['torso', 'leg'], 'boots': ['leg'], 'belt': ['torso'], 'neck': ['torso'], 'jade': ['torso', 'leg'], 'gloves': ['arm']}
+# bộ phận được phép của từng món (rig_build.cut_parts frag_nearest). Thắt lưng / dây cổ / ngọc bội: cả lớp đi theo thân
+# ('whole'); quần / giày / bao tay: mảng liền phải chạm đa giác chân / tay (thân không có đa giác → không làm mốc được)
+ALLOW = {'pants': ['torso', 'leg'], 'boots': ['leg'], 'belt': 'whole', 'neck': 'whole', 'jade': 'whole', 'gloves': ['arm']}
 src = dict(zip(('down', 'side', 'up'), names))
 open(f'../rig/specs/g2/{code}.py', 'w').write(f'''"""Spec sinh tự động (art/gear_v2/make_spec.py): lớp trang bị v2 cắt theo rig hero_chien_nam."""
 import copy, importlib.util
@@ -56,6 +58,10 @@ if DIE_X:
         root = next(b for b, (par, _) in DIRS[d]["bones"].items() if par is None)
         nf, fps, loop, fn = A["die"]; A["die"] = (nf, fps, loop, _undo(fn, root, -DIE_X if d == "down" else DIE_X))
 for d, D in DIRS.items():
+    if not HEAD_ONLY and CODE.startswith("g2_armor_") and d in ("down", "up"):
+        # giáp hướng trước / sau: vạt giáp hai bên hông nằm trong đa giác tay của rig → điểm trong bề ngang thân hero gốc
+        # (theo từng hàng) trả về thân, không thì giơ tay (cast) xé mảng giáp lộ áo lót (rig_build.cut_parts body)
+        D["body_src"] = D["src"]
     D["src"] = "{G}/" + SRC[d] + ".png"
     D["fig_h"], D["feet_y"] = FIX[d]
     if PAD_TOP:   # ảnh nguồn có thêm PAD_TOP hàng trống phía trên → dời mọi toạ độ y của rig xuống tương ứng
