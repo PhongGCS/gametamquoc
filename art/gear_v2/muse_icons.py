@@ -1,0 +1,57 @@
+"""muse_icons.py — icon mũ / áo choàng v2 lấy thẳng từ ảnh Muse thô đã dùng để bake lớp mặc (raw/muse/helmet_*, cape_p*)
+→ icon khớp đúng màu / kiểu món đang mặc. Mũ: hình nghiêng (giữa); áo choàng: hướng lưng (phải, thấy hoa văn).
+Tách nền magenta, 128x128 trong suốt, lề 6 px, căn giữa đáy. Ghi thẳng client/assets/sprites/icon_*.png."""
+import numpy as np
+from pathlib import Path
+from PIL import Image
+from scipy import ndimage
+H = Path(__file__).resolve().parent
+OUT = H.parents[1] / 'client/assets/sprites'
+
+
+def key(im):
+    a = np.asarray(im.convert('RGB')).astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    mag = (r > 150) & (b > 150) & (g < 110) & (abs(r - b) < 90)
+    alpha = np.where(mag, 0, 255).astype(np.uint8)
+    # khử viền hồng: điểm sát nền có sắc tím → kéo về xám tối của nét viền
+    edge = ndimage.binary_dilation(mag, iterations=2) & ~mag
+    spill = edge & (np.minimum(r, b) - g > 40)
+    a[spill] = (a[spill] * 0 + [60, 40, 35])
+    return Image.fromarray(np.dstack([a.astype(np.uint8), alpha]), 'RGBA')
+
+
+def panels(rgba):
+    al = np.asarray(rgba)[..., 3] > 0
+    lab, n = ndimage.label(ndimage.binary_dilation(al, iterations=4))
+    objs = ndimage.find_objects(lab)
+    sizes = ndimage.sum(al, lab, range(1, n + 1))
+    big = sorted([o for o, s in zip(objs, sizes) if s > al.sum() * 0.01], key=lambda o: o[1].start)
+    # gom 3 nhóm theo phần ba bề ngang ảnh (tâm từng mảnh); mặt trước áo choàng có thể là 2 dải rời
+    W = al.shape[1]
+    out = []
+    for k in range(3):
+        g = [o for o in big if k * W / 3 <= (o[1].start + o[1].stop) / 2 < (k + 1) * W / 3]
+        out.append((slice(min(o[0].start for o in g), max(o[0].stop for o in g)),
+                    slice(min(o[1].start for o in g), max(o[1].stop for o in g))))
+    return out
+
+
+def icon(src, idx, dst, pad=6, S=128):
+    rg = key(Image.open(src))
+    ps = panels(rg)
+    assert len(ps) == 3, (src, len(ps))
+    sl = ps[idx]
+    c = rg.crop((sl[1].start, sl[0].start, sl[1].stop, sl[0].stop))
+    c.thumbnail((S - 2 * pad, S - 2 * pad), Image.LANCZOS)
+    o = Image.new('RGBA', (S, S))
+    o.alpha_composite(c, ((S - c.width) // 2, (S - c.height) // 2))
+    o.save(dst)
+
+
+if __name__ == '__main__':
+    for p in range(1, 7):
+        icon(H / f'raw/muse/cape_p{p}.png', 2, OUT / f'icon_cape_p{p}.png')
+        for c in ['chien', 'muu', 'cung']:
+            icon(H / f'raw/muse/helmet_{c}_p{p}.png', 1, OUT / f'icon_helmet_{c}_p{p}.png')
+    print('ok')
