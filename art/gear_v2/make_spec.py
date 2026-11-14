@@ -25,6 +25,22 @@ DIE_UP = 12   # = gear_draw.gd V2_DIE_UP
 # ('whole'); quần / giày / bao tay: mảng liền phải chạm đa giác chân / tay (thân không có đa giác → không làm mốc được)
 ALLOW = {'pants': ['torso', 'leg'], 'boots': ['leg'], 'belt': 'whole', 'neck': 'whole', 'jade': 'whole', 'gloves': ['arm']}
 src = dict(zip(('down', 'side', 'up'), names))
+# Tay thân trọc v2 (hướng trước / lưng) không trùng đa giác tay của rig hero_chien_nam (tay hero gốc dang xa thân hơn):
+# cast hướng lưng tay nữ không giơ, còn "tay ma" đứng yên cạnh hông. Đa giác + xương vai đo trên body_<giới>_<hướng>.png
+# (cẳng tay từ dưới mép tay áo tới bàn tay; bắp tay dưới tay áo vẫn thuộc thân như rig gốc). Dùng cho MỌI lớp không phải đầu
+# → mọi lớp cùng giới cắt tay giống thân trọc, đi đúng xương tay.
+ARM_FIX = {
+    ('nu', 'down'): {'arm_l': ([(372, 662), (437, 662), (432, 695), (407, 790), (402, 900), (340, 900), (350, 790)], (400, 662)),
+                     'arm_r': ([(620, 670), (705, 650), (735, 900), (675, 900), (662, 805), (632, 700)], (665, 664))},
+    ('nam', 'down'): {'arm_l': ([(335, 645), (402, 685), (395, 710), (367, 795), (360, 900), (280, 900), (290, 795)], (362, 660)),
+                      'arm_r': ([(640, 695), (735, 665), (760, 900), (690, 900), (665, 800), (645, 710)], (690, 672))},
+    ('nu', 'up'): {'arm_l': ([(345, 680), (285, 655), (235, 900), (295, 900), (305, 805), (338, 730)], (315, 662)),
+                   'arm_r': ([(560, 680), (620, 655), (670, 900), (610, 900), (600, 805), (567, 730)], (590, 662))},
+    ('nam', 'up'): {'arm_l': ([(325, 675), (235, 635), (195, 880), (260, 880), (285, 780), (315, 710)], (280, 650)),
+                    'arm_r': ([(585, 675), (675, 635), (715, 880), (650, 880), (625, 780), (595, 710)], (630, 650))},
+}
+gender = 'nu' if ('_nu_' in code or code.endswith('_nu')) else 'nam'
+ARM = {} if head_only else {d: v for (g, d), v in ARM_FIX.items() if g == gender}
 open(f'../rig/specs/g2/{code}.py', 'w').write(f'''"""Spec sinh tự động (art/gear_v2/make_spec.py): lớp trang bị v2 cắt theo rig hero_chien_nam."""
 import copy, importlib.util
 from pathlib import Path
@@ -37,6 +53,7 @@ DIRS = copy.deepcopy(_m.DIRS)
 SRC = {src!r}
 FIX = {FIX!r}
 HEAD_ONLY = {head_only!r}
+ARM = {ARM!r}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
 PAD_TOP = {PAD_TOP}
 PAD_X = {300 if head_only else 0}
 HEAD_SHIFT = {HEAD_SHIFT}
@@ -74,6 +91,11 @@ for d, D in DIRS.items():
                 p["poly"] = [(q[0] + X, q[1] + Y) for q in p["poly"]]
             p.pop("fills", None)   # chỉ có ở lớp đầu (HEAD_ONLY) → không cắt theo bộ phận, bỏ vùng lấp
     D["parts"] = [p for p in D["parts"] if not p.get("image")]
+    for p in D["parts"]:
+        if p.get("name") in ARM.get(d, {{}}):
+            p["poly"], b = ARM[d][p["name"]]
+            p.pop("fills", None)
+            D["bones"][p["name"]] = (D["bones"][p["name"]][0], b)
     # rig_build.cut_parts: mảnh vụn → bộ phận có mảng lớn gần nhất; danh sách = bộ phận được phép của món (mảng rời
     # ở bộ phận khác = rác tách lớp → bỏ)
     D["frag_nearest"] = False if HEAD_ONLY else {ALLOW.get(code.split("_")[1], True)!r}
