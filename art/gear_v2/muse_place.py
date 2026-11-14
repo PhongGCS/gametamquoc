@@ -60,6 +60,8 @@ for j, d in enumerate(['down', 'side', 'up'], 1):
     # bề rộng thân mũ = hàng rộng nhất (lông mũ hẹp hơn nên không ảnh hưởng)
     pc = piece[..., :3].astype(int)
     plume = (pc[..., 0] > 140) & (pc[..., 1] < 90) & (pc[..., 2] < 90)       # lông / tua đỏ: không tính khi đo
+    if plume.sum() > 0.3 * (piece[..., 3] > 0).sum():   # cả món màu đỏ (khăn đỏ) → không phải lông mũ
+        plume[:] = False
     core = (piece[..., 3] > 0) & ~nd.binary_dilation(plume, iterations=2)
     pr = core.sum(1)
     body_rows = np.nonzero(pr > 0.5 * pr.max())[0]          # thân vòm (lông mũ hẹp → loại)
@@ -67,7 +69,9 @@ for j, d in enumerate(['down', 'side', 'up'], 1):
     s = sw * a.wk / pw
     P = Image.fromarray(piece).resize((max(1, round(piece.shape[1] * s)), max(1, round(piece.shape[0] * s))), Image.LANCZOS)
     Pc = np.asarray(P)[..., :3].astype(int)
-    pa = (np.asarray(P)[..., 3] > 0) & ~nd.binary_dilation((Pc[..., 0] > 140) & (Pc[..., 1] < 90) & (Pc[..., 2] < 90), iterations=2)
+    pl = (Pc[..., 0] > 140) & (Pc[..., 1] < 90) & (Pc[..., 2] < 90)
+    if not plume.any(): pl[:] = False
+    pa = (np.asarray(P)[..., 3] > 0) & ~nd.binary_dilation(pl, iterations=2)
     rows = pa.sum(1)
     dome = int(np.nonzero(rows > 0.5 * rows.max())[0][0])  # đỉnh vòm mũ (bỏ qua lông mũ phía trên)
     r0 = dome + max(1, int((len(rows) - dome) * 0.3))

@@ -276,8 +276,7 @@ const HAIR_STYLES := {
 	"nam": ["bui_lech", "duoi_ngua", "ngan_roi"],
 	"nu": ["bui_tram", "bui_mai_bang", "buoc_nua"]}
 ## Mũ hở đỉnh / đội cao (che < 70% da đầu ở một hướng, đo trên lớp mũ — art/gear_v2): dưới mũ vẽ tóc ĐẦY ĐỦ, không chỉ tóc gáy
-const HELM_OPEN := ["chien_nam_p1", "cung_nu_p6",
-	"muu_nam_p1", "muu_nam_p2", "muu_nam_p3", "muu_nam_p4", "muu_nam_p5", "muu_nam_p6", "muu_nu_p4", "muu_nu_p5", "muu_nu_p6"]
+const HELM_OPEN := []  # mũ Muse trùm kín đỉnh đầu
 ## nhân lên tóc xám (~0.54) → đen, nâu, nâu đỏ, bạc, vàng kim, lam đậm
 const HAIR_COLORS := [Color(0.42, 0.38, 0.38), Color(0.95, 0.66, 0.45), Color(1.2, 0.55, 0.4),
 	Color(1.35, 1.35, 1.42), Color(1.55, 1.2, 0.55), Color(0.5, 0.62, 1.05)]
