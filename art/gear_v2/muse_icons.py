@@ -54,9 +54,17 @@ def icon(src, idx, dst, pad=6, S=128, unpink=False):
     o.save(dst)
 
 
-def icon_piece(src, idx, dst, pad=6, S=128):
+def flip_side_helmets():
+    """mũ mà place_helmets.sh đặt với --flip-side (Muse vẽ hướng nghiêng quay TRÁI) → icon cũng lật cho quay phải như mọi mũ khác."""
+    import re
+    txt = (H / 'place_helmets.sh').read_text()
+    return {f'{m[0]}_p{m[1]}' for m in re.findall(r'^\s*([a-z]+)(\d)\)\s*echo "[^"]*--flip-side', txt, re.M)}
+
+
+def icon_piece(src, idx, dst, pad=6, S=128, flip=False):
     """mũ: chỉ giữ ĐÚNG hình thứ idx (3 khối lớn nhất trái → phải như muse_place.py, mảnh nhỏ gộp vào khối gần nhất) —
-    cắt theo khung chữ nhật thì trâm / tua / lông của hình bên cạnh lọt vào icon (ảnh Muse 498 px, các hình sát nhau)."""
+    cắt theo khung chữ nhật thì trâm / tua / lông của hình bên cạnh lọt vào icon (ảnh Muse 498 px, các hình sát nhau).
+    flip: lật ngang (hình nghiêng Muse quay trái)."""
     rg = key(Image.open(src)); a = np.asarray(rg).copy()
     al = ndimage.binary_opening(a[..., 3] > 0, iterations=1)
     lab, k = ndimage.label(al, structure=np.ones((3, 3))); sz = ndimage.sum(al, lab, range(1, k + 1))
@@ -68,6 +76,8 @@ def icon_piece(src, idx, dst, pad=6, S=128):
             keep |= lab == i
     a[..., 3] = np.where(keep, a[..., 3], 0)
     c = Image.fromarray(a, 'RGBA'); c = c.crop(c.getbbox())
+    if flip:
+        c = c.transpose(Image.FLIP_LEFT_RIGHT)
     c.thumbnail((S - 2 * pad, S - 2 * pad), Image.LANCZOS)
     o = Image.new('RGBA', (S, S))
     o.alpha_composite(c, ((S - c.width) // 2, (S - c.height) // 2))
@@ -105,16 +115,18 @@ if __name__ == '__main__':
         sys.exit(print('ok acc'))
     if 'helmet' in sys.argv[1:]:   # chỉ icon mũ (python muse_icons.py helmet [hệ_pN ...]: chỉ các mũ nêu tên)
         ks = [k for k in sys.argv[2:]] or [f'{c}_p{p}' for c in ('chien', 'cung', 'muu') for p in range(1, 7)]
+        fl = flip_side_helmets()
         for k in ks:
-            icon_piece(H / f'raw/muse/helmet_{k}.png', 1, OUT / f'icon_helmet_{k}.png')
+            icon_piece(H / f'raw/muse/helmet_{k}.png', 1, OUT / f'icon_helmet_{k}.png', flip=k in fl)
         sys.exit(print('ok helmet', len(ks)))
     # áo giáp sinh lại bằng Muse (muse_armor.sh): icon = mặt trước
     for f in sorted((H / 'raw/muse').glob('armor_*_p*.png')):
         icon(f, 0, OUT / f'icon_{f.stem}.png', unpink=f.stem != 'armor_muu_p6')
     if 'armor' in sys.argv[1:]:
         sys.exit(print('ok armor'))
+    fl = flip_side_helmets()
     for p in range(1, 7):
         icon(H / f'raw/muse/cape_p{p}.png', 2, OUT / f'icon_cape_p{p}.png')
         for c in ['chien', 'muu', 'cung']:
-            icon_piece(H / f'raw/muse/helmet_{c}_p{p}.png', 1, OUT / f'icon_helmet_{c}_p{p}.png')
+            icon_piece(H / f'raw/muse/helmet_{c}_p{p}.png', 1, OUT / f'icon_helmet_{c}_p{p}.png', flip=f'{c}_p{p}' in fl)
     print('ok')
