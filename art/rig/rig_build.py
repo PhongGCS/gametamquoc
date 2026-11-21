@@ -50,6 +50,68 @@ def load_rgba(path):
     return a
 
 
+def pattern_period(src, cloth, fm):
+    """Chu kỳ ngang của hoa văn vải quanh vùng fm: tự tương quan độ sáng theo từng hàng của điểm vải (cloth), độ trễ
+    2–160 px ảnh gốc; chu kỳ = đỉnh cao nhất SAU điểm trũng đầu tiên. Trả (chu kỳ, độ cao đỉnh, độ nổi đỉnh so với điểm
+    trũng) hoặc (None, 0, 0)."""
+    ys, _ = np.nonzero(fm)
+    y0, y1 = max(0, ys.min() - 20), min(fm.shape[0], ys.max() + 21)
+    L = np.where(cloth[y0:y1], src[y0:y1, :, :3].astype(float).mean(-1), np.nan)
+    cs = {}
+    for lag in range(2, 161):
+        a, b = L[:, :-lag], L[:, lag:]
+        v = ~np.isnan(a) & ~np.isnan(b)
+        if v.sum() < 800:
+            break
+        av, bv = a[v] - a[v].mean(), b[v] - b[v].mean()
+        cs[lag] = (av * bv).sum() / (np.sqrt((av * av).sum() * (bv * bv).sum()) + 1e-6)
+    lags = sorted(cs)
+    for i in range(1, len(lags) - 1):
+        if cs[lags[i]] <= cs[lags[i - 1]] and cs[lags[i]] <= cs[lags[i + 1]]:
+            after = lags[i + 1:]
+            if not after:
+                break
+            pk = max(after, key=lambda l: cs[l])
+            return pk, cs[pk], cs[pk] - cs[lags[i]]
+    return None, 0.0, 0.0
+
+
+CLONE_PEAK, CLONE_PROM = 0.28, 0.28   # đỉnh tự tương quan đủ cao + đủ nổi mới coi là có hoa văn (áo trơn: nếp gấp lẻ → không)
+
+
+def clone_fill(src, cloth, fm, per, fallback):
+    """Vùng tô bù mang hoa văn của vải quanh đó ("đóng dấu nhân bản"): mỗi điểm cần tô chép điểm vải (cloth) cùng hàng
+    dời ngang k × chu kỳ, k nhỏ nhất mà điểm nguồn là vải; dời đúng bội chu kỳ nên hàng vảy / ô lưới nối liền qua chỗ đổi
+    k. Điểm không tìm được vải cùng hàng → màu fallback. Trả mảng RGB cho các điểm fm."""
+    H, W = fm.shape
+    ys, xs = np.nonzero(fm)
+    out = np.repeat(np.asarray(fallback, float)[None, :], len(ys), 0)
+    todo = np.ones(len(ys), bool)
+    for k in range(1, 12):
+        for sgn in (1, -1):
+            x2 = xs + sgn * k * per
+            ok = todo & (x2 >= 0) & (x2 < W)
+            ok[ok] = cloth[ys[ok], x2[ok]]
+            out[ok] = src[ys[ok], x2[ok], :3]
+            todo &= ~ok
+        if not todo.any():
+            break
+    return out
+
+
+def clone_cloth(src, own, sample):
+    """Nguồn chép hoa văn: vải của chính bộ phận cách mép bộ phận > 10 px (bỏ nét viền bao, giữ nét hoa văn bên trong),
+    màu gần màu chủ đạo (điểm mẫu), bóng tối hơn của chính màu đó (cùng tỉ lệ r:g:b) hoặc nét tối gần màu viền (vạch hoa
+    văn) — không chép viền vàng / thắt lưng / mảng da / phụ kiện."""
+    rgbf = src[..., :3].astype(float)
+    dom = src[sample[1], sample[0], :3].astype(float)
+    chroma = lambda c: c / np.maximum(c.sum(-1, keepdims=True), 1)
+    near = np.abs(rgbf - dom).sum(-1) < 90
+    shade = (np.abs(chroma(rgbf) - chroma(dom)).max(-1) < 0.06) & (rgbf.mean(-1) < dom.mean())
+    line = np.abs(rgbf - OUTLINE).sum(-1) < 110
+    return (ndimage.distance_transform_edt(own & (src[..., 3] > 200)) > 10) & (near | shade | line)
+
+
 def cut_parts(src, parts, line_px, frag_nearest=False, body=None):
     """src RGBA (gốc). parts: list dict(name, poly|None, fills). Trả {name: rgba full-size}.
     frag_nearest (lớp trang bị v2): mảnh rời nhỏ (nét viền vụn, đế giày tách) của BẤT KỲ bộ phận nào → nhập vào bộ phận
@@ -167,13 +229,24 @@ def cut_parts(src, parts, line_px, frag_nearest=False, body=None):
         rgba = np.zeros_like(src)
         rgba[own] = src[own]
         filled = np.zeros((H, W), bool)
+        # lớp giáp v2 ("clone"): một chu kỳ hoa văn chung cho cả bộ phận = chu kỳ rõ nhất trong các vùng tô "clone" (không
+        # để vùng trên có hoa văn, vùng dưới màu phẳng); không vùng nào đủ rõ → mọi vùng giữ màu phẳng của điểm mẫu
+        per, best = None, 0.0
+        for f in p.get("fills", []):
+            fm0 = poly_mask((H, W), f["poly"]) & (rgba[..., 3] == 0) & opaque
+            if f.get("clone") and own.any() and fm0.any():
+                pk, hi, prom = pattern_period(src, clone_cloth(src, own, f["sample"]), fm0)
+                if pk and hi >= CLONE_PEAK and prom >= CLONE_PROM and prom > best:
+                    per, best = pk, prom
         for f in p.get("fills", []):
             # chỉ tô bù TRONG đường bao gốc (phần bị che luôn nằm trong đó), không lòi ra ngoài thân
             fm = poly_mask((H, W), f["poly"]) & (rgba[..., 3] == 0) & opaque
             if not fm.any():
                 continue
             sx, sy = f.get("sample", (0, 0))
-            if f.get("inpaint") or src[sy, sx, 3] < 128:   # điểm mẫu trong suốt (lớp trang bị) → lan màu, không ra ô đen
+            if f.get("clone") and per:   # lớp giáp v2: chép hoa văn vải quanh đó; điểm mẫu = màu dự phòng
+                rgba[fm, :3] = clone_fill(src, clone_cloth(src, own, (sx, sy)), fm, per, src[sy, sx, :3])
+            elif f.get("inpaint") or src[sy, sx, 3] < 128:   # điểm mẫu trong suốt (lớp trang bị) → lan màu, không ra ô đen
                 if not own.any():
                     continue
                 # lan màu: mỗi điểm lấy màu điểm gần nhất của chính bộ phận (bỏ nét viền tối),

@@ -192,7 +192,8 @@ def _gear_fill(f):
     sel = key == np.bincount(key).argmax()
     cy, cx = [float(v.mean()) for v in np.nonzero(reg)]
     i = np.argmin(np.where(sel, (xs - cx) ** 2 + (ys - cy) ** 2, 1e18))
-    return {'poly': f['poly'], 'sample': (int(xs[i]), int(ys[i]))}
+    # clone: rig_build.clone_fill chép hoa văn vải quanh đó vào vùng tô; điểm mẫu (màu chủ đạo) chỉ còn là màu dự phòng
+    return {'poly': f['poly'], 'sample': (int(xs[i]), int(ys[i])), 'clone': True}
 
 
 if slot == 'armor' and 'side' in TFILL:   # lớp khác: thân không có điểm nào dưới tay (găng / quần / đai…) → tô bù không đổi gì
