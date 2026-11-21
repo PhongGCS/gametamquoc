@@ -12,6 +12,7 @@ FIX = {'down': (1038, 1127), 'side': (1033, 1123), 'up': (1054, 1127)}
 HEAD_ONLY = False
 ARM = {'down': {'arm_l': ([(335, 645), (402, 685), (395, 710), (367, 795), (360, 900), (280, 900), (290, 795)], (362, 660)), 'arm_r': ([(640, 695), (735, 665), (760, 900), (690, 900), (665, 800), (645, 710)], (690, 672))}, 'up': {'arm_l': ([(325, 675), (235, 635), (195, 880), (260, 880), (285, 780), (315, 710)], (280, 650)), 'arm_r': ([(585, 675), (675, 635), (715, 880), (650, 880), (625, 780), (595, 710)], (630, 650))}, 'side': {'arm_n': ([(372, 648), (456, 648), (462, 760), (484, 792), (486, 884), (394, 884), (370, 780)], (414, 628))}}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
 TFILL = {'side': [{'poly': [(366, 640), (470, 640), (478, 805), (366, 805)], 'sample': (500, 760)}, {'poly': [(366, 805), (478, 805), (492, 892), (366, 892)], 'sample': (530, 850)}]}   # make_spec.TORSO_FILL
+HEADFIX = {'down': {'head': [(310, -2000), (745, -2000), (745, 468), (640, 468), (630, 471), (615, 482), (600, 490), (585, 499), (565, 501), (545, 506), (520, 509), (490, 506), (470, 500), (460, 495), (445, 490), (430, 479), (415, 468), (310, 468)], 'fill': {'poly': [(415, 440), (640, 440), (640, 468), (630, 471), (615, 482), (600, 490), (585, 499), (565, 501), (545, 506), (520, 509), (490, 506), (470, 500), (460, 495), (445, 490), (430, 479), (415, 468)], 'sample': (525, 525)}}, 'up': {'head': [(220, -2000), (702, -2000), (702, 471), (220, 471)], 'fill': {'poly': [(385, 440), (540, 440), (540, 471), (385, 471)], 'sample': (460, 478)}}, 'side': {'head': [(265, -2000), (684, -2000), (684, 450), (630, 450), (615, 465), (600, 475), (580, 481), (560, 485), (540, 486), (520, 481), (500, 476), (424, 462), (415, 458), (405, 454), (395, 450), (265, 450)], 'fill': {'poly': [(424, 430), (630, 430), (630, 450), (615, 465), (600, 475), (580, 481), (560, 485), (540, 486), (520, 481), (500, 476), (424, 462)], 'sample': (480, 478)}, 'pad': [(320, 470), (450, 470), (465, 530), (482, 600), (476, 640), (468, 680), (440, 670), (397, 661), (353, 655), (320, 655)]}}   # make_spec.HEAD_FIX: mép dưới đầu theo cằm / gáy, dải da cổ sau đầu, ống tay áo (pad)
 RIDE_COLORS = {'boot': '#553731/#442C27'}   # make_spec._ride_colors: màu chân ngồi của chính lớp (None = lớp không có chân)
 RIDE_HIP = {'down': {'leg_l': (432, 925), 'leg_r': (605, 925)}, 'side': {'leg_f': (480, 925), 'leg_b': (480, 925)}, 'up': {'leg_l': (363, 925), 'leg_r': (548, 925)}}   # ride_hip.py: hông cưỡi (hông thật thân trọc v2)
 RIDE_CUT = None   # hàng ride_*: bộ phận thân bỏ điểm ảnh dưới đường này (ống đứng)
@@ -83,6 +84,15 @@ for d, D in DIRS.items():
             D["bones"][p["name"]] = (D["bones"][p["name"]][0], b)
         if p.get("name") == "torso" and d in TFILL:
             p["fills"] = TFILL[d]
+    if d in HEADFIX:   # lớp không phải đầu: đầu cắt theo cằm / gáy, vai + cổ áo thuộc thân (make_spec.HEAD_FIX)
+        for p in D["parts"]:
+            if p.get("name") == "head":
+                p["poly"] = HEADFIX[d]["head"]; p["cut_outline"] = False; p.pop("fills", None)
+            elif p.get("name") == "pad":
+                p["poly"] = HEADFIX[d]["pad"]; p["no_cut_with"] = ["torso"]; p.pop("fills", None)
+            elif p.get("name") == "torso":
+                p["fills"] = list(TFILL.get(d, [])) + [HEADFIX[d]["fill"]]   # thay dải lấp dưới cằm hero gốc
+                p["no_cut_with"] = ["head", "pad"]
     # rig_build.cut_parts: mảnh vụn → bộ phận có mảng lớn gần nhất; danh sách = bộ phận được phép của món (mảng rời
     # ở bộ phận khác = rác tách lớp → bỏ)
     D["frag_nearest"] = False if HEAD_ONLY else ['leg']
