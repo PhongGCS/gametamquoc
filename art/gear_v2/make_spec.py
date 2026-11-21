@@ -42,15 +42,20 @@ ARM_FIX = {
     # nghiêng: tay gần (arm_n) của rig gốc trùm từ khuỷu xuống tận ống quần, còn tay thân trọc v2 cao hơn (cẳng tay từ mép
     # tay áo ~y645 tới bàn tay ~y880) → vung tay (atk / cast / gather) bê theo cả một khối quần / áo hình chữ nhật.
     # Đa giác ôm sát cẳng tay + bàn tay v2, xương ở vai (dưới tay áo). arm_f vẫn là copy_of arm_n.
-    ('nam', 'side'): {'arm_n': ([(372, 648), (456, 648), (462, 760), (484, 792), (486, 884), (394, 884), (370, 780)], (414, 628))},
-    ('nu', 'side'): {'arm_n': ([(384, 643), (448, 643), (453, 760), (472, 792), (472, 902), (394, 902), (382, 780)], (416, 623))},
+    # Đa giác dò tự động trên body_<giới>_side (vùng da liền của cẳng tay + bàn tay, nới 11 px = nét viền ~9 px + 2 px,
+    # mép trái / phải từng hàng, rút gọn): bản tay vẽ trước đó cắt QUA nét viền mép sau cẳng tay (x ~370) → một dải nét
+    # viền ở lại trên thân, vung tay (walk khung 4–5) thành viền kép mờ sau cánh tay; mép trước lấn ~8 px vạt áo.
+    ('nam', 'side'): {'arm_n': ([(365, 644), (362, 668), (362, 703), (368, 739), (371, 750), (374, 751), (374, 762), (380, 781), (380, 827), (386, 854), (391, 864), (397, 868), (441, 872), (443, 874), (469, 874), (471, 872), (470, 836), (478, 835), (478, 830), (484, 829), (484, 802), (476, 780), (460, 762), (456, 754), (452, 691), (448, 669), (437, 662), (418, 656), (387, 654), (387, 644)], (414, 628))},
+    ('nu', 'side'): {'arm_n': ([(380, 640), (378, 726), (389, 798), (385, 812), (385, 861), (387, 875), (391, 884), (398, 886), (407, 899), (428, 902), (454, 902), (454, 878), (468, 876), (468, 826), (461, 806), (450, 788), (454, 741), (453, 690), (456, 675), (456, 646), (440, 642), (403, 640)], (416, 623))},
 }
 # chỗ trống sau tay (nghiêng) khi tay vung đi: tô phẳng màu áo (trên vạt áo) / màu quần (dưới) lấy mẫu trên thân.
 # Không "inpaint": lan màu kéo theo viền hồng tím ở mép ảnh thân → vệt tím trên hông.
-TORSO_FILL = {('nam', 'side'): [{"poly": [(366, 640), (470, 640), (478, 805), (366, 805)], "sample": (500, 760)},
-                                {"poly": [(366, 805), (478, 805), (492, 892), (366, 892)], "sample": (530, 850)}],
-              ('nu', 'side'): [{"poly": [(378, 636), (460, 636), (468, 810), (378, 810)], "sample": (495, 720)},
-                               {"poly": [(378, 810), (468, 810), (478, 908), (378, 908)], "sample": (520, 870)}]}
+# Vùng tô phải TRÙM HẾT đa giác arm_n: chỗ nào của tay không được tô thì thân thủng một lỗ, rig_build kẻ viền quanh lỗ
+# → vạch tối dọc ngắn ngang eo sau cổ tay khi tay vung đi (walk khung 1–3; trước đây góc x 478–486, y 780–805 hở).
+TORSO_FILL = {('nam', 'side'): [{"poly": [(356, 636), (490, 636), (490, 805), (356, 805)], "sample": (500, 760)},
+                                {"poly": [(356, 805), (490, 805), (490, 882), (356, 882)], "sample": (530, 850)}],
+              ('nu', 'side'): [{"poly": [(372, 632), (474, 632), (474, 810), (372, 810)], "sample": (495, 720)},
+                               {"poly": [(372, 810), (474, 810), (474, 908), (372, 908)], "sample": (520, 870)}]}
 # Đầu / cổ / vai. Đa giác "head" kế thừa từ hero_chien_nam có mép dưới chạy QUA VAI thân trọc v2 (hướng trước: qua cổ áo
 # + dốc vai phải; nghiêng: ngang đỉnh tay áo; lưng: khoét chữ U vào lưng áo) → rig_build kẻ viền cắt thành vệt nâu đậm
 # ngang vai, dốc vai đi theo xương đầu (bị xén phẳng). Đo trên out/rigsrc/body_<giới>_<hướng>.png: mép dưới đa giác đầu
