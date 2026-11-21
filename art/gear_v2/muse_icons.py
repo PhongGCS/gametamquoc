@@ -54,6 +54,26 @@ def icon(src, idx, dst, pad=6, S=128, unpink=False):
     o.save(dst)
 
 
+def icon_piece(src, idx, dst, pad=6, S=128):
+    """mũ: chỉ giữ ĐÚNG hình thứ idx (3 khối lớn nhất trái → phải như muse_place.py, mảnh nhỏ gộp vào khối gần nhất) —
+    cắt theo khung chữ nhật thì trâm / tua / lông của hình bên cạnh lọt vào icon (ảnh Muse 498 px, các hình sát nhau)."""
+    rg = key(Image.open(src)); a = np.asarray(rg).copy()
+    al = ndimage.binary_opening(a[..., 3] > 0, iterations=1)
+    lab, k = ndimage.label(al, structure=np.ones((3, 3))); sz = ndimage.sum(al, lab, range(1, k + 1))
+    big = [i + 1 for i in np.argsort(sz)[::-1][:3]]
+    cx = {i: np.nonzero(lab == i)[1].mean() for i in big}; big.sort(key=lambda i: cx[i])
+    keep = lab == big[idx]
+    for i in range(1, k + 1):
+        if i not in big and sz[i - 1] >= 30 and int(np.argmin([abs(np.nonzero(lab == i)[1].mean() - cx[b]) for b in big])) == idx:
+            keep |= lab == i
+    a[..., 3] = np.where(keep, a[..., 3], 0)
+    c = Image.fromarray(a, 'RGBA'); c = c.crop(c.getbbox())
+    c.thumbnail((S - 2 * pad, S - 2 * pad), Image.LANCZOS)
+    o = Image.new('RGBA', (S, S))
+    o.alpha_composite(c, ((S - c.width) // 2, (S - c.height) // 2))
+    o.save(dst)
+
+
 def icon_acc(src, dst, pad=6, S=128):
     """phụ kiện (muse_acc.sh): bao tay = cả đôi; đai / dây chuyền = mặt trước (mảng trên cùng nếu Muse xếp cột, trái nhất nếu xếp hàng);
     ngọc bội = cả mặt dây."""
@@ -83,6 +103,11 @@ if __name__ == '__main__':
             if f.stem.startswith(('gloves_', 'belt_', 'neck_p', 'jade_p')):
                 icon_acc(f, OUT / f'icon_{f.stem}.png')
         sys.exit(print('ok acc'))
+    if 'helmet' in sys.argv[1:]:   # chỉ icon mũ (python muse_icons.py helmet [hệ_pN ...]: chỉ các mũ nêu tên)
+        ks = [k for k in sys.argv[2:]] or [f'{c}_p{p}' for c in ('chien', 'cung', 'muu') for p in range(1, 7)]
+        for k in ks:
+            icon_piece(H / f'raw/muse/helmet_{k}.png', 1, OUT / f'icon_helmet_{k}.png')
+        sys.exit(print('ok helmet', len(ks)))
     # áo giáp sinh lại bằng Muse (muse_armor.sh): icon = mặt trước
     for f in sorted((H / 'raw/muse').glob('armor_*_p*.png')):
         icon(f, 0, OUT / f'icon_{f.stem}.png', unpink=f.stem != 'armor_muu_p6')
@@ -91,5 +116,5 @@ if __name__ == '__main__':
     for p in range(1, 7):
         icon(H / f'raw/muse/cape_p{p}.png', 2, OUT / f'icon_cape_p{p}.png')
         for c in ['chien', 'muu', 'cung']:
-            icon(H / f'raw/muse/helmet_{c}_p{p}.png', 1, OUT / f'icon_helmet_{c}_p{p}.png')
+            icon_piece(H / f'raw/muse/helmet_{c}_p{p}.png', 1, OUT / f'icon_helmet_{c}_p{p}.png')
     print('ok')

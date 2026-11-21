@@ -26,6 +26,8 @@ ap.add_argument('--top-side', type=float)
 ap.add_argument('--top-up', type=float)
 ap.add_argument('--cap', action='store_true', help='mũ có mào / trâm / vương miện (Mưu): đo thân mũ = dải rộng liền nhau quanh hàng rộng nhất '
                 'ở 60%% dưới, đi lên tới khi hẹp < 65%% → mào / hộp mũ / trâm phía trên không làm sai tỉ lệ / đỉnh')
+ap.add_argument('--rot-side', type=float, default=0, help='xoay hướng nghiêng (độ, + = ngược chiều kim đồng hồ: mép trước mũ '
+                'nâng lên khỏi mắt, sau gáy hạ xuống) — Muse vẽ khăn / mũ nghiêng cúi về trước')
 ap.add_argument('--despill', action='store_true', help='ảnh Muse độ phân giải thấp: viền hồng (trộn nền magenta) sát nền → nâu sẫm nét viền')
 a = ap.parse_args()
 g = 'nu' if '_nu_' in a.name else 'nam'
@@ -91,6 +93,9 @@ for j, d in enumerate(['down', 'side', 'up'], 1):
     piece[..., 3] = np.where(m[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 255, 0)
     if d == 'side' and a.flip_side:
         piece = piece[:, ::-1].copy()
+    if d == 'side' and a.rot_side:
+        piece = np.asarray(Image.fromarray(piece).rotate(a.rot_side, Image.BICUBIC, expand=True)).copy()
+        piece[..., 3] = np.where(piece[..., 3] > 127, 255, 0)
     body = np.asarray(Image.open(f'out/norm/body_{g}_{d}.png').convert('RGBA'))
     x0, x1, top, hh = skull(body)
     sw = x1 - x0 + 1
