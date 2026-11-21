@@ -96,6 +96,7 @@ func _process(delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	if now - _last_frame > 3000:
 		# trang vừa bị đóng băng (khoá màn hình / chuyển app) → tính lại từ bây giờ và hỏi server ngay
+		WebLog.note("trang bị đóng băng %d s" % ((now - _last_frame) / 1000))
 		_last_rx = now
 		_ping_t = 5.0
 	_last_frame = now

@@ -1192,12 +1192,10 @@ class Minimap extends Control:
 		if now - _mem_t < 1000:
 			return _mem_txt
 		_mem_t = now
-		var tex_mb := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576)
-		_mem_txt = "Ảnh %d MB" % tex_mb
-		if OS.has_feature("web"):
-			var heap = JavaScriptBridge.eval("(function () { try { return engine.rtenv.HEAPU8.length; } catch (e) { return 0; } })()", true)
-			if (heap is int or heap is float) and heap > 0:
-				_mem_txt += " · WASM %d MB" % int(heap / 1048576)
+		var m := WebLog.mem()
+		_mem_txt = "Ảnh %d MB" % int(m.img_mb)
+		if m.has("wasm_mb"):
+			_mem_txt += " · WASM %d MB" % int(m.wasm_mb)
 		return _mem_txt
 
 	## Header: "Tên bản đồ · Kênh N" + chấm Online (chạm → Kênh & cài đặt).

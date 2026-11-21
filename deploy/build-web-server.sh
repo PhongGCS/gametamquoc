@@ -47,6 +47,7 @@ NEW="$ROOT/deploy/out/web.new"
 rm -rf "$NEW" && mkdir -p "$NEW"
 "$GODOT" --headless --export-release "Web" "$NEW/index.html"
 test -f "$NEW/index.wasm"
+cp "$ROOT/deploy/web/tq-log.js" "$NEW/tq-log.js"  # nhật ký lỗi (index.html nạp trước Godot — export_presets head_include)
 cp "$ROOT/server/src/admin.html" "$NEW/admin.html"  # trang admin (chỉ chạy khi server bật ADMIN_TOKEN ≥ 32 ký tự)
 # đổi thư mục một lần để người đang tải trang không nhận file dở dang
 rm -rf "$ROOT/deploy/out/web.old"

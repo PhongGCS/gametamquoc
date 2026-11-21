@@ -21,6 +21,8 @@ RUN godot --headless --path /src --script res://tools/trim_sheets.gd
 RUN godot --headless --import >/dev/null 2>&1 || true; \
     mkdir -p build/web && godot --headless --export-release "Web" build/web/index.html \
     && ls -la build/web && test -f build/web/index.wasm
+# nhật ký lỗi (index.html nạp trước Godot — export_presets head_include)
+COPY deploy/web/tq-log.js build/web/tq-log.js
 
 FROM nginx:1.27-alpine
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf

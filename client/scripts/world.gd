@@ -287,6 +287,7 @@ func _begin_map_change(d: Dictionary) -> void:
 	_transit = true
 	_held.clear()
 	goal = {}
+	WebLog.note("qua cổng %s → %s (%s, %d ảnh nạp)" % [G.map_id(), str(m.get("id", "?")), WebLog.mem_text(), SpriteSheets._cache.size()])
 	_show_title(str(m.get("name", "")), 0.6)
 	_fade_tw = create_tween()
 	_fade_tw.tween_property(fade_rect, "color:a", 1.0, 0.25)
@@ -296,10 +297,13 @@ func _begin_map_change(d: Dictionary) -> void:
 
 
 func _swap_map(m: Dictionary, pos: Vector2) -> void:
+	var t0 := Time.get_ticks_msec()
 	_clear_map()
 	SpriteSheets.clear_cache()
 	GearDraw.clear_cache()
+	WebLog.note("dọn bản đồ cũ xong (%s), dựng %s" % [WebLog.mem_text(), str(m.get("id", "?"))])
 	_build_map(m)
+	WebLog.note("dựng xong %s trong %d ms (%s)" % [str(m.get("id", "?")), Time.get_ticks_msec() - t0, WebLog.mem_text()])
 	pred_pos = pos
 	server_pos = pos
 	has_pos = true

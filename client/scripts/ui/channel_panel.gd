@@ -30,6 +30,14 @@ func build() -> void:
 	# âm thanh: bật/tắt + âm lượng (Snd lưu vào user://settings.cfg)
 	body.add_child(_audio_row("Nhạc nền", Snd.music_on, Snd.music_vol, func(on, v): Snd.set_music(on, v)))
 	body.add_child(_audio_row("Hiệu ứng âm thanh", Snd.sfx_on, Snd.sfx_vol, func(on, v): Snd.set_sfx(on, v)))
+	if WebLog.available():
+		# bản web: xem / sao chép nhật ký (cả lần game bị tắt ngang gần nhất) để gửi người phát triển
+		var lh := UI.hbox(12)
+		body.add_child(lh)
+		var ll := UI.label("Game bị tắt ngang / lỗi? Mở nhật ký, bấm Sao chép rồi gửi.", 16, Pal.UI_TEXT_DIM)
+		ll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lh.add_child(ll)
+		lh.add_child(UI.btn("Nhật ký lỗi", func(): WebLog.show(), 180))
 	G.channels_changed.connect(refresh)
 	Net.send("channel_list")
 	refresh()

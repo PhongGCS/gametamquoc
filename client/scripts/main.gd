@@ -22,6 +22,7 @@ func _ready() -> void:
 		return
 	show_login("")
 	_pwa_setup()
+	_log_setup()
 	var web_probe: bool = OS.has_feature("web") and str(JavaScriptBridge.eval("location.search")).contains("nav_probe")
 	if "--nav-probe" in OS.get_cmdline_user_args() or web_probe:
 		# kiểm thử tìm đường trực tiếp (cần server TEST_CHEATS=1) — docs/PATHFINDING.md
@@ -132,8 +133,10 @@ func _on_message(t: String, d: Dictionary) -> void:
 			_rc_tries = 0
 			_hide_rc()
 			start_world()
+			WebLog.note("vào game: bản đồ %s (%s)" % [G.map_id(), WebLog.mem_text()])
 		"kicked":
 			# nhân vật đã vào lại từ kết nối khác (máy khác / tab khác): không tự kết nối lại, kẻo hai bên đá nhau mãi
+			WebLog.note("bị đá ra: " + str(d.get("msg", "")))
 			Net.last_login = {}
 			Net.close()
 			LoginScene.clear_resume()
@@ -171,6 +174,7 @@ var _rc_label: Label = null
 
 
 func _on_disconnected(reason: String) -> void:
+	WebLog.note("mất kết nối: %s (lần thử %d)" % [reason, _rc_tries])
 	_pwa_check()  # deploy thường khởi động lại server → hỏi luôn xem có bản client mới không
 	if reason != "Đã đăng xuất" and not Net.last_login.is_empty() and (world != null or _rc_tries > 0) and _rc_tries < RC_MAX:
 		_rc_tries += 1
@@ -251,6 +255,7 @@ func _on_pwa_update() -> void:
 	if _pwa_updating:
 		return
 	_pwa_updating = true
+	WebLog.note("có phiên bản web mới → tải lại trang")
 	LoginScene.set_resume(str(Net.last_login.get("enter", "")))  # tải lại xong vào thẳng nhân vật đang chơi
 	if world != null and hud != null and _rc_tries == 0:
 		hud.show_toast("Có phiên bản mới — game tự tải lại sau %d giây" % int(PWA_INGAME_DELAY))
@@ -259,6 +264,35 @@ func _on_pwa_update() -> void:
 		login.set_status("Đang cập nhật phiên bản mới…")
 	if JavaScriptBridge.pwa_update() != OK:
 		_pwa_updating = false
+
+
+# ------------------------------------------------------------------ nhật ký lỗi (web)
+## scripts/web_log.gd + deploy/web/tq-log.js: 2 s một lần gửi trạng thái (bản đồ, bộ nhớ, fps, số ảnh nạp…) để nếu
+## điện thoại giết tab thì nhật ký lần mở sau còn số đo ngay trước lúc tắt.
+func _log_setup() -> void:
+	if not WebLog.on():
+		return
+	WebLog.note("client %s khởi động" % G.client_ver())
+	var t := Timer.new()
+	t.wait_time = 2.0
+	t.autostart = true
+	t.timeout.connect(_log_tick)
+	add_child(t)
+
+
+func _log_tick() -> void:
+	var d := WebLog.mem()
+	d["fps"] = int(Engine.get_frames_per_second())
+	d["vram_mb"] = int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576)
+	d["sheets"] = SpriteSheets._cache.size()
+	d["nodes"] = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+	d["ver"] = G.client_ver()
+	if world != null:
+		d["map"] = G.map_id()
+		d["ents"] = world.entities.size()
+	else:
+		d["map"] = "(đăng nhập)"
+	WebLog.state(d)
 
 
 # ------------------------------------------------------------------ giữ màn hình sáng (web)
