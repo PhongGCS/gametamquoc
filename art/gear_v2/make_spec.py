@@ -161,6 +161,42 @@ def _ride_colors():
 
 RIDE_COLORS = _ride_colors()
 RIDE_CUT = RIDE_HIP_Y if slot in ('body', 'pants') else None
+
+
+def _gear_fill(f):
+    """Vùng tô sau tay (TORSO_FILL, nghiêng) của lớp giáp. Điểm mẫu cố định đo trên thân trọc (áo (500,760), quần
+    (530,850)) rơi vào nét viền gấu áo dài → cả mảng tô màu viền (khấc tối ở mép dưới vạt áo khi tay vung đi); lan màu điểm
+    gần nhất (inpaint) thì kéo màu viền vàng / gương ngực / tay áo vào giữa vạt áo. → điểm mẫu = màu chủ đạo của vạt áo
+    NGAY QUANH chỗ bị tay che (trong 30 px quanh vùng tô, ngoài đa giác tay / ống tay áo / đầu, bỏ nét viền, chỉ điểm bên
+    trong hình), lấy điểm gần tâm vùng tô nhất. Vùng tô trống → giữ nguyên; quanh đó không có vạt áo → rig_build lan màu."""
+    from PIL import ImageDraw
+    from scipy import ndimage
+    a = np.asarray(Image.open(f'{G}/{names[1]}.png').convert('RGBA')).astype(int)
+    H, W = a.shape[:2]
+    def pm(poly):
+        im = Image.new('L', (W, H), 0); ImageDraw.Draw(im).polygon([tuple(q) for q in poly], fill=255)
+        return np.asarray(im) > 0
+    hf = HEAD_FIX[(gender, 'side')]
+    arm = pm(ARM_FIX[(gender, 'side')]['arm_n'][0]) & ~pm(hf['pad'])
+    reg = pm(f['poly']) & arm & (a[..., 3] > 127)
+    if reg.sum() < 100:
+        return f
+    inner = ndimage.binary_erosion(a[..., 3] > 200, iterations=6)
+    cloth = inner & (np.abs(a[..., :3] - (0x2A, 0x1A, 0x12)).sum(-1) > 45) & (a[..., :3].mean(-1) > 60)
+    ring = ndimage.binary_dilation(reg, iterations=30) & ~arm & ~pm(hf['pad']) & ~pm(hf['head']) & cloth
+    ys, xs = np.nonzero(ring)
+    if len(ys) < 150:
+        return dict(f, inpaint=True)
+    q = a[ys, xs, :3] >> 5
+    key = q[:, 0] * 64 + q[:, 1] * 8 + q[:, 2]
+    sel = key == np.bincount(key).argmax()
+    cy, cx = [float(v.mean()) for v in np.nonzero(reg)]
+    i = np.argmin(np.where(sel, (xs - cx) ** 2 + (ys - cy) ** 2, 1e18))
+    return {'poly': f['poly'], 'sample': (int(xs[i]), int(ys[i]))}
+
+
+if slot == 'armor' and 'side' in TFILL:   # lớp khác: thân không có điểm nào dưới tay (găng / quần / đai…) → tô bù không đổi gì
+    TFILL = dict(TFILL, side=[_gear_fill(f) for f in TFILL['side']])
 open(f'../rig/specs/g2/{code}.py', 'w').write(f'''"""Spec sinh tự động (art/gear_v2/make_spec.py): lớp trang bị v2 cắt theo rig hero_chien_nam."""
 import copy, importlib.util
 from pathlib import Path
@@ -176,7 +212,7 @@ HEAD_ONLY = {head_only!r}
 ARM = {ARM!r}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
 TFILL = {TFILL!r}   # make_spec.TORSO_FILL
 HEADFIX = {HEADFIX!r}   # make_spec.HEAD_FIX: mép dưới đầu theo cằm / gáy, dải da cổ sau đầu, ống tay áo (pad)
-ARM_NOCUT = {slot != 'body'!r}   # lớp trang bị (không phải thân trọc): tay gần không kẻ viền cắt với thân / ống tay áo; vùng tô sau tay lan màu
+ARM_NOCUT = {slot != 'body'!r}   # lớp trang bị (không phải thân trọc): tay gần không kẻ viền cắt với thân / ống tay áo
 RIDE_COLORS = {RIDE_COLORS!r}   # make_spec._ride_colors: màu chân ngồi của chính lớp (None = lớp không có chân)
 RIDE_HIP = {RIDE_HIP!r}   # ride_hip.py: hông cưỡi (hông thật thân trọc v2)
 RIDE_CUT = {RIDE_CUT!r}   # hàng ride_*: bộ phận thân bỏ điểm ảnh dưới đường này (ống đứng)
@@ -254,10 +290,7 @@ for d, D in DIRS.items():
                 # nét viền tay có sẵn, viền cắt trùng nét đó (bỏ đi thì mép cẳng tay mảnh đi khi vung qua áo)
                 p["no_cut_with"] = ["torso", "pad"]
             elif p.get("name") == "torso":
-                # thay dải lấp dưới cằm hero gốc. Lớp trang bị: vùng tô sau tay lấy màu lan từ chính lớp (inpaint) — điểm
-                # mẫu cố định đo trên thân trọc (áo / quần) rơi vào nét viền gấu áo dài → cả mảng tô màu viền, thành
-                # khấc tối ở mép dưới vạt áo khi tay vung đi
-                p["fills"] = [dict(f, inpaint=True) if ARM_NOCUT else f for f in TFILL.get(d, [])] + [HEADFIX[d]["fill"]]
+                p["fills"] = list(TFILL.get(d, [])) + [HEADFIX[d]["fill"]]   # thay dải lấp dưới cằm hero gốc
                 p["no_cut_with"] = ["head", "pad"]
         # tay xa (arm_f = bản sao tay gần tô tối, sau thân) chỉ lộ ra từng mẩu không ra hình tay: mảng nâu mờ ở eo (cast
         # khung 2–4, gather 0–1), cục lủng lẳng dưới tay gần (atk 1–2), dải sau lưng (walk 4–5), dưới thân nằm (die).
