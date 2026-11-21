@@ -209,10 +209,12 @@ func _build_map(m: Dictionary) -> void:
 
 func _clear_map() -> void:
 	var fx_ground: Node = fx.ground if fx != null and is_instance_valid(fx) else null
+	# free() ngay (không queue_free): ảnh của bản đồ cũ phải được giải phóng TRƯỚC khi _build_map nạp ảnh bản đồ mới,
+	# không thì bộ nhớ đỉnh = cũ + mới (điện thoại bị giết tab khi qua cổng)
 	for n in [ground, portals, ground_items, ysort, fx, fx_ground]:
 		if n != null and is_instance_valid(n):
 			remove_child(n)
-			n.queue_free()
+			n.free()
 	ground = null
 	portals = null
 	ground_items = null
@@ -230,7 +232,7 @@ func _clear_map() -> void:
 	_clear_path()
 	if nav_debug != null and is_instance_valid(nav_debug):
 		remove_child(nav_debug)
-		nav_debug.queue_free()
+		nav_debug.free()
 	nav_debug = null
 	nav = null
 
@@ -295,6 +297,8 @@ func _begin_map_change(d: Dictionary) -> void:
 
 func _swap_map(m: Dictionary, pos: Vector2) -> void:
 	_clear_map()
+	SpriteSheets.clear_cache()
+	GearDraw.clear_cache()
 	_build_map(m)
 	pred_pos = pos
 	server_pos = pos

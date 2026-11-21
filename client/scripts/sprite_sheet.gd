@@ -40,6 +40,14 @@ static func tex(code: String) -> Texture2D:
 	return t
 
 
+## Bỏ tham chiếu mọi texture đã nạp (world.gd gọi khi đổi bản đồ, sau khi xoá node bản đồ cũ): texture không còn node
+## nào dùng được giải phóng khỏi RAM / GPU; cái còn dùng (HUD, nhân vật mình) vẫn sống, tex() nạp lại trả đúng bản đó.
+## Không xoá thì cache giữ mọi ảnh từng thấy suốt phiên chơi (quái / NPC / boss / nhà cửa của mọi map đã qua, ảnh không
+## nén) → điện thoại hết bộ nhớ, trình duyệt giết tab rồi tải lại trang khi qua cổng.
+static func clear_cache() -> void:
+	_cache.clear()
+
+
 static func manifest() -> Dictionary:
 	if _manifest == null:
 		_manifest = {}

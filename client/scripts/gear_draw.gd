@@ -26,6 +26,12 @@ static var _plans: Dictionary = {}
 static var _outlines: Dictionary = {}
 
 
+## Đổi bản đồ: bỏ bộ texture ghép lớp đã tra (cùng lúc SpriteSheets.clear_cache) để ảnh đồ của người chơi map cũ được giải phóng.
+static func clear_cache() -> void:
+	_plans.clear()
+	_outlines.clear()
+
+
 static func anchor() -> Dictionary:
 	if _anchor == null:
 		_anchor = {}
