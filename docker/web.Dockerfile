@@ -16,6 +16,8 @@ COPY docker/cache/web_nothreads_release.zip /root/.local/share/godot/export_temp
 RUN echo "${GODOT_VERSION}.stable" > /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable/version.txt
 WORKDIR /src
 COPY client/ .
+# cắt viền trong suốt các sheet nhân vật / quái / NPC (ảnh GPU nhỏ ~8 lần, điện thoại khỏi hết bộ nhớ) — trên bản sao trong image
+RUN godot --headless --path /src --script res://tools/trim_sheets.gd
 RUN godot --headless --import >/dev/null 2>&1 || true; \
     mkdir -p build/web && godot --headless --export-release "Web" build/web/index.html \
     && ls -la build/web && test -f build/web/index.wasm

@@ -1174,6 +1174,31 @@ class Minimap extends Control:
 			fps += " · %dms" % Net.latency_ms
 		draw_string(G.font, Vector2(10, fy), fps, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Pal.UI_GOOD)
 		draw_string(G.font, Vector2(0, fy), "Chạm để mở bản đồ", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 12, Pal.UI_TEXT_DIM)
+		# bộ nhớ (đo thật trên điện thoại): góc dưới-trái khung bản đồ
+		var mt := _mem_text()
+		if mt != "":
+			var my := size.y - FOOT_H - 5
+			draw_string_outline(G.font, Vector2(10, my), mt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Pal.OUTLINE)
+			draw_string(G.font, Vector2(10, my), mt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Pal.UI_PAPER)
+
+	var _mem_t := -100000
+	var _mem_txt := ""
+
+	## "Ảnh N MB · WASM M MB", cập nhật mỗi giây. Ảnh = texture đang nằm trên GPU (ảnh giải nén RGBA); WASM = bộ nhớ
+	## của bản web (chỉ tăng, không bao giờ co lại). Chưa tính file game .pck nằm sẵn trong RAM (~290 MB, cố định).
+	## Điện thoại: tab trình duyệt vượt khoảng 1–1,5 GB tổng là bị giết.
+	func _mem_text() -> String:
+		var now := Time.get_ticks_msec()
+		if now - _mem_t < 1000:
+			return _mem_txt
+		_mem_t = now
+		var tex_mb := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576)
+		_mem_txt = "Ảnh %d MB" % tex_mb
+		if OS.has_feature("web"):
+			var heap = JavaScriptBridge.eval("(function () { try { return engine.rtenv.HEAPU8.length; } catch (e) { return 0; } })()", true)
+			if (heap is int or heap is float) and heap > 0:
+				_mem_txt += " · WASM %d MB" % int(heap / 1048576)
+		return _mem_txt
 
 	## Header: "Tên bản đồ · Kênh N" + chấm Online (chạm → Kênh & cài đặt).
 	func _header(w: float) -> void:
@@ -1306,7 +1331,7 @@ class NpcCard extends Control:
 		if tex == null:
 			tex = SpriteSheets.tex("npc_" + npc + "_down")
 		if tex != null:
-			draw_texture_rect_region(tex, pr, Rect2(28, 18, 68, 68))
+			SpriteSheets.draw_cell(self, tex, pr, Rect2(28, 18, 68, 68))
 		draw_rect(pr, Color(Pal.UI_GOLD, 0.8), false, 1.5)
 		var nm := str(d.get("name", npc))
 		draw_string_outline(G.font, Vector2(80, 28), nm, HORIZONTAL_ALIGNMENT_LEFT, size.x - 170, 18, 4, Pal.OUTLINE)

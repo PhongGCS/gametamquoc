@@ -27,17 +27,52 @@ const FX_CELL_W := {"fx_arrow": 64}  # fx_loi_kich v2 có cell trong sprites.jso
 
 static var _cache: Dictionary = {}
 static var _manifest = null
+## Bộ đệm có hạn: code -> lúc tra gần nhất (ms, theo _now do world.gd gọi tick() mỗi frame). Ảnh không được tra quá
+## EVICT_MS (nhân vật / quái ngoài màn hình không vẽ nên không tra) thì bỏ khỏi cache → không node nào giữ là giải phóng.
+const EVICT_MS := 90000
+const SWEEP_MS := 10000
+static var _used: Dictionary = {}
+static var _now := 0
+static var _last_sweep := 0
 
 
 static func tex(code: String) -> Texture2D:
 	if _cache.has(code):
-		return _cache[code]
+		var c: Texture2D = _cache[code]
+		if c != null:
+			_used[code] = _now
+		return c
 	var path := DIR + code + ".png"
 	var t: Texture2D = null
 	if ResourceLoader.exists(path):
 		t = load(path) as Texture2D
 	_cache[code] = t
+	if t != null:
+		_used[code] = _now
 	return t
+
+
+## Đánh dấu đang dùng (GearDraw giữ texture trong plan, không tra lại qua tex() mỗi frame).
+static func touch(code: String) -> void:
+	if _cache.get(code) != null:
+		_used[code] = _now
+
+
+## Gọi mỗi frame khi đang trong game (world.gd): cập nhật đồng hồ, mỗi SWEEP_MS quét bỏ ảnh lâu không dùng.
+static func tick() -> void:
+	_now = Time.get_ticks_msec()
+	if _now - _last_sweep < SWEEP_MS:
+		return
+	_last_sweep = _now
+	var old: Array = []
+	for code in _used:
+		if _now - int(_used[code]) > EVICT_MS:
+			old.append(code)
+	for code in old:
+		_used.erase(code)
+		_cache.erase(code)  # tra lại sau → load() nạp lại (vẫn còn node giữ thì ResourceLoader trả đúng bản đó)
+	if not old.is_empty():
+		_trim_tex.clear()
 
 
 ## Bỏ tham chiếu mọi texture đã nạp (world.gd gọi khi đổi bản đồ, sau khi xoá node bản đồ cũ): texture không còn node
@@ -46,6 +81,8 @@ static func tex(code: String) -> Texture2D:
 ## nén) → điện thoại hết bộ nhớ, trình duyệt giết tab rồi tải lại trang khi qua cổng.
 static func clear_cache() -> void:
 	_cache.clear()
+	_used.clear()
+	_trim_tex.clear()
 
 
 static func manifest() -> Dictionary:
@@ -112,6 +149,9 @@ static func rows_for(code: String) -> Dictionary:
 
 ## Kích thước ô (px ảnh) của sheet.
 static func cell_size(code: String, tx: Texture2D) -> Vector2:
+	var tr := _trim_data(tx)
+	if not tr.is_empty():  # sheet đã cắt viền: ô gốc ghi trong trim.json (ảnh giờ là bản xếp gọn, khác kích thước)
+		return Vector2(tr.decode_u16(4), tr.decode_u16(6))
 	var mt := meta(code)
 	if mt.has("cell"):
 		return _v2(mt.cell, Vector2(128, 128))
@@ -183,9 +223,73 @@ static func draw_frame(ci: CanvasItem, code: String, dir: String, anim: String, 
 	var scale := world_scale(code, cell) * mul
 	var pv := pivot(code, cell)
 	ci.draw_set_transform(offset, 0.0, Vector2(-scale if flip else scale, scale))
-	ci.draw_texture_rect_region(tx, Rect2(-pv, cell), src, modulate)
+	draw_cell(ci, tx, Rect2(-pv, cell), src, modulate)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
+
+
+# ------------------------------------------------------------------ sheet cắt viền (tools/trim_sheets.gd)
+## Lúc build bản web, tools/trim_sheets.gd cắt phần trong suốt quanh hình ở từng ô của sheet nhân vật / quái / NPC /
+## boss / ngựa (lớp đồ v2 chỉ ~5% điểm ảnh có hình) rồi xếp gọn các mảnh vào ảnh nhỏ cùng tên; trim.json ghi mỗi sheet
+## (base64, u16 little-endian): [rộng ảnh, cao ảnh, rộng ô gốc, cao ô gốc, số cột, số hàng] + mỗi ô (hàng trước)
+## [x, y, rộng, cao trong ảnh gọn, lệch x, lệch y trong ô gốc]; rộng 0 = ô trống. Ảnh trên GPU nhỏ đi ~10 lần.
+## Không có trim.json (chạy local / editor) hoặc kích thước ảnh không khớp (sheet bake lại sau) → vẽ ô nguyên như cũ.
+const TRIM := "res://assets/sprites/trim.json"
+const TRIM_PAD := 1.0  # = PAD trong tools/trim_sheets.gd
+static var _trim = null  # code -> base64
+static var _trim_tex: Dictionary = {}  # instance id của texture -> PackedByteArray (rỗng = sheet nguyên)
+
+
+static func _trim_data(tx: Texture2D) -> PackedByteArray:
+	var id := tx.get_instance_id()
+	var hit = _trim_tex.get(id)
+	if hit != null:
+		return hit
+	if _trim == null:
+		_trim = {}
+		if FileAccess.file_exists(TRIM):
+			var j = JSON.parse_string(FileAccess.get_file_as_string(TRIM))
+			if j is Dictionary and j.get("sheets") is Dictionary:
+				_trim = j.sheets
+	var out := PackedByteArray()
+	var b = _trim.get(tx.resource_path.get_file().get_basename())
+	if b is String:
+		var raw := Marshalls.base64_to_raw(b)
+		if raw.size() >= 12 and raw.decode_u16(0) == tx.get_width() and raw.decode_u16(2) == tx.get_height():
+			out = raw
+	_trim_tex[id] = out
+	return out
+
+
+## Vẽ vùng `src` (toạ độ trên sheet GỐC chưa cắt, nằm trong 1 ô: cả ô, hoặc một phần như khung chân dung thẻ NPC) của
+## `tx` vào `dst` — thay cho draw_texture_rect_region ở mọi chỗ vẽ ô sheet nhân vật / quái / NPC / boss / ngựa.
+static func draw_cell(ci: CanvasItem, tx: Texture2D, dst: Rect2, src: Rect2, modulate := Color.WHITE) -> void:
+	var t := _trim_data(tx)
+	if t.is_empty():
+		ci.draw_texture_rect_region(tx, dst, src, modulate)
+		return
+	var cell := Vector2(t.decode_u16(4), t.decode_u16(6))
+	var cols := t.decode_u16(8)
+	var col := int(floor(src.position.x / cell.x + 0.0001))
+	var row := int(floor(src.position.y / cell.y + 0.0001))
+	if col < 0 or row < 0 or col >= cols or row >= t.decode_u16(10) or src.size.x <= 0.0 or src.size.y <= 0.0:
+		return
+	var o := 12 + (row * cols + col) * 12
+	var w := t.decode_u16(o + 4)
+	if w == 0:
+		return
+	var off := Vector2(t.decode_u16(o + 8), t.decode_u16(o + 10))  # góc phần có hình, toạ độ trong ô
+	var at := Vector2(t.decode_u16(o), t.decode_u16(o + 2))  # góc đó trong ảnh gọn
+	# nới TRIM_PAD điểm ảnh (viền trong suốt quanh mảnh trong ảnh gọn): lọc mịn ở mép hình loang ra ngoài giống hệt khi
+	# vẽ cả ô — vẽ sát mép thì mất đường viền mềm 1 px. Không vượt ra ngoài ô.
+	var tr := Rect2(off, Vector2(w, t.decode_u16(o + 6))).grow(TRIM_PAD).intersection(Rect2(Vector2.ZERO, cell))
+	var rq := Rect2(src.position - Vector2(col, row) * cell, src.size)  # vùng cần vẽ, toạ độ trong ô
+	var part := tr.intersection(rq)
+	if part.size.x <= 0.0 or part.size.y <= 0.0:
+		return
+	var k := dst.size / src.size
+	ci.draw_texture_rect_region(tx, Rect2(dst.position + (part.position - rq.position) * k, part.size * k),
+		Rect2(at + part.position - off, part.size), modulate)
 
 
 ## VFX 1 hàng: số frame và kích thước ô.

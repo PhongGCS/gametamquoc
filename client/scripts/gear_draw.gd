@@ -29,6 +29,7 @@ static var _outlines: Dictionary = {}
 ## Đổi bản đồ: bỏ bộ texture ghép lớp đã tra (cùng lúc SpriteSheets.clear_cache) để ảnh đồ của người chơi map cũ được giải phóng.
 static func clear_cache() -> void:
 	_plans.clear()
+	_wplans.clear()
 	_outlines.clear()
 
 
@@ -91,7 +92,10 @@ static func _plan(cls: String, gender: String, gear: Dictionary, dir: String) ->
 	var w := str(gear.get("w", ""))
 	var key := "%s|%s|%d|%d|%d|%s|%s" % [cls, gender, a, h, c, w, dir]
 	if _plans.has(key):
-		return _plans[key]
+		var hit: Dictionary = _plans[key]
+		for tc in hit.get("codes", []):
+			SpriteSheets.touch(tc)  # plan giữ texture, không tra lại qua tex() → báo bộ đệm có hạn là còn dùng
+		return hit
 	var plan := {}
 	# phẩm chưa có ảnh → lùi về phẩm thấp hơn gần nhất đã có (P2 → P1, P4 → P3); hết → sheet gốc
 	var code := ""
@@ -112,26 +116,7 @@ static func _plan(cls: String, gender: String, gear: Dictionary, dir: String) ->
 	if head == null:
 		head = SpriteSheets.tex("hair_%s_%s_%s" % [cls, gender, dir])
 	if armor != null and head != null:
-		var wc := _weapon_code(cls, w, a)
-		var wtex := SpriteSheets.tex(wc) if wc != "" else null
-		var grip := Vector2(16, 78)
-		var rot := 0.0
-		var wtype := ""
-		if wtex != null:
-			var wm := SpriteSheets.meta(wc)
-			wtype = str(wm.get("type", wc.trim_prefix("weapon_").get_slice("_p", 0)))
-			var tdef = anchor().get("types", {}).get(wtype, {})
-			if not (tdef is Dictionary):
-				tdef = {}
-			var g = wm.get("grip", tdef.get("grip_px", null))
-			if g is Array and g.size() >= 2:
-				grip = Vector2(float(g[0]), float(g[1]))
-			else:
-				var cell_h := float(wtex.get_height())
-				grip = Vector2(wtex.get_width() / 2.0, cell_h * (1.0 - float(tdef.get("grip_frac", 0.3))))
-			var dr = wm.get("dir_rot", tdef.get("dir_rot", {}))
-			if dr is Dictionary:
-				rot = float(dr.get(dir, 0.0))
+		var wp := _weapon_plan(cls, w, a, dir)
 		# áo choàng riêng theo hệ nếu có (cape_cung_p5: xanh lá cho Xạ Thủ), không thì bản chung
 		var cape: Texture2D = null
 		if c > 0:
@@ -139,9 +124,51 @@ static func _plan(cls: String, gender: String, gear: Dictionary, dir: String) ->
 			if cape == null:
 				cape = SpriteSheets.tex("cape_p%d_%s" % [c, dir])
 		plan = {"code": code, "armor": armor, "head": head, "fg": SpriteSheets.tex("%s_fg_%s" % [code, dir]),
-			"cape": cape, "weapon": wtex, "wcode": wc, "wtype": wtype, "grip": grip, "rot": rot, "c": c}
+			"cape": cape, "weapon": wp.weapon, "wcode": wp.wcode, "wtype": wp.wtype, "grip": wp.grip, "rot": wp.rot, "c": c}
+		var codes: Array = []
+		for k in ["armor", "head", "fg", "cape", "weapon"]:
+			if plan[k] != null:
+				codes.append(plan[k].resource_path.get_file().get_basename())
+		plan["codes"] = codes
 	_plans[key] = plan
 	return plan
+
+
+static var _wplans: Dictionary = {}
+
+
+## Vũ khí cầm tay: ảnh + điểm cầm + góc theo hướng. Tách khỏi _plan: thân v2 chỉ cần vũ khí, trước đây gọi _plan("chien",
+## "nam", …) nạp kèm sheet giáp / mũ / lớp trước v1 (~30 MB ảnh giải nén) chỉ để lấy điểm cầm.
+static func _weapon_plan(cls: String, w: String, a: int, dir: String) -> Dictionary:
+	var key := "%s|%s|%d|%s" % [cls, w, a, dir]
+	if _wplans.has(key):
+		var hit: Dictionary = _wplans[key]
+		if hit.wcode != "":
+			SpriteSheets.touch(hit.wcode)
+		return hit
+	var wc := _weapon_code(cls, w, a)
+	var wtex := SpriteSheets.tex(wc) if wc != "" else null
+	var grip := Vector2(16, 78)
+	var rot := 0.0
+	var wtype := ""
+	if wtex != null:
+		var wm := SpriteSheets.meta(wc)
+		wtype = str(wm.get("type", wc.trim_prefix("weapon_").get_slice("_p", 0)))
+		var tdef = anchor().get("types", {}).get(wtype, {})
+		if not (tdef is Dictionary):
+			tdef = {}
+		var g = wm.get("grip", tdef.get("grip_px", null))
+		if g is Array and g.size() >= 2:
+			grip = Vector2(float(g[0]), float(g[1]))
+		else:
+			var cell_h := float(wtex.get_height())
+			grip = Vector2(wtex.get_width() / 2.0, cell_h * (1.0 - float(tdef.get("grip_frac", 0.3))))
+		var dr = wm.get("dir_rot", tdef.get("dir_rot", {}))
+		if dr is Dictionary:
+			rot = float(dr.get(dir, 0.0))
+	var wp := {"weapon": wtex, "wcode": wc if wtex != null else "", "wtype": wtype, "grip": grip, "rot": rot}
+	_wplans[key] = wp
+	return wp
 
 
 ## Động tác ĐÂM của thương khi đánh / ra chiêu (rig chung là động tác vung kiếm: vũ khí xoay ~120° → thương dài
@@ -270,9 +297,9 @@ static func draw(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, 
 		ci.draw_set_transform_matrix(base * cxf)
 		ci.draw_texture(plan.cape, Vector2.ZERO, modulate)
 		ci.draw_set_transform_matrix(base)
-	ci.draw_texture_rect_region(armor, dst, src, modulate)
+	SpriteSheets.draw_cell(ci, armor, dst, src, modulate)
 	if not hov and not cape_up:
-		ci.draw_texture_rect_region(plan.head, dst, src, modulate)
+		SpriteSheets.draw_cell(ci, plan.head, dst, src, modulate)
 	var wtex: Texture2D = plan.weapon
 	# vũ khí P5 / P6 tự có viền sáng (vàng kim / đỏ son) khi không có màu phẩm chất riêng — lên phẩm cao nhìn thấy ngay.
 	# Cung / nỏ thì không: viền ôm cả dây cung thành khung chữ nhật (như cái khiên), nỏ nghiêng thành chữ thập.
@@ -295,13 +322,13 @@ static func draw(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, 
 		ci.draw_texture(wtex, Vector2.ZERO, modulate)
 		ci.draw_set_transform_matrix(base)
 	if plan.fg != null:
-		ci.draw_texture_rect_region(plan.fg, dst, src, modulate)
+		SpriteSheets.draw_cell(ci, plan.fg, dst, src, modulate)
 	if cape_up:
 		ci.draw_set_transform_matrix(base * cxf)
 		ci.draw_texture(plan.cape, Vector2.ZERO, modulate)
 		ci.draw_set_transform_matrix(base)
 	if hov or cape_up:
-		ci.draw_texture_rect_region(plan.head, dst, src, modulate)
+		SpriteSheets.draw_cell(ci, plan.head, dst, src, modulate)
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 	return true
 
@@ -360,17 +387,22 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 	ci.draw_set_transform_matrix(base)
 	var cape := _v2_tex("cape", cls, gender, int(s.get("c", 0)), dir) if int(s.get("c", 0)) > 0 else null
 	if cape != null and dir != "up":
-		ci.draw_texture_rect_region(cape, dst, src, modulate)
-	ci.draw_texture_rect_region(body, dst, src, modulate)
+		SpriteSheets.draw_cell(ci, cape, dst, src, modulate)
+	SpriteSheets.draw_cell(ci, body, dst, src, modulate)
 	for it in V2_ORDER:
 		var tier := int(s.get(it[1], 0))
 		if tier <= 0:
 			continue
 		var tx := _v2_tex(it[0], cls, gender, tier, dir)
 		if tx != null:
-			ci.draw_texture_rect_region(tx, dst, src, modulate)
-	# vũ khí: dùng điểm tay rig chien (thân v2 dựng trên rig hero_chien_nam cho cả 2 giới)
-	var plan := _plan("chien", "nam", {"w": str(gear.get("w", "")), "a": 1, "h": 1}, dir)
+			SpriteSheets.draw_cell(ci, tx, dst, src, modulate)
+	# vũ khí: dùng điểm tay rig chien (thân v2 dựng trên rig hero_chien_nam cho cả 2 giới).
+	# Chưa trang bị (hoặc vũ khí phẩm 0 như Kiếm Gỗ tân thủ, server không gửi "w") → cầm vũ khí P1 theo hệ như v1
+	# (WEAPON_A: Mãnh Tướng đao, Quân Sư quạt, Xạ Thủ cung), kể cả ở màn tạo nhân vật.
+	var w := str(gear.get("w", ""))
+	if w == "":
+		w = "%s_p1" % str(WEAPON_A.get(cls, "dao"))
+	var plan := _weapon_plan("chien", w, 1, dir)  # chỉ vũ khí: không nạp sheet giáp / mũ v1
 	var fr = null
 	# g2_<giới>: điểm tay theo thân v2 (xương / đa giác tay make_spec.ARM_FIX khác rig chien gốc ở hướng trước / lưng)
 	var acl = anchor().get("classes", {})
@@ -383,8 +415,8 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 	var hov: bool = not (fr is Dictionary) or fr.get("helm_over_weapon", true) == true
 	if not hov:
 		_draw_v2_head(ci, cls, gender, gear, s, dir, anim, f, cell, dst, src, modulate)
-	var wtex = plan.get("weapon") if not plan.is_empty() else null
-	if str(gear.get("w", "")) != "" and wtex != null and fr is Dictionary and fr.get("visible", true) == true:
+	var wtex = plan.weapon
+	if wtex != null and fr is Dictionary and fr.get("visible", true) == true:
 		var tw := _hand_xf(fr, str(plan.get("wtype", "")), dir, anim, f)
 		if plan.rot != 0.0 and not _aiming(str(plan.get("wtype", "")), dir, anim):
 			tw = tw * Transform2D(deg_to_rad(plan.rot), Vector2.ZERO)
@@ -398,7 +430,7 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 		ci.draw_set_transform_matrix(base)
 	# hướng lưng: áo choàng phủ lưng / tay nhưng DƯỚI tóc + mũ (tóc dài buông đè lên áo choàng, không bị áo choàng che mất)
 	if cape != null and dir == "up":
-		ci.draw_texture_rect_region(cape, dst, src, modulate)
+		SpriteSheets.draw_cell(ci, cape, dst, src, modulate)
 	if hov:
 		_draw_v2_head(ci, cls, gender, gear, s, dir, anim, f, cell, dst, src, modulate)
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -421,10 +453,10 @@ static func _draw_v2_head(ci: CanvasItem, cls: String, gender: String, gear: Dic
 		dst_head = Rect2(Vector2((1.0 if dir == "down" else -1.0) * V2_HEAD_SHIFT * cell.x / 128.0, V2_DIE_UP * cell.y / 128.0), cell)
 		dst_hair = dst_head
 	if hair != null:
-		ci.draw_texture_rect_region(hair, dst_hair, src, modulate * hc)
+		SpriteSheets.draw_cell(ci, hair, dst_hair, src, modulate * hc)
 	elif helm == null:  # thiếu sheet tóc v2 → tóc v1 (sheet v1 không dời)
 		var h1 := SpriteSheets.tex("hair_chien_%s_%s" % [gender, dir])
 		if h1 != null:
-			ci.draw_texture_rect_region(h1, dst, src, modulate)
+			SpriteSheets.draw_cell(ci, h1, dst, src, modulate)
 	if helm != null:
-		ci.draw_texture_rect_region(helm, dst_head, src, modulate)
+		SpriteSheets.draw_cell(ci, helm, dst_head, src, modulate)

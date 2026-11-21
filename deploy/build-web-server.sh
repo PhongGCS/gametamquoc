@@ -30,8 +30,18 @@ fi
 [ -f "$TPL_DIR/web_nothreads_debug.zip" ] || cp "$TPL_DIR/web_nothreads_release.zip" "$TPL_DIR/web_nothreads_debug.zip"
 
 bash "$ROOT/deploy/gen-version.sh"
-cd "$ROOT/client"
 export GODOT_SILENCE_ROOT_WARNING=1
+# Build từ BẢN SAO .build/client: tools/trim_sheets.gd ghi đè ảnh sheet (cắt viền trong suốt → ảnh GPU nhỏ ~8 lần, điện
+# thoại khỏi hết bộ nhớ) — làm thẳng trên client/ thì sửa file trong git, lần git pull sau bị xung đột.
+# Giữ .godot của bản sao giữa các lần build (chỉ import lại ảnh đổi); lần đầu mồi bằng .godot của client/.
+SRC="$ROOT/client"
+BUILD="$ROOT/.build/client"
+mkdir -p "$BUILD"
+if [ ! -d "$BUILD/.godot" ] && [ -d "$SRC/.godot" ]; then cp -a "$SRC/.godot" "$BUILD/"; fi
+find "$BUILD" -mindepth 1 -maxdepth 1 ! -name .godot -exec rm -rf {} +
+(cd "$SRC" && tar cf - --exclude=./.godot --exclude=./build .) | (cd "$BUILD" && tar xf -)
+cd "$BUILD"
+"$GODOT" --headless --path "$BUILD" --script res://tools/trim_sheets.gd
 "$GODOT" --headless --import >/dev/null 2>&1 || true
 NEW="$ROOT/deploy/out/web.new"
 rm -rf "$NEW" && mkdir -p "$NEW"

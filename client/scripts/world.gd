@@ -530,6 +530,7 @@ func _on_my_snap(ev, e: Dictionary) -> void:
 # ------------------------------------------------------------------ vòng lặp
 
 func _process(delta: float) -> void:
+	SpriteSheets.tick()  # bộ đệm ảnh có hạn: bỏ ảnh lâu không vẽ (điện thoại ít bộ nhớ)
 	var dirv := _input_dir()
 	var dead: bool = G.me.get("dead", false) == true
 	if dead:
