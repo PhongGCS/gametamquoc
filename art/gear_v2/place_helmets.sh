@@ -5,6 +5,7 @@
 cd "$(dirname "$0")"; P=${PY:-python3}
 args() { case $1 in
   muu2|muu3) echo "--flip-side";;  # Muse vẽ hướng nghiêng quay trái (lỗ mặt / huy hiệu bên trái)
+  chien1|cung1) echo "--flip-side";;  # khăn quấn: Muse vẽ nghiêng quay trái (nút / đuôi khăn bên phải) → lật cho nút ra sau gáy
   *) echo "";;
 esac; }
 for c in chien cung muu; do for p in 1 2 3 4 5 6; do
