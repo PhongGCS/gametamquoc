@@ -50,17 +50,35 @@ static func manifest() -> Dictionary:
 	return _manifest
 
 
+static var _meta_cache: Dictionary = {}
+static var _star_keys = null
+
+
 ## Mục manifest cho `code`: khớp đúng tên trước, rồi khoá dạng "tiền_tố*" dài nhất.
+## Cache theo code (cả khi không khớp): manifest ~2300 khoá, tra trượt mà quét hết thì ~0,4 ms/lần; vẽ mỗi frame
+## gọi 4–6 lần / nhân vật / quái (cell_size, world_scale, pivot, anim_fps…) → 30 con trên màn ≈ 75 ms/frame.
 static func meta(code: String) -> Dictionary:
+	var hit = _meta_cache.get(code)
+	if hit != null:
+		return hit
 	var m := manifest()
+	var out := {}
 	if m.has(code) and m[code] is Dictionary:
-		return m[code]
-	var best := ""
-	for k in m:
-		var ks := str(k)
-		if ks.ends_with("*") and code.begins_with(ks.left(-1)) and ks.length() > best.length():
-			best = ks
-	return m[best] if best != "" and m[best] is Dictionary else {}
+		out = m[code]
+	else:
+		if _star_keys == null:
+			_star_keys = []
+			for k in m:
+				var ks := str(k)
+				if ks.ends_with("*") and m[k] is Dictionary:
+					_star_keys.append(ks)
+			_star_keys.sort_custom(func(a, b): return a.length() > b.length())  # tiền tố dài nhất trước
+		for ks in _star_keys:
+			if code.begins_with(ks.left(-1)):
+				out = m[ks]
+				break
+	_meta_cache[code] = out
+	return out
 
 
 static func _v2(a, fallback: Vector2) -> Vector2:

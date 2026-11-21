@@ -181,6 +181,9 @@ func setup_wall_piece(rc: Rect2, off: float, last: bool, east: bool, code := "pr
 
 func _process(delta: float) -> void:
 	_t += delta
+	# vật động ngoài khung hình (+ lề cho cây / cờ cao): khỏi vẽ lại
+	if not get_viewport_rect().grow(480.0).has_point(get_global_transform_with_canvas().origin):
+		return
 	if anim_tex != null:
 		var f := int(_t * anim_fps + _anim_phase) % anim_frames
 		if f != _frame:

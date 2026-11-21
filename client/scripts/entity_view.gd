@@ -119,7 +119,17 @@ func _process(delta: float) -> void:
 			position = p
 		else:
 			position = position.lerp(p, min(1.0, delta * 20.0))
-	queue_redraw()
+	if is_me or _on_screen():
+		queue_redraw()
+
+
+## Ngoài khung hình (+ lề cho boss / tên / bong bóng) thì khỏi chạy _draw: Godot vẫn gọi _draw cho node
+## nằm ngoài màn hình nếu queue_redraw, mà vẽ ghép lớp nhân vật bằng GDScript tốn nhất trên web.
+const CULL_MARGIN := 360.0
+
+
+func _on_screen() -> bool:
+	return get_viewport_rect().grow(CULL_MARGIN).has_point(get_global_transform_with_canvas().origin)
 
 
 # ================================================================== vẽ
