@@ -12,6 +12,7 @@ const CLASSES := [
 var url_edit: LineEdit
 var name_edit: LineEdit
 var pass_edit: LineEdit
+var remember_chk: CheckBox
 var status: Label
 var go_btn: Button
 var center: CenterContainer
@@ -96,6 +97,11 @@ func _ready() -> void:
 	name_edit = _field(v, "Tài khoản", str(cfg.get_value("login", "name", "")))
 	pass_edit = _field(v, "Mật khẩu", "")
 	pass_edit.secret = true
+	remember_chk = CheckBox.new()
+	remember_chk.text = "Ghi nhớ đăng nhập trên máy này"
+	remember_chk.button_pressed = cfg.get_value("login", "remember", true) == true
+	remember_chk.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(remember_chk)
 	var hint := Label.new()
 	hint.text = "Tài khoản chưa có sẽ được tạo mới. Một tài khoản có nhiều nhân vật."
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -246,15 +252,73 @@ func _go() -> void:
 		set_status(err)
 		Snd.ui("error")
 		return
-	var cfg := ConfigFile.new()
+	var cfg := _cfg()
 	cfg.set_value("login", "url", url_edit.text.strip_edges())
 	cfg.set_value("login", "name", n)
+	cfg.set_value("login", "remember", remember_chk.button_pressed)
+	if not remember_chk.button_pressed and cfg.has_section_key("login", "token"):
+		cfg.erase_section_key("login", "token")
 	cfg.save(CFG_PATH)
 	set_status("")
 	set_busy(true)
 	Snd.unlock()
 	Net.connect_to(url_edit.text)
 	Net.send("acc_login", {"user": n, "pass": pass_edit.text})
+
+
+# ------------------------------------------------------------------ ghi nhớ đăng nhập
+## Server gửi `session {token}` sau mỗi lần đăng nhập đúng (mã ký, hạn 30 ngày, đổi mật khẩu là mất hiệu lực —
+## server/src/auth.rs token_*) → lưu vào login.cfg (web: IndexedDB). Mở game lần sau gửi `acc_token` thay mật khẩu.
+## Không lưu mật khẩu. Đăng xuất / Đổi tài khoản / mã hết hạn → xoá mã.
+
+static func _cfg() -> ConfigFile:
+	var c := ConfigFile.new()
+	c.load(CFG_PATH)
+	return c
+
+
+static func save_token(tok: String) -> void:
+	var c := _cfg()
+	if tok == "" or c.get_value("login", "remember", true) != true:
+		return
+	c.set_value("login", "token", tok)
+	c.save(CFG_PATH)
+
+
+static func clear_token() -> void:
+	var c := _cfg()
+	for k in ["token", "resume"]:
+		if c.has_section_key("login", k):
+			c.erase_section_key("login", k)
+	c.save(CFG_PATH)
+
+
+## Tải lại trang giữa chừng (cập nhật bản web) → lần mở sau vào thẳng nhân vật đang chơi (dùng 1 lần).
+static func set_resume(char_name: String) -> void:
+	var c := _cfg()
+	if char_name == "" or str(c.get_value("login", "token", "")) == "":
+		return
+	c.set_value("login", "resume", char_name)
+	c.save(CFG_PATH)
+
+
+## Có mã đã lưu → tự đăng nhập (màn chọn nhân vật, hoặc vào thẳng nhân vật nếu có "resume"). false = phải nhập mật khẩu.
+func auto_login() -> bool:
+	var c := _cfg()
+	var tok := str(c.get_value("login", "token", ""))
+	if tok == "" or c.get_value("login", "remember", true) != true:
+		return false
+	var d := {"token": tok}
+	var resume := str(c.get_value("login", "resume", ""))
+	if resume != "":
+		d["enter"] = resume
+		c.erase_section_key("login", "resume")
+		c.save(CFG_PATH)
+	set_status("")
+	set_busy(true)
+	Net.connect_to(url_edit.text)
+	Net.send("acc_token", d)
+	return true
 
 
 func _process(delta: float) -> void:

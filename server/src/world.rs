@@ -89,6 +89,8 @@ pub struct World {
     pub(crate) fail_acc: Limiter,
     /// Caps concurrent argon2 hashing (memory-hard: ~19MB each).
     pub(crate) auth_sem: Arc<tokio::sync::Semaphore>,
+    /// khoá ký mã phiên ghi nhớ đăng nhập (auth::load_secret, DATA_DIR/session.key); rỗng = tắt
+    pub(crate) token_secret: Vec<u8>,
     pub(crate) ev_tx: tokio::sync::mpsc::UnboundedSender<Ev>,
     pub(crate) rt: tokio::runtime::Handle,
     pub conn_player: HashMap<u64, u32>,
@@ -184,6 +186,7 @@ impl World {
             fail_ip: Limiter::new(env_n("LOGIN_MAX_FAIL_IP", 20), LOGIN_FAIL_WINDOW_MS),
             fail_acc: Limiter::new(env_n("LOGIN_MAX_FAIL_ACCOUNT", 5), LOGIN_FAIL_WINDOW_MS),
             auth_sem: Arc::new(tokio::sync::Semaphore::new(hash_par)),
+            token_secret: Vec::new(),
             ev_tx,
             rt: tokio::runtime::Handle::current(),
             conn_player: HashMap::new(),
@@ -497,6 +500,7 @@ impl World {
                         match t {
                             "login" => self.login(id, &v),
                             "acc_login" => self.acc_login(id, &v),
+                            "acc_token" => self.acc_token(id, &v),
                             "char_create" => self.char_create(id, &v),
                             "char_enter" => self.char_enter(id, &v),
                             _ => {}

@@ -148,6 +148,7 @@ async fn main() {
     let data: &'static data::Data = Box::leak(Box::new(data::Data::new()));
     let admin_db = db.clone();
     let mut world = world::World::new(data, db, guilds, market, ev_tx.clone());
+    world.token_secret = auth::load_secret(&data_dir);  // ghi nhớ đăng nhập (acc_token)
     // Admin web (LOCAL ONLY): off unless ADMIN_TOKEN (>= 12 chars) is set — never set it in production.
     if let Some(a) = admin::Settings::from_env(&data_dir) {
         world.cfg = admin::load_cfg(&a.cfg_path);

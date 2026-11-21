@@ -122,6 +122,7 @@ Bố cục trực quan: `docs/map_layout_<map_id>.svg` / `.png` cho từng map (
 | t | Fields | Ghi chú |
 |---|---|---|
 | `acc_login` | `user, pass, enter?` | Đăng nhập **tài khoản** (account.rs). Chưa có → tạo tài khoản (mật khẩu ≥ 6). Nhân vật cũ (tạo bằng `login`) cùng tên, chưa thuộc tài khoản nào → tài khoản nhận về nếu đúng mật khẩu nhân vật đó. Đúng → `chars`. Có `enter` (tên nhân vật) → vào thẳng nhân vật đó (`welcome`; client dùng khi tự kết nối lại). |
+| `acc_token` | `token, enter?` | **Ghi nhớ đăng nhập**: như `acc_login` nhưng bằng mã phiên (nhận qua `session`) thay cho mật khẩu. Mã sai / hết hạn / tài khoản đã đổi mật khẩu → `err {code:"token"}` (client xoá mã, về ô nhập mật khẩu). |
 | `char_create` | `name, cls, gender, hs?, hc?` | Sau `acc_login`: tạo nhân vật (tối đa 4/tài khoản; tên toàn server không trùng). `hs` = kiểu tóc (gear_draw.gd `HAIR_STYLES`), `hc` = màu tóc 0–5. Xong → `chars` mới. |
 | `char_enter` | `name` | Sau `acc_login`: vào game bằng nhân vật thuộc tài khoản → `welcome`. |
 | `login` | `name, pass, cls?, gender?` | Kiểu cũ (probe/bot): đăng nhập theo tên nhân vật. Tên chưa có → tạo nhân vật mới với `cls` và `gender` (`"nam"`/`"nu"`, mặc định `"nam"`). Có rồi → kiểm tra mật khẩu. Nhân vật thuộc tài khoản → `err` (phải dùng `acc_login`). |
@@ -194,6 +195,11 @@ khi đổi map và khi `channel_list`. `list` liệt kê mọi số kênh đang 
 ### `chars` — danh sách nhân vật của tài khoản (sau `acc_login` / `char_create`)
 `{t:"chars", acc:"Tên tài khoản", max:4, chars:[{name, cls, gender, lv, map:"Tên bản đồ", gear}]}` — `gear` cùng định dạng `ent.gear`
 để màn chọn vẽ nhân vật đang mặc đồ hiện tại. Danh sách rỗng → client mở thẳng màn tạo nhân vật.
+
+### `session` — mã phiên ghi nhớ đăng nhập (sau `acc_login` / `acc_token` đúng, gửi trước `chars` / `welcome`)
+`{t:"session", token:"<acc_key>.<hết hạn unix giây>.<hmac hex>"}` — HMAC-SHA256 bằng khoá máy chủ `DATA_DIR/session.key`
+(tạo lần đầu; xoá file = đăng xuất mọi máy), ký kèm pass_hash nên đổi mật khẩu là mã cũ mất hiệu lực. Hạn 30 ngày, gia hạn mỗi
+lần đăng nhập. Client lưu trong `user://login.cfg` (nếu bật "Ghi nhớ đăng nhập"), lần sau gửi `acc_token`; không lưu mật khẩu.
 
 ### `err`
 `{t:"err", msg:"Sai mật khẩu"}` (login lỗi → client ở lại màn login / màn chọn nhân vật).

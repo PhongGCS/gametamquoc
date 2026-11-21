@@ -91,6 +91,7 @@ func _build_list() -> Control:
 	out.custom_minimum_size = Vector2(180, 56)
 	out.pressed.connect(func():
 		Net.last_login = {}
+		LoginScene.clear_token()
 		Net.close()
 		back.emit())
 	h.add_child(out)
@@ -310,6 +311,7 @@ func _build_create() -> Control:
 	cancel.pressed.connect(func():
 		if chars.is_empty():
 			Net.last_login = {}
+			LoginScene.clear_token()
 			Net.close()
 			back.emit()
 		else:

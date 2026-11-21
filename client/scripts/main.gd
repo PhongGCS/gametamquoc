@@ -64,6 +64,16 @@ func _ready() -> void:
 				await get_tree().create_timer(5.0).timeout
 				get_viewport().get_texture().get_image().save_png("%s_%s_%s_%s.png" % [shot, a[0], a[1], a[2]])
 		get_tree().quit(0)
+		return
+	login.auto_login()  # đã lưu mã phiên (Ghi nhớ đăng nhập) → khỏi nhập mật khẩu
+
+
+## Web chỉ cho phát tiếng sau thao tác đầu tiên của người chơi. Tự đăng nhập thì không bấm nút ĐĂNG NHẬP
+## (chỗ gọi Snd.unlock) → mở tiếng ở lần chạm / bấm phím đầu tiên.
+func _input(event: InputEvent) -> void:
+	if (event is InputEventMouseButton or event is InputEventScreenTouch or event is InputEventKey) and event.is_pressed():
+		Snd.unlock()
+		set_process_input(false)
 
 
 func show_login(msg: String) -> void:
@@ -111,12 +121,16 @@ func _on_message(t: String, d: Dictionary) -> void:
 		"chars":
 			if world == null and login:
 				login.show_chars(d)
+		"session":
+			LoginScene.save_token(str(d.get("token", "")))
 		"welcome":
 			G.server_ver = str(d.get("ver", ""))
 			_rc_tries = 0
 			_hide_rc()
 			start_world()
 		"err":
+			if str(d.get("code", "")) == "token":
+				LoginScene.clear_token()  # mã phiên hết hạn / đã đổi mật khẩu → lần sau nhập lại
 			if _rc_tries > 0:
 				# đang tự kết nối lại: phiên cũ chưa được server dọn → thử tiếp; lỗi khác (sai mật khẩu…) → về đăng nhập
 				var msg := str(d.get("msg", "Lỗi"))
@@ -155,6 +169,7 @@ func _on_disconnected(reason: String) -> void:
 		return
 	if reason == "Đã đăng xuất":
 		Net.last_login = {}
+		LoginScene.clear_token()
 	_rc_tries = 0
 	_hide_rc()
 	G.reset()
@@ -223,6 +238,7 @@ func _on_pwa_update() -> void:
 	if _pwa_updating:
 		return
 	_pwa_updating = true
+	LoginScene.set_resume(str(Net.last_login.get("enter", "")))  # tải lại xong vào thẳng nhân vật đang chơi
 	if world != null and hud != null and _rc_tries == 0:
 		hud.show_toast("Có phiên bản mới — game tự tải lại sau %d giây" % int(PWA_INGAME_DELAY))
 		await get_tree().create_timer(PWA_INGAME_DELAY).timeout

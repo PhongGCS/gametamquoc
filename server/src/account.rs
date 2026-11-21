@@ -2,6 +2,8 @@
 //!   acc_login {user, pass, enter?}  → chars {acc, max, chars:[{name, cls, gender, lv, map, gear}]}  (enter = vào thẳng nhân vật, dùng khi kết nối lại)
 //!   char_create {name, cls, gender, hs, hc} → chars (danh sách mới)
 //!   char_enter {name} → welcome (như login cũ)
+//!   acc_token {token, enter?} → như acc_login nhưng bằng mã phiên (ghi nhớ đăng nhập, auth::token_*); sai / hết hạn →
+//!   err {code:"token"}. Đăng nhập thành công (cả hai cách) → session {token} (mã mới hạn auth::TOKEN_DAYS ngày).
 //! Tài khoản chưa có → tạo mới (mật khẩu ≥ 6). Nhân vật cũ (tạo bằng `login` theo tên) chưa thuộc tài khoản nào được
 //! tài khoản trùng tên nhận về khi đăng nhập đúng mật khẩu của nhân vật đó.
 
@@ -32,6 +34,8 @@ pub struct AccOk {
 
 pub enum AccFail {
     Wrong,
+    /// mã phiên sai / hết hạn / tài khoản đã đổi mật khẩu
+    Token,
     Short,
     Err(String),
 }
@@ -137,6 +141,50 @@ impl World {
         );
     }
 
+    /// Ghi nhớ đăng nhập: mã phiên (nhận qua `session` lần đăng nhập trước) thay cho mật khẩu. Kiểm chữ ký với
+    /// pass_hash hiện tại trong DB (rẻ, không cần argon2) rồi đi tiếp như acc_login (acc_login_done).
+    pub(crate) fn acc_token(&mut self, conn: u64, v: &Value) {
+        if self.login_conns.contains(&conn) {
+            return;
+        }
+        let tok = vs(v, "token").trim().to_string();
+        let enter = vs(v, "enter").trim().to_lowercase();
+        let Some((key, exp)) = auth::token_parse(&tok) else { return self.token_err(conn) };
+        if self.token_secret.is_empty() || exp < auth::unix_secs() {
+            return self.token_err(conn);
+        }
+        let akey = format!("acc:{key}");
+        if self.login_keys.contains(&akey) {
+            return self.login_err(conn, "Tài khoản đang đăng nhập, thử lại sau");
+        }
+        let ip = format!("ip:{}", self.conn_ip.get(&conn).map(|s| s.as_str()).unwrap_or("?"));
+        if let Some(ms) = self.fail_ip.blocked(&ip, self.now) {
+            return self.login_err(conn, &auth::blocked_msg(ms));
+        }
+        self.login_conns.insert(conn);
+        self.login_keys.insert(akey);
+        let (ev_tx, secret) = (self.ev_tx.clone(), self.token_secret.clone());
+        self.db.load_account(
+            key.clone(),
+            Box::new(move |loaded| {
+                let (name, res) = match loaded {
+                    Err(e) => (String::new(), Err(AccFail::Err(e))),
+                    Ok(l) => match l.acc {
+                        Some((name, h)) if auth::token_ok(&secret, &tok, &h, auth::unix_secs()) => {
+                            (name, Ok(AccOk { hash: h, save_acc: false, chars: l.chars, claim: None }))
+                        }
+                        _ => (String::new(), Err(AccFail::Token)),
+                    },
+                };
+                let _ = ev_tx.send(Ev::Acc(Box::new(AccEv::Login { conn, key, name, enter, res })));
+            }),
+        );
+    }
+
+    fn token_err(&self, conn: u64) {
+        self.acc_send(conn, &json!({"t": "err", "code": "token", "msg": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại"}));
+    }
+
     pub(crate) fn acc_event(&mut self, ev: AccEv) {
         match ev {
             AccEv::Login { conn, key, name, enter, res } => self.acc_login_done(conn, key, name, enter, res),
@@ -166,6 +214,10 @@ impl World {
                 self.fail_acc.fail(&akey, now);
                 return self.login_err(conn, "Sai mật khẩu");
             }
+            Err(AccFail::Token) => {
+                self.fail_ip.fail(&ip, now);
+                return self.token_err(conn);
+            }
             Ok(ok) => ok,
         };
         self.fail_acc.clear(&akey);
@@ -183,6 +235,11 @@ impl World {
             return;
         }
         let keys: Vec<String> = chars.iter().map(|s| s.name.to_lowercase()).collect();
+        if !self.token_secret.is_empty() {
+            // mã phiên mới (gia hạn mỗi lần đăng nhập) → client lưu để lần sau khỏi nhập mật khẩu
+            let tok = auth::token_make(&self.token_secret, &key, &ok.hash, auth::unix_secs());
+            self.acc_send(conn, &json!({"t": "session", "token": tok}));
+        }
         self.conn_acc.insert(conn, AccSess { key: key.clone(), name, hash: ok.hash, chars: keys });
         if !enter.is_empty() {
             return self.char_enter(conn, &json!({"name": enter}));
