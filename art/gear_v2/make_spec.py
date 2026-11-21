@@ -176,6 +176,7 @@ HEAD_ONLY = {head_only!r}
 ARM = {ARM!r}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
 TFILL = {TFILL!r}   # make_spec.TORSO_FILL
 HEADFIX = {HEADFIX!r}   # make_spec.HEAD_FIX: mép dưới đầu theo cằm / gáy, dải da cổ sau đầu, ống tay áo (pad)
+ARM_NOCUT = {slot != 'body'!r}   # lớp trang bị (không phải thân trọc): tay gần không kẻ viền cắt với thân / ống tay áo; vùng tô sau tay lan màu
 RIDE_COLORS = {RIDE_COLORS!r}   # make_spec._ride_colors: màu chân ngồi của chính lớp (None = lớp không có chân)
 RIDE_HIP = {RIDE_HIP!r}   # ride_hip.py: hông cưỡi (hông thật thân trọc v2)
 RIDE_CUT = {RIDE_CUT!r}   # hàng ride_*: bộ phận thân bỏ điểm ảnh dưới đường này (ống đứng)
@@ -246,10 +247,22 @@ for d, D in DIRS.items():
             if p.get("name") == "head":
                 p["poly"] = HEADFIX[d]["head"]; p["cut_outline"] = False; p.pop("fills", None)
             elif p.get("name") == "pad":
-                p["poly"] = HEADFIX[d]["pad"]; p["no_cut_with"] = ["torso"]; p.pop("fills", None)
+                p["poly"] = HEADFIX[d]["pad"]; p["no_cut_with"] = ["torso"] + (["arm_n"] if ARM_NOCUT else []); p.pop("fills", None)
+            elif p.get("name") == "arm_n" and ARM_NOCUT:
+                # lớp trang bị: mép đa giác tay (đo trên tay trần thân trọc) cắt qua tay áo dài / vạt giáp → không kẻ viền
+                # cắt với thân / ống tay áo (vạch tối ngắn trên vạt giáp nghiêng). Thân trọc giữ viền cắt: đa giác ôm sát
+                # nét viền tay có sẵn, viền cắt trùng nét đó (bỏ đi thì mép cẳng tay mảnh đi khi vung qua áo)
+                p["no_cut_with"] = ["torso", "pad"]
             elif p.get("name") == "torso":
-                p["fills"] = list(TFILL.get(d, [])) + [HEADFIX[d]["fill"]]   # thay dải lấp dưới cằm hero gốc
+                # thay dải lấp dưới cằm hero gốc. Lớp trang bị: vùng tô sau tay lấy màu lan từ chính lớp (inpaint) — điểm
+                # mẫu cố định đo trên thân trọc (áo / quần) rơi vào nét viền gấu áo dài → cả mảng tô màu viền, thành
+                # khấc tối ở mép dưới vạt áo khi tay vung đi
+                p["fills"] = [dict(f, inpaint=True) if ARM_NOCUT else f for f in TFILL.get(d, [])] + [HEADFIX[d]["fill"]]
                 p["no_cut_with"] = ["head", "pad"]
+        # tay xa (arm_f = bản sao tay gần tô tối, sau thân) chỉ lộ ra từng mẩu không ra hình tay: mảng nâu mờ ở eo (cast
+        # khung 2–4, gather 0–1), cục lủng lẳng dưới tay gần (atk 1–2), dải sau lưng (walk 4–5), dưới thân nằm (die).
+        # Lớp v2 không có ống tay áo xa / vai xa để ghép thành tay thật → bỏ: tay xa coi như bị thân che.
+        D["parts"] = [p for p in D["parts"] if p.get("name") != "arm_f"]
     # rig_build.cut_parts: mảnh vụn → bộ phận có mảng lớn gần nhất; danh sách = bộ phận được phép của món (mảng rời
     # ở bộ phận khác = rác tách lớp → bỏ)
     D["frag_nearest"] = False if HEAD_ONLY else {ALLOW.get(code.split("_")[1], True)!r}
