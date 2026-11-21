@@ -12,6 +12,9 @@ FIX = {'down': (1038, 1127), 'side': (1033, 1123), 'up': (1054, 1127)}
 HEAD_ONLY = True
 ARM = {}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
 TFILL = {}   # make_spec.TORSO_FILL
+RIDE_COLORS = None   # make_spec._ride_colors: màu chân ngồi của chính lớp (None = lớp không có chân)
+RIDE_HIP = {'down': {'leg_l': (457, 925), 'leg_r': (603, 925)}, 'side': {'leg_f': (459, 925), 'leg_b': (459, 925)}, 'up': {'leg_l': (377, 925), 'leg_r': (533, 925)}}   # ride_hip.py: hông cưỡi (hông thật thân trọc v2)
+RIDE_CUT = None   # hàng ride_*: bộ phận thân bỏ điểm ảnh dưới đường này (ống đứng)
 PAD_TOP = 480
 PAD_X = 300
 HEAD_SHIFT = 0
@@ -32,7 +35,29 @@ if DIE_X:
     for d, A in ANIMS.items():
         root = next(b for b, (par, _) in DIRS[d]["bones"].items() if par is None)
         nf, fps, loop, fn = A["die"]; A["die"] = (nf, fps, loop, _undo(fn, root, -DIE_X if d == "down" else DIE_X))
+if HEAD_SHIFT:
+    # hàng ride_*: anims_common._ride đặt root TUYỆT ĐỐI = yên - hông; hông của lớp mũ đã thấp HEAD_SHIFT px (cả lớp dời
+    # xuống) → root bị nâng thêm HEAD_SHIFT, xoá mất độ hạ của mũ (client vẫn vẽ cao lên V2_HEAD_SHIFT → mũ bay trên đầu,
+    # lông mũ chạm mép trên ô). Trả lại HEAD_SHIFT cho root như các hàng khác.
+    def _ride_keep(fn, root):
+        def f(i, nf, role):
+            fr = dict(fn(i, nf, role)); bs = dict(fr.get("bones", {}))
+            t = dict(bs.get(root, {})); t["y"] = t.get("y", 0.0) + HEAD_SHIFT
+            bs[root] = t; fr["bones"] = bs
+            return fr
+        return f
+    ANIMS = {d: dict(A) for d, A in ANIMS.items()}
+    for d, A in ANIMS.items():
+        root = next(b for b, (par, _) in DIRS[d]["bones"].items() if par is None)
+        for a in ("ride_idle", "ride_walk"):
+            nf, fps, loop, fn = A[a]; A[a] = (nf, fps, loop, _ride_keep(fn, root))
 for d, D in DIRS.items():
+    # hàng ride_*: xương hông cưỡi (gốc root) + chân ngồi v2 (rig_build D["ride"], art/gear_v2/ride_hip.py)
+    _root = next(b for b, (par, _) in D["bones"].items() if par is None)
+    for _lg, _q in RIDE_HIP[d].items():
+        D["bones"]["rh_" + _lg] = (_root, _q)
+    D["ride"] = {"bones": {_lg: "rh_" + _lg for _lg in RIDE_HIP[d]}, "cut": RIDE_CUT, "cut_parts": ["torso"],
+                 "shape": "_v2", "z_side": (4, 0)}
     if not HEAD_ONLY and CODE.startswith("g2_armor_") and d in ("down", "up"):
         # giáp hướng trước / sau: vạt giáp hai bên hông nằm trong đa giác tay của rig → điểm trong bề ngang thân hero gốc
         # (theo từng hàng) trả về thân, không thì giơ tay (cast) xé mảng giáp lộ áo lót (rig_build.cut_parts body)
@@ -44,6 +69,8 @@ for d, D in DIRS.items():
         D["feet_y"] += Y - round(HEAD_SHIFT * 4 * D["fig_h"] / HEIGHT4)
         D["feet_x"] += X
         D["bones"] = {b: (par, (q[0] + X, q[1] + Y)) for b, (par, q) in D["bones"].items()}
+        if D["ride"]["cut"] is not None:
+            D["ride"]["cut"] += Y
         for p in D["parts"]:
             if p.get("poly"):
                 p["poly"] = [(q[0] + X, q[1] + Y) for q in p["poly"]]

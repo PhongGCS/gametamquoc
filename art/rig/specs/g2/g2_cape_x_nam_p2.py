@@ -10,7 +10,16 @@ DIRS = copy.deepcopy(_m.DIRS)
 SRC = {'down': 'cape_x_nam_p2_down', 'side': 'cape_x_nam_p2_side', 'up': 'cape_x_nam_p2_up'}
 FIX = {'down': (1038, 1127), 'side': (1033, 1123), 'up': (1054, 1127)}
 HEAD_ONLY = True
+RIDE_COLORS = None   # áo choàng không có chân ngồi (trước đây kế thừa RIDE_COLORS chân đỏ của hero_chien_nam)
+RIDE_HIP = {'down': {'leg_l': (432, 925), 'leg_r': (605, 925)}, 'side': {'leg_f': (480, 925), 'leg_b': (480, 925)}, 'up': {'leg_l': (363, 925), 'leg_r': (548, 925)}}   # ride_hip.py: hông cưỡi (hông thật thân trọc v2)
+RIDE_CUT = None
 for d, D in DIRS.items():
+    # hàng ride_*: xương hông cưỡi (gốc root) + chân ngồi v2 (rig_build D["ride"], art/gear_v2/ride_hip.py)
+    _root = next(b for b, (par, _) in D["bones"].items() if par is None)
+    for _lg, _q in RIDE_HIP[d].items():
+        D["bones"]["rh_" + _lg] = (_root, _q)
+    D["ride"] = {"bones": {_lg: "rh_" + _lg for _lg in RIDE_HIP[d]}, "cut": RIDE_CUT, "cut_parts": ["torso"],
+                 "shape": "_v2", "z_side": (4, 0)}
     D["src"] = "/Users/phongdo/Downloads/pagoda/server-hero-tam-quoc/art/gear_v2/out/rigsrc/" + SRC[d] + ".png"
     D["fig_h"], D["feet_y"] = FIX[d]
     D["parts"] = [p for p in D["parts"] if not p.get("image")]
