@@ -51,9 +51,55 @@ TORSO_FILL = {('nam', 'side'): [{"poly": [(366, 640), (470, 640), (478, 805), (3
                                 {"poly": [(366, 805), (478, 805), (492, 892), (366, 892)], "sample": (530, 850)}],
               ('nu', 'side'): [{"poly": [(378, 636), (460, 636), (468, 810), (378, 810)], "sample": (495, 720)},
                                {"poly": [(378, 810), (468, 810), (478, 908), (378, 908)], "sample": (520, 870)}]}
+# Đầu / cổ / vai. Đa giác "head" kế thừa từ hero_chien_nam có mép dưới chạy QUA VAI thân trọc v2 (hướng trước: qua cổ áo
+# + dốc vai phải; nghiêng: ngang đỉnh tay áo; lưng: khoét chữ U vào lưng áo) → rig_build kẻ viền cắt thành vệt nâu đậm
+# ngang vai, dốc vai đi theo xương đầu (bị xén phẳng). Đo trên out/rigsrc/body_<giới>_<hướng>.png: mép dưới đa giác đầu
+# bám ngay DƯỚI nét viền cằm (trước), gáy → dưới quai hàm (nghiêng), chân gáy (lưng), nằm TRÊN cổ áo; bề ngang = bề
+# ngang đầu (cả tai) ± 25 px → vai, cổ áo, lưng áo, giáp vai thuộc thân. Mép cắt không kẻ viền (cut_outline False): nét
+# cằm có sẵn trong tranh; qua da cổ (nghiêng / lưng) thì liền mạch.
+#   "fill": thân tô màu da cổ (lấy mẫu dưới mép cắt) vào dải ngay TRÊN mép cắt, nằm sau đầu → đầu nhún / nghiêng (idle,
+#           walk, cast, hurt) không hở khe ở cổ.
+#   "pad" (nghiêng): bộ phận "pad" của rig gốc (vai, z trên tay gần) phủ x 340–540, y 560–728: cắt ngang tay áo v2 và lấy
+#           mất đầu cẳng tay (dưới gấu tay áo, phải đi theo arm_n). Thay bằng đúng ống tay áo v2 (vai → gấu tay áo).
+#           pad / thân cùng xương "body", không bao giờ tách → mép giáp không kẻ viền (rig_build "no_cut_with").
+HEAD_FIX = {
+    ('nam', 'down'): {
+        'head': [(310, -2000), (745, -2000), (745, 468), (640, 468), (630, 471), (615, 482), (600, 490), (585, 499),
+                 (565, 501), (545, 506), (520, 509), (490, 506), (470, 500), (460, 495), (445, 490), (430, 479), (415, 468),
+                 (310, 468)],
+        'fill': {'poly': [(415, 440), (640, 440), (640, 468), (630, 471), (615, 482), (600, 490), (585, 499), (565, 501),
+                          (545, 506), (520, 509), (490, 506), (470, 500), (460, 495), (445, 490), (430, 479), (415, 468)],
+                 'sample': (525, 525)}},
+    ('nu', 'down'): {
+        'head': [(334, -2000), (755, -2000), (755, 470), (610, 470), (600, 473), (585, 479), (565, 485), (550, 489),
+                 (535, 491), (520, 489), (500, 483), (480, 476), (465, 470), (334, 470)],
+        'fill': {'poly': [(465, 440), (610, 440), (610, 470), (600, 473), (585, 479), (565, 485), (550, 489), (535, 491),
+                          (520, 489), (500, 483), (480, 476), (465, 470)], 'sample': (540, 505)}},
+    ('nam', 'up'): {
+        'head': [(220, -2000), (702, -2000), (702, 471), (220, 471)],
+        'fill': {'poly': [(385, 440), (540, 440), (540, 471), (385, 471)], 'sample': (460, 478)}},
+    ('nu', 'up'): {
+        'head': [(233, -2000), (693, -2000), (693, 478), (233, 478)],
+        'fill': {'poly': [(400, 445), (525, 445), (525, 478), (400, 478)], 'sample': (460, 488)}},
+    ('nam', 'side'): {
+        'head': [(265, -2000), (684, -2000), (684, 450), (630, 450), (615, 465), (600, 475), (580, 481), (560, 485),
+                 (540, 486), (520, 481), (500, 476), (424, 462), (415, 458), (405, 454), (395, 450), (265, 450)],
+        'fill': {'poly': [(424, 430), (630, 430), (630, 450), (615, 465), (600, 475), (580, 481), (560, 485), (540, 486),
+                          (520, 481), (500, 476), (424, 462)], 'sample': (480, 478)},
+        'pad': [(320, 470), (450, 470), (465, 530), (482, 600), (476, 640), (468, 680), (440, 670), (397, 661),
+                (353, 655), (320, 655)]},
+    ('nu', 'side'): {
+        'head': [(264, -2000), (670, -2000), (670, 450), (612, 450), (605, 462), (595, 474), (585, 481), (560, 481),
+                 (540, 480), (520, 476), (500, 471), (488, 466), (418, 456), (412, 450), (264, 450)],
+        'fill': {'poly': [(418, 430), (612, 430), (612, 450), (605, 462), (595, 474), (585, 481), (560, 481), (540, 480),
+                          (520, 476), (500, 471), (488, 466), (418, 456)], 'sample': (455, 472)},
+        'pad': [(330, 470), (440, 470), (460, 525), (478, 570), (482, 612), (474, 668), (447, 662), (413, 652),
+                (370, 648), (330, 648)]},
+}
 gender = 'nu' if ('_nu_' in code or code.endswith('_nu')) else 'nam'
 ARM = {} if head_only else {d: v for (g, d), v in ARM_FIX.items() if g == gender}
 TFILL = {} if head_only else {d: v for (g, d), v in TORSO_FILL.items() if g == gender}
+HEADFIX = {} if head_only else {d: v for (g, d), v in HEAD_FIX.items() if g == gender}
 # Cưỡi ngựa (hàng ride_*): hông cưỡi = hông thật thân trọc v2 (ride_hip.py), mọi lớp cùng xương hông.
 RIDE_HIP = ride_hip(gender)
 slot = code.split('_')[1]
@@ -124,6 +170,7 @@ FIX = {FIX!r}
 HEAD_ONLY = {head_only!r}
 ARM = {ARM!r}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
 TFILL = {TFILL!r}   # make_spec.TORSO_FILL
+HEADFIX = {HEADFIX!r}   # make_spec.HEAD_FIX: mép dưới đầu theo cằm / gáy, dải da cổ sau đầu, ống tay áo (pad)
 RIDE_COLORS = {RIDE_COLORS!r}   # make_spec._ride_colors: màu chân ngồi của chính lớp (None = lớp không có chân)
 RIDE_HIP = {RIDE_HIP!r}   # ride_hip.py: hông cưỡi (hông thật thân trọc v2)
 RIDE_CUT = {RIDE_CUT!r}   # hàng ride_*: bộ phận thân bỏ điểm ảnh dưới đường này (ống đứng)
@@ -189,6 +236,15 @@ for d, D in DIRS.items():
             D["bones"][p["name"]] = (D["bones"][p["name"]][0], b)
         if p.get("name") == "torso" and d in TFILL:
             p["fills"] = TFILL[d]
+    if d in HEADFIX:   # lớp không phải đầu: đầu cắt theo cằm / gáy, vai + cổ áo thuộc thân (make_spec.HEAD_FIX)
+        for p in D["parts"]:
+            if p.get("name") == "head":
+                p["poly"] = HEADFIX[d]["head"]; p["cut_outline"] = False; p.pop("fills", None)
+            elif p.get("name") == "pad":
+                p["poly"] = HEADFIX[d]["pad"]; p["no_cut_with"] = ["torso"]; p.pop("fills", None)
+            elif p.get("name") == "torso":
+                p["fills"] = list(TFILL.get(d, [])) + [HEADFIX[d]["fill"]]   # thay dải lấp dưới cằm hero gốc
+                p["no_cut_with"] = ["head", "pad"]
     # rig_build.cut_parts: mảnh vụn → bộ phận có mảng lớn gần nhất; danh sách = bộ phận được phép của món (mảng rời
     # ở bộ phận khác = rác tách lớp → bỏ)
     D["frag_nearest"] = False if HEAD_ONLY else {ALLOW.get(code.split("_")[1], True)!r}

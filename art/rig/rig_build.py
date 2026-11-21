@@ -187,8 +187,12 @@ def cut_parts(src, parts, line_px, frag_nearest=False, body=None):
             rgba[fm, 3] = 255
             filled |= fm
         alpha = rgba[..., 3] > 127
-        # viền cắt: điểm của bộ phận gần chỗ gốc có màu nhưng thuộc bộ phận khác, hoặc mép vùng tô bù
+        # viền cắt: điểm của bộ phận gần chỗ gốc có màu nhưng thuộc bộ phận khác, hoặc mép vùng tô bù.
+        # "no_cut_with" (tuỳ chọn): bộ phận cùng xương, không bao giờ tách ra → mép giáp chúng không kẻ viền
         cut = opaque & ~own & ~filled
+        ncw = [j for j, q in enumerate(parts) if q.get("name") in p.get("no_cut_with", ())]
+        if ncw:
+            cut &= ~np.isin(owner, ncw)
         d_cut = ndimage.distance_transform_edt(~cut)
         d_in = ndimage.distance_transform_edt(alpha)
         band = alpha & (d_in <= line_px) & ((d_cut <= line_px + 2) | filled)

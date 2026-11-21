@@ -10,6 +10,8 @@ sheet đã cài; các hàng khác của sheet giữ nguyên.
                bake cùng nguồn, cùng pipeline). Có --install thì sheet nào lệch KHÔNG được ghép, chỉ báo.
   --install    ghép hàng 7–8 vào client/assets/sprites/hero_g2_<NAME>_<dir>.png và out/sheets/g2_<NAME>_<dir>[@2x].png
                (nếu có). KHÔNG chép cả sheet (install_sheets.py chép mọi sheet, đè việc người khác).
+  --replace    (kèm --full --install) sửa pipeline đổi cả các hàng khác (vd make_spec.HEAD_FIX): cài NGUYÊN sheet mới
+               của đúng lớp này (client + out/sheets 1x / @2x), không chặn khi hàng 0–6 lệch; báo số điểm đổi từng hàng.
 
 Mỗi tiến trình song song dùng 1 project Godot riêng (out/ride/w<k>, chép project.godot + render.gd của art/rig/godot):
 import / render không giẫm lên nhau hay lên art/rig/godot của bake_one.sh. Kết quả: out/ride/sheets/, báo cáo từng lớp.
@@ -84,12 +86,24 @@ def bake(n, w, a):
             rep.append(f"{d}: khác cỡ {A.shape} / {B.shape}")
             continue
         C = A.shape[0] // 9
+        top = int((A[ROW0 * C:ROW1 * C].reshape(ROW1 - ROW0, C, -1, 4)[:, 0, :, 3] > 0).sum())   # dòng trên cùng ô cưỡi
+        if a.replace:
+            diff = [int((A[r * C:(r + 1) * C] != B[r * C:(r + 1) * C]).any(-1).sum()) for r in range(9)]
+            msg = f"{d}: ok, đổi {diff}" + (f", {top} điểm chạm mép trên ô cưỡi" if top else "")
+            if a.install:
+                Image.fromarray(A, "RGBA").save(inst)
+                for sfx in ("", "@2x"):
+                    o = GV2 / "out/sheets" / f"{c}_{d}{sfx}.png"
+                    if o.exists():
+                        shutil.copy(out / f"{c}_{d}{sfx}.png", o)
+                msg += ", đã cài cả sheet"
+            rep.append(msg)
+            continue
         if a.full:
             diff = [int((A[r * C:(r + 1) * C] != B[r * C:(r + 1) * C]).any(-1).sum()) for r in range(ROW0)]
             if any(diff):
                 rep.append(f"{d}: LỆCH hàng 0–6 {diff} → không ghép")
                 continue
-        top = int((A[ROW0 * C:ROW1 * C].reshape(ROW1 - ROW0, C, -1, 4)[:, 0, :, 3] > 0).sum())   # dòng trên cùng ô cưỡi
         msg = f"{d}: ok" + (" (hàng 0–6 trùng)" if a.full else "") + (f", {top} điểm chạm mép trên ô cưỡi" if top else "")
         if a.install:
             B = B.copy()
@@ -115,9 +129,12 @@ def main():
     ap.add_argument("-j", "--jobs", type=int, default=4)
     ap.add_argument("--full", action="store_true")
     ap.add_argument("--install", action="store_true")
+    ap.add_argument("--replace", action="store_true")
     ap.add_argument("--work", default=str(GV2 / "out/ride"))
     ap.add_argument("--client", default=str(ROOT / "client/assets/sprites"))
     a = ap.parse_args()
+    if a.replace and not a.full:
+        ap.error("--replace cần --full (render đủ 9 hàng)")
     work = Path(a.work)
     (work / "sheets").mkdir(parents=True, exist_ok=True)
     free = queue.Queue()
