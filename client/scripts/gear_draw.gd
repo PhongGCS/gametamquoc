@@ -166,7 +166,7 @@ static func _aiming(wtype: String, dir: String, anim: String) -> bool:
 	return AIM_ANG.has(wtype) and anim in ["atk", "cast"] and AIM_FWD.has(dir)
 
 
-## Hướng trước, đứng / đi: vũ khí dài cầm dọc cạnh người → lưỡi đao / tua trường đè mép mặt (đầu chibi to) → nghiêng
+## Hướng trước, đứng / đi / cưỡi ngựa: vũ khí dài cầm dọc cạnh người → lưỡi đao / tua trường đè mép mặt (đầu chibi to) → nghiêng
 ## đầu vũ khí ra ngoài (độ, âm = ngả sang trái màn hình, phía tay cầm) quanh điểm cầm.
 const DOWN_LEAN := {"dao": -16.0, "truong": -22.0, "thuong": -14.0}
 
@@ -190,7 +190,7 @@ static func _hand_xf(fr: Dictionary, wtype: String, dir: String, anim: String, f
 		var mx := -1.0 if AIM_FLIP.get(wtype, {}).get(dir, false) else 1.0
 		return Transform2D(a, Vector2(mx, 1.0), 0.0, pos + AIM_FWD[dir] * (float(AIM_REACH[dir]) + float(AIM_KICK[k])))
 	var xf := Transform2D(Vector2(float(m[0]), float(m[2])), Vector2(float(m[1]), float(m[3])), pos)
-	if dir == "down" and anim in ["idle", "walk"] and DOWN_LEAN.has(wtype):
+	if dir == "down" and anim in ["idle", "walk", "ride_idle", "ride_walk"] and DOWN_LEAN.has(wtype):
 		xf = xf * Transform2D(deg_to_rad(float(DOWN_LEAN[wtype])), Vector2.ZERO)
 	return xf
 
