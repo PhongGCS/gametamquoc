@@ -25,6 +25,7 @@ OW, H = 32, 112
 NEW_W = 80
 PAD = (NEW_W - OW) // 2
 SS = 3  # siêu lấy mẫu khi dựng
+FRESH = {"thuong_p6"}  # out/weapon/<nm>.png đã sửa (spear_p6_head.py: thu nhỏ mũi) → không giữ pixel bản 32 cũ
 
 
 def load(p):
@@ -106,6 +107,11 @@ def main():
         src = load(os.path.join(HERE, "out/weapon", nm + ".png"))
         old = load(os.path.join(BAK, "weapon_" + nm + ".png"))
         new = render(src, fits[nm]["prm"], NEW_W, H, PAD)
+        if nm in FRESH:  # nguồn đã sửa hình sau bản 32 gốc → dựng thẳng, không dán pixel cũ
+            out = (np.clip(new, 0, 1) * 255 + 0.5).astype(np.uint8)
+            out[out[..., 3] < 8] = 0
+            Image.fromarray(out, "RGBA").save(os.path.join(SPR, "weapon_" + nm + ".png"))
+            continue
         # trong ô cũ giữ pixel cũ, trừ cột mép đang có hình (chỗ bị cắt → nối bằng ảnh dựng lại)
         keep = np.ones((H, OW), bool)
         for c in (0, 1, OW - 2, OW - 1):
