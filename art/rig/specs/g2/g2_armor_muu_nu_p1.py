@@ -11,9 +11,9 @@ SRC = {'down': 'armor_muu_nu_p1_down', 'side': 'armor_muu_nu_p1_side', 'up': 'ar
 FIX = {'down': (1038, 1127), 'side': (1033, 1123), 'up': (1054, 1127)}
 HEAD_ONLY = False
 ARM = {'down': {'arm_l': ([(372, 662), (437, 662), (432, 695), (407, 790), (402, 900), (340, 900), (350, 790)], (400, 662)), 'arm_r': ([(620, 670), (705, 650), (735, 900), (675, 900), (662, 805), (632, 700)], (665, 664))}, 'up': {'arm_l': ([(345, 680), (285, 655), (235, 900), (295, 900), (305, 805), (338, 730)], (315, 662)), 'arm_r': ([(560, 680), (620, 655), (670, 900), (610, 900), (600, 805), (567, 730)], (590, 662))}, 'side': {'arm_n': ([(380, 640), (378, 726), (389, 798), (385, 812), (385, 861), (387, 875), (391, 884), (398, 886), (407, 899), (428, 902), (454, 902), (454, 878), (468, 876), (468, 826), (461, 806), (450, 788), (454, 741), (453, 690), (456, 675), (456, 646), (440, 642), (403, 640)], (416, 623))}}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
-TFILL = {'side': [{'poly': [(372, 632), (474, 632), (474, 810), (372, 810)], 'sample': (495, 720)}, {'poly': [(372, 810), (474, 810), (474, 908), (372, 908)], 'sample': (520, 870)}]}   # make_spec.TORSO_FILL
+TFILL = {'side': [{'poly': [(372, 632), (474, 632), (474, 810), (372, 810)], 'sample': (455, 731)}, {'poly': [(372, 810), (474, 810), (474, 908), (372, 908)], 'sample': (465, 816)}]}   # make_spec.TORSO_FILL
 HEADFIX = {'down': {'head': [(334, -2000), (755, -2000), (755, 470), (610, 470), (600, 473), (585, 479), (565, 485), (550, 489), (535, 491), (520, 489), (500, 483), (480, 476), (465, 470), (334, 470)], 'fill': {'poly': [(465, 440), (610, 440), (610, 470), (600, 473), (585, 479), (565, 485), (550, 489), (535, 491), (520, 489), (500, 483), (480, 476), (465, 470)], 'sample': (540, 505)}}, 'up': {'head': [(233, -2000), (693, -2000), (693, 478), (233, 478)], 'fill': {'poly': [(400, 445), (525, 445), (525, 478), (400, 478)], 'sample': (460, 488)}}, 'side': {'head': [(264, -2000), (670, -2000), (670, 450), (612, 450), (605, 462), (595, 474), (585, 481), (560, 481), (540, 480), (520, 476), (500, 471), (488, 466), (418, 456), (412, 450), (264, 450)], 'fill': {'poly': [(418, 430), (612, 430), (612, 450), (605, 462), (595, 474), (585, 481), (560, 481), (540, 480), (520, 476), (500, 471), (488, 466), (418, 456)], 'sample': (455, 472)}, 'pad': [(330, 470), (440, 470), (460, 525), (478, 570), (482, 612), (474, 668), (447, 662), (413, 652), (370, 648), (330, 648)]}}   # make_spec.HEAD_FIX: mép dưới đầu theo cằm / gáy, dải da cổ sau đầu, ống tay áo (pad)
-ARM_NOCUT = True   # lớp trang bị (không phải thân trọc): tay gần không kẻ viền cắt với thân / ống tay áo; vùng tô sau tay lan màu
+ARM_NOCUT = True   # lớp trang bị (không phải thân trọc): tay gần không kẻ viền cắt với thân / ống tay áo
 RIDE_COLORS = None   # make_spec._ride_colors: màu chân ngồi của chính lớp (None = lớp không có chân)
 RIDE_HIP = {'down': {'leg_l': (457, 925), 'leg_r': (603, 925)}, 'side': {'leg_f': (459, 925), 'leg_b': (459, 925)}, 'up': {'leg_l': (377, 925), 'leg_r': (533, 925)}}   # ride_hip.py: hông cưỡi (hông thật thân trọc v2)
 RIDE_CUT = None   # hàng ride_*: bộ phận thân bỏ điểm ảnh dưới đường này (ống đứng)
@@ -97,10 +97,7 @@ for d, D in DIRS.items():
                 # nét viền tay có sẵn, viền cắt trùng nét đó (bỏ đi thì mép cẳng tay mảnh đi khi vung qua áo)
                 p["no_cut_with"] = ["torso", "pad"]
             elif p.get("name") == "torso":
-                # thay dải lấp dưới cằm hero gốc. Lớp trang bị: vùng tô sau tay lấy màu lan từ chính lớp (inpaint) — điểm
-                # mẫu cố định đo trên thân trọc (áo / quần) rơi vào nét viền gấu áo dài → cả mảng tô màu viền, thành
-                # khấc tối ở mép dưới vạt áo khi tay vung đi
-                p["fills"] = [dict(f, inpaint=True) if ARM_NOCUT else f for f in TFILL.get(d, [])] + [HEADFIX[d]["fill"]]
+                p["fills"] = list(TFILL.get(d, [])) + [HEADFIX[d]["fill"]]   # thay dải lấp dưới cằm hero gốc
                 p["no_cut_with"] = ["head", "pad"]
         # tay xa (arm_f = bản sao tay gần tô tối, sau thân) chỉ lộ ra từng mẩu không ra hình tay: mảng nâu mờ ở eo (cast
         # khung 2–4, gather 0–1), cục lủng lẳng dưới tay gần (atk 1–2), dải sau lưng (walk 4–5), dưới thân nằm (die).
