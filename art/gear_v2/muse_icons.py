@@ -23,7 +23,8 @@ def key(im):
 
 def panels(rgba):
     al = np.asarray(rgba)[..., 3] > 0
-    lab, n = ndimage.label(ndimage.binary_dilation(al, iterations=4))
+    # nới theo cỡ ảnh: Muse đôi khi trả ảnh nhỏ (498 px) → khe giữa hai hình chỉ vài px, nới 4 làm dính hình nghiêng với lưng
+    lab, n = ndimage.label(ndimage.binary_dilation(al, iterations=max(1, round(4 * al.shape[1] / 1920))))
     objs = ndimage.find_objects(lab)
     sizes = ndimage.sum(al, lab, range(1, n + 1))
     big = sorted([o for o, s in zip(objs, sizes) if s > al.sum() * 0.01], key=lambda o: o[1].start)

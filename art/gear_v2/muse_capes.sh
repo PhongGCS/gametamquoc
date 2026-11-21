@@ -5,7 +5,7 @@ desc() { case $1 in
 1) echo "plain dark indigo blue (#2E3A6B) rough hemp cloth cape, tied at the neck with a dark cord, reaching the knees";;
 2) echo "dark olive green (#3F5A2E) cloth cape with a darker green hem band, round bronze neck clasp, reaching the knees";;
 3) echo "dark red (#8E2A22) cape with two round iron clasps on the shoulders, reaching the calves";;
-4) echo "bright crimson cape with bronze shoulder clasps and a gold hem stripe, reaching the calves";;
+4) echo "deep crimson red (#B01E32) cape with clearly visible vertical cloth folds shaded in darker wine red (#6A1020), ornate bronze lion-head shoulder clasps, a wide gold hem band with a simple repeating cloud scroll pattern, thin gold trim along the side edges, reaching the calves; shaded with darker red shadow folds, not flat, not neon, not saturated pure red";;  # 11-21 vẽ lại (bản cũ đỏ tươi phẳng): chọn 1/6 ảnh, đặt --len 0.88 + defringe.py
 5) echo "long black cape with gold dragon embroidery on the back and gold trim, reaching the ankles";;
 6) echo "long flowing royal purple and gold celestial cape with ornate gold cloud embroidery, small gold shoulder clasps and vermilion red lining, hanging straight down with no wind (side view narrow, not flared), reaching the ankles";;
 esac; }
