@@ -88,6 +88,7 @@ func show_login(msg: String) -> void:
 	login.set_status(msg)
 	login.set_busy(false)
 	Snd.on_login_screen()
+	_wake(false)
 
 
 func start_world() -> void:
@@ -103,6 +104,7 @@ func start_world() -> void:
 	world.setup()
 	hud.setup()
 	Snd.on_map(G.map_id())
+	_wake(true)
 
 
 func _clear_world() -> void:
@@ -124,10 +126,21 @@ func _on_message(t: String, d: Dictionary) -> void:
 		"session":
 			LoginScene.save_token(str(d.get("token", "")))
 		"welcome":
+			# trình duyệt tải lại trang (điện thoại dọn tab nền, cập nhật bản web) → tự đăng nhập vào thẳng nhân vật này
+			LoginScene.set_resume(str(Net.last_login.get("enter", "")))
 			G.server_ver = str(d.get("ver", ""))
 			_rc_tries = 0
 			_hide_rc()
 			start_world()
+		"kicked":
+			# nhân vật đã vào lại từ kết nối khác (máy khác / tab khác): không tự kết nối lại, kẻo hai bên đá nhau mãi
+			Net.last_login = {}
+			Net.close()
+			LoginScene.clear_resume()
+			_rc_tries = 0
+			_hide_rc()
+			G.reset()
+			show_login(str(d.get("msg", "Nhân vật đã vào game từ nơi khác")))
 		"err":
 			if str(d.get("code", "")) == "token":
 				LoginScene.clear_token()  # mã phiên hết hạn / đã đổi mật khẩu → lần sau nhập lại
@@ -246,3 +259,35 @@ func _on_pwa_update() -> void:
 		login.set_status("Đang cập nhật phiên bản mới…")
 	if JavaScriptBridge.pwa_update() != OK:
 		_pwa_updating = false
+
+
+# ------------------------------------------------------------------ giữ màn hình sáng (web)
+## Screen Wake Lock API (Chrome Android, Safari iOS ≥ 16.4): đang trong game thì điện thoại không tự khoá màn hình khi
+## treo máy / tự đánh không chạm → trang không bị đóng băng, không rớt kết nối. Trình duyệt tự nhả khoá khi trang bị ẩn
+## (bấm nút nguồn, chuyển app) → xin lại khi trang hiện lại và ở mỗi lần chạm (có thao tác người dùng). Ra màn đăng nhập → nhả.
+const WAKE_JS := """
+if (!window.__tqWake) {
+	var w = window.__tqWake = {want: false, lock: null, busy: false};
+	w.get = function () {
+		if (!w.want || w.lock || w.busy || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+		w.busy = true;
+		navigator.wakeLock.request('screen').then(function (l) {
+			w.busy = false;
+			w.lock = l;
+			l.addEventListener('release', function () { w.lock = null; });
+			if (!w.want) l.release();
+		}).catch(function () { w.busy = false; });
+	};
+	w.set = function (on) {
+		w.want = on;
+		if (on) w.get(); else if (w.lock) w.lock.release();
+	};
+	document.addEventListener('visibilitychange', w.get);
+	['pointerdown', 'touchend', 'keydown'].forEach(function (t) { document.addEventListener(t, w.get, true); });
+}
+"""
+
+
+func _wake(on: bool) -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval(WAKE_JS + "window.__tqWake.set(%s);" % ("true" if on else "false"), true)

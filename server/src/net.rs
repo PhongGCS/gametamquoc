@@ -38,6 +38,9 @@ pub async fn accept_loop(listener: TcpListener, ev: mpsc::UnboundedSender<Ev>) {
 /// Seconds without any message from the client before the connection is closed.
 const IDLE_SECS: u64 = 90;
 
+/// World gửi chuỗi này vào Tx của một kết nối → đóng socket đó (World::kick_player: nhân vật vào lại từ kết nối mới).
+pub const CLOSE: &str = "\u{0}close";
+
 async fn handle(stream: TcpStream, addr: SocketAddr, id: u64, ev: mpsc::UnboundedSender<Ev>) {
     let _ = stream.set_nodelay(true);
     // client IP (for login rate limiting): CF-Connecting-IP / X-Real-IP from nginx, else the peer address
@@ -70,6 +73,9 @@ async fn handle(stream: TcpStream, addr: SocketAddr, id: u64, ev: mpsc::Unbounde
     }
     let writer = tokio::spawn(async move {
         while let Some(s) = rx.recv().await {
+            if s == CLOSE {
+                break;
+            }
             if write.send(Message::Text(s)).await.is_err() {
                 break;
             }

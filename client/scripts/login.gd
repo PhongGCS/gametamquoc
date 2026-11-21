@@ -302,6 +302,13 @@ static func set_resume(char_name: String) -> void:
 	c.save(CFG_PATH)
 
 
+static func clear_resume() -> void:
+	var c := _cfg()
+	if c.has_section_key("login", "resume"):
+		c.erase_section_key("login", "resume")
+		c.save(CFG_PATH)
+
+
 ## Có mã đã lưu → tự đăng nhập (màn chọn nhân vật, hoặc vào thẳng nhân vật nếu có "resume"). false = phải nhập mật khẩu.
 func auto_login() -> bool:
 	var c := _cfg()

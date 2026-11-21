@@ -794,7 +794,7 @@ impl World {
         }
     }
 
-    fn logout(&mut self, eid: u32) {
+    pub(crate) fn logout(&mut self, eid: u32) {
         self.sk_scene_logout(eid);
         if let Some(mut p) = self.players.remove(&eid) {
             World::stash_cds(&mut p, self.now);

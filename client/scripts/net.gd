@@ -36,6 +36,11 @@ var _active := false
 var _open := false
 var _queue: Array = []
 var _ping_t := 0.0
+## Phát hiện kết nối chết: server trả pong mỗi lần ping (5 s) và gửi snap liên tục → im quá DEAD_MS là đứt (điện thoại
+## khoá màn hình / ẩn trình duyệt: mạng bị cắt mà trang không nhận sự kiện đóng) → tự đóng để main.gd kết nối lại.
+const DEAD_MS := 12000
+var _last_rx := 0
+var _last_frame := 0
 
 
 func connect_to(u: String) -> void:
@@ -88,9 +93,16 @@ func _process(delta: float) -> void:
 	if _ws == null:
 		return
 	_ws.poll()
+	var now := Time.get_ticks_msec()
+	if now - _last_frame > 3000:
+		# trang vừa bị đóng băng (khoá màn hình / chuyển app) → tính lại từ bây giờ và hỏi server ngay
+		_last_rx = now
+		_ping_t = 5.0
+	_last_frame = now
 	var st := _ws.get_ready_state()
 	if st == WebSocketPeer.STATE_OPEN:
 		if not _open:
+			_last_rx = now
 			_open = true
 			for q in _queue:
 				_ws.send_text(q)
@@ -98,12 +110,19 @@ func _process(delta: float) -> void:
 			connected.emit()
 		while _ws != null and _ws.get_available_packet_count() > 0:
 			var pkt := _ws.get_packet()
+			_last_rx = now
 			var parsed = JSON.parse_string(pkt.get_string_from_utf8())
 			if parsed is Dictionary:
 				var t: String = str(parsed.get("t", ""))
 				if t == "pong":
 					latency_ms = Time.get_ticks_msec() - int(parsed.get("c", 0))
 				message.emit(t, parsed)
+		if _ws == null:
+			return
+		if now - _last_rx > DEAD_MS:
+			close()
+			disconnected.emit("Mất kết nối máy chủ")
+			return
 		_ping_t += delta
 		if _ping_t >= 5.0:
 			_ping_t = 0.0

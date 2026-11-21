@@ -358,11 +358,14 @@ impl World {
         if !sess.chars.contains(&key) {
             return self.login_err(conn, "Nhân vật không thuộc tài khoản này");
         }
-        if self.names.contains_key(&key) {
-            return self.login_err(conn, "Nhân vật này đang online");
-        }
         if self.login_keys.contains(&key) || self.login_conns.contains(&conn) {
             return self.login_err(conn, "Nhân vật này đang đăng nhập, thử lại sau");
+        }
+        if let Some(&eid) = self.names.get(&key) {
+            // cùng tài khoản vào lại nhân vật đang online: điện thoại khoá màn hình rồi mở lại (kết nối cũ chưa im quá
+            // IDLE_SECS nên server vẫn giữ) hoặc mở trên máy khác → đá kết nối cũ, lưu nhân vật rồi nạp lại từ DB
+            // (cùng luồng ghi DB nên đọc được bản vừa lưu). Trước đây trả "đang online" → client bị đẩy về màn đăng nhập.
+            self.kick_player(eid, "Nhân vật đã vào game từ nơi khác");
         }
         self.login_conns.insert(conn);
         self.login_keys.insert(key.clone());
@@ -374,6 +377,20 @@ impl World {
                 let _ = ev_tx.send(Ev::Acc(Box::new(AccEv::Loaded { conn, key: k2, res })));
             }),
         );
+    }
+
+    /// Đá kết nối đang giữ nhân vật `eid`: báo `kicked` (client không tự kết nối lại), đóng socket, nhân vật thoát + lưu DB.
+    fn kick_player(&mut self, eid: u32, msg: &str) {
+        if let Some(c) = self.conn_player.iter().find(|(_, &e)| e == eid).map(|(&c, _)| c) {
+            if let Some(tx) = self.conns.remove(&c) {
+                send_tx(&tx, &json!({"t": "kicked", "msg": msg}));
+                let _ = tx.send(crate::net::CLOSE.to_string());
+            }
+            self.conn_player.remove(&c);
+            self.conn_ip.remove(&c);
+            self.conn_acc.remove(&c);
+        }
+        self.logout(eid);
     }
 
     fn char_enter_done(&mut self, conn: u64, key: String, res: Result<Option<PlayerSave>, String>) {
