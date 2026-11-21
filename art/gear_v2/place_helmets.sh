@@ -4,8 +4,13 @@
 # Tham số riêng từng mũ: thêm vào hàm args.
 cd "$(dirname "$0")"; P=${PY:-python3}
 args() { case $1 in
-  muu2|muu3) echo "--flip-side";;  # Muse vẽ hướng nghiêng quay trái (lỗ mặt / huy hiệu bên trái)
   chien1|cung1) echo "--flip-side";;  # khăn quấn: Muse vẽ nghiêng quay trái (nút / đuôi khăn bên phải) → lật cho nút ra sau gáy
+  # vẽ lại 11-21 (muse_helmets_v2.txt; ảnh Muse 498x332 → --despill bỏ viền hồng)
+  chien2|chien4|chien5|cung2|cung4) echo "--despill";;
+  # Mũ Nho (Mưu) kiểu mũ vải / quan: --cap đo thân mũ dưới mào / hộp mũ / trâm; hướng lưng hạ xuống cho kín gáy
+  muu1|muu3|muu4|muu6) echo "--cap --despill";;
+  muu2) echo "--cap --despill --top-up 0.04";;
+  muu5) echo "--cap --despill --top-up 0.06";;
   *) echo "";;
 esac; }
 for c in chien cung muu; do for p in 1 2 3 4 5 6; do

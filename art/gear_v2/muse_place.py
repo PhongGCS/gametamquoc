@@ -24,12 +24,18 @@ ap.add_argument('--grey', action='store_true')
 ap.add_argument('--flip-side', action='store_true', help='Muse vẽ hướng nghiêng quay TRÁI → lật cho quay phải')
 ap.add_argument('--top-side', type=float)
 ap.add_argument('--top-up', type=float)
+ap.add_argument('--cap', action='store_true', help='mũ có mào / trâm / vương miện (Mưu): đo thân mũ = dải rộng liền nhau quanh hàng rộng nhất '
+                'ở 60%% dưới, đi lên tới khi hẹp < 65%% → mào / hộp mũ / trâm phía trên không làm sai tỉ lệ / đỉnh')
+ap.add_argument('--despill', action='store_true', help='ảnh Muse độ phân giải thấp: viền hồng (trộn nền magenta) sát nền → nâu sẫm nét viền')
 a = ap.parse_args()
 g = 'nu' if '_nu_' in a.name else 'nam'
 
 im = np.asarray(Image.open(a.src).convert('RGB')).astype(int)
 mag = (im[..., 0] > 170) & (im[..., 2] > 170) & (im[..., 1] < 110)
 fg = nd.binary_opening(~mag, iterations=1)
+if a.despill:
+    near = nd.binary_dilation(mag, iterations=3) & ~mag
+    im[near & (np.minimum(im[..., 0], im[..., 2]) - im[..., 1] > 25)] = (58, 34, 28)
 lab, k = nd.label(fg, structure=np.ones((3, 3)))
 sz = nd.sum(fg, lab, range(1, k + 1))
 # 3 khối lớn nhất theo thứ tự trái → phải = trước / nghiêng / sau; mảnh nhỏ gần khối nào gộp vào khối đó (lông mũ rời)
@@ -53,6 +59,15 @@ rgba = np.dstack([im, np.zeros(im.shape[:2], int)]).astype(np.uint8)
 EXTRA = 170
 EXTRA_X = 100   # mỗi bên trái / phải (đuôi tóc / lông mũ vươn ra sau)
 S0 = None
+
+
+def cap_rows(pa):
+    """(đỉnh thân mũ, hàng rộng nhất, bề rộng trung vị) — đỉnh = đi lên từ hàng rộng nhất (60% dưới) tới khi hẹp < 65%."""
+    pr = pa.sum(1); n = len(pr); y0 = int(n * 0.4)
+    m = y0 + int(np.argmax(pr[y0:])); y = m
+    while y > 0 and pr[y - 1] > 0.65 * pr[m]:
+        y -= 1
+    return y, m, float(np.median(pr[y:m + 1]))
 
 
 def skull(body):
@@ -88,6 +103,8 @@ for j, d in enumerate(['down', 'side', 'up'], 1):
     pr = core.sum(1)
     body_rows = np.nonzero(pr > 0.5 * pr.max())[0]          # thân vòm (lông mũ hẹp → loại)
     pw = np.median(pr[body_rows[0]:body_rows[0] + max(1, (body_rows[-1] - body_rows[0]) // 2)])
+    if a.cap:
+        pw = cap_rows(core)[2]
     wk = {'side': a.wk_side, 'up': a.wk_up}.get(d) or a.wk
     s = sw * wk / pw
     if a.one_scale:
@@ -101,6 +118,8 @@ for j, d in enumerate(['down', 'side', 'up'], 1):
     rows = pa.sum(1)
     dome = int(np.nonzero(rows > 0.5 * rows.max())[0][0])  # đỉnh vòm mũ (bỏ qua lông mũ phía trên)
     r0 = dome + max(1, int((len(rows) - dome) * 0.3))
+    if a.cap:
+        dome, mrow, _ = cap_rows(pa); r0 = (dome + mrow) // 2
     wide = np.nonzero(pa[r0])[0]
     cxp = (wide[0] + wide[-1]) / 2
     ox = round((x0 + x1) / 2 - cxp + (a.dx * sw if d == 'side' else 0)) + EXTRA_X

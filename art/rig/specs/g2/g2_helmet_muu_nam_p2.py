@@ -10,6 +10,8 @@ DIRS = copy.deepcopy(_m.DIRS)
 SRC = {'down': 'helmet_muu_nam_p2_down', 'side': 'helmet_muu_nam_p2_side', 'up': 'helmet_muu_nam_p2_up'}
 FIX = {'down': (1038, 1127), 'side': (1033, 1123), 'up': (1054, 1127)}
 HEAD_ONLY = True
+ARM = {}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
+TFILL = {}   # make_spec.TORSO_FILL
 PAD_TOP = 480
 PAD_X = 300
 HEAD_SHIFT = 24
@@ -31,6 +33,10 @@ if DIE_X:
         root = next(b for b, (par, _) in DIRS[d]["bones"].items() if par is None)
         nf, fps, loop, fn = A["die"]; A["die"] = (nf, fps, loop, _undo(fn, root, -DIE_X if d == "down" else DIE_X))
 for d, D in DIRS.items():
+    if not HEAD_ONLY and CODE.startswith("g2_armor_") and d in ("down", "up"):
+        # giáp hướng trước / sau: vạt giáp hai bên hông nằm trong đa giác tay của rig → điểm trong bề ngang thân hero gốc
+        # (theo từng hàng) trả về thân, không thì giơ tay (cast) xé mảng giáp lộ áo lót (rig_build.cut_parts body)
+        D["body_src"] = D["src"]
     D["src"] = "/Users/phongdo/Downloads/pagoda/server-hero-tam-quoc/art/gear_v2/out/rigsrc/" + SRC[d] + ".png"
     D["fig_h"], D["feet_y"] = FIX[d]
     if PAD_TOP:   # ảnh nguồn có thêm PAD_TOP hàng trống phía trên → dời mọi toạ độ y của rig xuống tương ứng
@@ -43,6 +49,16 @@ for d, D in DIRS.items():
                 p["poly"] = [(q[0] + X, q[1] + Y) for q in p["poly"]]
             p.pop("fills", None)   # chỉ có ở lớp đầu (HEAD_ONLY) → không cắt theo bộ phận, bỏ vùng lấp
     D["parts"] = [p for p in D["parts"] if not p.get("image")]
+    for p in D["parts"]:
+        if p.get("name") in ARM.get(d, {}):
+            p["poly"], b = ARM[d][p["name"]]
+            p.pop("fills", None)
+            D["bones"][p["name"]] = (D["bones"][p["name"]][0], b)
+        if p.get("name") == "torso" and d in TFILL:
+            p["fills"] = TFILL[d]
+    # rig_build.cut_parts: mảnh vụn → bộ phận có mảng lớn gần nhất; danh sách = bộ phận được phép của món (mảng rời
+    # ở bộ phận khác = rác tách lớp → bỏ)
+    D["frag_nearest"] = False if HEAD_ONLY else True
     if HEAD_ONLY:
         # tóc / mũ: KHÔNG cắt theo bộ phận cơ thể (cắt ngang vai, mất phần ngoài tay, nét viền chéo ở đường cắt):
         # cả lớp đi theo xương đầu; các bộ phận khác rỗng

@@ -1,5 +1,7 @@
 #!/bin/bash
 # Sinh 18 mũ (3 hệ × P1–P6) bằng Muse: món riêng, 3 hướng, nền magenta, ô mặt để lộ nền. Dùng chung cho nam / nữ.
+# Mũ có dòng trong muse_helmets_v2.txt (vẽ lại 11-21: Chiến P2/P4/P5, Xạ P2/P4, Mưu P1–P6) dùng prompt nguyên văn ở đó; desc() dưới
+# chỉ còn đúng cho các mũ khác (khăn quấn P1, Chiến P3/P6, Xạ P3/P5/P6). Ảnh vẽ lại cũ để ở raw/muse/old_1121/.
 cd "$(dirname "$0")"
 desc() { case $1 in
 chien,1) echo "dark red cloth turban-cap worn on TOP of the head, covering the hair and forehead, knot at the back with two short hanging ends";;
@@ -23,6 +25,8 @@ muu,6) echo "jade-green sage cap that fully covers the top and back of the head,
 esac; }
 one() { c=$1; p=$2; o=raw/muse/helmet_${c}_p${p}.png
   [ -f $o ] && return
+  v2=$(awk -F'\t' -v k="${c}_p${p}" '$1==k {print $2}' muse_helmets_v2.txt)  # mũ vẽ lại 11-21: prompt nguyên văn
+  if [ -n "$v2" ]; then python3 muse.py $o "$v2" >/dev/null; echo "$c p$p (v2)"; return; fi
   python3 muse.py $o "A single game asset: $(desc $c,$p), drawn three times in a row with equal spacing: FRONT view, SIDE view facing right, BACK view. The BACK view is fully closed and solid: the item covers the whole back of the head, no opening, no hole. Only the FRONT view has the face opening. Shown as if worn on an INVISIBLE head: no head, no face, no hair, no person; the face opening and the inside are NOT drawn — the magenta background shows through them. Its colors must clearly differ from skin: no white, no ivory, no cream, no beige. Chibi game art style, thick dark brown outline, 2-tone cel shading, light from top-left. Flat solid magenta #FF00FF background, nothing else, no text, no shadow." >/dev/null; echo "$c p$p"; }
 export -f one desc
 for c in chien cung muu; do for p in 1 2 3 4 5 6; do echo $c $p; done; done | xargs -P 3 -n 2 bash -c 'one "$0" "$1"'
