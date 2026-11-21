@@ -132,5 +132,4 @@ func _draw_fig() -> void:
 		anim = "idle"  # thương / đao dài vung ngang hướng nghiêng vượt mép khung → đứng yên thay đòn đánh
 	var loop := anim != "atk"
 	var fps := 12.0 if anim == "atk" else 10.0
-	if not GearDraw.draw(_fig, cls, gender, gear, d[0], anim, _t, d[1], loop, fps, Color.WHITE, Vector2.ZERO, _glow()):
-		SpriteSheets.draw_frame(_fig, "hero_%s_%s" % [cls, gender], d[0], anim, _t, d[1], loop, fps)
+	GearDraw.draw(_fig, cls, gender, gear, d[0], anim, _t, d[1], loop, fps, Color.WHITE, Vector2.ZERO, _glow())

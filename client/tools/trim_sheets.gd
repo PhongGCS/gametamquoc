@@ -1,14 +1,16 @@
 extends SceneTree
-## Cắt viền trong suốt từng ô của sheet nhân vật / quái / NPC / boss / ngựa rồi xếp gọn — chạy LÚC BUILD bản web, trên
+## Cắt viền trong suốt từng ô của sheet nhân vật v2 / quái / NPC / boss / ngựa / hiệu ứng chiêu / nhà cửa, cây cối rồi
+## xếp gọn — chạy LÚC BUILD bản web, trên
 ## BẢN SAO của client (ghi đè ảnh tại chỗ, không chạy trên thư mục trong git):
 ##   godot --headless --path <bản sao client> --script res://tools/trim_sheets.gd
 ## Ra: mỗi sheet thành ảnh gọn cùng tên + res://assets/sprites/trim.json (định dạng: scripts/sprite_sheet.gd, mục "sheet
 ## cắt viền"). Client vẽ qua SpriteSheets.draw_cell. Lý do: lớp đồ v2 chỉ ~5% điểm ảnh có hình mà mỗi sheet giải nén
 ## 3,5 MB trên GPU → điện thoại hết bộ nhớ. Mảnh trùng nhau (khung lặp) dùng chung 1 chỗ.
-## Kích thước ô tính bằng đúng SpriteSheets.cell_size của client trên ảnh nguyên; không chia hết → bỏ qua sheet đó.
+## Lưới ô tính đúng như client vẽ: sheet nhân vật / quái… = SpriteSheets.cell_size, hiệu ứng = SpriteSheets.fx_cell,
+## prop = cả ảnh 1 ô (dải hoạt ảnh _anim: ô vuông theo chiều cao); không chia hết → bỏ qua sheet đó.
 ## Tự kiểm: mỗi ô, vùng có hình trong ảnh gọn phải trùng từng byte với ô gốc; sai → dừng với mã lỗi 1.
 
-const PREFIXES := ["hero_", "helm_", "hair_", "mon_", "npc_", "boss_", "mount_"]
+const PREFIXES := ["hero_g2_", "mon_", "npc_", "boss_", "mount_", "fx_", "prop_"]
 const DIRS := ["_down", "_side", "_up"]
 const PAD := 1  # viền trong suốt quanh mỗi mảnh (lọc mịn không lem sang mảnh bên cạnh)
 const MAX_W := 4096
@@ -36,7 +38,7 @@ func _init() -> void:
 		if img.is_compressed():
 			img.decompress()
 		img.convert(Image.FORMAT_RGBA8)
-		var cell: Vector2 = ss.cell_size(_base(code), ImageTexture.create_from_image(img))
+		var cell := _cell(ss, code, img)
 		var cw := int(cell.x)
 		var ch := int(cell.y)
 		if cw < 8 or ch < 8 or cell.x != cw or cell.y != ch or img.get_width() % cw != 0 or img.get_height() % ch != 0:
@@ -67,11 +69,19 @@ func _init() -> void:
 	quit(0)
 
 
-## Code client dùng khi tính ô: bỏ đuôi hướng (sheet theo hướng dùng chung bố cục của code gốc). Mũ / tóc v1 vẽ theo
-## ô của sheet giáp (GearDraw.draw: cell_size của hero_<hệ>_<giới>_p<n>) → tính như sheet hero (HERO_ROWS).
+## Lưới ô client dùng khi vẽ ảnh này.
+func _cell(ss, code: String, img: Image) -> Vector2:
+	var w := img.get_width()
+	var h := img.get_height()
+	if code.begins_with("fx_"):
+		return ss.fx_cell(code, w, h)  # SpriteSheets.fx_info / draw_fx
+	if code.begins_with("prop_"):
+		return Vector2(h, h) if code.ends_with("_anim") else Vector2(w, h)  # deco_view / entity_view._draw_prop_npc
+	return ss.cell_size(_base(code), ImageTexture.create_from_image(img))
+
+
+## Code client dùng khi tính ô: bỏ đuôi hướng (sheet theo hướng dùng chung bố cục của code gốc).
 func _base(code: String) -> String:
-	if code.begins_with("helm_") or code.begins_with("hair_"):
-		return "hero_" + code
 	for d in DIRS:
 		if code.ends_with(d):
 			return code.left(-d.length())

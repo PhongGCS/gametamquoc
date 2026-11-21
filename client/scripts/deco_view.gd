@@ -86,9 +86,10 @@ func setup(k: String, pos: Vector2, z: String) -> void:
 	if tex != null:
 		_use_metrics(code)
 		anim_tex = SpriteSheets.tex(code + "_anim")
-		if anim_tex != null and anim_tex.get_height() > 0:
-			anim_cell = float(anim_tex.get_height())
-			anim_frames = maxi(1, int(anim_tex.get_width() / anim_tex.get_height()))
+		var asz := SpriteSheets.orig_size(anim_tex) if anim_tex != null else Vector2.ZERO  # ảnh gốc (có thể đã cắt viền)
+		if anim_tex != null and asz.y > 0:
+			anim_cell = asz.y
+			anim_frames = maxi(1, int(asz.x / asz.y))
 			anim_fps = float(ANIM_FPS.get(k, 7.0))
 			_anim_phase = randf() * anim_frames  # lệch pha ngẫu nhiên mỗi vật
 	set_process((tex == null and kind in ["fire", "flag", "lantern"]) or (anim_tex != null and anim_frames > 1))
@@ -97,8 +98,9 @@ func setup(k: String, pos: Vector2, z: String) -> void:
 func _use_metrics(code: String) -> void:
 	var m := SpriteSheets.prop_metrics(code)
 	if m.is_empty():
-		_used = Rect2(Vector2.ZERO, tex.get_size())
-		_pivot = Vector2(tex.get_width() / 2.0, tex.get_height() - 8)
+		var sz := SpriteSheets.orig_size(tex)
+		_used = Rect2(Vector2.ZERO, sz)
+		_pivot = Vector2(sz.x / 2.0, sz.y - 8)
 	else:
 		_used = m.used
 		_pivot = Vector2((float(m.base0) + float(m.base1)) / 2.0, _used.end.y)
@@ -129,7 +131,7 @@ func setup_wall(rc: Rect2, town: bool, z: String, wk := "") -> void:
 	tex = SpriteSheets.tex(bcode)
 	if wall_kind in BUILDINGS and tex != null:
 		var m := SpriteSheets.prop_metrics(bcode)
-		var bw: float = float(m.get("base1", tex.get_width())) - float(m.get("base0", 0))
+		var bw: float = float(m.get("base1", SpriteSheets.orig_size(tex).x)) - float(m.get("base0", 0))
 		prop_scale = rc.size.x / maxf(1.0, bw)  # chân nhà rộng đúng bằng khối va chạm, không kéo méo
 		_use_metrics(bcode)
 		return
@@ -209,12 +211,12 @@ func _draw() -> void:
 			# frame hiện tại của dải animation: cùng khung cắt và pivot với ảnh tĩnh (frame 0)
 			var f := maxi(0, _frame)
 			var cell := Vector2(anim_cell, anim_cell)
-			draw_texture_rect_region(anim_tex, Rect2(-_pivot * prop_scale, cell * prop_scale), Rect2(f * anim_cell, 0, anim_cell, anim_cell))
+			SpriteSheets.draw_cell(self, anim_tex, Rect2(-_pivot * prop_scale, cell * prop_scale), Rect2(f * anim_cell, 0, anim_cell, anim_cell))
 		else:
 			# prop đúng tỉ lệ: giữa chân ảnh (pivot) trùng gốc, phóng đều 2 chiều
 			if flip_x:
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
-			draw_texture_rect_region(tex, Rect2((_used.position - _pivot) * prop_scale, _used.size * prop_scale), _used)
+			SpriteSheets.draw_cell(self, tex, Rect2((_used.position - _pivot) * prop_scale, _used.size * prop_scale), _used)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	Cel.ellipse(self, Vector2.ZERO, 30, 10, Pal.FOOT_SHADOW)
@@ -380,7 +382,7 @@ func _draw_strip() -> void:
 		var x0 := maxf(x, -w / 2)
 		var x1 := minf(x + tw, w / 2)
 		if x1 - x0 > 0.5:
-			draw_texture_rect_region(tex, Rect2(x0, -_used.size.y, x1 - x0, _used.size.y),
+			SpriteSheets.draw_cell(self, tex, Rect2(x0, -_used.size.y, x1 - x0, _used.size.y),
 				Rect2(_used.position + Vector2(x0 - x, 0), Vector2(x1 - x0, _used.size.y)))
 		x += tw
 
@@ -393,7 +395,7 @@ func _draw_rocks() -> void:
 	for i in n:
 		var cx := -wall_size.x / 2 + rw / 2 + i * step if n > 1 else 0.0
 		var dy := -6.0 * float(i % 2)  # so le nhẹ cho đỡ đều
-		draw_texture_rect_region(tex, Rect2(Vector2(cx, dy) + (_used.position - _pivot) * prop_scale, _used.size * prop_scale), _used)
+		SpriteSheets.draw_cell(self, tex, Rect2(Vector2(cx, dy) + (_used.position - _pivot) * prop_scale, _used.size * prop_scale), _used)
 
 
 ## Tường thành ngang: lặp ảnh liền mép `prop_wall_town` theo chiều dài (không kéo giãn), chân ảnh = mép dưới khối.
@@ -425,7 +427,7 @@ func _wall_span(x: float, w: float) -> void:
 		var pw: float = pr.y - pr.x
 		if pw < 0.5:
 			continue
-		draw_texture_rect_region(tex, Rect2(pr.x, -_used.size.y, pw, _used.size.y),
+		SpriteSheets.draw_cell(self, tex, Rect2(pr.x, -_used.size.y, pw, _used.size.y),
 			Rect2(_used.position + Vector2(pr.x - x, 0), Vector2(pw, _used.size.y)))
 
 
@@ -441,7 +443,7 @@ func _draw_wall_piece() -> void:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
 		while y < -0.5:
 			var h := minf(-y, _used.end.y - sy)
-			draw_texture_rect_region(tex, Rect2(-_used.size.x / 2, y, _used.size.x, h), Rect2(_used.position.x, sy, _used.size.x, h))
+			SpriteSheets.draw_cell(self, tex, Rect2(-_used.size.x / 2, y, _used.size.x, h), Rect2(_used.position.x, sy, _used.size.x, h))
 			y += h
 			sy = _used.position.y
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -452,9 +454,9 @@ func _draw_wall_piece() -> void:
 		draw_set_transform(Vector2(-WALL_W / 2, -face), -PI / 2, Vector2(1, WALL_W / TOP_BAND))
 	else:
 		draw_set_transform(Vector2(WALL_W / 2, -l - face), PI / 2, Vector2(1, WALL_W / TOP_BAND))
-	draw_texture_rect_region(tex, Rect2(0, 0, l, TOP_BAND), src)
+	SpriteSheets.draw_cell(self, tex, Rect2(0, 0, l, TOP_BAND), src)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if wall_end:
 		var fs := Rect2(_used.position.x + 40, _used.position.y + TOP_BAND, WALL_W, face)
-		draw_texture_rect_region(tex, Rect2(-WALL_W / 2, -face, WALL_W, face), fs)
+		SpriteSheets.draw_cell(self, tex, Rect2(-WALL_W / 2, -face, WALL_W, face), fs)
 		draw_line(Vector2(-WALL_W / 2, -face), Vector2(WALL_W / 2, -face), Pal.OUTLINE, 2)

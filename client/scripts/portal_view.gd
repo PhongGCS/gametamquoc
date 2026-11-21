@@ -69,7 +69,7 @@ func _draw() -> void:
 		var used := _used()
 		var sc := rect.size.x / maxf(1.0, used.size.x * OPEN_FRAC)
 		var dst := Rect2(base.x - used.size.x * sc / 2.0, base.y - used.size.y * sc, used.size.x * sc, used.size.y * sc)
-		draw_texture_rect_region(tex, dst, used)
+		SpriteSheets.draw_cell(self, tex, dst, used)
 		top = dst.position.y
 	else:
 		_gate(Vector2(c.x, rect.end.y), Vector2.RIGHT, rect.size.x)
@@ -91,7 +91,7 @@ func _draw() -> void:
 ## Vùng có hình của ảnh cổng (đo 1 lần).
 func _used() -> Rect2:
 	var m := SpriteSheets.prop_metrics("prop_portal")
-	return m.used if m.has("used") else Rect2(Vector2.ZERO, tex.get_size())
+	return m.used if m.has("used") else Rect2(Vector2.ZERO, SpriteSheets.orig_size(tex))
 
 
 ## Cổng gỗ procedural: 2 cột ở hai đầu cổng + xà ngang (cổng ngang) / mái nhỏ trên mỗi cột (cổng dọc).

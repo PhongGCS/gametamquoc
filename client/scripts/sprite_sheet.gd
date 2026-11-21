@@ -292,16 +292,31 @@ static func draw_cell(ci: CanvasItem, tx: Texture2D, dst: Rect2, src: Rect2, mod
 		Rect2(at + part.position - off, part.size), modulate)
 
 
+## Kích thước ảnh GỐC (trước khi tools/trim_sheets.gd cắt viền) — dùng thay tx.get_size() ở chỗ tính ô / số frame.
+static func orig_size(tx: Texture2D) -> Vector2:
+	var t := _trim_data(tx)
+	if t.is_empty():
+		return Vector2(tx.get_width(), tx.get_height())
+	return Vector2(t.decode_u16(4) * t.decode_u16(8), t.decode_u16(6) * t.decode_u16(10))
+
+
+## Ô của sheet VFX theo ảnh gốc w×h: manifest "cell", không thì ô vuông = chiều cao (FX_CELL_W ngoại lệ).
+## tools/trim_sheets.gd dùng chung hàm này để cắt đúng lưới client vẽ.
+static func fx_cell(name: String, w: int, h: int) -> Vector2:
+	return _v2(meta(name).get("cell"), Vector2(FX_CELL_W.get(name, h), h))
+
+
 ## VFX 1 hàng: số frame và kích thước ô.
 static func fx_info(name: String) -> Dictionary:
 	var tx := tex(name)
 	if tx == null:
 		return {}
 	var mt := meta(name)
-	var cell := _v2(mt.get("cell"), Vector2(FX_CELL_W.get(name, tx.get_height()), tx.get_height()))
-	var frames := int(mt.get("frames", max(1, int(tx.get_width() / max(1.0, cell.x)))))
+	var sz := orig_size(tx)
+	var cell := fx_cell(name, int(sz.x), int(sz.y))
+	var frames := int(mt.get("frames", max(1, int(sz.x / max(1.0, cell.x)))))
 	# sheet rộng > 4096 px xếp thành lưới nhiều hàng (GPU điện thoại/WebGL chỉ nhận ảnh ≤ 4096): số cột = rộng ảnh / ô
-	var cols := maxi(1, int(tx.get_width() / max(1.0, cell.x)))
+	var cols := maxi(1, int(sz.x / max(1.0, cell.x)))
 	return {"tex": tx, "cell": cell, "frames": frames, "fps": float(mt.get("fps", 12)), "cols": cols}
 
 
@@ -312,7 +327,7 @@ static func draw_fx(ci: CanvasItem, info: Dictionary, pos: Vector2, k: float, an
 	var cell: Vector2 = info.cell
 	ci.draw_set_transform(pos, ang, Vector2(scl, scl))
 	var cols: int = info.get("cols", frames)
-	ci.draw_texture_rect_region(info.tex, Rect2(-cell / 2, cell), Rect2((f % cols) * cell.x, (f / cols) * cell.y, cell.x, cell.y), modulate)
+	draw_cell(ci, info.tex, Rect2(-cell / 2, cell), Rect2((f % cols) * cell.x, (f / cols) * cell.y, cell.x, cell.y), modulate)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -321,33 +336,55 @@ static var _prop_metrics: Dictionary = {}
 
 ## Đo prop 1 lần (cache): `used` = vùng có hình (alpha > 40), `base0`/`base1` = cột trái/phải của phần rộng nhất
 ## trong 32 hàng dưới cùng (chân nhà / mặt tiền). Server (mapgen PROP_BASE) dùng cùng cách đo để đặt khối va chạm.
+## Toạ độ luôn theo ảnh GỐC: ảnh đã cắt viền (trim.json) → ghép lại từ các mảnh (ngoài mảnh là trong suốt).
 static func prop_metrics(code: String) -> Dictionary:
 	if _prop_metrics.has(code):
 		return _prop_metrics[code]
 	var t := tex(code)
 	var out := {}
 	if t != null:
-		var w := t.get_width()
-		var h := t.get_height()
-		out = {"used": Rect2(0, 0, w, h), "base0": 0.0, "base1": float(w)}
+		var sz := orig_size(t)
+		var w := int(sz.x)
+		out = {"used": Rect2(0, 0, w, int(sz.y)), "base0": 0.0, "base1": float(w)}
 		var img := t.get_image()
 		if img != null:
 			if img.is_compressed():
 				img.decompress()
-			var ur := img.get_used_rect()  # native (nhanh); alpha > 0
-			var x0 := ur.position.x
-			var x1 := ur.end.x - 1
-			var y0 := ur.position.y
-			var y1 := ur.end.y - 1
-			if x1 >= 0:
+			# mảnh có hình: [vùng trên ảnh gốc, lệch sang toạ độ trong ảnh đang có]
+			var parts: Array = []
+			var tr := _trim_data(t)
+			if tr.is_empty():
+				parts.append([img.get_used_rect(), Vector2i.ZERO])  # native (nhanh); alpha > 0
+			else:
+				var cw := tr.decode_u16(4)
+				var chh := tr.decode_u16(6)
+				var cols := tr.decode_u16(8)
+				for ci in cols * tr.decode_u16(10):
+					var o := 12 + ci * 12
+					if tr.decode_u16(o + 4) == 0:
+						continue
+					var r := Rect2i((ci % cols) * cw + tr.decode_u16(o + 8), (ci / cols) * chh + tr.decode_u16(o + 10),
+						tr.decode_u16(o + 4), tr.decode_u16(o + 6))
+					parts.append([r, Vector2i(tr.decode_u16(o), tr.decode_u16(o + 2)) - r.position])
+			var ur := Rect2i()
+			for pt in parts:
+				var r: Rect2i = pt[0]
+				if r.size.x > 0 and r.size.y > 0:
+					ur = r if ur.size.x <= 0 else ur.merge(r)
+			if ur.size.x > 0 and ur.size.y > 0:
+				var y1 := ur.end.y - 1
+				var ya := maxi(ur.position.y, y1 - 31)
 				var b0 := w
 				var b1 := -1
-				for y in range(maxi(y0, y1 - 31), y1 + 1):
-					for x in range(x0, x1 + 1):
-						if img.get_pixel(x, y).a > 0.16:
-							b0 = mini(b0, x)
-							b1 = maxi(b1, x)
-				out = {"used": Rect2(x0, y0, x1 - x0 + 1, y1 - y0 + 1), "base0": float(b0), "base1": float(b1 + 1)}
+				for pt in parts:
+					var r: Rect2i = pt[0]
+					var sh: Vector2i = pt[1]
+					for y in range(maxi(ya, r.position.y), mini(y1, r.end.y - 1) + 1):
+						for x in range(r.position.x, r.end.x):
+							if img.get_pixel(x + sh.x, y + sh.y).a > 0.16:
+								b0 = mini(b0, x)
+								b1 = maxi(b1, x)
+				out = {"used": Rect2(ur.position, ur.size), "base0": float(b0), "base1": float(b1 + 1)}
 	_prop_metrics[code] = out
 	return out
 

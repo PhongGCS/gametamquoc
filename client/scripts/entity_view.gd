@@ -193,7 +193,7 @@ func _draw_player(dead: bool) -> float:
 	var gender := str(info.get("s", "nam"))
 	if gender != "nu":
 		gender = "nam"
-	var code := "hero_%s_%s" % [cls, gender]
+	var code := "hero_g2_body_" + gender  # thân trang bị v2 (bộ v1 hero_<hệ>_<giới> đã bỏ)
 	# trang bị nhìn thấy được (PROTOCOL `ent.gear`): ghép lớp giáp/mũ/vũ khí; độ hiếm → vòng sáng chân + viền vũ khí
 	var gear = info.get("gear", null)
 	var glow := Color(0, 0, 0, 0)
@@ -214,10 +214,9 @@ func _draw_player(dead: bool) -> float:
 			off = saddle - hip
 		var flip := facing < 0 and dir == "side"
 		var fps := 12.0 if anim in ["atk", "cast"] else 10.0
-		# chưa có đồ hiện hình (gear = null) vẫn ghép lớp: thân P0 áo lót + tóc + vũ khí mặc định
-		if not GearDraw.draw(self, cls, gender, gear if gear is Dictionary else {}, dir, sanim, t, flip, anim != "dead", fps,
-				Color(1, 1, 1, _a), off, glow):
-			SpriteSheets.draw_frame(self, code, dir, sanim, t, flip, anim != "dead", fps, Color(1, 1, 1, _a), off)
+		# chưa có đồ hiện hình (gear = null) vẫn ghép lớp: thân + tóc + vũ khí P1 theo hệ
+		GearDraw.draw(self, cls, gender, gear if gear is Dictionary else {}, dir, sanim, t, flip, anim != "dead", fps,
+				Color(1, 1, 1, _a), off, glow)
 		if riding:
 			_draw_mount_fg(str(mount), moving)
 		return H_HUMAN - off.y
@@ -320,13 +319,14 @@ func _draw_prop_npc(code: String) -> float:
 	var tx := anim_tx if anim_tx != null else SpriteSheets.tex(code)
 	if tx == null:
 		return H_HUMAN
-	var cell := Vector2(tx.get_height(), tx.get_height())
-	var frames := maxi(1, int(tx.get_width() / tx.get_height())) if anim_tx != null else 1
+	var sz := SpriteSheets.orig_size(tx)  # ảnh gốc (có thể đã cắt viền lúc build)
+	var cell := Vector2(sz.y, sz.y)
+	var frames := maxi(1, int(sz.x / sz.y)) if anim_tx != null else 1
 	if anim_tx == null:
-		cell = Vector2(tx.get_width(), tx.get_height())
+		cell = sz
 	var f := int(t * 4.0) % frames
 	var pv := SpriteSheets.pivot(code, cell)
-	draw_texture_rect_region(tx, Rect2(-pv, cell), Rect2(f * cell.x, 0, cell.x, cell.y), Color(1, 1, 1, _a))
+	SpriteSheets.draw_cell(self, tx, Rect2(-pv, cell), Rect2(f * cell.x, 0, cell.x, cell.y), Color(1, 1, 1, _a))
 	return pv.y - 20.0
 
 

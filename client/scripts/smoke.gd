@@ -68,10 +68,14 @@ func run(m) -> void:
 		w.entities[900 + i] = gv
 	_emit({"t": "ent", "e": [{"id": 900, "k": "p", "n": "G0", "lv": 30, "c": "chien", "s": "nam", "m": null}]})
 	assert(not w.entities[900].info.has("gear"), "ent without gear must clear gear")
-	assert(not GearDraw._plan("chien", "nam", {"a": 3, "h": 3, "w": "dao_p3"}, "side").is_empty(), "gear plan chien p3")
-	assert(GearDraw._plan("muu", "nu", {"a": 1, "h": 1, "w": "quat_p1"}, "side").is_empty() == (SpriteSheets.tex("hero_muu_nu_p1_side") == null), "gear muu nu: sheet nữ hoặc sheet gốc")
-	assert(not GearDraw._plan("chien", "nam", {"a": 2, "h": 4}, "down").is_empty(), "gear P2/P4 thiếu ảnh → lùi về phẩm thấp hơn")
-	assert(GearDraw._plan("chien", "nu", {"a": 2}, "up").is_empty() == (SpriteSheets.tex("hero_chien_nu_p1_up") == null and SpriteSheets.tex("hero_chien_nu_p2_up") == null), "gear chien nu fallback")
+	# trang bị v2 (bộ v1 đã bỏ): thân 2 giới, lớp đồ có ảnh (lùi phẩm thấp hơn nếu thiếu), vũ khí theo hệ khi chưa cầm
+	for gd in ["nam", "nu"]:
+		for d in ["down", "side", "up"]:
+			assert(SpriteSheets.tex("hero_g2_body_%s_%s" % [gd, d]) != null, "thân v2 %s %s" % [gd, d])
+	assert(GearDraw._v2_tex("armor", "chien", "nam", 3, "side") != null, "giáp v2 chien nam p3")
+	assert(GearDraw._v2_tex("helmet", "muu", "nu", 6, "up") != null, "mũ v2 muu nu p6")
+	assert(GearDraw._weapon_plan("chien", "dao_p3", 1, "side").weapon != null, "vũ khí đao p3")
+	assert(GearDraw._weapon_plan("chien", "cung_p1", 1, "down").wtype == "cung", "vũ khí cung p1")
 	await _wait(0.3)
 	print("SMOKE gear ok")
 	_emit({"t": "chat", "ch": "near", "from": str(G.me.get("name", "")), "eid": G.my_id, "text": "Chào mọi người, hôm nay đi đánh boss Trình Viễn Chí không? Ai đi thì vào tổ đội nhé!"})
@@ -208,7 +212,7 @@ func run(m) -> void:
 	assert(ip.detail.text.contains("So với đang mặc: [color=#2E7D32]Công +"), "so chỉ số có cường hoá")
 	ip._select("bag", 11)
 	assert(ip.view_sub.text == "Đại Đao Thiết Giáp I" and ip.preview.gear.get("w", "") == "dao_p3", "vũ khí phẩm khi chưa có giáp (thân P0)")
-	assert(not GearDraw._plan("cung", "nu", {}, "side").is_empty(), "chưa có đồ → ghép lớp thân P0")
+	assert(SpriteSheets.tex("hero_g2_body_nu_side") != null, "chưa có đồ → thân v2 trần")
 	ip._select("bag", 12)
 	assert(ip.view_sub.text.contains("Khác hệ"), "mũ khác hệ")
 	ip._cycle_view(1)
