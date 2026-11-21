@@ -269,15 +269,15 @@ func run(m) -> void:
 	add_child(cs)
 	cs.set_chars({"acc": "tk", "max": 4, "chars": [
 		{"name": "Luu_Bi", "cls": "chien", "gender": "nam", "lv": 12, "map": "Trác Quận", "gear": {"s": {"a": 3, "h": 2}, "hs": "bui_khan", "hc": 1}},
-		{"name": "Dieu_Thuyen", "cls": "muu", "gender": "nu", "lv": 3, "map": "Trác Quận", "gear": {"s": {}, "hs": "tet_doi", "hc": 4}}]})
+		{"name": "Dieu_Thuyen", "cls": "muu", "gender": "nu", "lv": 3, "map": "Trác Quận", "gear": {"s": {}, "hs": "bui_mai_bang", "hc": 4}}]})
 	assert(cs._cards.get_child_count() == 3, "2 thẻ + nút tạo")
 	await _wait(0.3)
 	cs._show_create(true)
 	cs._set_gender("nu")
-	cs._set_hair("dai_xoa")
+	cs._set_hair("buoc_nua")
 	cs._set_color(3)
 	await _wait(0.3)
-	assert(cs._preview.gear.get("hs") == "dai_xoa" and cs._preview.gender == "nu", "xem trước tóc")
+	assert(cs._preview.gear.get("hs") == "buoc_nua" and cs._preview.gender == "nu", "xem trước tóc")
 	cs.set_chars({"acc": "tk", "max": 4, "chars": []})
 	assert(cs._create_box.visible, "tài khoản mới → màn tạo")
 	cs.queue_free()

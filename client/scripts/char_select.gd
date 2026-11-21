@@ -9,8 +9,7 @@ const CLASS_NAMES := {"chien": "Mãnh Tướng", "muu": "Quân Sư", "cung": "Th
 const HAIR_NAMES := {
 	"bui_to": "Búi tó", "bui_khan": "Búi khăn", "xoa_vai": "Xoã vai", "bui_rau": "Búi + râu",
 	"duoi_ngua": "Đuôi ngựa", "bui_lech": "Búi tó", "ngan_roi": "Ngắn rối", "bui_mai": "Búi mái",
-	"bui_tram": "Búi trâm", "song_bui": "Song búi", "dai_xoa": "Dài xoã", "duoi_dai": "Đuôi dài",
-	"bui_thap": "Búi thấp", "tet_doi": "Tết đôi", "bui_mai_bang": "Búi mái bằng", "buoc_nua": "Buộc nửa"}
+	"bui_tram": "Búi trâm", "bui_mai_bang": "Búi mái bằng", "buoc_nua": "Buộc nửa"}
 const COLOR_NAMES := ["Đen", "Nâu", "Nâu đỏ", "Bạc", "Vàng kim", "Lam"]
 
 signal back
