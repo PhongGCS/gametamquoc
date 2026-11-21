@@ -21,6 +21,7 @@ func _ready() -> void:
 		smoke.run(self)
 		return
 	show_login("")
+	_pwa_setup()
 	var web_probe: bool = OS.has_feature("web") and str(JavaScriptBridge.eval("location.search")).contains("nav_probe")
 	if "--nav-probe" in OS.get_cmdline_user_args() or web_probe:
 		# kiểm thử tìm đường trực tiếp (cần server TEST_CHEATS=1) — docs/PATHFINDING.md
@@ -143,6 +144,7 @@ var _rc_label: Label = null
 
 
 func _on_disconnected(reason: String) -> void:
+	_pwa_check()  # deploy thường khởi động lại server → hỏi luôn xem có bản client mới không
 	if reason != "Đã đăng xuất" and not Net.last_login.is_empty() and (world != null or _rc_tries > 0) and _rc_tries < RC_MAX:
 		_rc_tries += 1
 		_show_rc("Mất kết nối máy chủ — đang kết nối lại… (lần %d)" % _rc_tries)
@@ -185,3 +187,46 @@ func _show_rc(msg: String) -> void:
 func _hide_rc() -> void:
 	if _rc_layer != null:
 		_rc_layer.visible = false
+
+
+# ------------------------------------------------------------------ cập nhật bản web (PWA)
+## Bản web là PWA (export_presets progressive_web_app): service worker giữ index.pck / index.wasm trong Cache Storage,
+## lần sau mở game không tải lại. Deploy bản mới → trình duyệt cài service worker mới nhưng để CHỜ, trang vẫn chạy bản
+## cũ trong cache → Godot phát pwa_update_available → kích hoạt bản mới + tải lại trang: ngay nếu đang ở màn đăng nhập
+## / đang kết nối lại, sau PWA_INGAME_DELAY giây nếu đang chơi. Tab mở lâu: hỏi lại mỗi PWA_CHECK_SECS và khi mất kết nối.
+const PWA_CHECK_SECS := 300.0
+const PWA_INGAME_DELAY := 8.0
+var _pwa_updating := false
+
+
+func _pwa_setup() -> void:
+	if not OS.has_feature("web"):
+		return
+	JavaScriptBridge.pwa_update_available.connect(_on_pwa_update)
+	if JavaScriptBridge.pwa_needs_update():
+		_on_pwa_update()
+	var t := Timer.new()
+	t.wait_time = PWA_CHECK_SECS
+	t.autostart = true
+	t.timeout.connect(_pwa_check)
+	add_child(t)
+
+
+## Bảo trình duyệt tải lại file service worker; khác bản đang chạy → cài bản mới → pwa_update_available.
+func _pwa_check() -> void:
+	if not OS.has_feature("web") or _pwa_updating:
+		return
+	JavaScriptBridge.eval("navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); })", true)
+
+
+func _on_pwa_update() -> void:
+	if _pwa_updating:
+		return
+	_pwa_updating = true
+	if world != null and hud != null and _rc_tries == 0:
+		hud.show_toast("Có phiên bản mới — game tự tải lại sau %d giây" % int(PWA_INGAME_DELAY))
+		await get_tree().create_timer(PWA_INGAME_DELAY).timeout
+	elif login:
+		login.set_status("Đang cập nhật phiên bản mới…")
+	if JavaScriptBridge.pwa_update() != OK:
+		_pwa_updating = false
