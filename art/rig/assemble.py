@@ -36,7 +36,10 @@ def main():
                     help="không thêm viền ngoài (tóc / mũ v2 đã có nét viền trong tranh; viền thêm phủ mép ô mặt mũ lên mắt)")
     ap.add_argument("--no-palette", action="store_true",
                     help="không ép bảng màu §6 (ảnh tô chuyển màu mịn như trang bị v2: ép bảng làm da / vải loang lổ)")
+    ap.add_argument("--rows", help="chỉ ghép các hàng này (vd ride_idle,ride_walk — render.gd chỉ render các hàng đó); "
+                                   "hàng khác để trống (art/gear_v2/ride_rows.py ghép riêng hàng cưỡi vào sheet đã cài)")
     a = ap.parse_args()
+    only = set(a.rows.split(",")) if a.rows else None
     spec_path = Path(a.spec or HERE / "specs" / f"{a.code}.py")
     sp = importlib.util.spec_from_file_location("spec", spec_path)
     mod = importlib.util.module_from_spec(sp)
@@ -52,6 +55,8 @@ def main():
         sheet1 = Image.new("RGBA", (cols * C, len(rows) * C))
         sheet2 = Image.new("RGBA", (cols * C2, len(rows) * C2))
         for ri, (anim, (nf, fps, loop, _)) in enumerate(rows):
+            if only is not None and anim not in only:
+                continue
             gif = []
             for f in range(nf):
                 fr = np.asarray(Image.open(Path(a.frames) / f"{a.code}_{d}" / f"{anim}_{f}.png").convert("RGBA"))

@@ -4,6 +4,7 @@ make_spec.py <code> <name_down> <name_side> <name_up> → art/rig/specs/g2/<code
 src = out/rigsrc/<name>.png, khoá fig_h/feet_y/feet_x theo ảnh rig Nam gốc, bỏ bộ phận vũ khí/công cụ (image)."""
 import sys, os, numpy as np
 from PIL import Image
+from ride_hip import SPEC_LOOP, ride_hip
 code, *names = sys.argv[1:]
 os.makedirs('../rig/specs/g2', exist_ok=True)
 G = os.path.abspath('out/rigsrc')
@@ -13,6 +14,7 @@ for d in ('down', 'side', 'up'):
     FIX[d] = (int(ys.max() - ys.min() + 1), int(ys.max()))
 head_only = True   # = nguyên khối (xem WHOLE)
 src = dict(zip(('down', 'side', 'up'), names))
+gender = 'nu' if ('_nu_' in code or code.endswith('_nu')) else 'nam'
 open(f'../rig/specs/g2/{code}.py', 'w').write(f'''"""Spec sinh tự động (art/gear_v2/make_spec.py): lớp trang bị v2 cắt theo rig hero_chien_nam."""
 import copy, importlib.util
 from pathlib import Path
@@ -25,8 +27,11 @@ DIRS = copy.deepcopy(_m.DIRS)
 SRC = {src!r}
 FIX = {FIX!r}
 HEAD_ONLY = {head_only!r}
+RIDE_COLORS = None   # áo choàng không có chân ngồi (trước đây kế thừa RIDE_COLORS chân đỏ của hero_chien_nam)
+RIDE_HIP = {ride_hip(gender)!r}   # ride_hip.py: hông cưỡi (hông thật thân trọc v2)
+RIDE_CUT = None
 for d, D in DIRS.items():
-    D["src"] = "{G}/" + SRC[d] + ".png"
+{SPEC_LOOP}    D["src"] = "{G}/" + SRC[d] + ".png"
     D["fig_h"], D["feet_y"] = FIX[d]
     D["parts"] = [p for p in D["parts"] if not p.get("image")]
     if HEAD_ONLY:

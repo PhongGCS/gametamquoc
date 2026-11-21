@@ -2,6 +2,7 @@
 src = out/rigsrc/<name>.png, khoá fig_h/feet_y/feet_x theo ảnh rig Nam gốc, bỏ bộ phận vũ khí/công cụ (image)."""
 import sys, os, numpy as np
 from PIL import Image
+from ride_hip import RIDE_HIP_Y, RIDE_SOLE, SPEC_LOOP, ride_hip
 code, *names = sys.argv[1:]
 os.makedirs('../rig/specs/g2', exist_ok=True)
 G = os.path.abspath('out/rigsrc')
@@ -53,6 +54,62 @@ TORSO_FILL = {('nam', 'side'): [{"poly": [(366, 640), (470, 640), (478, 805), (3
 gender = 'nu' if ('_nu_' in code or code.endswith('_nu')) else 'nam'
 ARM = {} if head_only else {d: v for (g, d), v in ARM_FIX.items() if g == gender}
 TFILL = {} if head_only else {d: v for (g, d), v in TORSO_FILL.items() if g == gender}
+# Cưỡi ngựa (hàng ride_*): hông cưỡi = hông thật thân trọc v2 (ride_hip.py), mọi lớp cùng xương hông.
+RIDE_HIP = ride_hip(gender)
+slot = code.split('_')[1]
+# Chân ngồi (rig_build.draw_ride_leg) CHỈ ở lớp có chân: thân trọc (quần đùi + cẳng + bàn chân trần), quần (đùi + cẳng,
+# không giày), giày (chỉ bàn chân). Màu lấy trên điểm ảnh chân của chính lớp (ảnh rigsrc hướng trước), theo dải dọc
+# của chân thân trọc: đùi = 0–40 % từ hông xuống đế, cẳng = 55–78 %, bàn chân = 18 % cuối. Lớp khác (mũ, tóc, áo
+# choàng, giáp, đai, bao tay, dây cổ, ngọc bội): None → không có chân ngồi (trước đây mọi lớp đều vẽ cặp chân đỏ của
+# hero_chien_nam). Thân trọc / quần: phần ống đứng dưới hông (nằm trong bộ phận thân) bỏ ở hàng ride_* (rig_build "cut").
+
+
+def _dominant(px):
+    """"#sáng/#bóng" của vùng (bỏ nét viền #2A1A12 và điểm gần màu viền — không lọc theo độ sáng: giày đen cũng là màu):
+    sáng = ô màu (8 mức/kênh) nhiều điểm nhất, lấy trung bình; bóng = như thế trong các điểm tối hơn rõ mà cùng sắc
+    (tỉ lệ r:g:b gần nhau) — không có thì bóng = sáng × 0,8 (rig_build._shade xoay sắc: da / vải nhạt thành cam)."""
+    px = px[:, :3].astype(int)
+    px = px[np.abs(px - (0x2A, 0x1A, 0x12)).sum(1) > 45]
+    if len(px) < 200:
+        return None
+    def top(p):
+        q = p >> 5
+        key = q[:, 0] * 64 + q[:, 1] * 8 + q[:, 2]
+        return p[key == np.bincount(key).argmax()].mean(0)
+    hx = lambda m: '#%02X%02X%02X' % tuple(int(round(v)) for v in m)
+    lit = top(px)
+    ch = lambda p: p / np.maximum(p.sum(-1, keepdims=True), 1)
+    dk = px[(px.mean(1) < lit.mean() - 25) & (np.abs(ch(px) - ch(lit)).max(-1) < 0.05)]
+    return hx(lit) + '/' + hx(top(dk) if len(dk) >= 0.08 * len(px) else lit * 0.8)
+
+
+def _ride_colors():
+    if slot not in ('body', 'pants', 'boots'):
+        return None
+    a = np.asarray(Image.open(f'{G}/{names[0]}.png').convert('RGBA'))
+    # chỉ điểm bên trong hình (cách nền trong suốt > 12 px ảnh gốc): bỏ nét viền ngoài (~9 px) và viền khử răng cưa
+    m = a[..., 3] > 200
+    for _ in range(12):
+        m = m & np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)
+    a = np.where(m[..., None], a, 0)
+    sole = RIDE_SOLE[gender]; L = sole - RIDE_HIP_Y
+    def band(t0, t1):
+        y0, y1 = int(RIDE_HIP_Y + t0 * L), int(RIDE_HIP_Y + t1 * L)
+        blk = a[y0:y1, 330:720].reshape(-1, 4)
+        return blk[blk[:, 3] > 200]
+    if slot == 'boots':
+        px = a.reshape(-1, 4)
+        return {'boot': _dominant(px[px[:, 3] > 200])}
+    thigh, shin, foot = band(0, 0.40), band(0.55, 0.78), band(0.82, 1.0)
+    if slot == 'body':
+        return {'pants': _dominant(thigh), 'shin': _dominant(shin), 'boot': _dominant(foot)}
+    # quần ngắn / không phủ cẳng → cẳng không vẽ (lộ cẳng thân trọc / giày)
+    # mật độ điểm ảnh mỗi hàng ở dải cẳng < 30 % dải đùi
+    return {'pants': _dominant(thigh), 'shin': _dominant(shin) if len(shin) / 0.23 >= 0.3 * len(thigh) / 0.40 else None}
+
+
+RIDE_COLORS = _ride_colors()
+RIDE_CUT = RIDE_HIP_Y if slot in ('body', 'pants') else None
 open(f'../rig/specs/g2/{code}.py', 'w').write(f'''"""Spec sinh tự động (art/gear_v2/make_spec.py): lớp trang bị v2 cắt theo rig hero_chien_nam."""
 import copy, importlib.util
 from pathlib import Path
@@ -67,6 +124,9 @@ FIX = {FIX!r}
 HEAD_ONLY = {head_only!r}
 ARM = {ARM!r}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
 TFILL = {TFILL!r}   # make_spec.TORSO_FILL
+RIDE_COLORS = {RIDE_COLORS!r}   # make_spec._ride_colors: màu chân ngồi của chính lớp (None = lớp không có chân)
+RIDE_HIP = {RIDE_HIP!r}   # ride_hip.py: hông cưỡi (hông thật thân trọc v2)
+RIDE_CUT = {RIDE_CUT!r}   # hàng ride_*: bộ phận thân bỏ điểm ảnh dưới đường này (ống đứng)
 PAD_TOP = {PAD_TOP}
 PAD_X = {300 if head_only else 0}
 HEAD_SHIFT = {HEAD_SHIFT}
@@ -87,8 +147,24 @@ if DIE_X:
     for d, A in ANIMS.items():
         root = next(b for b, (par, _) in DIRS[d]["bones"].items() if par is None)
         nf, fps, loop, fn = A["die"]; A["die"] = (nf, fps, loop, _undo(fn, root, -DIE_X if d == "down" else DIE_X))
+if HEAD_SHIFT:
+    # hàng ride_*: anims_common._ride đặt root TUYỆT ĐỐI = yên - hông; hông của lớp mũ đã thấp HEAD_SHIFT px (cả lớp dời
+    # xuống) → root bị nâng thêm HEAD_SHIFT, xoá mất độ hạ của mũ (client vẫn vẽ cao lên V2_HEAD_SHIFT → mũ bay trên đầu,
+    # lông mũ chạm mép trên ô). Trả lại HEAD_SHIFT cho root như các hàng khác.
+    def _ride_keep(fn, root):
+        def f(i, nf, role):
+            fr = dict(fn(i, nf, role)); bs = dict(fr.get("bones", {{}}))
+            t = dict(bs.get(root, {{}})); t["y"] = t.get("y", 0.0) + HEAD_SHIFT
+            bs[root] = t; fr["bones"] = bs
+            return fr
+        return f
+    ANIMS = {{d: dict(A) for d, A in ANIMS.items()}}
+    for d, A in ANIMS.items():
+        root = next(b for b, (par, _) in DIRS[d]["bones"].items() if par is None)
+        for a in ("ride_idle", "ride_walk"):
+            nf, fps, loop, fn = A[a]; A[a] = (nf, fps, loop, _ride_keep(fn, root))
 for d, D in DIRS.items():
-    if not HEAD_ONLY and CODE.startswith("g2_armor_") and d in ("down", "up"):
+{SPEC_LOOP}    if not HEAD_ONLY and CODE.startswith("g2_armor_") and d in ("down", "up"):
         # giáp hướng trước / sau: vạt giáp hai bên hông nằm trong đa giác tay của rig → điểm trong bề ngang thân hero gốc
         # (theo từng hàng) trả về thân, không thì giơ tay (cast) xé mảng giáp lộ áo lót (rig_build.cut_parts body)
         D["body_src"] = D["src"]
@@ -99,6 +175,8 @@ for d, D in DIRS.items():
         D["feet_y"] += Y - round(HEAD_SHIFT * 4 * D["fig_h"] / HEIGHT4)
         D["feet_x"] += X
         D["bones"] = {{b: (par, (q[0] + X, q[1] + Y)) for b, (par, q) in D["bones"].items()}}
+        if D["ride"]["cut"] is not None:
+            D["ride"]["cut"] += Y
         for p in D["parts"]:
             if p.get("poly"):
                 p["poly"] = [(q[0] + X, q[1] + Y) for q in p["poly"]]

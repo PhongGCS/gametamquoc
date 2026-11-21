@@ -213,16 +213,34 @@ def _shade(rgb):
 
 # Hình dáng ở 1x, gốc = hông, y hướng xuống. Mỗi đoạn: (loại, tham số, vùng màu).
 #   cap = đoạn tròn đầu (x0, y0, x1, y1, bề rộng) · box = hình chữ nhật bo góc (x0, y0, x1, y1, bán kính)
+# Vùng màu: "pants" = đùi, "shin" = cẳng chân (không có thì lấy màu "pants"), "boot" = bàn chân / giày. Vùng không có màu
+# (lớp trang bị v2 chỉ phủ một phần chân: giày chỉ có "boot", quần không có "boot") → không vẽ đoạn đó.
+# Màu: "#RRGGBB" (tông bóng tính bằng _shade) hoặc "#lit/#bóng".
 RIDE_LEG_SHAPES = {
     # hướng xuống / lên: đùi dạng chéo ra ngoài, gối gập, cẳng chân buông dọc sườn ngựa
     "front": [("cap", (0, 0, -8, 5, 7.5), "pants"),
-              ("cap", (-8, 5, -8.5, 12.5, 6.5), "pants"),
+              ("cap", (-8, 5, -8.5, 12.5, 6.5), "shin"),
               ("box", (-12, 11.5, -5, 17, 2.2), "boot")],
     # hướng ngang (nhìn sang phải): đùi chĩa ra trước, gối gập, cẳng chân buông, mũi giày hướng trước
     "side": [("cap", (0, 0, 9, 2, 7.5), "pants"),
-             ("cap", (9, 2, 8, 10.5, 6.5), "pants"),
+             ("cap", (9, 2, 8, 10.5, 6.5), "shin"),
              ("box", (5, 9.5, 13.5, 14.5, 2.2), "boot")],
+    # thân trọc v2 (gear_v2): ống quần / chân to hơn hero gốc (~13 px ô 1x mỗi ống) → đùi / cẳng to hơn, cùng độ hạ
+    # (hông ở y 106 của ô 128: bàn chân + viền phải còn trong ô)
+    "front_v2": [("cap", (0, 0, -8, 5.5, 10), "pants"),
+                 ("cap", (-8.5, 5.5, -9, 12, 8.5), "shin"),
+                 ("box", (-13.5, 11, -4.5, 17, 2.5), "boot")],
+    "side_v2": [("cap", (0, 0, 9.5, 2, 10), "pants"),
+                ("cap", (9.5, 2, 8.5, 10.5, 8.5), "shin"),
+                ("box", (4.5, 10, 14.5, 16, 2.5), "boot")],
 }
+
+
+def ride_zone_color(colors, zone):
+    c = colors.get(zone)
+    if c is None and zone == "shin" and "shin" not in colors:
+        c = colors.get("pants")
+    return c
 
 
 def draw_ride_leg(kind, mirror, colors, darken=1.0, scale=4, ss=3, line=4):
@@ -256,8 +274,12 @@ def draw_ride_leg(kind, mirror, colors, darken=1.0, scale=4, ss=3, line=4):
 
     off = int(0.38 * 6.5 * k)  # bề dày dải bóng (dưới-phải)
     for t, p, zone in shapes:
-        base = _hex(colors[zone]) * darken
-        sh = _shade(base)
+        col = ride_zone_color(colors, zone)
+        if col is None:
+            continue
+        lit, _, dk = col.partition("/")   # "#lit/#bóng" (lớp v2: 2 tông lấy mẫu trên ảnh) hoặc "#lit" (bóng tính từ lit)
+        base = _hex(lit) * darken
+        sh = _hex(dk) * darken if dk else _shade(base)
         outer = mask_of(t, p, line * ss)
         inner = mask_of(t, p, 0)
         out[outer] = [*np.array([0x2A, 0x1A, 0x12], float), 255]
@@ -466,15 +488,50 @@ def build_direction(code, dname, D, common):
         sprites = [(n, b, ((p0 + (mid - abs4[b][0]) * k) if n in (l1, l2) else p0, p1), z, v)
                    for n, b, (p0, p1), z, v in sprites]
 
-    # Chân ngồi khi cưỡi: cùng hình dáng cho mọi hero, màu quần / giày theo hero (common["ride_colors"]).
-    # Gắn vào bone chân sẵn có (điểm xoay = hông); chỉ hiện ở hàng ride_*.
+    # Lớp trang bị v2 (spec D["ride"], art/gear_v2/make_spec.py): "bones" = chân -> xương hông cưỡi (hông thật của thân
+    # trọc v2, gốc root); "cut" + "cut_parts" = ở hàng ride_* các bộ phận này đổi sang bản bỏ hết điểm ảnh dưới đường hông
+    # (ống quần / chân đứng của thân trọc, quần), mép cắt kẻ viền như cut_parts. Chỉ hiện ở hàng ride_*.
+    RD = D.get("ride") or {}
+    rbones = RD.get("bones", {})
+    ride_vis = {}
+    if RD.get("cut") is not None:
+        lp = D.get("line_px", 9)
+        for p in D["parts"]:
+            name = p["name"]
+            if name not in RD.get("cut_parts", ()) or name not in parts:
+                continue
+            rgba = parts[name].copy()
+            below = np.zeros(rgba.shape[:2], bool)
+            below[int(round(RD["cut"])):] = True
+            gone = (rgba[..., 3] > 0) & below
+            if not gone.any():
+                continue
+            rgba[below] = 0
+            alpha = rgba[..., 3] > 127
+            band = alpha & (ndimage.distance_transform_edt(alpha) <= lp) & (ndimage.distance_transform_edt(~gone) <= lp + 2)
+            rgba[band, :3] = OUTLINE
+            small, tl = crop_scale(rgba, s, origin, full=D.get("crop_full", False))
+            ba = abs4[p["bone"]]
+            off = p.get("offset", (0, 0))
+            rname = f"{name}_ride"
+            f = out_dir / f"{rname}.png"
+            Image.fromarray(small, "RGBA").save(f)
+            tex_paths[rname] = str(f.relative_to(GODOT))
+            sprites.append((rname, p["bone"], (tl[0] - ba[0] + off[0] * s, tl[1] - ba[1] + off[1] * s), p["z"], False))
+            ride_vis[name], ride_vis[rname] = False, True
+
+    # Chân ngồi khi cưỡi: cùng hình dáng cho mọi hero, màu quần / giày theo hero (common["ride_colors"]; lớp v2: màu của
+    # chính lớp, None = lớp không có chân). Gắn vào bone chân sẵn có (điểm xoay = hông) hoặc xương hông cưỡi v2;
+    # chỉ hiện ở hàng ride_*.
     rc = common.get("ride_colors")
     if rc:
         legs = D["role"]["legs"]
+        sfx = RD.get("shape", "")
         if D["role"]["dir"] == "side":
-            specs = [(legs[0], "side", False, 1.0, 1), (legs[1], "side", False, 0.78, 0)]
+            zn, zf = RD.get("z_side", (1, 0))
+            specs = [(legs[0], "side" + sfx, False, 1.0, zn), (legs[1], "side" + sfx, False, 0.78, zf)]
         else:
-            specs = [(lg, "front", lg.endswith("_r"), 1.0, 1) for lg in legs]
+            specs = [(lg, "front" + sfx, lg.endswith("_r"), 1.0, RD.get("z_front", 1)) for lg in legs]
         for leg, kind, mir, dark, z in specs:
             img, (px, py) = draw_ride_leg(kind, mir, rc, darken=dark)
             name = f"r{leg}"
@@ -482,7 +539,7 @@ def build_direction(code, dname, D, common):
             Image.fromarray(img, "RGBA").save(f)
             tex_paths[name] = str(f.relative_to(GODOT))
             off = (-1.5 * 4, -1 * 4) if dark < 1 else (0, 0)   # chân xa lùi lại một chút
-            sprites.append((name, leg, (-px + off[0], -py + off[1]), z, False))
+            sprites.append((name, rbones.get(leg, leg), (-px + off[0], -py + off[1]), z, False))
 
     # animation
     bone_path = {}
@@ -494,10 +551,15 @@ def build_direction(code, dname, D, common):
     spr_rest = {name: (bone, z, vis) for name, bone, _, z, vis in sprites}
     px4 = 4.0  # 1 px ở 1x = 4 px ở ô render
     # hông = trung bình điểm xoay 2 chân, toạ độ trong ô 128 (gốc chân ở (64, 118) trước khi nới viền)
-    legs = [b for b in abs4 if b.startswith("leg")]
+    # (lớp v2: hông = xương hông cưỡi D["ride"]["bones"], không phải xương chân rig gốc)
+    legs = list(dict.fromkeys(rbones.values())) or [b for b in abs4 if b.startswith("leg")]
     role = dict(D["role"])
     role["hip_cell"] = ((64 + sum(abs4[b][0] for b in legs) / len(legs) / 4,
                          118 + sum(abs4[b][1] for b in legs) / len(legs) / 4) if legs else (64, 118))
+    if rbones:
+        role["ride_bones"] = dict(rbones)
+    if ride_vis:
+        role["ride_vis"] = ride_vis
     for aname, (nf, fps, loop, fn) in common["anims"].items():
         frames = [fn(i, nf, role) for i in range(nf)]
         tracks = {}

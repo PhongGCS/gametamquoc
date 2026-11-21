@@ -127,11 +127,17 @@ def _ride(f, n, role, bob, sway):
     # Dời cả người để hông về đúng SADDLE (giống nhau cho mọi hero, mọi hướng).
     # Chân đứng ẩn, thay bằng cặp chân ngồi vẽ sẵn (đùi dạng, gối gập) "r<tên chân>", gắn ở hông nên
     # đứng yên trên yên ngựa; chỉ thân / đầu / tay nhún theo nước ngựa.
+    # Lớp trang bị v2 (rig_build: D["ride"]): chân ngồi gắn xương hông riêng (role["ride_bones"], đặt ở hông thật của
+    # thân trọc v2 thay vì xương chân rig gốc nằm ngang gối v2) và vài bộ phận đổi sang bản cắt ngang hông
+    # (role["ride_vis"]: thân trọc / quần bỏ phần ống đứng dưới hông). Hero gốc không có 2 khoá này → như cũ.
     hx, hy = role.get("hip_cell", SADDLE)
     b = {"root": {"x": SADDLE[0] - hx, "y": SADDLE[1] - hy},
          "body": {"y": bob[f]}, "head": {"y": 0.3 * bob[f]}}
     l1, l2 = role["legs"]
+    rb = role.get("ride_bones", {})
     vis = {l1: False, l2: False, "r" + l1: True, "r" + l2: True}
+    vis.update(role.get("ride_vis", {}))
+    l1, l2 = rb.get(l1, l1), rb.get(l2, l2)
     if role["dir"] == "side":
         b[l1] = {"r": 0.5 * sway[f]}
         b[l2] = {"r": 0.5 * sway[f]}
