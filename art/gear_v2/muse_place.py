@@ -24,10 +24,15 @@ ap.add_argument('--grey', action='store_true')
 ap.add_argument('--flip-side', action='store_true', help='Muse vẽ hướng nghiêng quay TRÁI → lật cho quay phải')
 ap.add_argument('--top-side', type=float)
 ap.add_argument('--top-up', type=float)
+ap.add_argument('--top-down', type=float, help='chỉ hướng trước: như --top (mặc định = --top); tỉ lệ --one-scale vẫn đo theo --top / --wk '
+                'nên hướng nghiêng / sau không đổi — dùng nâng vành trán khỏi mắt ở hướng trước (place_helmets.sh down_g)')
 ap.add_argument('--cap', action='store_true', help='mũ có mào / trâm / vương miện (Mưu): đo thân mũ = dải rộng liền nhau quanh hàng rộng nhất '
                 'ở 60%% dưới, đi lên tới khi hẹp < 65%% → mào / hộp mũ / trâm phía trên không làm sai tỉ lệ / đỉnh')
 ap.add_argument('--rot-side', type=float, default=0, help='xoay hướng nghiêng (độ, + = ngược chiều kim đồng hồ: mép trước mũ '
                 'nâng lên khỏi mắt, sau gáy hạ xuống) — Muse vẽ khăn / mũ nghiêng cúi về trước')
+ap.add_argument('--seal', action='store_true', help='mũ có miếng che má loe ra / vành không ôm cằm-gáy (Xạ P3, khăn Xạ P1): khe nền kín '
+                'giữa mũ và thân trọc (đứng yên, trong bao lồi của mũ) → tô màu nét viền tối của chính mũ (mặt trong / bóng miếng che '
+                'má) — hết lỗ nhìn xuyên 1–12 px ở má / góc vành (thân dưới cằm, cổ áo, giáp nằm ngoài bao lồi → không bị phủ)')
 ap.add_argument('--despill', action='store_true', help='ảnh Muse độ phân giải thấp: viền hồng (trộn nền magenta) sát nền → nâu sẫm nét viền')
 a = ap.parse_args()
 g = 'nu' if '_nu_' in a.name else 'nam'
@@ -128,12 +133,27 @@ for j, d in enumerate(['down', 'side', 'up'], 1):
     wide = np.nonzero(pa[r0])[0]
     cxp = (wide[0] + wide[-1]) / 2
     ox = round((x0 + x1) / 2 - cxp + (a.dx * sw if d == 'side' else 0)) + EXTRA_X
-    tp = {'side': a.top_side, 'up': a.top_up}.get(d)
+    tp = {'side': a.top_side, 'up': a.top_up, 'down': a.top_down}.get(d)
     tp = a.top if tp is None else tp
     oy = round(top - tp * hh - dome) + EXTRA
     cv = Image.new('RGBA', (body.shape[1] + 2 * EXTRA_X, body.shape[0] + EXTRA), (0, 0, 0, 0))
     if ox < 0 or ox + P.width > cv.width: print('  CẮT NGANG', d)
     if oy < 0: print('  CẮT ĐỈNH', -oy, 'px', d)
     cv.alpha_composite(P, (max(0, ox), max(0, oy))) if ox >= 0 and oy >= 0 else cv.paste(P, (ox, oy), P)
+    if a.seal:
+        from PIL import ImageDraw
+        from scipy.spatial import ConvexHull
+        A = np.asarray(cv).copy(); hm = A[..., 3] > 127
+        bm = np.zeros_like(hm); bm[EXTRA:, EXTRA_X:EXTRA_X + body.shape[1]] = body[..., 3] > 127
+        hole = nd.binary_fill_holes(hm | bm) & ~(hm | bm)
+        ys, xs = np.nonzero(hm); pts = np.c_[xs, ys]; hv = pts[ConvexHull(pts).vertices]
+        hull = Image.new('L', cv.size, 0); ImageDraw.Draw(hull).polygon([tuple(map(int, q)) for q in hv], fill=255)
+        hole &= np.asarray(hull) > 0
+        if hole.any():
+            dark = hm & (A[..., :3].astype(int).mean(-1) < 70)
+            A[hole, :3] = np.median(A[dark][:, :3], axis=0).astype(np.uint8) if dark.sum() > 50 else (42, 26, 18)
+            A[hole, 3] = 255
+            cv = Image.fromarray(A)
+        print(d, 'seal', int(hole.sum()), 'px')
     cv.save(f'{a.out}/{a.name}_{d}.png')
     print(d, 'skull w', sw, 'scale %.3f' % s, 'pos', ox, oy)

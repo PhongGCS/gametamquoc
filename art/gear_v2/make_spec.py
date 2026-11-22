@@ -48,6 +48,19 @@ ARM_FIX = {
     ('nam', 'side'): {'arm_n': ([(365, 644), (362, 668), (362, 703), (368, 739), (371, 750), (374, 751), (374, 762), (380, 781), (380, 827), (386, 854), (391, 864), (397, 868), (441, 872), (443, 874), (469, 874), (471, 872), (470, 836), (478, 835), (478, 830), (484, 829), (484, 802), (476, 780), (460, 762), (456, 754), (452, 691), (448, 669), (437, 662), (418, 656), (387, 654), (387, 644)], (414, 628))},
     ('nu', 'side'): {'arm_n': ([(380, 640), (378, 726), (389, 798), (385, 812), (385, 861), (387, 875), (391, 884), (398, 886), (407, 899), (428, 902), (454, 902), (454, 878), (468, 876), (468, 826), (461, 806), (450, 788), (454, 741), (453, 690), (456, 675), (456, 646), (440, 642), (403, 640)], (416, 623))},
 }
+# Chân nghiêng thân trọc NỮ: tranh vẽ hai chân khép sát, bàn chân sau che gần hết bàn chân trước (chỉ lộ mũi chân), toàn bộ
+# cụm chân nằm trong x 358–543 (khung rig). Đa giác chân rig hero_chien_nam là thế đứng dạng (leg_b x 338–488, leg_f x
+# 518–672, xương hông x 420 / 575, rig_build còn kéo 2 chân lại "leg_squeeze") → leg_f của nữ chỉ còn MŨI CHÂN / mũi giày,
+# quay quanh hông x 575 nằm ngoài chân: đi / chém / ngã thì mũi giày tách thành cục tròn trước bàn chân (giày P2 / P4 /
+# P5), mũi chân trần lòi ra trước / gót lòi sau giày (P1 / P3 / P6). Giày nam vừa vì chân nam vẽ dạng đúng đa giác.
+# Sửa (mọi lớp không phải đầu của nữ — chỉ thân / quần / giày có điểm ảnh dưới y 1000): cả cụm chân vẽ sẵn = leg_b (một
+# khối, không mảnh nào tách), quay quanh hông thật (x 455 = giữa bề ngang quần ngang hông, y 952 như rig gốc);
+# leg_f = bản sao leg_b tô tối nằm SAU (như arm_f), cùng điểm xoay → đứng yên trùng khít, bị che hết (tranh giữ nguyên);
+# bước đi / chém / ngã thì chân sau lộ ra phía đối diện như chân thứ hai. Mọi lớp cùng cắt + cùng xương → giày / quần
+# luôn trùm đúng bàn chân thân trọc.
+LEG_FIX = {('nu', 'side'): {'main': 'leg_b', 'copy': 'leg_f', 'bone': (455, 952), 'darken': 0.78, 'z': 0,
+                            'poly': [(250, 1000), (700, 1000), (700, 1260), (250, 1260)],
+                            'fills': [{'poly': [(372, 945), (532, 945), (532, 1004), (372, 1004)], 'sample': (455, 1015)}]}}
 # chỗ trống sau tay (nghiêng) khi tay vung đi: tô phẳng màu áo (trên vạt áo) / màu quần (dưới) lấy mẫu trên thân.
 # Không "inpaint": lan màu kéo theo viền hồng tím ở mép ảnh thân → vệt tím trên hông.
 # Vùng tô phải TRÙM HẾT đa giác arm_n: chỗ nào của tay không được tô thì thân thủng một lỗ, rig_build kẻ viền quanh lỗ
@@ -105,6 +118,7 @@ gender = 'nu' if ('_nu_' in code or code.endswith('_nu')) else 'nam'
 ARM = {} if head_only else {d: v for (g, d), v in ARM_FIX.items() if g == gender}
 TFILL = {} if head_only else {d: v for (g, d), v in TORSO_FILL.items() if g == gender}
 HEADFIX = {} if head_only else {d: v for (g, d), v in HEAD_FIX.items() if g == gender}
+LEGS = {} if head_only else {d: v for (g, d), v in LEG_FIX.items() if g == gender}
 # Cưỡi ngựa (hàng ride_*): hông cưỡi = hông thật thân trọc v2 (ride_hip.py), mọi lớp cùng xương hông.
 RIDE_HIP = ride_hip(gender)
 slot = code.split('_')[1]
@@ -182,11 +196,18 @@ def _gear_fill(f):
     if reg.sum() < 100:
         return f
     inner = ndimage.binary_erosion(a[..., 3] > 200, iterations=6)
-    cloth = inner & (np.abs(a[..., :3] - (0x2A, 0x1A, 0x12)).sum(-1) > 45) & (a[..., :3].mean(-1) > 60)
-    ring = ndimage.binary_dilation(reg, iterations=30) & ~arm & ~pm(hf['pad']) & ~pm(hf['head']) & cloth
+    notline = inner & (np.abs(a[..., :3] - (0x2A, 0x1A, 0x12)).sum(-1) > 45)
+    near = ndimage.binary_dilation(reg, iterations=30) & ~arm & ~pm(hf['pad']) & ~pm(hf['head'])
+    ring = near & notline & (a[..., :3].mean(-1) > 60)
     ys, xs = np.nonzero(ring)
     if len(ys) < 150:
-        return dict(f, inpaint=True)
+        # vải tối (lá giáp đen Chiến nữ P5, vạt dưới Chiến P3 / Mưu P2 / P5…): lọc độ sáng > 60 bỏ hết điểm vải → trước
+        # đây "inpaint" lan màu điểm sáng gần nhất (mảng xám / nâu phẳng sau tay). Lấy màu chủ đạo không lọc độ sáng và
+        # vẫn chép hoa văn (rig_build.clone_fill: chu kỳ hoặc soi gương vải liền kề)
+        ring = near & notline
+        ys, xs = np.nonzero(ring)
+        if len(ys) < 150:
+            return dict(f, inpaint=True)
     q = a[ys, xs, :3] >> 5
     key = q[:, 0] * 64 + q[:, 1] * 8 + q[:, 2]
     sel = key == np.bincount(key).argmax()
@@ -213,6 +234,7 @@ HEAD_ONLY = {head_only!r}
 ARM = {ARM!r}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
 TFILL = {TFILL!r}   # make_spec.TORSO_FILL
 HEADFIX = {HEADFIX!r}   # make_spec.HEAD_FIX: mép dưới đầu theo cằm / gáy, dải da cổ sau đầu, ống tay áo (pad)
+LEGS = {LEGS!r}   # make_spec.LEG_FIX: chân nghiêng nữ = 1 cụm + bản sao tối phía sau
 ARM_NOCUT = {slot != 'body'!r}   # lớp trang bị (không phải thân trọc): tay gần không kẻ viền cắt với thân / ống tay áo
 RIDE_COLORS = {RIDE_COLORS!r}   # make_spec._ride_colors: màu chân ngồi của chính lớp (None = lớp không có chân)
 RIDE_HIP = {RIDE_HIP!r}   # ride_hip.py: hông cưỡi (hông thật thân trọc v2)
@@ -279,6 +301,16 @@ for d, D in DIRS.items():
             D["bones"][p["name"]] = (D["bones"][p["name"]][0], b)
         if p.get("name") == "torso" and d in TFILL:
             p["fills"] = TFILL[d]
+    if d in LEGS:   # make_spec.LEG_FIX: cụm chân vẽ sẵn = 1 bộ phận, chân kia = bản sao tối phía sau, cùng điểm xoay
+        _L = LEGS[d]
+        for p in D["parts"]:
+            if p.get("name") == _L["main"]:
+                p["poly"] = _L["poly"]; p["fills"] = _L["fills"]
+            elif p.get("name") == _L["copy"]:
+                p.pop("poly", None); p.pop("fills", None)
+                p.update(copy_of=_L["main"], darken=_L["darken"], z=_L["z"])
+        for _b in (_L["main"], _L["copy"]):
+            D["bones"][_b] = (D["bones"][_b][0], _L["bone"])
     if d in HEADFIX:   # lớp không phải đầu: đầu cắt theo cằm / gáy, vai + cổ áo thuộc thân (make_spec.HEAD_FIX)
         for p in D["parts"]:
             if p.get("name") == "head":

@@ -9,6 +9,9 @@ args() { case $1 in
   cung1) echo "--flip-side --rot-side 8 --wk-side 1.0 --top-side 0.20";;
   # vẽ lại 11-21 (muse_helmets_v2.txt; ảnh Muse 498x332 → --despill bỏ viền hồng)
   chien2|chien4|chien5|cung2|cung4) echo "--despill";;
+  # Xạ P3: miếng che má loe ra không ôm cằm / vành sau không ôm gáy → khe nền 1–12 px nhìn xuyên ở má (trước), góc vành
+  # (lưng), sau miếng che (nghiêng) → --seal tô khe kín giữa mũ và thân bằng màu nét viền tối của mũ (mặt trong miếng che)
+  cung3) echo "--seal";;
   # Mũ Nho (Mưu, vẽ theo bóng dáng make_cap_ref.py: lộ trán / má / tai, kín gáy): --cap đo thân mũ dưới búi / mào / vương miện;
   # hướng nghiêng Muse vẽ cúi về trước → xoay ngửa (--rot-side) + nâng (--top-side) cho lộ mắt; hướng lưng hạ (--top-up âm) cho kín gáy.
   # P3 / P5: Muse vẽ nghiêng quay trái (dải / tua ở bên phải) → --flip-side. Tham số chọn bằng đo % da đầu lộ sau tai / % mũ đè mặt.
@@ -48,7 +51,20 @@ side_g() { case $1 in
   muu3nam) echo "--rot-side 0 --top-side 0.22";;
   *) echo "";;
 esac; }
+# Hướng TRƯỚC theo giới (11-22): mũ có khe mắt / lỗ mặt (Xạ P6 khe chữ T, Chiến P3 / P6) đặt chung --top thì khe mắt nằm
+# ngang lông mày, mép trên miếng che má đè nửa dưới mắt (Xạ P6: chỉ còn mí dưới — mặt "nhắm mắt"). Đo % mắt bị che (tròng
+# tối + tròng trắng của body_<g>_down, out/norm) rồi dò --top-down (chỉ hướng trước; tỉ lệ --one-scale không đổi nên hướng
+# nghiêng / sau giữ nguyên từng điểm ảnh): thay đổi nhỏ nhất để mắt bị che ≤ 15% (âm / nhỏ hơn 0,10 = hạ mũ xuống cho khe
+# mắt về đúng tầm mắt). Mũ còn lại: mắt bị che ≤ 10% sẵn.
+down_g() { case $1 in
+  cung6nam) echo "--top-down 0.0";;
+  cung6nu) echo "--top-down 0.04";;
+  chien3nam) echo "--top-down 0.02";;
+  chien3nu) echo "--top-down 0.07";;
+  chien6nam) echo "--top-down 0.07";;
+  *) echo "";;
+esac; }
 for c in chien cung muu; do for p in 1 2 3 4 5 6; do
   [ -f raw/muse/helmet_${c}_p$p.png ] || { echo "thiếu raw helmet_${c}_p$p"; continue; }
-  for g in nam nu; do $P muse_place.py raw/muse/helmet_${c}_p$p.png helmet_${c}_${g}_p$p --one-scale $(args $c$p) $(side_g $c$p$g) | grep -i "cắt" | sed "s/^/$c p$p $g:/"; done
+  for g in nam nu; do $P muse_place.py raw/muse/helmet_${c}_p$p.png helmet_${c}_${g}_p$p --one-scale $(args $c$p) $(side_g $c$p$g) $(down_g $c$p$g) | grep -i "cắt" | sed "s/^/$c p$p $g:/"; done
 done; done

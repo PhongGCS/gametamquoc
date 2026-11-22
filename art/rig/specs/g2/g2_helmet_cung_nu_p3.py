@@ -13,6 +13,7 @@ HEAD_ONLY = True
 ARM = {}   # make_spec.ARM_FIX: đa giác + xương tay theo thân trọc v2
 TFILL = {}   # make_spec.TORSO_FILL
 HEADFIX = {}   # make_spec.HEAD_FIX: mép dưới đầu theo cằm / gáy, dải da cổ sau đầu, ống tay áo (pad)
+LEGS = {}   # make_spec.LEG_FIX: chân nghiêng nữ = 1 cụm + bản sao tối phía sau
 ARM_NOCUT = True   # lớp trang bị (không phải thân trọc): tay gần không kẻ viền cắt với thân / ống tay áo
 RIDE_COLORS = None   # make_spec._ride_colors: màu chân ngồi của chính lớp (None = lớp không có chân)
 RIDE_HIP = {'down': {'leg_l': (457, 925), 'leg_r': (603, 925)}, 'side': {'leg_f': (459, 925), 'leg_b': (459, 925)}, 'up': {'leg_l': (377, 925), 'leg_r': (533, 925)}}   # ride_hip.py: hông cưỡi (hông thật thân trọc v2)
@@ -85,6 +86,16 @@ for d, D in DIRS.items():
             D["bones"][p["name"]] = (D["bones"][p["name"]][0], b)
         if p.get("name") == "torso" and d in TFILL:
             p["fills"] = TFILL[d]
+    if d in LEGS:   # make_spec.LEG_FIX: cụm chân vẽ sẵn = 1 bộ phận, chân kia = bản sao tối phía sau, cùng điểm xoay
+        _L = LEGS[d]
+        for p in D["parts"]:
+            if p.get("name") == _L["main"]:
+                p["poly"] = _L["poly"]; p["fills"] = _L["fills"]
+            elif p.get("name") == _L["copy"]:
+                p.pop("poly", None); p.pop("fills", None)
+                p.update(copy_of=_L["main"], darken=_L["darken"], z=_L["z"])
+        for _b in (_L["main"], _L["copy"]):
+            D["bones"][_b] = (D["bones"][_b][0], _L["bone"])
     if d in HEADFIX:   # lớp không phải đầu: đầu cắt theo cằm / gáy, vai + cổ áo thuộc thân (make_spec.HEAD_FIX)
         for p in D["parts"]:
             if p.get("name") == "head":

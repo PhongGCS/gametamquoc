@@ -79,15 +79,70 @@ def pattern_period(src, cloth, fm):
 CLONE_PEAK, CLONE_PROM = 0.28, 0.28   # đỉnh tự tương quan đủ cao + đủ nổi mới coi là có hoa văn (áo trơn: nếp gấp lẻ → không)
 
 
-def clone_fill(src, cloth, fm, per, fallback):
+MIRROR_GAP, MIRROR_MIN = 16, 6   # điểm nguồn đầu tiên cách mép vùng tô ≤ 16 px ảnh gốc; dải nguồn liền ≥ 6 px
+
+
+def mirror_fill(src, srcm, fm, out, todo):
+    """Tô các điểm todo của vùng fm bằng cách SOI GƯƠNG vải liền kề cùng hàng (không cần chu kỳ hoa văn): mỗi đoạn liền
+    [a, b] của vùng tô trên một hàng lấy dải nguồn liền (srcm) bắt đầu ngay sau mép phải b (không có thì trước mép trái a),
+    điểm cách mép d px chép điểm nguồn cách mép d px theo kiểu bóng bàn (phản xạ qua lại trong dải nguồn nếu dải ngắn hơn
+    vùng tô) → liền mạch ở mép (điểm sát mép chép điểm sát mép), thắt lưng / dải ngang nối tiếp qua vùng tô, vảy / lá giáp
+    / nếp vải soi đối xứng thay cho mảng phẳng. Hàng không có dải nguồn → chép điểm đã tô gần nhất (vài hàng sát vai / gấu).
+    Trả số điểm còn lại không tô được (chỉ khi cả vùng không có nguồn)."""
+    H, W = fm.shape
+    ys, xs = np.nonzero(fm)
+    pos = np.full((H, W), -1, int)
+    pos[ys, xs] = np.arange(len(ys))
+    for y in np.unique(ys):
+        rx = np.nonzero(fm[y])[0]
+        sr = srcm[y]
+        for run in np.split(rx, np.nonzero(np.diff(rx) > 1)[0] + 1):
+            a, b = int(run[0]), int(run[-1])
+            ii = pos[y, run]
+            t = todo[ii]
+            if not t.any():
+                continue
+            for side in (1, -1):
+                rng = range(b + 1, min(W, b + 1 + MIRROR_GAP)) if side == 1 else range(a - 1, max(-1, a - 1 - MIRROR_GAP), -1)
+                st = next((x for x in rng if sr[x]), None)
+                if st is None:
+                    continue
+                en = st
+                while 0 <= en + side < W and sr[en + side]:
+                    en += side
+                L = abs(en - st) + 1
+                if L < MIRROR_MIN:
+                    continue
+                p = ((b - run) if side == 1 else (run - a)) % (2 * L)
+                p = np.where(p >= L, 2 * L - 1 - p, p)
+                sx = st + side * p
+                out[ii[t]] = src[y, sx[t], :3]
+                todo[ii[t]] = False
+                break
+    if todo.any() and (~todo).any():
+        got = np.zeros((H, W), bool)
+        got[ys[~todo], xs[~todo]] = True
+        val = np.zeros((H, W, 3))
+        val[ys[~todo], xs[~todo]] = out[~todo]
+        _, (iy, ix) = ndimage.distance_transform_edt(~got, return_indices=True)
+        t = todo.copy()
+        out[t] = val[iy[ys[t], xs[t]], ix[ys[t], xs[t]]]
+        todo[:] = False
+    return int(todo.sum())
+
+
+def clone_fill(src, cloth, fm, per, fallback, srcm=None):
     """Vùng tô bù mang hoa văn của vải quanh đó ("đóng dấu nhân bản"): mỗi điểm cần tô chép điểm vải (cloth) cùng hàng
     dời ngang k × chu kỳ, k nhỏ nhất mà điểm nguồn là vải; dời đúng bội chu kỳ nên hàng vảy / ô lưới nối liền qua chỗ đổi
-    k. Điểm không tìm được vải cùng hàng → màu fallback. Trả mảng RGB cho các điểm fm."""
+    k. per None (không dò được chu kỳ: áo trơn, vảy so le, lá giáp tối…) hoặc điểm không tìm được vải cùng hàng → soi
+    gương vải liền kề (mirror_fill, nguồn srcm) thay cho màu phẳng fallback (trước đây: mảng phẳng sau tay khi vung — vàng
+    mù tạt Xạ P6, xanh trơn Xạ P5 / P1, xám Chiến P2 / P4…). Trả mảng RGB cho các điểm fm, hoặc None khi không tô được
+    điểm nào (gọi lan màu như cũ)."""
     H, W = fm.shape
     ys, xs = np.nonzero(fm)
     out = np.repeat(np.asarray(fallback, float)[None, :], len(ys), 0)
     todo = np.ones(len(ys), bool)
-    for k in range(1, 12):
+    for k in range(1, 12 if per else 1):
         for sgn in (1, -1):
             x2 = xs + sgn * k * per
             ok = todo & (x2 >= 0) & (x2 < W)
@@ -96,6 +151,11 @@ def clone_fill(src, cloth, fm, per, fallback):
             todo &= ~ok
         if not todo.any():
             break
+    if todo.any() and srcm is not None:
+        if mirror_fill(src, srcm, fm, out, todo) == len(ys):
+            return None
+    elif todo.all():
+        return None
     return out
 
 
@@ -244,8 +304,14 @@ def cut_parts(src, parts, line_px, frag_nearest=False, body=None):
             if not fm.any():
                 continue
             sx, sy = f.get("sample", (0, 0))
-            if f.get("clone") and per:   # lớp giáp v2: chép hoa văn vải quanh đó; điểm mẫu = màu dự phòng
-                rgba[fm, :3] = clone_fill(src, clone_cloth(src, own, (sx, sy)), fm, per, src[sy, sx, :3])
+            cf = None
+            if f.get("clone") and own.any():
+                # lớp giáp v2: chép hoa văn vải quanh đó (chu kỳ per), còn lại soi gương vải liền kề của chính bộ phận
+                # (trong hình, cách đường bao ngoài > 10 px: không chép nét viền bao); điểm mẫu = màu dự phòng
+                srcm = own & (src[..., 3] > 200) & (ndimage.distance_transform_edt(src[..., 3] > 127) > 10)
+                cf = clone_fill(src, clone_cloth(src, own, (sx, sy)), fm, per, src[sy, sx, :3], srcm=srcm)
+            if cf is not None:
+                rgba[fm, :3] = cf
             elif f.get("inpaint") or src[sy, sx, 3] < 128:   # điểm mẫu trong suốt (lớp trang bị) → lan màu, không ra ô đen
                 if not own.any():
                     continue

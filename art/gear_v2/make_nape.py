@@ -16,6 +16,16 @@ FRONT, FACE_FADE = 0.44, 6
 SIDE_NONE = {'nu_bui_tram', 'nu_bui_mai_bang'}
 # tóc ngắn tới vai: hướng trước / lưng phần ngoài mũ chỉ là cung tóc mảnh hai bên đầu (lòi dưới vành mũ) → bỏ hẳn mọi hướng
 ALL_NONE = {'nu_bui_tram', 'nu_bui_mai_bang'}
+# búi nửa hướng trước: phần ngoài mũ chỉ còn hai lọn tóc mai mảnh buông cạnh má (kiểu tóc vẽ sẵn) → dưới mũ thành hai thanh
+# mảnh ôm sát mép mũ từ tai xuống ngực, khe nền giữa lọn / mặt / giáp (tóc bạc / xanh như hai thanh kim loại). Hướng
+# nghiêng đã bỏ lọn trước tai (FRONT) → hướng trước bỏ hẳn như vậy (tóc dài sau lưng không lộ ở hướng trước).
+DOWN_NONE = {'nu_buoc_nua'}
+# Hướng nghiêng: KHÔNG cắt ngang ở CUT (mép ngang không nét viền lộ sau lưng mũ hẹp — Mũ Nho Mưu P4 lưng mũ thẳng đứng:
+# mảng tóc buông sau gáy có đỉnh phẳng cắt chéo). Bỏ theo NÉT VẼ của tranh: mảng tóc sáng (ngăn bởi nét viền tối LINE)
+# nằm trọn trên dòng CUT (búi tóc) bị bỏ cùng phần nét viền gần nó nhất; mảng đỉnh đầu + tóc buông sau gáy (một mảng liền
+# qua dòng CUT) giữ nguyên nét viền của chính nó → đỉnh tóc lộ sau mũ là nét viền dưới búi (đường cong có viền), không phải
+# mép cắt. Phần đỉnh đầu trong giao các mũ vẫn bị bỏ như cũ (luôn nằm dưới mọi mũ).
+LINE = 100
 STY = sys.argv[1:] or ['nam_bui_lech', 'nam_duoi_ngua', 'nam_ngan_roi', 'nu_bui_tram', 'nu_bui_mai_bang', 'nu_buoc_nua']
 
 
@@ -53,15 +63,27 @@ for s in STY:
         # Búi nửa (tóc dài quá lưng) giữ: đuôi tóc buông dưới mũ tự nhiên.
         if d == 'side' and s in SIDE_NONE: keep[:] = False
         if s in ALL_NONE: keep[:] = False
-        keep[:ex + t + int(CUT * hh)] = False
+        if d == 'down' and s in DOWN_NONE: keep[:] = False
+        cut_row = ex + t + int(CUT * hh)
+        if d == 'side':
+            al = full[..., 3] > 127
+            light = al & (full[..., :3].astype(int).mean(-1) >= LINE)
+            lab, k = nd.label(light)
+            objs = nd.find_objects(lab)
+            top = [i + 1 for i, o in enumerate(objs) if o is not None and o[0].stop <= cut_row]
+            _, (iy, ix) = nd.distance_transform_edt(~light, return_indices=True)
+            keep &= ~np.isin(lab[iy, ix], top)   # mảng trên CUT + nét viền / mép mờ gần nó nhất
+        else:
+            keep[:cut_row] = False
         if g == 'nu': keep &= ~face
         lab, k = nd.label(keep)
         if k:
             sz = nd.sum(keep, lab, range(1, k + 1)); keep = np.isin(lab, 1 + np.nonzero(sz >= MIN)[0])
         # mờ dần chỉ theo đường CUT (mép ngang có thể lộ dưới mũ nhỏ); mép giao-mũ (inter co ERODE px) luôn nằm dưới MỌI mũ
         # → cắt gọn, không mờ (mờ ở đó = tóc nửa trong suốt lộ da đầu dưới vành mũ nào che ít hơn: vệt hồng sau gáy hướng lưng)
-        rm = np.ones((H, W), bool); rm[ex + t + int(CUT * hh):] = False
-        ramp = np.clip(nd.distance_transform_edt(~rm) / FADE, 0, 1)
+        rm = np.zeros((H, W), bool)
+        if d != 'side': rm[:cut_row] = True
+        ramp = np.clip(nd.distance_transform_edt(~rm) / FADE, 0, 1) if rm.any() else np.ones((H, W))
         if g == 'nu' and face.any(): ramp = np.minimum(ramp, np.clip(nd.distance_transform_edt(~face) / FACE_FADE, 0, 1))
         full[..., 3] = np.where(keep, full[..., 3] * ramp, 0).astype(np.uint8)
         Image.fromarray(full).save(f'out/norm/hair2_{g}_nape_{st}_{d}.png')
