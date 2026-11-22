@@ -9,6 +9,8 @@ extends RefCounted
 
 const DIR := "res://assets/sprites/"
 const MANIFEST := "res://assets/sprites/sprites.json"
+## preload thay vì class_name Assets: tools/trim_sheets.gd, tools/export_assets.gd nạp file này khi chưa có bảng class_name
+const _AS := preload("res://scripts/assets.gd")
 
 ## Bố cục mặc định: tên animation -> [hàng, số frame]
 const HERO_ROWS := {"idle": [0, 4], "walk": [1, 6], "atk": [2, 6], "cast": [3, 6], "hurt": [4, 2],
@@ -36,15 +38,21 @@ static var _now := 0
 static var _last_sweep := 0
 
 
-static func tex(code: String) -> Texture2D:
+## `lazy` (bản web, ảnh ngoài pck): trả texture giữ chỗ nhưng CHƯA tải — nơi gọi tự Assets.need() khi cần hiện
+## (deco_view: nhà cửa / cây cối, world.gd tải theo camera). Lần tra không lazy sau đó tự bắt đầu tải.
+static func tex(code: String, lazy := false) -> Texture2D:
 	if _cache.has(code):
 		var c: Texture2D = _cache[code]
 		if c != null:
 			_used[code] = _now
+			if not lazy:
+				_AS.need(c)
 		return c
 	var path := DIR + code + ".png"
 	var t: Texture2D = null
-	if ResourceLoader.exists(path):
+	if _AS.has(path):
+		t = _AS.texture(path, lazy)  # bản web: ảnh nằm ngoài pck → texture giữ chỗ, tải xong tự hiện (scripts/assets.gd)
+	elif ResourceLoader.exists(path):
 		t = load(path) as Texture2D
 	_cache[code] = t
 	if t != null:
@@ -235,7 +243,7 @@ static func draw_frame(ci: CanvasItem, code: String, dir: String, anim: String, 
 ## [x, y, rộng, cao trong ảnh gọn, lệch x, lệch y trong ô gốc]; rộng 0 = ô trống. Ảnh trên GPU nhỏ đi ~10 lần.
 ## Không có trim.json (chạy local / editor) hoặc kích thước ảnh không khớp (sheet bake lại sau) → vẽ ô nguyên như cũ.
 const TRIM := "res://assets/sprites/trim.json"
-const TRIM_PAD := 1.0  # = PAD trong tools/trim_sheets.gd
+const TRIM_PAD := 1.0  # ≤ PAD trong tools/trim_sheets.gd (2): nới 1 px lấy đường viền mềm, px còn lại để bản nửa khỏi lem
 static var _trim = null  # code -> base64
 static var _trim_tex: Dictionary = {}  # instance id của texture -> PackedByteArray (rỗng = sheet nguyên)
 
@@ -252,7 +260,10 @@ static func _trim_data(tx: Texture2D) -> PackedByteArray:
 			if j is Dictionary and j.get("sheets") is Dictionary:
 				_trim = j.sheets
 	var out := PackedByteArray()
-	var b = _trim.get(tx.resource_path.get_file().get_basename())
+	# texture giữ chỗ của bản web (Assets) không có resource_path: tên nằm ở meta. Kích thước = size override (ảnh gọn
+	# gốc) nên phép so bên dưới vẫn đúng cả khi chưa tải xong hay đang dùng bản nửa.
+	var src: String = str(tx.get_meta(_AS.META)) if tx.has_meta(_AS.META) else tx.resource_path
+	var b = _trim.get(src.get_file().get_basename())
 	if b is String:
 		var raw := Marshalls.base64_to_raw(b)
 		if raw.size() >= 12 and raw.decode_u16(0) == tx.get_width() and raw.decode_u16(2) == tx.get_height():
@@ -340,53 +351,83 @@ static var _prop_metrics: Dictionary = {}
 static func prop_metrics(code: String) -> Dictionary:
 	if _prop_metrics.has(code):
 		return _prop_metrics[code]
+	var out := _prop_pre(code)
+	if not out.is_empty():
+		_prop_metrics[code] = out
+		return out
 	var t := tex(code)
-	var out := {}
 	if t != null:
-		var sz := orig_size(t)
-		var w := int(sz.x)
-		out = {"used": Rect2(0, 0, w, int(sz.y)), "base0": 0.0, "base1": float(w)}
-		var img := t.get_image()
-		if img != null:
-			if img.is_compressed():
-				img.decompress()
-			# mảnh có hình: [vùng trên ảnh gốc, lệch sang toạ độ trong ảnh đang có]
-			var parts: Array = []
-			var tr := _trim_data(t)
-			if tr.is_empty():
-				parts.append([img.get_used_rect(), Vector2i.ZERO])  # native (nhanh); alpha > 0
-			else:
-				var cw := tr.decode_u16(4)
-				var chh := tr.decode_u16(6)
-				var cols := tr.decode_u16(8)
-				for ci in cols * tr.decode_u16(10):
-					var o := 12 + ci * 12
-					if tr.decode_u16(o + 4) == 0:
-						continue
-					var r := Rect2i((ci % cols) * cw + tr.decode_u16(o + 8), (ci / cols) * chh + tr.decode_u16(o + 10),
-						tr.decode_u16(o + 4), tr.decode_u16(o + 6))
-					parts.append([r, Vector2i(tr.decode_u16(o), tr.decode_u16(o + 2)) - r.position])
-			var ur := Rect2i()
-			for pt in parts:
-				var r: Rect2i = pt[0]
-				if r.size.x > 0 and r.size.y > 0:
-					ur = r if ur.size.x <= 0 else ur.merge(r)
-			if ur.size.x > 0 and ur.size.y > 0:
-				var y1 := ur.end.y - 1
-				var ya := maxi(ur.position.y, y1 - 31)
-				var b0 := w
-				var b1 := -1
-				for pt in parts:
-					var r: Rect2i = pt[0]
-					var sh: Vector2i = pt[1]
-					for y in range(maxi(ya, r.position.y), mini(y1, r.end.y - 1) + 1):
-						for x in range(r.position.x, r.end.x):
-							if img.get_pixel(x + sh.x, y + sh.y).a > 0.16:
-								b0 = mini(b0, x)
-								b1 = maxi(b1, x)
-				out = {"used": Rect2(ur.position, ur.size), "base0": float(b0), "base1": float(b1 + 1)}
+		if not _AS.loaded(t):
+			# ảnh ngoài pck chưa tải mà thiếu số đo tính sẵn (không nên xảy ra): tạm cả ảnh, không cache
+			var sz0 := orig_size(t)
+			return {"used": Rect2(Vector2.ZERO, sz0), "base0": 0.0, "base1": sz0.x}
+		out = measure_prop(t.get_image(), _trim_data(t), orig_size(t))
 	_prop_metrics[code] = out
 	return out
+
+
+## Phần đo của prop_metrics trên ảnh `img` (ảnh gọn nếu `tr` có dữ liệu cắt viền), `sz` = kích thước ảnh gốc.
+## tools/export_assets.gd gọi lúc build để ghi prop_metrics.json cho bản web (ảnh nằm ngoài pck, client không đọc được
+## điểm ảnh trước khi tải xong).
+static func measure_prop(img: Image, tr: PackedByteArray, sz: Vector2) -> Dictionary:
+	var w := int(sz.x)
+	var out := {"used": Rect2(0, 0, w, int(sz.y)), "base0": 0.0, "base1": float(w)}
+	if img != null:
+		if img.is_compressed():
+			img.decompress()
+		# mảnh có hình: [vùng trên ảnh gốc, lệch sang toạ độ trong ảnh đang có]
+		var parts: Array = []
+		if tr.is_empty():
+			parts.append([img.get_used_rect(), Vector2i.ZERO])  # native (nhanh); alpha > 0
+		else:
+			var cw := tr.decode_u16(4)
+			var chh := tr.decode_u16(6)
+			var cols := tr.decode_u16(8)
+			for ci in cols * tr.decode_u16(10):
+				var o := 12 + ci * 12
+				if tr.decode_u16(o + 4) == 0:
+					continue
+				var r := Rect2i((ci % cols) * cw + tr.decode_u16(o + 8), (ci / cols) * chh + tr.decode_u16(o + 10),
+					tr.decode_u16(o + 4), tr.decode_u16(o + 6))
+				parts.append([r, Vector2i(tr.decode_u16(o), tr.decode_u16(o + 2)) - r.position])
+		var ur := Rect2i()
+		for pt in parts:
+			var r: Rect2i = pt[0]
+			if r.size.x > 0 and r.size.y > 0:
+				ur = r if ur.size.x <= 0 else ur.merge(r)
+		if ur.size.x > 0 and ur.size.y > 0:
+			var y1 := ur.end.y - 1
+			var ya := maxi(ur.position.y, y1 - 31)
+			var b0 := w
+			var b1 := -1
+			for pt in parts:
+				var r: Rect2i = pt[0]
+				var sh: Vector2i = pt[1]
+				for y in range(maxi(ya, r.position.y), mini(y1, r.end.y - 1) + 1):
+					for x in range(r.position.x, r.end.x):
+						if img.get_pixel(x + sh.x, y + sh.y).a > 0.16:
+							b0 = mini(b0, x)
+							b1 = maxi(b1, x)
+			out = {"used": Rect2(ur.position, ur.size), "base0": float(b0), "base1": float(b1 + 1)}
+	return out
+
+
+## Số đo prop tính sẵn lúc build (res://assets/sprites/prop_metrics.json: code -> [x, y, rộng, cao, base0, base1]).
+const PROP_PRE := "res://assets/sprites/prop_metrics.json"
+static var _prop_pre_all = null
+
+
+static func _prop_pre(code: String) -> Dictionary:
+	if _prop_pre_all == null:
+		_prop_pre_all = {}
+		if FileAccess.file_exists(PROP_PRE):
+			var j = JSON.parse_string(FileAccess.get_file_as_string(PROP_PRE))
+			if j is Dictionary:
+				_prop_pre_all = j
+	var a = _prop_pre_all.get(code)
+	if a is Array and a.size() >= 6:
+		return {"used": Rect2(float(a[0]), float(a[1]), float(a[2]), float(a[3])), "base0": float(a[4]), "base1": float(a[5])}
+	return {}
 
 
 static func icon(item_id: String) -> Texture2D:

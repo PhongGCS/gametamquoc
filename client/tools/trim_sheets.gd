@@ -12,7 +12,9 @@ extends SceneTree
 
 const PREFIXES := ["hero_g2_", "mon_", "npc_", "boss_", "mount_", "fx_", "prop_"]
 const DIRS := ["_down", "_side", "_up"]
-const PAD := 1  # viền trong suốt quanh mỗi mảnh (lọc mịn không lem sang mảnh bên cạnh)
+## viền trong suốt quanh mỗi mảnh (lọc mịn không lem sang mảnh bên cạnh). 2 px: giữa 2 mảnh trống 4 px → bản nửa kích
+## thước ("Ảnh nhẹ", tools/export_assets.gd) vẫn còn ≥ 1 điểm ảnh trống giữa các mảnh. Client nới TRIM_PAD (≤ PAD).
+const PAD := 2
 const MAX_W := 4096
 
 
@@ -149,7 +151,7 @@ func _trim(img: Image, cw: int, ch: int):
 		pieces[pi][1] = Vector2i(x + PAD, y + PAD)
 		x += sz.x
 		shelf = maxi(shelf, sz.y)
-	var ah := y + shelf
+	var ah := (y + shelf + 1) / 2 * 2  # chẵn: bản nửa thu đúng 2 lần, toạ độ mảnh không lệch
 	if ah > MAX_W or aw * ah >= img.get_width() * img.get_height():
 		return null  # không nhỏ hơn → giữ nguyên
 	var atlas := Image.create_empty(aw, ah, false, Image.FORMAT_RGBA8)

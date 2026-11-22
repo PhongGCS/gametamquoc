@@ -2,6 +2,7 @@ extends Node2D
 ## Lớp 2 — vật thể cao trên map (cây, nhà, lều, lửa, cờ, tường/vách...). Gốc (position) = giữa chân vật,
 ## được y-sort cùng nhân vật để nhân vật đi khuất được sau vật.
 ## Có `assets/sprites/prop_<kind>.png` → vẽ ảnh (pivot giữa cạnh dưới). Không có → vẽ procedural.
+## Bản web: ảnh tra kiểu lazy (chưa tải) — world.gd `_need_decos` gọi need() khi vật sắp vào khung hình.
 
 var kind := "tree"
 var zone := "grass"  # ground của khu chứa vật (đổi màu cây/vách)
@@ -61,7 +62,7 @@ static func _sk(code: String) -> String:
 			alt = "prop_wall_%s_corner" % wall_skin
 		"prop_gate":
 			alt = "prop_gate_" + wall_skin
-	return alt if SpriteSheets.tex(alt) != null else code
+	return alt if SpriteSheets.tex(alt, true) != null else code
 ## Tường thành: mặt trên (gờ ngói + mặt + răng cưa) cao TOP_BAND px ảnh tính từ mép trên vùng có hình, phần dưới là mặt tiền.
 const TOP_BAND := 56.0
 const WALL_W := 56.0  # bề rộng hiển thị tường dọc (khối va chạm 40)
@@ -77,15 +78,15 @@ func setup(k: String, pos: Vector2, z: String) -> void:
 		code = _sk(DECO_PROP[k][0])
 		prop_scale = DECO_PROP[k][1]
 	flip_x = k == "gate_side" and pos.x > float(G.map.get("w", 4800)) / 2.0
-	tex = SpriteSheets.tex(code)
+	tex = SpriteSheets.tex(code, true)
 	if tex == null and k == "tree_burnt":
 		# chưa có ảnh cây cháy: dùng cây đào tô tối (cháy sém)
 		code = "prop_tree"
-		tex = SpriteSheets.tex(code)
+		tex = SpriteSheets.tex(code, true)
 		modulate = Color(0.42, 0.36, 0.32)
 	if tex != null:
 		_use_metrics(code)
-		anim_tex = SpriteSheets.tex(code + "_anim")
+		anim_tex = SpriteSheets.tex(code + "_anim", true)
 		var asz := SpriteSheets.orig_size(anim_tex) if anim_tex != null else Vector2.ZERO  # ảnh gốc (có thể đã cắt viền)
 		if anim_tex != null and asz.y > 0:
 			anim_cell = asz.y
@@ -122,13 +123,13 @@ func setup_wall(rc: Rect2, town: bool, z: String, wk := "") -> void:
 	position = Vector2(rc.get_center().x, rc.end.y)
 	set_process(false)
 	if wall_kind == "town_wall":
-		tex = SpriteSheets.tex(_sk("prop_wall_town"))
+		tex = SpriteSheets.tex(_sk("prop_wall_town"), true)
 		if tex != null:
 			_use_metrics(_sk("prop_wall_town"))
 			fade_rect = Rect2(-wall_size.x / 2, -_used.size.y, wall_size.x, _used.size.y)
 		return
 	var bcode := _sk("prop_" + wall_kind)
-	tex = SpriteSheets.tex(bcode)
+	tex = SpriteSheets.tex(bcode, true)
 	if wall_kind in BUILDINGS and tex != null:
 		var m := SpriteSheets.prop_metrics(bcode)
 		var bw: float = float(m.get("base1", SpriteSheets.orig_size(tex).x)) - float(m.get("base0", 0))
@@ -136,9 +137,9 @@ func setup_wall(rc: Rect2, town: bool, z: String, wk := "") -> void:
 		_use_metrics(bcode)
 		return
 	if tex == null and wall_kind == "mine_wall":
-		tex = SpriteSheets.tex("prop_cliff")
+		tex = SpriteSheets.tex("prop_cliff", true)
 	if tex != null:
-		_use_metrics("prop_" + wall_kind if SpriteSheets.tex("prop_" + wall_kind) != null else "prop_cliff")
+		_use_metrics("prop_" + wall_kind if SpriteSheets.tex("prop_" + wall_kind, true) != null else "prop_cliff")
 		if wall_kind in STRIP_WALLS:
 			fade_rect = Rect2(-wall_size.x / 2, -_used.size.y, wall_size.x, _used.size.y)
 		elif wall_kind == "rock":
@@ -164,7 +165,7 @@ func setup_wall_piece(rc: Rect2, off: float, last: bool, east: bool, code := "pr
 	wall_east = east
 	position = Vector2(rc.get_center().x, rc.end.y)
 	set_process(false)
-	tex = SpriteSheets.tex(_sk(code))
+	tex = SpriteSheets.tex(_sk(code), true)
 	if tex != null:
 		# ảnh dải dọc: nằm đúng trên khối va chạm (không nâng), lặp theo chiều cao ảnh; tường Đông lật ngang
 		_use_metrics(_sk(code))
@@ -174,11 +175,21 @@ func setup_wall_piece(rc: Rect2, off: float, last: bool, east: bool, code := "pr
 		kind = "wall"  # không có ảnh rào dọc → rào procedural
 		wall_kind = "fence"
 		return
-	tex = SpriteSheets.tex(_sk("prop_wall_town"))
+	tex = SpriteSheets.tex(_sk("prop_wall_town"), true)
 	if tex != null:
 		_use_metrics(_sk("prop_wall_town"))
 		var face := _used.size.y - TOP_BAND
 		fade_rect = Rect2(-WALL_W / 2, -rc.size.y - face, WALL_W, rc.size.y + face)
+
+
+## Bắt đầu tải ảnh của vật (bản web, tra kiểu lazy). true = có ảnh còn chờ (world.gd giữ trong danh sách cần tải).
+func need_tex() -> void:
+	Assets.need(tex)
+	Assets.need(anim_tex)
+
+
+func waits_tex() -> bool:
+	return Assets.waiting(tex) or Assets.waiting(anim_tex)
 
 
 func _process(delta: float) -> void:
@@ -436,7 +447,7 @@ func _wall_span(x: float, w: float) -> void:
 func _draw_wall_piece() -> void:
 	var face := _used.size.y - TOP_BAND
 	var l := wall_size.y
-	if tex == SpriteSheets.tex(_sk(piece_code)):
+	if tex == SpriteSheets.tex(_sk(piece_code), true):
 		var y := -l
 		var sy := _used.position.y + fposmod(wall_off, _used.size.y)
 		if wall_east:

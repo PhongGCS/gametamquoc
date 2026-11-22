@@ -64,6 +64,15 @@ Cách cũ (build web bằng Docker trên máy, chạy bằng systemd) vẫn còn
   **Không** thêm khối `types {}` trong location, vì nó xoá cả bảng MIME và trang sẽ bị tải xuống thay vì mở game.
 - **Cloudflare:** file `index.wasm` khoảng 40MB (nén gzip còn khoảng 12MB), vẫn nằm trong giới hạn cache.
   Header `no-cache` giúp người chơi luôn nhận bản mới sau mỗi lần deploy.
+- **Ảnh / nhạc tải theo nhu cầu (thư mục `deploy/out/web/a/`):** ảnh nhân vật, quái, NPC, nhà cửa, hiệu ứng, chân dung,
+  tranh Sử Ký và nhạc nền không nằm trong `index.pck` nữa (pck ~10MB thay vì 268MB — bản web giữ nguyên pck trong RAM,
+  điện thoại hết bộ nhớ). Client tải từng file khi cần, service worker cất vào Cache Storage.
+  - Tên file có mã băm nội dung → khối `location ^~ /anh-hung-tam-quoc/a/` trong `nginx-tamquoc.conf` cho cache 1 năm
+    (dán lại file này vào FlashPanel khi cập nhật lần đầu). Không dán thì vẫn chạy, chỉ là trình duyệt hỏi lại server
+    mỗi file.
+  - Build lần đầu mã hoá ~4000 ảnh sang WebP (vài phút); các lần sau chỉ mã hoá ảnh đổi (cache `.build/asset-cache/`).
+  - Mỗi lần build giữ thêm file của bản trước để người chưa tải lại trang vẫn tải được ảnh.
+  - Gặp sự cố cần quay về kiểu cũ (mọi thứ trong pck): `TQ_REMOTE_ASSETS=0 bash deploy/build-web-server.sh`.
 - **Sao lưu:** toàn bộ dữ liệu nằm trong `/home/dichuaonlinesite/dichuaonline.site/server-hero-tam-quoc/data/game.db` (SQLite, WAL). Sao lưu khi đang chạy:
   `sqlite3 /home/dichuaonlinesite/dichuaonline.site/server-hero-tam-quoc/data/game.db ".backup '/var/backups/tamquoc/game-$(date +%F).db'"` (cần `apt install sqlite3`),
   đừng `cp` thẳng file lúc server đang chạy. Bản cũ dùng JSON (`players/`, `guilds.json`, `market.json`) sẽ tự được nhập vào

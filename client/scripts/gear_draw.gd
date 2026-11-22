@@ -6,6 +6,7 @@ extends RefCounted
 ## Mọi texture tra qua SpriteSheets (cache có hạn); viền vũ khí theo độ hiếm dựng 1 lần / vũ khí.
 
 const ANCHOR := "res://assets/sprites/hand_anchor.json"
+const _AS := preload("res://scripts/assets.gd")
 ## Tên animation của game → tên hàng trong hand_anchor.json
 const ROW_KEY := {"idle": "idle", "walk": "walk", "atk": "attack", "cast": "cast", "hurt": "hurt", "dead": "die",
 	"gather": "gather", "ride_idle": "ride_idle", "ride_walk": "ride_walk"}
@@ -141,6 +142,8 @@ static func _hand_xf(fr: Dictionary, wtype: String, dir: String, anim: String, f
 static func outline_tex(code: String, tx: Texture2D) -> Texture2D:
 	if _outlines.has(code):
 		return _outlines[code]
+	if not _AS.loaded(tx):
+		return null  # bản web: ảnh vũ khí chưa tải xong (texture giữ chỗ 1×1) → chưa dựng viền, lần vẽ sau thử lại
 	var out: Texture2D = null
 	var img := tx.get_image()
 	if img != null:

@@ -7,6 +7,9 @@ extends Node
 signal settings_changed
 
 const AUDIO_JSON := "res://assets/audio/audio.json"
+## preload thay vì class_name Assets: autoload còn được nạp cả khi chạy công cụ build (tools/*.gd, --script), lúc bảng
+## class_name có thể chưa có Assets
+const _AS := preload("res://scripts/assets.gd")
 const CFG_PATH := "user://settings.cfg"
 const POOL := 16
 ## Tiếng của entity khác: nghe được trong bán kính này, nhỏ dần theo bình phương khoảng cách.
@@ -169,6 +172,20 @@ func _stream(path: String, loop: bool) -> AudioStream:
 	if _streams.has(key):
 		return _streams[key]
 	var s: AudioStream = null
+	if path != "" and _AS.has(path):
+		# bản web: nhạc nằm ngoài pck (scripts/assets.gd) → tải xong mới phát; chưa xong thì trả null, KHÔNG cache null
+		s = _remote_mus.get(path)
+		if s == null:
+			if not _remote_mus.has(path):
+				_remote_mus[path] = null
+				_AS.audio(path, _on_remote_music.bind(path))
+			return null
+		if loop:
+			s = s.duplicate()
+			if "loop" in s:
+				s.set("loop", true)
+		_streams[key] = s
+		return s
 	if path != "" and ResourceLoader.exists(path):
 		s = load(path) as AudioStream
 		if s != null and loop:
@@ -177,6 +194,39 @@ func _stream(path: String, loop: bool) -> AudioStream:
 				s.set("loop", true)
 	_streams[key] = s
 	return s
+
+
+## Nhạc tải xong (bản web): giữ tối đa REMOTE_MUSIC_KEEP bài gần nhất trong RAM rồi phát lại bài đang cần.
+const REMOTE_MUSIC_KEEP := 3
+var _remote_mus: Dictionary = {}  # đường dẫn -> AudioStream (null = đang tải)
+
+
+func _on_remote_music(s: AudioStream, path: String) -> void:
+	if s == null:
+		_remote_mus.erase(path)
+		return
+	_remote_mus.erase(path)
+	_remote_mus[path] = s  # đưa xuống cuối (mới nhất)
+	if _remote_mus.size() > REMOTE_MUSIC_KEEP:
+		for p in _remote_mus.keys():
+			if _remote_mus.size() <= REMOTE_MUSIC_KEEP:
+				break
+			if p == path or _remote_mus[p] == null or _playing_path(p):
+				continue
+			_remote_mus.erase(p)
+			_streams.erase(p)
+			_streams.erase(p + "#loop")
+	if _want != "":
+		var w := _want
+		_mus_name = ""
+		play_music(w)
+
+
+func _playing_path(path: String) -> bool:
+	for name in music_defs:
+		if str(music_defs[name].get("file", "")) == path and name == _mus_name:
+			return true
+	return false
 
 
 # ------------------------------------------------------------------ nhạc nền

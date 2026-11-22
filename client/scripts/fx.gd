@@ -131,6 +131,8 @@ func level_up(id: int) -> void:
 ## {t:"fx", k:"skill", src, skill, x, y, tid}
 func skill(d: Dictionary) -> void:
 	var src_id = d.get("src", null)
+	if world != null and world.skip_fx_of(src_id):
+		return  # chiêu của người chơi khác: tắt hiệu ứng / người đó đang vẽ gọn (world.gd skip_fx_of)
 	var sp = _pos(src_id)
 	var tid = d.get("tid", null)
 	var tp = _pos(tid)

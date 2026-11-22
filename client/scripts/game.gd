@@ -80,7 +80,17 @@ var escorts: Dictionary = {}
 
 # Cài đặt người chơi (user://settings.cfg)
 const SETTINGS_PATH := "user://settings.cfg"
+## preload thay vì class_name Assets: autoload còn được nạp cả khi chạy công cụ build (tools/*.gd, --script), lúc bảng
+## class_name có thể chưa có Assets
+const _AS := preload("res://scripts/assets.gd")
 var hide_others := false
+## Điện thoại / máy tính bảng (bản web: theo trình duyệt) — mặc định bật 2 cài đặt nhẹ bộ nhớ dưới đây.
+var phone := false
+## "Ảnh nhẹ": ảnh to (hiệu ứng, nhà cửa / cây, chân dung, tranh) dùng bản nửa kích thước (Assets.low) — bộ nhớ ảnh
+## giảm 4 lần; cũng giảm số người chơi khác được vẽ đủ lớp đồ (world.gd FULL_DRAW_LOW).
+var low_tex := false
+## "Ẩn hiệu ứng chiêu người khác" (world.gd skip_fx_of).
+var hide_fx := false
 
 var world = null  # world.gd
 var hud = null  # hud.gd
@@ -95,19 +105,50 @@ func _ready() -> void:
 	font = load("res://assets/fonts/BeVietnamPro-Regular.ttf")
 	title_font = load("res://assets/fonts/BeVietnamPro-Bold.ttf")
 	theme = _make_theme()
+	phone = _is_phone()
+	low_tex = phone
+	hide_fx = phone
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) == OK:
 		hide_others = bool(cfg.get_value("view", "hide_others", false))
+		low_tex = bool(cfg.get_value("view", "low_tex", phone))
+		hide_fx = bool(cfg.get_value("view", "hide_fx", phone))
+	_AS.low = low_tex
 	Net.message.connect(_on_message)
 
 
 func set_hide_others(v: bool) -> void:
 	hide_others = v
+	_save_view("hide_others", v)
+
+
+## Ảnh đã tải giữ bản cũ; ảnh tải sau (qua cổng, vật mới vào khung hình) theo cài đặt mới.
+func set_low_tex(v: bool) -> void:
+	low_tex = v
+	_AS.low = v
+	_save_view("low_tex", v)
+
+
+func set_hide_fx(v: bool) -> void:
+	hide_fx = v
+	_save_view("hide_fx", v)
+
+
+func _save_view(key: String, v: bool) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS_PATH)
-	cfg.set_value("view", "hide_others", v)
+	cfg.set_value("view", key, v)
 	cfg.save(SETTINGS_PATH)
 	settings_changed.emit()
+
+
+static func _is_phone() -> bool:
+	if OS.has_feature("web"):
+		if OS.has_feature("web_android") or OS.has_feature("web_ios"):
+			return true
+		# iPad (iPadOS 13+) báo là máy Mac: nhận ra qua màn cảm ứng
+		return JavaScriptBridge.eval("navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)", true) == true
+	return OS.has_feature("mobile")
 
 
 func reset() -> void:

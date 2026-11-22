@@ -105,6 +105,12 @@ func _on_page(d: Dictionary) -> void:
 ## Tranh sk_<năm>_*.webp (bản export có thể chỉ còn tên .import / .remap).
 func _images(year: int) -> Array:
 	var out: Array = []
+	if Assets.on():
+		# bản web: tranh nằm ngoài pck (scripts/assets.gd) → danh sách lấy từ remote.json, ảnh tải xong tự hiện
+		for p in Assets.list(SK_DIR + "sk_%d_" % year):
+			if str(p).ends_with(".webp"):
+				out.append(Assets.texture(p))
+		return out
 	var dir := DirAccess.open(SK_DIR)
 	if dir == null:
 		return out

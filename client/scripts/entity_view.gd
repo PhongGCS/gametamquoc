@@ -10,6 +10,7 @@ var info: Dictionary = {}
 var is_me := false
 var selected := false
 var show_name := true  # world ẩn tên khi quá đông người
+var lite := false  # người chơi khác vẽ gọn (đông người, ở xa — world.gd _apply_visibility)
 var marker := ""  # NPC: "!" | "?" | "…"
 var gather_progress := -1.0
 
@@ -195,7 +196,8 @@ func _draw_player(dead: bool) -> float:
 		gender = "nam"
 	var code := "hero_g2_body_" + gender  # thân trang bị v2 (bộ v1 hero_<hệ>_<giới> đã bỏ)
 	# trang bị nhìn thấy được (PROTOCOL `ent.gear`): ghép lớp giáp/mũ/vũ khí; độ hiếm → vòng sáng chân + viền vũ khí
-	var gear = info.get("gear", null)
+	# vẽ gọn (lite — đông người, ở xa; world.gd): bỏ đồ riêng → chỉ thân + tóc + vũ khí thường (ảnh dùng chung)
+	var gear = null if lite else info.get("gear", null)
 	var glow := Color(0, 0, 0, 0)
 	if gear is Dictionary and gear.get("r", null) is String:
 		glow = Pal.rarity_of(gear.r)

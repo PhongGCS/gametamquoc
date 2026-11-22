@@ -272,7 +272,8 @@ func _on_pwa_update() -> void:
 func _log_setup() -> void:
 	if not WebLog.on():
 		return
-	WebLog.note("client %s khởi động" % G.client_ver())
+	WebLog.note("client %s khởi động (%s%s%s)" % [G.client_ver(), "ảnh tải theo nhu cầu" if Assets.on() else "ảnh trong pck",
+		", điện thoại" if G.phone else "", ", ảnh nhẹ" if G.low_tex else ""])
 	var t := Timer.new()
 	t.wait_time = 2.0
 	t.autostart = true
@@ -287,6 +288,8 @@ func _log_tick() -> void:
 	d["sheets"] = SpriteSheets._cache.size()
 	d["nodes"] = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 	d["ver"] = G.client_ver()
+	if Assets.on():
+		d["assets"] = "%s, chờ %d%s" % [Assets.stats_text(), Assets.pending(), ", ảnh nhẹ" if Assets.low else ""]
 	if world != null:
 		d["map"] = G.map_id()
 		d["ents"] = world.entities.size()

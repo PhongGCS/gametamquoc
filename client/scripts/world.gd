@@ -19,6 +19,10 @@ const GATHER_RANGE := 64.0
 ## Số người chơi khác tối đa được vẽ (gần nhất); quá MAX_NAMES người trên màn hình thì ẩn tên.
 const MAX_OTHERS := 60
 const MAX_NAMES := 30
+## Người chơi khác gần nhất được vẽ đủ lớp đồ; xa hơn vẽ gọn (thân + tóc + vũ khí thường, không vòng sáng, không hiệu
+## ứng chiêu) → đông người không nạp ảnh đồ riêng của từng người. Máy bật "Ảnh nhẹ" dùng FULL_DRAW_LOW.
+const FULL_DRAW := 16
+const FULL_DRAW_LOW := 8
 
 var ground: Node2D
 var portals: Node2D  # cổng sang bản đồ khác (PortalView)
@@ -33,6 +37,12 @@ var node_views: Dictionary = {}  # node_id -> NodeView
 var walls: Array = []  # Rect2
 ## Vật cao (nhà, cổng, tường, cây có ảnh) — làm mờ khi nhân vật mình đứng khuất sau.
 var fade_views: Array = []
+## Bản web: nhà cửa / cây cối dựng sẵn cả bản đồ nhưng ảnh chưa tải (SpriteSheets.tex lazy) — _need_decos tải khi vật
+## vào gần khung hình (NEED_MARGIN), đi tới đâu tải tới đó.
+var _lazy_decos: Array = []
+var _need_t := 0.0
+const NEED_MARGIN := 700.0
+var _reveal_seq := 0
 const WALL_PIECE := 48.0
 const FADE_ALPHA := 0.45
 ## Chỉ vật đủ cao mới làm mờ (nhà, cổng, tháp, tường) — đèn lồng, sạp, bảng không mờ.
@@ -97,6 +107,11 @@ func setup() -> void:
 	G.quest_escort.connect(_on_quest_escort)
 	_refresh_npc_markers()
 	_show_title(str(G.map.get("name", "")), 0.0)
+	if Assets.on():
+		# bản web: ảnh tải theo nhu cầu → màn đen tới khi ảnh quanh chỗ đứng tải xong (tối đa 8 s) rồi mới sáng
+		fade_rect.color.a = 1.0
+		_need_decos(0.0, true)
+		_reveal(8.0, 0.4)
 
 
 ## Dựng mọi thứ của 1 bản đồ: nền, cổng, tường/vật thể, node, NPC. Gọi lại khi `map_change`.
@@ -226,6 +241,7 @@ func _clear_map() -> void:
 	node_views.clear()
 	walls.clear()
 	fade_views.clear()
+	_lazy_decos.clear()
 	me_view = null
 	target_id = -1
 	goal = {}
@@ -285,6 +301,7 @@ func _begin_map_change(d: Dictionary) -> void:
 	if _fade_tw:
 		_fade_tw.kill()
 	_transit = true
+	_reveal_seq += 1  # bỏ lượt chờ sáng màn của lần qua cổng trước (nếu còn)
 	_held.clear()
 	goal = {}
 	WebLog.note("qua cổng %s → %s (%s, %d ảnh nạp)" % [G.map_id(), str(m.get("id", "?")), WebLog.mem_text(), SpriteSheets._cache.size()])
@@ -292,8 +309,11 @@ func _begin_map_change(d: Dictionary) -> void:
 	_fade_tw = create_tween()
 	_fade_tw.tween_property(fade_rect, "color:a", 1.0, 0.25)
 	_fade_tw.tween_callback(_swap_map.bind(m, pos))
-	_fade_tw.tween_interval(0.3)
-	_fade_tw.tween_property(fade_rect, "color:a", 0.0, 0.5)
+	if Assets.on():
+		_fade_tw.tween_callback(_reveal.bind(6.0, 0.5))  # bản web: chờ ảnh của bản đồ mới tải xong rồi mới sáng
+	else:
+		_fade_tw.tween_interval(0.3)
+		_fade_tw.tween_property(fade_rect, "color:a", 0.0, 0.5)
 
 
 func _swap_map(m: Dictionary, pos: Vector2) -> void:
@@ -310,11 +330,50 @@ func _swap_map(m: Dictionary, pos: Vector2) -> void:
 	cam.position = pos
 	cam.reset_smoothing()
 	_transit = false
+	_need_decos(0.0, true)
 	var held := _held.duplicate()
 	_held.clear()
 	for sd in held:
 		_on_snap(sd)
 	_refresh_npc_markers()
+
+
+## Màn đen chờ ảnh tải xong (Assets.wait_idle, tối đa `max_wait` giây) rồi sáng dần trong `fade_s` giây.
+## Lần qua cổng mới bắt đầu trong lúc chờ → _reveal_seq đổi → lượt chờ cũ bỏ.
+func _reveal(max_wait: float, fade_s: float) -> void:
+	_reveal_seq += 1
+	var seq := _reveal_seq
+	var t0 := Time.get_ticks_msec()
+	await Assets.wait_idle(max_wait)
+	if seq != _reveal_seq or not is_inside_tree():
+		return
+	WebLog.note("ảnh bản đồ %s tải xong sau %d ms (%s; %s)" % [G.map_id(), Time.get_ticks_msec() - t0, Assets.stats_text(),
+		WebLog.mem_text()])
+	if _fade_tw:
+		_fade_tw.kill()
+	_fade_tw = create_tween()
+	_fade_tw.tween_property(fade_rect, "color:a", 0.0, fade_s)
+
+
+## Tải ảnh nhà cửa / cây cối sắp vào khung hình (4 lần / giây; `now` = xét ngay).
+func _need_decos(delta: float, now := false) -> void:
+	if _lazy_decos.is_empty():
+		return
+	_need_t -= delta
+	if _need_t > 0.0 and not now:
+		return
+	_need_t = 0.25
+	var view := get_viewport_rect().size / (cam.zoom if cam else Vector2.ONE)
+	var r := Rect2(pred_pos - view / 2.0, view).grow(NEED_MARGIN)
+	var i := _lazy_decos.size() - 1
+	while i >= 0:
+		var dv = _lazy_decos[i]
+		if not is_instance_valid(dv) or not dv.waits_tex():
+			_lazy_decos.remove_at(i)
+		elif r.has_point(dv.position) or r.intersects(Rect2(dv.position + dv.fade_rect.position, dv.fade_rect.size)):
+			dv.need_tex()
+			_lazy_decos.remove_at(i)
+		i -= 1
 
 
 func _arr(v) -> Array:
@@ -483,9 +542,11 @@ func _apply_visibility() -> void:
 	if G.hide_others:
 		for ev in others:
 			ev.visible = ev.id == target_id
+			ev.lite = false
 		_npc_names(me_p)
 		return
-	if others.size() > MAX_OTHERS:
+	var full_n := FULL_DRAW_LOW if G.low_tex else FULL_DRAW
+	if others.size() > full_n:
 		others.sort_custom(func(a, b): return a.position.distance_squared_to(me_p) < b.position.distance_squared_to(me_p))
 	var vis_count := 0
 	var view := get_viewport_rect().size / (cam.zoom if cam else Vector2.ONE)
@@ -493,12 +554,24 @@ func _apply_visibility() -> void:
 	for i in others.size():
 		var ev = others[i]
 		ev.visible = i < MAX_OTHERS or ev.id == target_id
+		ev.lite = i >= full_n and ev.id != target_id
 		if ev.visible and screen.has_point(ev.position):
 			vis_count += 1
 	var names := vis_count <= MAX_NAMES
 	for ev in others:
 		ev.show_name = names or ev.id == target_id
 	_npc_names(me_p)
+
+
+## Hiệu ứng chiêu của người chơi khác bị bỏ: bật "Ẩn hiệu ứng chiêu người khác", hoặc người đó đang vẽ gọn / bị ẩn
+## (đông người, ở xa) → khỏi nạp ảnh hiệu ứng (mỗi sheet vài MB).
+func skip_fx_of(src_id) -> bool:
+	if src_id == null:
+		return false
+	var ev = entities.get(int(src_id))
+	if ev == null or not is_instance_valid(ev) or ev.kind != "p" or ev.is_me:
+		return false
+	return G.hide_fx or ev.lite or not ev.visible
 
 
 const NPC_NAME_DIST := 280.0
@@ -578,6 +651,7 @@ func _process(delta: float) -> void:
 			me_view.set_local_anim("idle")
 		me_view.gather_progress = _gather_progress()
 	cam.position = pred_pos
+	_need_decos(delta)
 	_update_target_mark()
 	_update_fade(delta)
 	_audio_tick(delta, dirv, dead)
@@ -656,6 +730,8 @@ func _hide_walls_under_gates() -> void:
 
 
 func _fade_add(dv) -> void:
+	if dv.waits_tex():
+		_lazy_decos.append(dv)  # (mọi DecoView đi qua đây) ảnh chưa tải → _need_decos tải khi vào gần khung hình
 	if dv.tex != null and dv.fade_rect.size.y >= FADE_MIN_H:
 		fade_views.append(dv)
 

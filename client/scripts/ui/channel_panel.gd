@@ -27,6 +27,23 @@ func build() -> void:
 	loot_cb.button_pressed = bool(G.me.get("auto_loot", true))
 	loot_cb.toggled.connect(func(v): Net.send("auto_loot", {"on": v}))
 	h.add_child(loot_cb)
+	# nhẹ bộ nhớ (mặc định bật trên điện thoại — G._is_phone)
+	var vh := UI.hbox(12)
+	body.add_child(vh)
+	if Assets.on():
+		var low_cb := CheckBox.new()
+		low_cb.text = "Ảnh nhẹ (đỡ tốn bộ nhớ)"
+		low_cb.tooltip_text = "Hiệu ứng chiêu, nhà cửa, cây cối, chân dung dùng ảnh nhỏ hơn và chỉ vẽ đủ đồ cho ít người hơn. Máy hay bị tắt ngang thì bật. Áp dụng cho ảnh tải sau (qua cổng / mở lại game)."
+		low_cb.add_theme_font_size_override("font_size", 20)
+		low_cb.button_pressed = G.low_tex
+		low_cb.toggled.connect(func(v): G.set_low_tex(v))
+		vh.add_child(low_cb)
+	var fx_cb := CheckBox.new()
+	fx_cb.text = "Ẩn hiệu ứng chiêu người khác"
+	fx_cb.add_theme_font_size_override("font_size", 20)
+	fx_cb.button_pressed = G.hide_fx
+	fx_cb.toggled.connect(func(v): G.set_hide_fx(v))
+	vh.add_child(fx_cb)
 	# âm thanh: bật/tắt + âm lượng (Snd lưu vào user://settings.cfg)
 	body.add_child(_audio_row("Nhạc nền", Snd.music_on, Snd.music_vol, func(on, v): Snd.set_music(on, v)))
 	body.add_child(_audio_row("Hiệu ứng âm thanh", Snd.sfx_on, Snd.sfx_vol, func(on, v): Snd.set_sfx(on, v)))
