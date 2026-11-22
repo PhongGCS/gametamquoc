@@ -22,6 +22,10 @@ pub(crate) fn reward(kind: &str, lv: u32) -> (u64, u64) {
     }
 }
 
+/// Thời gian hồi sinh (ms): tinh anh / boss — người chơi canh một con, đợi lâu quá thì nản.
+pub const RESPAWN_ELITE: u64 = 30_000;
+pub const RESPAWN_BOSS: u64 = 120_000;
+
 #[derive(Clone, Copy, PartialEq)]
 enum Rank {
     Normal,
@@ -35,8 +39,8 @@ fn mon(id: &str, name: &str, lv: u32, rank: Rank, color: &str, speed: f32, range
     let l = lv as f32;
     let (hp_k, atk_k, def_k, exp_k, size, respawn) = match rank {
         Rank::Normal => (1.0, 1.0, 1.0, 1.0, 1.0, 15_000),
-        Rank::Elite => (4.0, 1.3, 1.2, 5.0, 1.2, 120_000),
-        Rank::Boss => (25.0, 1.6, 1.5, 40.0, 1.8, 300_000),
+        Rank::Elite => (4.0, 1.3, 1.2, 5.0, 1.2, RESPAWN_ELITE),
+        Rank::Boss => (25.0, 1.6, 1.5, 40.0, 1.8, RESPAWN_BOSS),
     };
     let ranged_k = if ranged.is_empty() { 1.0 } else { 0.8 };
     MonDef {

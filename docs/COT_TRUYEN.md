@@ -64,7 +64,7 @@ mỗi vùng chỉ có một cổng, quay mặt về phía thành. Càng đi sâu
 - **Rừng Đông:** rừng đào, một con suối chảy dọc giữa rừng với 3 cây cầu. Sói xám, vài con thỏ ở bìa rừng. Có cây (khai thác gỗ) và thảo dược.
 - **Đồi Bắc:** đồi đá với hai dải vách đá, mỗi dải chỉ có một đèo cho đường lớn đi qua; sơn trại của bọn cướp có rào gỗ trên đỉnh đồi.
 - **Mỏ Đá Nam:** cửa mỏ cỏ xanh, bên dưới là các tầng vách đá và hố mỏ quặng sắt, quặng đồng; thỉnh thoảng đào được đá cường hóa.
-- **Doanh trại Khăn Vàng:** lều trại, cờ vàng, đống lửa, hàng rào. Lính Khăn Vàng dày đặc. Ở góc Tây Nam có **lều chỉ huy** rào kín (cổng ở phía Đông) của **Trình Viễn Chí** (boss, hồi sinh 5 phút).
+- **Doanh trại Khăn Vàng:** lều trại, cờ vàng, đống lửa, hàng rào. Lính Khăn Vàng dày đặc. Ở góc Tây Nam có **lều chỉ huy** rào kín (cổng ở phía Đông) của **Trình Viễn Chí** (boss, hồi sinh 2 phút).
 
 Mỗi bản đồ có nhiều **kênh** (bản sao). Đi qua cổng thì giữ nguyên số kênh; kênh bên kia đầy thì vào kênh khác.
 Chết ở đâu cũng hồi sinh ở quảng trường thành Trác Quận. Sơ đồ chi tiết: `docs/map_layout_<map>.png`, `docs/map_layout_world.png`.

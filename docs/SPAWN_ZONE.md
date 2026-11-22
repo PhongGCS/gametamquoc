@@ -22,7 +22,7 @@ Mọi map cùng cỡ 4800×3600 nên chỉ phân theo vai trò (`mapgen::map_rol
 - Bãi ≥ 6 con có bán kính **≥ 220** (đủ chỗ cho AoE lớn nhất, bán kính 200) — cả Mãnh Tướng, Mưu Sĩ, Xạ Thủ đều đánh xa 240–300.
 - Bãi khác tâm không được đè nhau (khoảng cách tâm ≥ r₁ + r₂). Bãi trộn cùng tâm (Khăn Vàng + Phù Thủy) là cố ý.
 - Các bãi trải ít nhất 1/3 chiều rộng hoặc chiều cao map (không dồn một góc).
-- Hồi sinh: quái thường 8–15 giây (vùng 1: 8–15 s, vùng 2–7: 15 s), tinh anh 2 phút, boss 5 phút; `respawn_mul` trong admin.
+- Hồi sinh: quái thường 8–15 giây (vùng 1: 8–15 s, vùng 2–7: 15 s), tinh anh 30 giây, boss 2 phút (`gd2::RESPAWN_ELITE` / `RESPAWN_BOSS`); `respawn_mul` trong admin.
 - Quái hồi sinh **rải trong bãi** (85% bán kính), tránh điểm cách người chơi < 220 (thử lại 6 lần).
 - Lang thang trong bãi (≤ 140 px quanh tâm); đuổi tối đa 650 px rồi quay về bãi, hồi đầy máu.
 
@@ -77,7 +77,7 @@ Nhiệm vụ Sử Ký không sinh quái riêng (bản sao cảnh đang tắt) �
 - **Lấp khoảng trống** (`mapgen::fill_gaps`, map Farm): còn chỗ đặt bãi mà mép bãi gần nhất cách ≥ `GAP_FILL` (450 px)
   → thêm bãi 6 con r 280, loại quái của bãi gốc gần nhất (đúng cấp, đúng vùng), tới khi hết khoảng trống hoặc chạm 100.
 - Doanh trại Khăn Vàng: Kỵ Binh Khăn Vàng 1 con giữa đường lớn + 4 con mỗi cánh doanh (bắc / nam, trộn với Khăn Vàng)
-  — nhiệm vụ 184 "Kỵ binh hai cánh" diệt 15 (trước chỉ có 1 con, hồi 2 phút).
+  — nhiệm vụ 184 "Kỵ binh hai cánh" diệt 15 (trước chỉ có 1 con, hồi 2 phút; giờ tinh anh hồi 30 giây).
 - Map thành (City) có nhiều nhiệm vụ có thể vượt trần 20 (Thành Từ Châu ~35).
 
 ## Kiểm tra

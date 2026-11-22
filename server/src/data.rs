@@ -863,7 +863,7 @@ impl Data {
             },
             MonDef {
                 id: "trinh_vien_chi".into(), name: "Trình Viễn Chí".into(), lv: 12, hp: 6000.0, atk: 70.0, def: 25.0,
-                exp: 1200, aggro: 220.0, speed: 110.0, range: 80.0, atk_cd: 1600, respawn: 300_000, boss: true,
+                exp: 1200, aggro: 220.0, speed: 110.0, range: 80.0, atk_cd: 1600, respawn: gd2::RESPAWN_BOSS, boss: true,
                 color: "#E0B23A".into(), size: 1.8, gold: (800, 1500),
                 drops: drops(&[
                     ("da_cuong_hoa", 1.0, 3, 5), ("thanh_long_dao", 0.15, 1, 1), ("vu_phien", 0.15, 1, 1),
