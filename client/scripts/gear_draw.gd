@@ -280,9 +280,12 @@ const HELM_OPEN := []  # mũ Muse trùm kín đỉnh đầu
 const V2_HEAD_SHIFT := 24.0
 const V2_DIE_LIE := 3
 const V2_DIE_UP := 12.0
-## nhân lên tóc xám (~0.54) → đen, nâu, nâu đỏ, bạc, vàng kim, lam đậm
+## nhân lên tóc xám → đen, nâu, nâu đỏ, bạc, vàng kim, lam đậm. Tóc xám mọi kiểu cùng tông (art/gear_v2/hair_tone.py:
+## trung bình 0.54, sáng nhất trên sheet R/G/B ≤ 0.79/0.77/0.73) → hệ số kênh ≤ 1.268 / 1.307 / 1.378 thì không cháy trắng
+## (bạc giữ cả 3 kênh dưới trần). Vàng kim cho kênh R vượt trần ở điểm sáng nhất (G/B còn vân → không thành mảng phẳng);
+## giữ R ≤ 1.268 thì vàng xỉn màu mù tạt.
 const HAIR_COLORS := [Color(0.42, 0.38, 0.38), Color(0.95, 0.66, 0.45), Color(1.2, 0.55, 0.4),
-	Color(1.35, 1.35, 1.42), Color(1.55, 1.2, 0.55), Color(0.5, 0.62, 1.05)]
+	Color(1.26, 1.3, 1.37), Color(1.42, 1.14, 0.42), Color(0.5, 0.62, 1.05)]
 
 
 static func _v2_tex(slot: String, cls: String, gender: String, tier: int, dir: String) -> Texture2D:

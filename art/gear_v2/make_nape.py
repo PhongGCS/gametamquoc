@@ -8,7 +8,7 @@ Nữ — bỏ tóc ở vùng MẶT (FACE): hướng trước = khung sọ từ �
 chân tóc), hướng nghiêng = mọi pixel trước tai (FRONT × bề rộng sọ, mặt quay phải: tóc mai che má hiện thành mảng tóc trong lỗ mặt /
 khe mắt mũ có mặt nạ — Chiến P6, Xạ P6 — và lọn tóc trước vai lơ lửng dưới mũ hở tai). Mép bỏ mờ FACE_FADE px.
 Dùng: python make_nape.py [kiểu...]"""
-import glob, sys, numpy as np
+import glob, os, sys, numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 ERODE, CUT, MIN, FADE = 6, 0.30, 150, 22
@@ -69,7 +69,10 @@ for s in STY:
         cut_row = ex + t + int(CUT * hh)
         if d == 'side':
             al = full[..., 3] > 127
-            light = al & (full[..., :3].astype(int).mean(-1) >= LINE)
+            # LINE đo trên tông GỐC: hair_tone.py đổi tông out/norm (giữ alpha), bản gốc ở out/norm_pretone
+            pre = f'out/norm_pretone/hair2_{g}_full_{st}_{d}.png'
+            tone = np.asarray(Image.open(pre)) if os.path.exists(pre) else full
+            light = al & (tone[..., :3].astype(int).mean(-1) >= LINE)
             lab, k = nd.label(light)
             objs = nd.find_objects(lab)
             top = [i + 1 for i, o in enumerate(objs) if o is not None and o[0].stop <= cut_row]
