@@ -84,57 +84,145 @@ static func _weapon_plan(cls: String, w: String, a: int, dir: String) -> Diction
 ## Động tác ĐÂM của thương khi đánh / ra chiêu (rig chung là động tác vung kiếm: vũ khí xoay ~120° → thương dài
 ## nhìn như bị hất lên). Giữ vị trí tay theo frame (tay vốn thu về rồi vươn ra), thay góc xoay bằng góc đâm cố định
 ## theo hướng nhìn và đẩy thương dọc trục cán: thu về (âm) → đâm tới (dương). Góc độ: 0 = mũi thương chĩa lên.
-const THRUST_ANG := {"side": [72.0, 76.0, 80.0, 92.0, 92.0, 86.0], "down": [158.0, 160.0, 162.0, 172.0, 172.0, 166.0],
+## Hướng trước: đâm chéo xuống về phía người xem (mũi sang phải, không dựng đứng trên chân như cắm xuống đất), thương
+## co ngắn theo trục (THRUST_DOWN_SY, phối cảnh chĩa vào màn hình). Ra chiêu hướng trước không đâm: giơ thương cạnh người như
+## các vũ khí dài khác.
+const THRUST_ANG := {"side": [72.0, 76.0, 80.0, 92.0, 92.0, 86.0], "down": [140.0, 142.0, 144.0, 150.0, 150.0, 146.0],
 	"up": [8.0, 6.0, 4.0, 0.0, 0.0, 4.0]}
 const THRUST_PUSH := [0.0, -5.0, -9.0, 12.0, 16.0, 6.0]
+const THRUST_DOWN_SY := 0.5
+## Cầm thương gần đuôi khi đâm (dời điểm cầm về phía đuôi, px ảnh): đuôi cán không chọc ngược qua cằm / mặt khi tay ra
+## chiêu giơ sát cằm (side cast).
+const THRUST_SLIDE := 18.0
 
 ## Động tác NGẮM / BẮN của cung, nỏ khi đánh / ra chiêu (thay cho vung kiếm: cung bị quét ngang qua người).
 ## Vị trí tay vẫn theo frame rig, góc giữ cố định theo hướng nhìn; frame 3 = buông dây → giật lùi (AIM_KICK, px
 ## ngược hướng bắn) + hất nhẹ đầu vũ khí (AIM_TILT, độ). Cung: thân dọc giơ trước mặt; hướng side lật gương để
 ## lưng cung quay về phía trước, dây về phía người. Nỏ: ảnh gốc báng dọc mũi lên → side 90° (chĩa ngang tới trước).
 ## Góc ở đây là góc cuối (bỏ qua dir_rot trong sprites.json). Hướng bắn: side = +x, down = +y, up = -y.
-const AIM_ANG := {"cung": {"side": 0.0, "down": 8.0, "up": -8.0}, "no": {"side": 88.0, "down": 172.0, "up": 6.0}}
+const AIM_ANG := {"cung": {"side": 0.0, "down": 8.0, "up": -8.0}, "no": {"side": 88.0, "down": 150.0, "up": 6.0}}
 const AIM_FLIP := {"cung": {"side": true}}
 const AIM_KICK := [0.0, -1.0, -2.0, -5.0, -2.5, -0.5]
 const AIM_TILT := [0.0, 0.0, 0.0, -6.0, -3.0, -1.0]
 const AIM_FWD := {"side": Vector2(1, 0), "down": Vector2(0, 1), "up": Vector2(0, -1)}
-## side: tay rig kiếm lúc lấy đà (atk 1–2) vòng ra SAU lưng (x ≈ 33–40 < tâm thân 64) và ra chiêu giơ sát cằm
-## (y ≈ 56) → ghìm điểm cầm vào khung trước ngực: x ≥ AIM_SIDE_X, AIM_SIDE_Y[0] ≤ y ≤ AIM_SIDE_Y[1] (px ô 128).
-const AIM_SIDE_X := 72.0
-const AIM_SIDE_Y := [70.0, 90.0]
-const AIM_REACH := {"side": 9.0, "down": 2.0, "up": 2.0}  # đẩy vũ khí ra trước tay (side: tay ra chiêu sát mặt)
+## Chỉ NGẮM ở các khung ra đòn (rig kiếm vung tới trước: atk 3–5, cast 1–4). Khung lấy đà (atk 0–2, tay vung ra SAU lưng)
+## và thu về cầm cung / nỏ theo tay như lúc đứng — không ghìm điểm cầm ra trước ngực (cung treo lơ lửng, không tay nào cầm).
+const AIM_FRAMES := {"atk": [3, 4, 5], "cast": [1, 2, 3, 4]}
+## Điểm cầm = tay rig + đẩy ra trước theo hướng bắn (px). Hướng nghiêng: tay thấy được (gần) là tay kéo dây ở cằm / ngực,
+## cung / nỏ nằm phía trước một tầm tay và vẽ SAU thân + đầu (tay xa cầm cung) → phần trùng đầu khuất sau mặt, không đè mặt.
+const AIM_REACH := {"cung": {"side": 15.0, "down": 2.0, "up": 2.0}, "no": {"side": 9.0, "down": 2.0, "up": 2.0}}
+## side atk 3–5: điểm tay rig (của nhát kiếm) nằm giữa ngực / sau lưng → cung / nỏ vẫn ra trước ngực ít nhất tới x này.
+const AIM_SIDE_X := 84.0
+## Hướng trước: nghiêng thân cung quanh điểm cầm theo khung atk (độ, cộng vào AIM_ANG): tay ra đòn giữa bụng (atk 4) → đầu
+## trên cung ngả ra cạnh cằm thay cho dựng thẳng từ miệng xuống chân; atk 3 / 5 tay bên trái → ngả nhẹ ra ngoài.
+const AIM_CANT := {"down": {"atk": [0.0, 0.0, 0.0, -14.0, 50.0, -12.0]}}
+## Hướng trước: nỏ chĩa vào người xem → co ngắn theo trục (phối cảnh) thay cho dựng dọc chĩa xuống đất.
+const AIM_SY := {"no": {"down": 0.75}}
+## Hướng lưng: tay ra đòn khuất trước ngực (x 63–76) → cung / nỏ đưa ra mép phải thân (vẽ sau thân) để còn thấy được.
+const AIM_UP_X := 88.0
 
 
-static func _aiming(wtype: String, dir: String, anim: String) -> bool:
-	return AIM_ANG.has(wtype) and anim in ["atk", "cast"] and AIM_FWD.has(dir)
+static func _aiming(wtype: String, dir: String, anim: String, f: int) -> bool:
+	return AIM_ANG.has(wtype) and AIM_FWD.has(dir) and f in AIM_FRAMES.get(anim, [])
 
 
-## Hướng trước, đứng / đi / cưỡi ngựa: vũ khí dài cầm dọc cạnh người → lưỡi đao / tua trường đè mép mặt (đầu chibi to) → nghiêng
-## đầu vũ khí ra ngoài (độ, âm = ngả sang trái màn hình, phía tay cầm) quanh điểm cầm.
-const DOWN_LEAN := {"dao": -16.0, "truong": -22.0, "thuong": -14.0}
+## ---- Vũ khí cầm tay không che mặt (đầu chibi to, mặt chiếm nửa dưới đầu). Góc: độ, 0 = đầu vũ khí chĩa lên, dương =
+## chiều kim đồng hồ (side: ngả ra trước mặt). "Khung nghỉ" = khung hand_anchor helm_over_weapon = true (vũ khí cầm bên
+## người, tóc / mũ vẽ đè); khung còn lại là nhát vung / ra chiêu trước mặt.
+## Vũ khí dài cầm dọc (áp các quy tắc bên dưới; cung / nỏ theo AIM_*).
+const LONG := ["dao", "thuong", "truong", "quat"]
+## Hướng trước, khung nghỉ (đứng / đi / cưỡi / trúng đòn / ngã / lấy đà / ra chiêu): đầu vũ khí ngả ra ngoài (trái màn
+## hình, phía tay cầm) ÍT NHẤT chừng này so với phương dọc, kể cả khi rig nghiêng vũ khí vào mặt (trúng đòn +19°, ngã +34°).
+const DOWN_LEAN := {"dao": -16.0, "truong": -22.0, "thuong": -14.0, "quat": 0.0}
+## Hướng trước, nhát vung trước mặt: lưỡi đi chéo dưới cằm (rig kiếm thu về 22° ở khung cuối → lưỡi cắt ngang mặt).
+const DOWN_SWING_MIN := 50.0
+## Hướng nghiêng, khung nghỉ: vũ khí vác ngả ra sau ít nhất chừng này (rig lấy đà dựng thẳng đao 0…+12° → lưỡi khuất sau
+## đầu, chỉ còn cán như cầm gậy; cán đè cằm khi đầu trần).
+const SIDE_BACK := -30.0
+## Hướng nghiêng, ra chiêu tay giơ trước cằm (khung vung): vũ khí giơ chếch lên phía trước thay cho ngang miệng chĩa ra sau
+## (rig kiếm −71…−76° → quạt như tẩu thuốc ngậm miệng, trượng / đao nằm ngang mặt). Theo khung cast 0..5. Quạt ngắn, nắm
+## tay sát dưới miệng → quạt chúc chéo xuống trước ngực, cầm gần đuôi cán (SIDE_CAST_SLIDE px ảnh) để cán không nhô lên miệng.
+const SIDE_CAST := {"dao": [0.0, 45.0, 62.0, 66.0, 62.0, 0.0], "truong": [0.0, 45.0, 62.0, 66.0, 62.0, 0.0],
+	"quat": [0.0, 110.0, 125.0, 135.0, 125.0, 0.0]}
+const SIDE_CAST_SLIDE := {"quat": 4.0}
+## Cưỡi ngựa hướng trước: cầm vũ khí gần đuôi cán (dời điểm cầm về phía đuôi, px ảnh) → đuôi cán không thò dưới mõm ngựa.
+const RIDE_SLIDE := {"dao": 18.0, "thuong": 20.0, "truong": 18.0}
+
+
+## Góc của trục "đầu vũ khí" (ảnh: −y) sau biến đổi, độ (0 = lên, dương = chiều kim đồng hồ).
+static func _up_deg(xf: Transform2D) -> float:
+	var v := xf.basis_xform(Vector2(0, -1))
+	return rad_to_deg(atan2(v.x, -v.y))
+
+
+static func _rest(fr: Dictionary) -> bool:
+	return fr.get("helm_over_weapon", true) == true
+
+
+static func _lying(anim: String, f: int) -> bool:
+	return anim == "dead" and f >= V2_DIE_LIE
+
+
+## Lớp vẽ vũ khí: 0 = sau thân (hướng lưng: vũ khí cầm phía trước người, bị lưng che; ngã nằm: vũ khí dưới thân;
+## hướng trước khung nghỉ: cầm cạnh người, nắm tay / vai vẽ đè lên cán), 1 = trên thân dưới tóc / mũ, 2 = đè lên cả đầu.
+static func _weapon_z(fr, wtype: String, dir: String, anim: String, f: int) -> int:
+	if not (fr is Dictionary):
+		return 1
+	if dir == "up" or _lying(anim, f):
+		return 0
+	if _aiming(wtype, dir, anim, f):
+		return 0 if dir == "side" else 2
+	if not _rest(fr):
+		return 2
+	if dir == "down" and wtype != "quat":  # quạt ngắn (đầu quạt ngang ngực) → vẫn cầm trước tay, không khuất sau cánh tay
+		return 0
+	return 1
 
 
 ## Biến đổi điểm tay → vũ khí của 1 frame (hand_anchor.json); thương khi đánh / ra chiêu → động tác đâm.
 static func _hand_xf(fr: Dictionary, wtype: String, dir: String, anim: String, f: int) -> Transform2D:
 	var m = fr.get("m", [1.0, 0.0, 0.0, 1.0])
 	var pos := Vector2(float(fr.get("x", 64)), float(fr.get("y", 90)))
-	if wtype == "thuong" and anim in ["atk", "cast"] and THRUST_ANG.has(dir):
+	if wtype == "thuong" and anim in ["atk", "cast"] and THRUST_ANG.has(dir) and not (dir == "down" and anim == "cast"):
 		var angs: Array = THRUST_ANG[dir]
 		var i := clampi(f, 0, angs.size() - 1)
 		var a := deg_to_rad(float(angs[i]))
 		var tip := Vector2(sin(a), -cos(a))  # hướng mũi thương sau khi xoay
-		return Transform2D(a, pos + tip * float(THRUST_PUSH[clampi(f, 0, THRUST_PUSH.size() - 1)]))
-	if _aiming(wtype, dir, anim):
+		var sy := THRUST_DOWN_SY if dir == "down" else 1.0
+		return Transform2D(a, Vector2(1.0, sy), 0.0, pos + tip * float(THRUST_PUSH[clampi(f, 0, THRUST_PUSH.size() - 1)])) \
+			* Transform2D(0.0, Vector2(0.0, -THRUST_SLIDE))
+	if wtype in SIDE_CAST and dir == "side" and anim == "cast" and not _rest(fr):
+		var ca: Array = SIDE_CAST[wtype]
+		return Transform2D(deg_to_rad(float(ca[clampi(f, 0, ca.size() - 1)])), pos) \
+			* Transform2D(0.0, Vector2(0.0, -float(SIDE_CAST_SLIDE.get(wtype, 0.0))))
+	if _aiming(wtype, dir, anim, f):
 		var k := clampi(f, 0, AIM_KICK.size() - 1)
 		var tilt := float(AIM_TILT[k]) * (1.0 if dir != "up" else -1.0)
-		var a := deg_to_rad(float(AIM_ANG[wtype][dir]) + tilt)
-		if dir == "side":
-			pos = Vector2(maxf(pos.x, AIM_SIDE_X), clampf(pos.y, float(AIM_SIDE_Y[0]), float(AIM_SIDE_Y[1])))
+		var cants: Array = AIM_CANT.get(dir, {}).get(anim, [])
+		var cant: float = float(cants[k]) if k < cants.size() else 0.0
+		var a := deg_to_rad(float(AIM_ANG[wtype][dir]) + tilt + cant)
+		if dir == "up":
+			pos.x = maxf(pos.x, AIM_UP_X)
 		var mx := -1.0 if AIM_FLIP.get(wtype, {}).get(dir, false) else 1.0
-		return Transform2D(a, Vector2(mx, 1.0), 0.0, pos + AIM_FWD[dir] * (float(AIM_REACH[dir]) + float(AIM_KICK[k])))
+		var sy := float(AIM_SY.get(wtype, {}).get(dir, 1.0))
+		pos += AIM_FWD[dir] * float(AIM_REACH[wtype][dir])
+		if dir == "side":
+			pos.x = maxf(pos.x, AIM_SIDE_X)
+		return Transform2D(a, Vector2(mx, sy), 0.0, pos + AIM_FWD[dir] * float(AIM_KICK[k]))
 	var xf := Transform2D(Vector2(float(m[0]), float(m[2])), Vector2(float(m[1]), float(m[3])), pos)
-	if dir == "down" and anim in ["idle", "walk", "ride_idle", "ride_walk"] and DOWN_LEAN.has(wtype):
-		xf = xf * Transform2D(deg_to_rad(float(DOWN_LEAN[wtype])), Vector2.ZERO)
+	if not (wtype in LONG) or dir == "up" or _lying(anim, f):
+		return xf
+	var a := _up_deg(xf)
+	if _rest(fr):
+		# khung nghỉ: hướng trước ngả ra ngoài, hướng nghiêng vác ra sau (kẹp góc, giữ nhịp lắc âm của rig)
+		var cap: float = float(DOWN_LEAN.get(wtype, 0.0)) + minf(a, 0.0) if dir == "down" else minf(a, SIDE_BACK)
+		xf = xf * Transform2D(deg_to_rad(cap - a), Vector2.ZERO)
+		if dir == "down" and anim.begins_with("ride_"):
+			xf = xf * Transform2D(0.0, Vector2(0.0, -float(RIDE_SLIDE.get(wtype, 0.0))))
+		# tua / dải lụa / tua quạt vẽ ở mép +x ảnh → lật ảnh quanh trục cán để chúng buông phía NGOÀI (xa mặt)
+		xf = xf * Transform2D(Vector2(-1, 0), Vector2(0, 1), Vector2.ZERO)
+	elif dir == "down" and a < DOWN_SWING_MIN:
+		xf = xf * Transform2D(deg_to_rad(DOWN_SWING_MIN - a), Vector2.ZERO)
 	return xf
 
 
@@ -225,17 +313,6 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 	var base := Transform2D(0.0, Vector2(-sc if flip else sc, sc), 0.0, offset) * Transform2D(0.0, -pv)
 	var dst := Rect2(Vector2.ZERO, cell)
 	ci.draw_set_transform_matrix(base)
-	var cape := _v2_tex("cape", cls, gender, int(s.get("c", 0)), dir) if int(s.get("c", 0)) > 0 else null
-	if cape != null and dir != "up":
-		SpriteSheets.draw_cell(ci, cape, dst, src, modulate)
-	SpriteSheets.draw_cell(ci, body, dst, src, modulate)
-	for it in V2_ORDER:
-		var tier := int(s.get(it[1], 0))
-		if tier <= 0:
-			continue
-		var tx := _v2_tex(it[0], cls, gender, tier, dir)
-		if tx != null:
-			SpriteSheets.draw_cell(ci, tx, dst, src, modulate)
 	# vũ khí: dùng điểm tay rig chien (thân v2 dựng trên rig hero_chien_nam cho cả 2 giới).
 	# Chưa trang bị (hoặc vũ khí phẩm 0 như Kiếm Gỗ tân thủ, server không gửi "w") → cầm vũ khí P1 theo hệ như v1
 	# (WEAPON_A: Mãnh Tướng đao, Quân Sư quạt, Xạ Thủ cung), kể cả ở màn tạo nhân vật.
@@ -251,32 +328,52 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 		var frs = cdef.get("dirs", {}).get(dir, {}).get("frames", {}).get(ROW_KEY.get(anim, "idle"), [])
 		if frs is Array and f < frs.size():
 			fr = frs[f]
-	# khung tay giơ trước mặt (hand_anchor helm_over_weapon = false: chém / ra chiêu nghiêng) → vũ khí vẽ ĐÈ lên tóc / mũ như v1
-	var hov: bool = not (fr is Dictionary) or fr.get("helm_over_weapon", true) == true
-	if not hov:
+	# lớp vũ khí (_weapon_z): 0 sau thân, 1 trên thân dưới tóc / mũ, 2 đè lên cả đầu (nhát vung / ra chiêu trước mặt như v1)
+	var wz := _weapon_z(fr, str(plan.get("wtype", "")), dir, anim, f)
+	var cape := _v2_tex("cape", cls, gender, int(s.get("c", 0)), dir) if int(s.get("c", 0)) > 0 else null
+	if cape != null and dir != "up":
+		SpriteSheets.draw_cell(ci, cape, dst, src, modulate)
+	if wz == 0:
+		_draw_weapon(ci, plan, fr, dir, anim, f, base, modulate, glow)
+	SpriteSheets.draw_cell(ci, body, dst, src, modulate)
+	for it in V2_ORDER:
+		var tier := int(s.get(it[1], 0))
+		if tier <= 0:
+			continue
+		var tx := _v2_tex(it[0], cls, gender, tier, dir)
+		if tx != null:
+			SpriteSheets.draw_cell(ci, tx, dst, src, modulate)
+	if wz == 2:
 		_draw_v2_head(ci, cls, gender, gear, s, dir, anim, f, cell, dst, src, modulate)
-	var wtex = plan.weapon
-	if wtex != null and fr is Dictionary and fr.get("visible", true) == true:
-		var tw := _hand_xf(fr, str(plan.get("wtype", "")), dir, anim, f)
-		if plan.rot != 0.0 and not _aiming(str(plan.get("wtype", "")), dir, anim):
-			tw = tw * Transform2D(deg_to_rad(plan.rot), Vector2.ZERO)
-		tw = tw * Transform2D(0.0, -plan.grip)
-		ci.draw_set_transform_matrix(base * tw)
-		if glow.a > 0.0:
-			var ol := outline_tex(plan.wcode, wtex)
-			if ol != null:
-				ci.draw_texture(ol, Vector2(-1, -1), Color(glow, glow.a * modulate.a))
-		ci.draw_texture(wtex, Vector2.ZERO, modulate)
-		ci.draw_set_transform_matrix(base)
+	if wz > 0:
+		_draw_weapon(ci, plan, fr, dir, anim, f, base, modulate, glow)
 	# hướng lưng: áo choàng phủ lưng / tay nhưng DƯỚI tóc + mũ (tóc dài buông đè lên áo choàng, không bị áo choàng che mất)
 	if cape != null and dir == "up":
 		SpriteSheets.draw_cell(ci, cape, dst, src, modulate)
-	if hov:
+	if wz < 2:
 		_draw_v2_head(ci, cls, gender, gear, s, dir, anim, f, cell, dst, src, modulate)
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 	return true
 
-## Tóc + mũ v2 (vẽ sau hoặc trước vũ khí tuỳ helm_over_weapon của khung).
+
+static func _draw_weapon(ci: CanvasItem, plan: Dictionary, fr, dir: String, anim: String, f: int, base: Transform2D,
+		modulate: Color, glow: Color) -> void:
+	var wtex = plan.weapon
+	if wtex == null or not (fr is Dictionary) or fr.get("visible", true) != true:
+		return
+	var tw := _hand_xf(fr, str(plan.get("wtype", "")), dir, anim, f)
+	if plan.rot != 0.0 and not _aiming(str(plan.get("wtype", "")), dir, anim, f):
+		tw = tw * Transform2D(deg_to_rad(plan.rot), Vector2.ZERO)
+	tw = tw * Transform2D(0.0, -plan.grip)
+	ci.draw_set_transform_matrix(base * tw)
+	if glow.a > 0.0:
+		var ol := outline_tex(plan.wcode, wtex)
+		if ol != null:
+			ci.draw_texture(ol, Vector2(-1, -1), Color(glow, glow.a * modulate.a))
+	ci.draw_texture(wtex, Vector2.ZERO, modulate)
+	ci.draw_set_transform_matrix(base)
+
+## Tóc + mũ v2 (vẽ sau hoặc trước vũ khí tuỳ lớp _weapon_z của khung).
 static func _draw_v2_head(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, s: Dictionary, dir: String, anim: String,
 		f: int, cell: Vector2, dst: Rect2, src: Rect2, modulate: Color) -> void:
 	var helm := _v2_tex("helmet", cls, gender, int(s.get("h", 0)), dir) if int(s.get("h", 0)) > 0 else null
