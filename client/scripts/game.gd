@@ -956,6 +956,22 @@ func _make_theme() -> Theme:
 	t.set_color("font_hover_color", "PopupMenu", Pal.UI_TITLE)
 	t.set_stylebox("background", "ProgressBar", _sb(Pal.UI_PANEL_SOLID, Pal.OUTLINE, 1, 4, 0))
 	t.set_stylebox("fill", "ProgressBar", _sb(Pal.UI_HP, Color(0, 0, 0, 0), 0, 4, 0))
+	# thanh cuộn to: canvas 1280×720 thu nhỏ trên điện thoại (~0,55 dp/px) → thanh mặc định chỉ ~4 dp, gần như không
+	# bấm trúng. Rộng 26 px, cục kéo dài tối thiểu 56 px. (Kéo thẳng trên danh sách cũng cuộn: ui/drag_scroll.gd)
+	var track := _sb(Color(0, 0, 0, 0.35), Color(0, 0, 0, 0), 0, 8, 0)
+	track.content_margin_left = 13
+	track.content_margin_right = 13
+	track.content_margin_top = 2
+	track.content_margin_bottom = 2
+	t.set_stylebox("scroll", "VScrollBar", track)
+	t.set_stylebox("scroll_focus", "VScrollBar", track)
+	for st in [["grabber", Color(Pal.UI_GOLD, 0.75)], ["grabber_highlight", Color(Pal.UI_GOLD, 0.95)], ["grabber_pressed", Pal.UI_TITLE]]:
+		var g := _sb(st[1], Pal.OUTLINE, 2, 8, 0)
+		g.content_margin_left = 13
+		g.content_margin_right = 13
+		g.content_margin_top = 28
+		g.content_margin_bottom = 28
+		t.set_stylebox(st[0], "VScrollBar", g)
 	var pd := UI.ui_box("ui_panel_dark", 22)
 	if pd != null:
 		t.set_stylebox("panel", "Panel", pd)

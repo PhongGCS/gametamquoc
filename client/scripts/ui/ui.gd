@@ -95,7 +95,13 @@ static func scroll(child: Control) -> ScrollContainer:
 	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.add_child(child)
+	drag_scroll(s)
 	return s
+
+
+## Kéo để cuộn ở bất kỳ đâu trong vùng (cả trên nút), có quán tính — ui/drag_scroll.gd. Cho ScrollContainer / RichTextLabel.
+static func drag_scroll(c: Control) -> void:
+	c.add_child(preload("res://scripts/ui/drag_scroll.gd").new(c))
 
 
 static func spacer() -> Control:

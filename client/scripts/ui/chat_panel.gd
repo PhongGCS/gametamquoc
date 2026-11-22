@@ -29,6 +29,7 @@ func build() -> void:
 	log_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	log_box.meta_clicked.connect(func(meta): start_pm(str(meta)))
 	body.add_child(log_box)
+	UI.drag_scroll(log_box)
 	var h := UI.hbox()
 	body.add_child(h)
 	to_input = LineEdit.new()
