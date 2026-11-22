@@ -61,7 +61,28 @@ Game nhìn từ trên xuống: quái đứng sau tán cây, sau đá, sau nhà /
 quái chính của map (6–8 con, r 280) vào chỗ trống **xa các bãi khác nhất**, với điều kiện: không bị chặn, không trong thành,
 cách điểm vào map ≥ 700, NPC ≥ 600, cổng / điểm đến của cổng ≥ 650, ≥ 12/16 điểm trên vòng 0,7r đi được, đi bộ tới được từ điểm vào.
 
+## Quái nhiệm vụ Sử Ký + lấp khoảng trống (lúc nạp Sử Ký, `su_ky::add_quest_camps`)
+
+Nhiệm vụ Sử Ký không sinh quái riêng (bản sao cảnh đang tắt) — người chơi đánh quái chung trên map. Vì vậy:
+
+- **Quái của mọi nhiệm vụ kill / duel / collect phải có trên map nhiệm vụ.** Map nhiệm vụ chưa có loại đó → thêm:
+  - **Tướng có tên** (mọi nhiệm vụ chỉ cần hạ 1, đấu tướng, boss): **1 con** đứng một mình (r 0) — không nhân bản
+    (trước đây Cao Cán, Trần Tựu… bị đặt 6 con một chỗ). Hạ tướng thì mọi người có đánh, đứng gần đều được tính.
+  - **Tinh anh theo bầy** (Kỵ Binh Khăn Vàng…): bãi riêng 6 con, r 280.
+  - **Quái thường**: bãi trộn cùng tâm 2 loại × 3 con (xếp theo cấp gần nhau); map thành hoặc map sắp chạm trần
+    tổng quái thì 3 loại × 2 con.
+  - Chỗ đặt: **khoảng trống lớn nhất** trên map (`mapgen::open_spot`: xa mép bãi khác nhất, cách mép map ≥ 400,
+    tránh NPC / điểm Sử Ký / đầu-cuối hộ tống / điểm đến của cổng ≥ 600, ngoài vùng an toàn và dải "Khu phố").
+    Map hết chỗ (Hán Trung, Lạc Dương Ngụy) → nhập vào bãi sẵn có ít loại nhất, không đặt đè.
+- **Lấp khoảng trống** (`mapgen::fill_gaps`, map Farm): còn chỗ đặt bãi mà mép bãi gần nhất cách ≥ `GAP_FILL` (450 px)
+  → thêm bãi 6 con r 280, loại quái của bãi gốc gần nhất (đúng cấp, đúng vùng), tới khi hết khoảng trống hoặc chạm 100.
+- Doanh trại Khăn Vàng: Kỵ Binh Khăn Vàng 1 con giữa đường lớn + 4 con mỗi cánh doanh (bắc / nam, trộn với Khăn Vàng)
+  — nhiệm vụ 184 "Kỵ binh hai cánh" diệt 15 (trước chỉ có 1 con, hồi 2 phút).
+- Map thành (City) có nhiều nhiệm vụ có thể vượt trần 20 (Thành Từ Châu ~35).
+
 ## Kiểm tra
 
 `cargo test spawn_zone_rules -- --nocapture` in bảng từng map (vai trò, số bãi, tổng quái, số ô 3×3 có bãi) và báo lỗi nếu vi phạm.
+`cargo test quest_camps_spread` kiểm sau khi nạp Sử Ký: quái nhiệm vụ có trên map nhiệm vụ, tướng có tên 1 con, bãi không đè
+nhau / không trong vùng an toàn – khu phố, map farm không còn khoảng trống ≥ `GAP_FILL`.
 Khởi động server cũng cảnh báo `[map] … bãi … đè bãi …`. Bản đồ nhỏ (client) vẽ vùng bãi đỏ mờ, đậm hơn khi quái hơn mình ≥ 5 cấp.

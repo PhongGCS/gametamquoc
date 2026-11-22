@@ -1010,8 +1010,11 @@ fn trai_khan_vang() -> MapDef {
     s.spawns = vec![
         sp("khan_vang", 4000.0, 1000.0, 300.0, 8),
         sp("khan_vang", 4000.0, 2600.0, 300.0, 8),
-        sp("khan_vang", 3100.0, 900.0, 350.0, 10),
-        sp("khan_vang", 3100.0, 2700.0, 350.0, 10),
+        // hai cánh doanh (bắc / nam đường lớn): Khăn Vàng + Kỵ Binh Khăn Vàng (Sử Ký 184 "Kỵ binh hai cánh": diệt 15)
+        sp("khan_vang", 3100.0, 900.0, 350.0, 7),
+        sp("khan_vang", 3100.0, 2700.0, 350.0, 7),
+        sp("khan_vang_ky_binh", 3100.0, 900.0, 350.0, 4),
+        sp("khan_vang_ky_binh", 3100.0, 2700.0, 350.0, 4),
         sp("khan_vang", 2300.0, 1000.0, 380.0, 12),
         sp("khan_vang", 2300.0, 2700.0, 380.0, 12),
         sp("khan_vang", 1300.0, 900.0, 300.0, 12),
@@ -1192,14 +1195,64 @@ fn occludes_camp(k: &str, x: f32, y: f32, spawns: &[SpawnDef]) -> bool {
 }
 
 /// Bãi thường (không phải boss / tinh anh đứng một mình ở tâm, r = 0).
-fn is_pack(s: &SpawnDef) -> bool {
+pub fn is_pack(s: &SpawnDef) -> bool {
     s.r > 0.0 && s.count >= 3
 }
 
-const CAMP_MIN: u32 = 6;
-const NEW_CAMP_R: f32 = 280.0;
+pub const CAMP_MIN: u32 = 6;
+pub const NEW_CAMP_R: f32 = 280.0;
 /// Khe hở tối thiểu giữa mép hai bãi (để mỗi bãi có chỗ farm riêng + đường đi giữa các bãi).
 pub const CAMP_GAP: f32 = 200.0;
+/// Khoảng trống lớn trên map farm: chỗ đặt được bãi mới mà mép bãi gần nhất còn cách ≥ mức này → lấp (`fill_gaps`).
+pub const GAP_FILL: f32 = 450.0;
+
+/// Khe hở từ mép bãi bán kính `r` đặt ở (x,y) tới mép bãi / boss gần nhất (boss, tướng đứng một mình tính như bãi r 150).
+fn camp_gap(m: &MapDef, x: f32, y: f32, r: f32) -> f32 {
+    m.spawns.iter().map(|s| ((s.x - x).powi(2) + (s.y - y).powi(2)).sqrt() - s.r.max(150.0) - r).fold(f32::MAX, f32::min)
+}
+
+/// Chỗ đặt bãi bán kính `r` thoáng nhất trên map (xa mép các bãi khác nhất, lưới 100 px, cách mép map ≥ 400) thoả
+/// `camp_spot_ok` (tránh `avoid` ≥ 600). Trả (x, y, khe hở tới mép bãi gần nhất — âm là đè bãi khác).
+pub fn open_spot(m: &MapDef, r: f32, avoid: &[(f32, f32)], reach: &[bool]) -> Option<(f32, f32, f32)> {
+    let mut best: Option<(f32, f32, f32)> = None;
+    let mut y = 400.0;
+    while y <= m.h - 400.0 {
+        let mut x = 400.0;
+        while x <= m.w - 400.0 {
+            // khe hở trước (rẻ), kiểm tra chỗ đặt (đắt: chặn / che khuất) sau
+            let gap = camp_gap(m, x, y, r);
+            if best.map_or(true, |b| gap > b.2) && camp_spot_ok(m, x, y, r, avoid, reach) {
+                best = Some((x, y, gap));
+            }
+            x += 100.0;
+        }
+        y += 100.0;
+    }
+    best
+}
+
+/// Map farm còn khoảng trống lớn (khe hở ≥ GAP_FILL): thêm bãi CAMP_MIN con, r 280 — loại quái của bãi gốc gần nhất
+/// trong `native` (quái thường vốn có của map: đúng cấp, đúng vùng — thủy quái cạnh sông…) — tới khi hết khoảng trống
+/// hoặc chạm trần tổng quái của vai trò. Trả số bãi đã thêm.
+pub fn fill_gaps(m: &mut MapDef, native: &[(String, f32, f32)], avoid: &[(f32, f32)]) -> usize {
+    if map_role(&m.id) != Role::Farm || native.is_empty() {
+        return 0;
+    }
+    let max = role_total(Role::Farm).1;
+    let reach = m.nav.flood(m.nav.cell_of(m.spawn.0, m.spawn.1));
+    let mut added = 0;
+    while m.spawns.iter().map(|s| s.count).sum::<u32>() + CAMP_MIN <= max {
+        let Some((x, y, gap)) = open_spot(m, NEW_CAMP_R, avoid, &reach) else { break };
+        if gap < GAP_FILL {
+            break;
+        }
+        let d = |n: &(String, f32, f32)| (n.1 - x).powi(2) + (n.2 - y).powi(2);
+        let mon = native.iter().min_by(|a, b| d(a).total_cmp(&d(b))).unwrap().0.clone();
+        m.spawns.push(SpawnDef { mon, x, y, r: NEW_CAMP_R, count: CAMP_MIN });
+        added += 1;
+    }
+    added
+}
 
 /// Map farm thiếu quái: nâng bãi 4–5 con lên 6, rồi thêm bãi (quái chính của map, 6–8 con, r 280)
 /// vào chỗ trống xa các bãi khác nhất — không chắn, không trong thành / cổng / điểm vào / NPC, đi bộ tới được.
@@ -1229,25 +1282,7 @@ fn balance_spawns(m: &mut MapDef) {
     let reach = m.nav.flood(m.nav.cell_of(m.spawn.0, m.spawn.1));
     while total(m) < min {
         let r = NEW_CAMP_R;
-        let mut best: Option<(f32, f32, f32)> = None;
-        let mut y = 400.0;
-        while y <= m.h - 400.0 {
-            let mut x = 400.0;
-            while x <= m.w - 400.0 {
-                // khe hở trước (rẻ), kiểm tra chỗ đặt (đắt: chặn / che khuất) sau
-                let gap = m
-                    .spawns
-                    .iter()
-                    .map(|s| ((s.x - x).powi(2) + (s.y - y).powi(2)).sqrt() - s.r.max(150.0) - r)
-                    .fold(f32::MAX, f32::min);
-                if gap >= CAMP_GAP + 50.0 && best.map_or(true, |b| gap > b.2) && camp_spot_ok(m, x, y, r, &npcs, &reach) {
-                    best = Some((x, y, gap));
-                }
-                x += 100.0;
-            }
-            y += 100.0;
-        }
-        let Some((x, y, _)) = best else {
+        let Some((x, y, _)) = open_spot(m, r, &npcs, &reach).filter(|b| b.2 >= CAMP_GAP + 50.0) else {
             eprintln!("[mapgen] {}: không còn chỗ trống cho bãi quái mới ({} con)", m.id, total(m));
             break;
         };
@@ -1259,6 +1294,11 @@ fn balance_spawns(m: &mut MapDef) {
 fn camp_spot_ok(m: &MapDef, x: f32, y: f32, r: f32, npcs: &[(f32, f32)], reach: &[bool]) -> bool {
     let far = |px: f32, py: f32, d: f32| (px - x).powi(2) + (py - y).powi(2) >= d * d;
     if m.blocked(x, y, 40.0) || m.in_safe(x, y) || !m.nav.reach_near(reach, x, y, 60.0) {
+        return false;
+    }
+    // dải "Khu phố" Sử Ký (district.rs) nới ở mép Nam: phố có nhà, NPC — không đặt bãi trong / sát nó
+    let pad = r + 150.0;
+    if m.zones.iter().any(|z| z.name == "Khu phố" && x > z.rect[0] - pad && x < z.rect[0] + z.rect[2] + pad && y > z.rect[1] - pad && y < z.rect[1] + z.rect[3] + pad) {
         return false;
     }
     if !far(m.spawn.0, m.spawn.1, 700.0) || !npcs.iter().all(|n| far(n.0, n.1, 600.0)) {

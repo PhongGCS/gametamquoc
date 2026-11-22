@@ -1104,8 +1104,10 @@ pub fn load(d: &mut Data) {
     d.sk = sk;
 }
 
-/// Quái nhiệm vụ (kill / duel / quái rơi đồ collect) chưa có bãi trên map nào → đặt bãi cố định trên map nhiệm vụ:
-/// quái chung, giữ cấp gốc, người chơi tự đi tìm. Bãi đặt cách một bãi sẵn có ~300px (hoặc giữa map), ngoài vùng an toàn.
+/// Quái nhiệm vụ (kill / duel / quái rơi đồ collect) không có bãi trên MAP NHIỆM VỤ → đặt bãi trên map đó (người chơi
+/// được chỉ tới map nào thì quái ở map đó): quái chung, giữ cấp gốc. Tướng có tên (chỉ cần hạ 1 / đấu tướng / boss) đứng
+/// một mình (r 0, 1 con); còn lại bãi 6 con r 280. Chỗ đặt = khoảng trống lớn nhất trên map (`mapgen::open_spot`).
+/// Sau đó lấp các khoảng trống lớn còn lại của map farm (`mapgen::fill_gaps`) — quái rải đều khắp map.
 fn add_quest_camps(d: &mut Data, sk: &mut SkData) {
     if std::env::var("SK_STATS").is_ok() {
         let mut by: BTreeMap<String, usize> = BTreeMap::new();
@@ -1117,60 +1119,136 @@ fn add_quest_camps(d: &mut Data, sk: &mut SkData) {
         let mons: HashSet<&String> = d.quests.values().filter(|q| matches!(q.kind.as_str(), "kill" | "duel")).map(|q| &q.target).collect();
         eprintln!("[SK_STATS] tổng {} · theo loại {:?} · đánh/thu thập {} · kill/duel dùng bãi sẵn {} · số loại quái kill/duel {}", d.quests.len(), by, fight, had, mons.len());
     }
-    let mut want: Vec<(usize, String, u32)> = Vec::new();
+    use crate::mapgen::{CAMP_MIN, NEW_CAMP_R};
+    // quái thường vốn có của từng map (trước khi thêm bãi nhiệm vụ) — loại quái lấp khoảng trống (`mapgen::fill_gaps`)
+    let native: Vec<Vec<(String, f32, f32)>> = d
+        .maps
+        .iter()
+        .map(|m| {
+            m.spawns
+                .iter()
+                .filter(|s| crate::mapgen::is_pack(s) && d.monsters.get(&s.mon).is_some_and(|k| !k.boss && !k.elite))
+                .map(|s| (s.mon.clone(), s.x, s.y))
+                .collect()
+        })
+        .collect();
+    // (map, quái) → (số con cần nhiều nhất trong một nhiệm vụ, có nhiệm vụ đấu tướng)
+    let mut want: BTreeMap<(usize, String), (u32, bool)> = BTreeMap::new();
     for q in d.quests.values() {
-        let mon = match q.kind.as_str() {
-            "kill" | "duel" => q.target.clone(),
+        let (mon, need) = match q.kind.as_str() {
+            "kill" | "duel" => (q.target.clone(), q.count),
             "collect" => match sk.mob.get(&q.id) {
-                Some(m) => m.clone(),
+                Some(m) => (m.clone(), u32::MAX),
                 None => continue,
             },
             _ => continue,
         };
-        if sk.spawned.contains(&mon) || !d.monsters.contains_key(&mon) {
+        if !d.monsters.contains_key(&mon) {
             continue;
         }
         let Some(mi) = d.map_idx(&q.map) else { continue };
-        let n = if q.kind == "duel" || d.monsters[&mon].boss { 1 } else { 6 };
-        sk.spawned.insert(mon.clone());
-        want.push((mi, mon, n));
-    }
-    want.sort();
-    let mut added = 0;
-    for (mi, mon, n) in want {
-        let m = &d.maps[mi];
-        // xa vùng an toàn / điểm vào map: lưới điểm khắp map, lấy điểm đi được xa điểm vào nhất (≥ 1/2 khoảng xa nhất),
-        // cách bãi khác ≥ 300px; nhiều bãi cùng map thì xoay vòng để không dồn một góc.
-        let (cx, cy) = ((m.safe[0] + m.safe[2] / 2.0), (m.safe[1] + m.safe[3] / 2.0));
-        let mut cands: Vec<(f32, f32, f32)> = Vec::new();
-        let step = 120.0;
-        let mut y = step;
-        while y < m.h - step {
-            let mut x = step;
-            while x < m.w - step {
-                if !m.blocked(x, y, 40.0)
-                    && !crate::data::in_rect(&m.safe, x, y)
-                    && m.spawns.iter().all(|s| dist(s.x, s.y, x, y) > 300.0)
-                {
-                    cands.push((x, y, dist(cx, cy, x, y)));
-                }
-                x += step;
-            }
-            y += step;
-        }
-        if cands.is_empty() {
+        if d.maps[mi].spawns.iter().any(|s| s.mon == mon) {
             continue;
         }
-        let far = cands.iter().map(|c| c.2).fold(0.0, f32::max);
-        cands.retain(|c| c.2 >= far * 0.5);
-        cands.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap());
-        let (x, y, _) = cands[(added * 7) % cands.len()];
-        d.maps[mi].spawns.push(crate::data::SpawnDef { mon, x, y, r: 160.0, count: n });
-        added += 1;
+        let e = want.entry((mi, mon.clone())).or_insert((0, false));
+        e.0 = e.0.max(need);
+        e.1 |= q.kind == "duel";
+        sk.spawned.insert(mon);
     }
-    if added > 0 {
-        eprintln!("[su_ky] thêm {added} bãi quái nhiệm vụ lên map");
+    // mỗi map: tướng có tên (mọi nhiệm vụ chỉ cần hạ 1 / đấu tướng / boss) → 1 con đứng một mình (r 0);
+    // tinh anh theo bầy (Kỵ Binh Khăn Vàng…) → bãi riêng CAMP_MIN con; quái thường → bãi trộn cùng tâm 2 loại × 3 con
+    // (gần cấp nhau), map chật / map thành thì 3 loại × 2 con — một map nhận nhiều nhiệm vụ không bị nhồi quá dày.
+    let mut by_map: BTreeMap<usize, (Vec<Vec<String>>, Vec<String>)> = BTreeMap::new();
+    let mut normal: BTreeMap<usize, Vec<String>> = BTreeMap::new();
+    for ((mi, mon), (need, duel)) in want {
+        let k = &d.monsters[&mon];
+        let e = by_map.entry(mi).or_default();
+        if duel || need <= 1 || k.boss {
+            e.1.push(mon);
+        } else if k.elite {
+            e.0.push(vec![mon]);
+        } else {
+            normal.entry(mi).or_default().push(mon);
+        }
     }
+    for (mi, mut mons) in normal {
+        mons.sort_by_key(|m| d.monsters[m].lv);
+        let role = crate::mapgen::map_role(&d.maps[mi].id);
+        let total: u32 = d.maps[mi].spawns.iter().map(|s| s.count).sum();
+        let per = if role == crate::mapgen::Role::City
+            || total + mons.len().div_ceil(2) as u32 * CAMP_MIN > crate::mapgen::role_total(role).1
+        {
+            3
+        } else {
+            2
+        };
+        by_map.entry(mi).or_default().0.extend(mons.chunks(per).map(|c| c.to_vec()));
+    }
+    let (mut added, mut filled, mut tight) = (0, 0, vec![]);
+    for mi in 0..d.maps.len() {
+        let avoid = camp_avoid(d, sk, mi);
+        let m = &mut d.maps[mi];
+        let reach = m.nav.flood(m.nav.cell_of(m.spawn.0, m.spawn.1));
+        let (camps, lone) = by_map.remove(&mi).unwrap_or_default();
+        // bãi đông trước (cần chỗ rộng), tướng đứng một mình sau
+        let all = camps.into_iter().map(|c| (c, NEW_CAMP_R)).chain(lone.into_iter().map(|g| (vec![g], 0.0)));
+        for (mons, r) in all {
+            // chỗ thoáng nhất trên map (khoảng trống lớn nhất, không đè bãi nào) → bãi rải đều, không dồn mép / dồn góc
+            let spot = crate::mapgen::open_spot(m, r.max(150.0), &avoid, &reach).filter(|b| b.2 >= 0.0);
+            let count = if r == 0.0 { 1 } else { CAMP_MIN / mons.len() as u32 };
+            let (x, y, r, count) = match spot {
+                Some((x, y, _)) => (x, y, r, count),
+                // map hết chỗ: nhập vào bãi sẵn có ít loại nhất (bãi trộn cùng tâm), mỗi loại 2–3 con
+                None => match host_camp(m) {
+                    Some((x, y, hr)) => {
+                        tight.push(format!("{}:{}", m.id, mons.join("+")));
+                        if r == 0.0 { (x, y, 0.0, 1) } else { (x, y, hr, count.min(3)) }
+                    }
+                    None => {
+                        tight.push(format!("{}:{} (bỏ)", m.id, mons.join("+")));
+                        continue;
+                    }
+                },
+            };
+            for mon in mons {
+                m.spawns.push(crate::data::SpawnDef { mon, x, y, r, count });
+            }
+            added += 1;
+        }
+        filled += crate::mapgen::fill_gaps(m, &native[mi], &avoid);
+    }
+    if added + filled > 0 {
+        eprintln!("[su_ky] thêm {added} bãi quái nhiệm vụ, {filled} bãi lấp khoảng trống");
+    }
+    if !tight.is_empty() {
+        eprintln!("[su_ky] map hết chỗ trống → quái nhiệm vụ nhập vào bãi sẵn có: {}", tight.join(", "));
+    }
+}
+
+/// Bãi nhận thêm quái khi map hết chỗ: tâm có ít loại quái nhất (r ≥ 220), bằng nhau thì bãi rộng nhất. (x, y, r).
+fn host_camp(m: &crate::data::MapDef) -> Option<(f32, f32, f32)> {
+    let same = |x: f32, y: f32| m.spawns.iter().filter(|o| (o.x - x).abs() < 1.0 && (o.y - y).abs() < 1.0).count();
+    m.spawns
+        .iter()
+        .filter(|s| s.r >= 220.0)
+        .min_by(|a, b| same(a.x, a.y).cmp(&same(b.x, b.y)).then(b.r.total_cmp(&a.r)))
+        .map(|s| (s.x, s.y, s.r))
+}
+
+/// Chỗ không đặt bãi quái trên map `mi`: NPC, điểm Sử Ký (reach / defend), đầu / cuối đoàn hộ tống, điểm đến của cổng từ map khác.
+fn camp_avoid(d: &Data, sk: &SkData, mi: usize) -> Vec<(f32, f32)> {
+    let id = d.maps[mi].id.as_str();
+    let mut v = crate::mapgen::npc_points(id);
+    v.extend(d.npcs.iter().filter(|n| n.map == id).map(|n| (n.x, n.y)));
+    v.extend(sk.points.values().filter(|p| p.map == id).map(|p| (p.x, p.y)));
+    for e in sk.escorts.values().filter(|e| e.map == id) {
+        v.push(e.from);
+        v.push(e.to);
+    }
+    for o in &d.maps {
+        v.extend(o.portals.iter().filter(|p| p.to == id).map(|p| p.to_pos));
+    }
+    v
 }
 
 // =====================================================================================================  lúc chạy
@@ -2140,6 +2218,65 @@ mod tests {
             }
         }
         assert!(bad.is_empty(), "{}", bad.join("\n"));
+    }
+    /// Bãi quái sau khi nạp Sử Ký (docs/SPAWN_ZONE.md): quái của mọi nhiệm vụ kill / duel / collect có trên map nhiệm vụ;
+    /// tướng có tên đứng một mình (1 con); bãi không đè nhau; bãi không trong vùng an toàn / khu phố; map farm chưa chạm
+    /// trần tổng quái thì không còn khoảng trống ≥ GAP_FILL.
+    #[test]
+    fn quest_camps_spread() {
+        use crate::mapgen::{map_role, open_spot, role_total, Role, CAMP_MIN, GAP_FILL, NEW_CAMP_R};
+        let d = Data::new();
+        let mut bad = vec![];
+        for q in d.quests.values() {
+            let mon = match q.kind.as_str() {
+                "kill" | "duel" => &q.target,
+                "collect" => match d.sk.mob.get(&q.id) {
+                    Some(m) => m,
+                    None => continue,
+                },
+                _ => continue,
+            };
+            let Some(mi) = d.map_idx(&q.map) else { continue };
+            if d.monsters.contains_key(mon) && !d.maps[mi].spawns.iter().any(|s| &s.mon == mon) {
+                bad.push(format!("{} ({}): {mon} không có trên {}", q.id, q.kind, q.map));
+            }
+        }
+        for m in &d.maps {
+            for (i, a) in m.spawns.iter().enumerate() {
+                if m.in_safe(a.x, a.y) || m.zones.iter().any(|z| z.name == "Khu phố" && crate::data::in_rect(&z.rect, a.x, a.y)) {
+                    bad.push(format!("{}: bãi {} ({}, {}) trong vùng an toàn / khu phố", m.id, a.mon, a.x, a.y));
+                }
+                for b in &m.spawns[i + 1..] {
+                    let dd = dist(a.x, a.y, b.x, b.y);
+                    if dd > 1.0 && a.r > 0.0 && b.r > 0.0 && dd < a.r + b.r {
+                        bad.push(format!("{}: bãi {} ({}, {}) đè bãi {} ({}, {})", m.id, a.mon, a.x, a.y, b.mon, b.x, b.y));
+                    }
+                }
+            }
+            if map_role(&m.id) == Role::Farm && m.spawns.iter().map(|s| s.count).sum::<u32>() + CAMP_MIN <= role_total(Role::Farm).1 {
+                let reach = m.nav.flood(m.nav.cell_of(m.spawn.0, m.spawn.1));
+                if let Some((x, y, gap)) = open_spot(m, NEW_CAMP_R, &super::camp_avoid(&d, &d.sk, d.map_idx(&m.id).unwrap()), &reach) {
+                    if gap >= GAP_FILL {
+                        bad.push(format!("{}: còn khoảng trống ({x}, {y}) cách bãi gần nhất {gap:.0}", m.id));
+                    }
+                }
+            }
+        }
+        // tướng có tên (chỉ cần hạ 1) do Sử Ký thêm: 1 con, không nhân bản thành bãi
+        for (id, m) in [("cao_can", "ho_lao_quan"), ("tran_tuu", "ben_song_hoai"), ("thanh_nghi", "dong_quan")] {
+            let n: u32 = d.maps[d.map_idx(m).unwrap()].spawns.iter().filter(|s| s.mon == id).map(|s| s.count).sum();
+            if n != 1 {
+                bad.push(format!("{m}: {id} có {n} con (tướng có tên phải 1)"));
+            }
+        }
+        // Kỵ Binh Khăn Vàng (Sử Ký 184 diệt 15 trong doanh trại; 184 / 191 / 193 diệt 10–12 ở Đồi Bắc / Đồng Lúa Hoang / Từ Châu)
+        for (m, min) in [("trai_khan_vang", 9), ("doi_bac", 6), ("dong_lua_hoang", 6), ("thanh_tu_chau", 6)] {
+            let n: u32 = d.maps[d.map_idx(m).unwrap()].spawns.iter().filter(|s| s.mon == "khan_vang_ky_binh").map(|s| s.count).sum();
+            if n < min {
+                bad.push(format!("{m}: Kỵ Binh Khăn Vàng {n} con < {min}"));
+            }
+        }
+        assert!(bad.is_empty(), "{} lỗi bãi quái:\n{}", bad.len(), bad.join("\n"));
     }
 }
 #[cfg(test)]
