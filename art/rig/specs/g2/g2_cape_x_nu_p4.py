@@ -13,6 +13,8 @@ HEAD_ONLY = True
 RIDE_COLORS = None   # áo choàng không có chân ngồi (trước đây kế thừa RIDE_COLORS chân đỏ của hero_chien_nam)
 RIDE_HIP = {'down': {'leg_l': (457, 925), 'leg_r': (603, 925)}, 'side': {'leg_f': (459, 925), 'leg_b': (459, 925)}, 'up': {'leg_l': (377, 925), 'leg_r': (533, 925)}}   # ride_hip.py: hông cưỡi (hông thật thân trọc v2)
 RIDE_CUT = None
+# ride_cape.py: {'collar': (408.0, 482.0), 'front': -5.16, 'back': 22.28, 'spread': 1.65, 'droop': 0.2}
+RIDE_CAPE = {'side': {'image': '/Users/phongdo/Downloads/pagoda/server-hero-tam-quoc/art/gear_v2/out/rigsrc/cape_x_nu_p4_side_ride.png', 'grip': (411.5, 462.0), 'height_frac': 0.6069699903194579}}   # hàng ride_*: áo choàng xoè phủ mông ngựa thay áo đứng (chỉ hướng nghiêng)
 for d, D in DIRS.items():
     # hàng ride_*: xương hông cưỡi (gốc root) + chân ngồi v2 (rig_build D["ride"], art/gear_v2/ride_hip.py)
     _root = next(b for b, (par, _) in D["bones"].items() if par is None)
@@ -36,3 +38,10 @@ for d, D in DIRS.items():
         if p.get("name") == "head" and p.get("poly"):
             top = min(q[1] for q in p["poly"])
             p["poly"] = [(q[0], -2000 if q[1] == top else q[1]) for q in p["poly"]]
+    if d in RIDE_CAPE:
+        _rc = RIDE_CAPE[d]
+        D["bones"]["cape_ride"] = ("body", _rc["grip"])
+        _z = next(p["z"] for p in D["parts"] if p.get("name") == "torso")
+        D["parts"].append({"name": "cape_ride", "bone": "cape_ride", "z": _z, "image": _rc["image"],
+                           "height_frac": _rc["height_frac"], "grip_frac": 0.0, "visible": False})
+        D["role"]["ride_vis"] = {"torso": False, "cape_ride": True}

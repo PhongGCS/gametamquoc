@@ -1,10 +1,15 @@
 """make_spec_cape.py (bản make_spec.py cho áo choàng: cả lớp đi nguyên khối theo xương THÂN — không cắt theo chân/tay,
 không thì vạt áo dưới cùng theo xương chân → mảnh vụn lòi dưới bàn chân khi đi)
 make_spec.py <code> <name_down> <name_side> <name_up> → art/rig/specs/g2/<code>.py dựa trên hero_chien_nam:
-src = out/rigsrc/<name>.png, khoá fig_h/feet_y/feet_x theo ảnh rig Nam gốc, bỏ bộ phận vũ khí/công cụ (image)."""
+src = out/rigsrc/<name>.png, khoá fig_h/feet_y/feet_x theo ảnh rig Nam gốc, bỏ bộ phận vũ khí/công cụ (image).
+Cưỡi ngựa, hướng nghiêng (ride_cape.py): áo choàng đứng chỉ dời xuống thì thành mẩu cụt trên yên → hàng ride_* thay bộ
+phận "torso" bằng bộ phận ảnh "cape_ride" (ảnh rig nghiêng xoè quạt ra sau, phủ mông ngựa; xương cape_ride con của body),
+qua D["role"]["ride_vis"] (anims_common._ride). Hàng khác không đổi; hướng xuống / lên giữ như cũ (áo khuất sau người /
+dưới lớp mông ngựa)."""
 import sys, os, numpy as np
 from PIL import Image
 from ride_hip import SPEC_LOOP, ride_hip
+from ride_cape import ride_cape
 code, *names = sys.argv[1:]
 os.makedirs('../rig/specs/g2', exist_ok=True)
 G = os.path.abspath('out/rigsrc')
@@ -15,6 +20,9 @@ for d in ('down', 'side', 'up'):
 head_only = True   # = nguyên khối (xem WHOLE)
 src = dict(zip(('down', 'side', 'up'), names))
 gender = 'nu' if ('_nu_' in code or code.endswith('_nu')) else 'nam'
+rc = ride_cape(src['side'], FIX['side'][0])
+RIDE_CAPE = {'side': {'image': rc['image'], 'grip': rc['grip'], 'height_frac': rc['ih'] / FIX['side'][0]}}
+RC_INFO = rc['info']
 open(f'../rig/specs/g2/{code}.py', 'w').write(f'''"""Spec sinh tự động (art/gear_v2/make_spec.py): lớp trang bị v2 cắt theo rig hero_chien_nam."""
 import copy, importlib.util
 from pathlib import Path
@@ -30,6 +38,8 @@ HEAD_ONLY = {head_only!r}
 RIDE_COLORS = None   # áo choàng không có chân ngồi (trước đây kế thừa RIDE_COLORS chân đỏ của hero_chien_nam)
 RIDE_HIP = {ride_hip(gender)!r}   # ride_hip.py: hông cưỡi (hông thật thân trọc v2)
 RIDE_CUT = None
+# ride_cape.py: {RC_INFO!r}
+RIDE_CAPE = {RIDE_CAPE!r}   # hàng ride_*: áo choàng xoè phủ mông ngựa thay áo đứng (chỉ hướng nghiêng)
 for d, D in DIRS.items():
 {SPEC_LOOP}    D["src"] = "{G}/" + SRC[d] + ".png"
     D["fig_h"], D["feet_y"] = FIX[d]
@@ -47,5 +57,12 @@ for d, D in DIRS.items():
         if p.get("name") == "head" and p.get("poly"):
             top = min(q[1] for q in p["poly"])
             p["poly"] = [(q[0], -2000 if q[1] == top else q[1]) for q in p["poly"]]
+    if d in RIDE_CAPE:
+        _rc = RIDE_CAPE[d]
+        D["bones"]["cape_ride"] = ("body", _rc["grip"])
+        _z = next(p["z"] for p in D["parts"] if p.get("name") == "torso")
+        D["parts"].append({{"name": "cape_ride", "bone": "cape_ride", "z": _z, "image": _rc["image"],
+                           "height_frac": _rc["height_frac"], "grip_frac": 0.0, "visible": False}})
+        D["role"]["ride_vis"] = {{"torso": False, "cape_ride": True}}
 ''')
 print('spec', code)
