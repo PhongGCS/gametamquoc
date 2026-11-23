@@ -21,6 +21,7 @@ static var _outlines: Dictionary = {}
 static func clear_cache() -> void:
 	_wplans.clear()
 	_outlines.clear()
+	_hpoly.clear()
 
 
 static func anchor() -> Dictionary:
@@ -55,6 +56,8 @@ static func _weapon_plan(cls: String, w: String, a: int, dir: String) -> Diction
 		var hit: Dictionary = _wplans[key]
 		if hit.wcode != "":
 			SpriteSheets.touch(hit.wcode)
+			if hit.get("wns") != null:
+				SpriteSheets.touch(hit.sns)
 		return hit
 	var wc := _weapon_code(cls, w, a)
 	var wtex := SpriteSheets.tex(wc) if wc != "" else null
@@ -76,7 +79,19 @@ static func _weapon_plan(cls: String, w: String, a: int, dir: String) -> Diction
 		var dr = wm.get("dir_rot", tdef.get("dir_rot", {}))
 		if dr is Dictionary:
 			rot = float(dr.get(dir, 0.0))
-	var wp := {"weapon": wtex, "wcode": wc if wtex != null else "", "wtype": wtype, "grip": grip, "rot": rot}
+	var wp := {"weapon": wtex, "wcode": wc if wtex != null else "", "wtype": wtype, "grip": grip, "rot": rot,
+		"turn": false, "sns": ""}
+	# dây cung / nỏ (STRING_*): ảnh bỏ dây "wns" tra lười lúc khung ngắm đầu tiên cần tới (_ns_tex)
+	var sd = anchor().get("strings", {}).get(wc, null) if wtex != null else null
+	if sd is Dictionary:
+		var sa: Array = sd.get("a", [0, 0])
+		var sb: Array = sd.get("b", [0, 0])
+		var sn: Array = sd.get("side", [1, 0])
+		var sc: Array = sd.get("col", [0.3, 0.2, 0.15, 1.0])
+		wp.merge({"sns": str(sd.get("ns", "")), "wns": null, "sa": Vector2(float(sa[0]), float(sa[1])),
+			"sb": Vector2(float(sb[0]), float(sb[1])), "sside": Vector2(float(sn[0]), float(sn[1])),
+			"scol": Color(float(sc[0]), float(sc[1]), float(sc[2]), float(sc[3])), "sw": float(sd.get("w", 1.0)),
+			"turn": str(sd.get("front", "up")) == "down"}, true)
 	_wplans[key] = wp
 	return wp
 
@@ -96,14 +111,28 @@ const THRUST_DOWN_SY := 0.5
 const THRUST_SLIDE := 18.0
 
 ## Động tác NGẮM / BẮN của cung, nỏ khi đánh / ra chiêu (thay cho vung kiếm: cung bị quét ngang qua người).
-## Vị trí tay vẫn theo frame rig, góc giữ cố định theo hướng nhìn; frame 3 = buông dây → giật lùi (AIM_KICK, px
-## ngược hướng bắn) + hất nhẹ đầu vũ khí (AIM_TILT, độ). Cung: thân dọc giơ trước mặt; hướng side lật gương để
-## lưng cung quay về phía trước, dây về phía người. Nỏ: ảnh gốc báng dọc mũi lên → side 90° (chĩa ngang tới trước).
+## Vị trí tay vẫn theo frame rig, góc giữ cố định theo hướng nhìn; khung buông dây (atk 4, cast 3) → giật lùi (AIM_KICK,
+## px ngược hướng bắn) + hất nhẹ đầu vũ khí (AIM_TILT, độ). Cung: thân dọc giơ trước mặt; hướng side lật gương để
+## lưng cung quay về phía trước, dây về phía người. Nỏ: ảnh báng dọc, đầu bắn lên → side 90° (chĩa ngang tới trước);
+## ảnh có "front": "down" (nỏ P1–P6: mũi đồng ở đầu dưới, dây giương hội tụ về đỉnh báng) xoay thêm 180°.
 ## Góc ở đây là góc cuối (bỏ qua dir_rot trong sprites.json). Hướng bắn: side = +x, down = +y, up = -y.
 const AIM_ANG := {"cung": {"side": 0.0, "down": 8.0, "up": -8.0}, "no": {"side": 88.0, "down": 150.0, "up": 6.0}}
-const AIM_FLIP := {"cung": {"side": true}}
-const AIM_KICK := [0.0, -1.0, -2.0, -5.0, -2.5, -0.5]
-const AIM_TILT := [0.0, 0.0, 0.0, -6.0, -3.0, -1.0]
+## Lật gương cung để dây quay về phía người bắn: nghiêng (cung trước mặt), lưng (cung ở mép phải thân → dây về bên trái).
+const AIM_FLIP := {"cung": {"side": true, "up": true}}
+## atk: khung 3 kéo căng (không giật), 4 buông (giật nhẹ hơn cast: hướng trước khung 4 cung đã ngả 50° sát cằm, giật
+## mạnh hơn → đầu cánh chạm mắt), 5 hồi.
+const AIM_KICK := {"atk": [0.0, 0.0, 0.0, 0.0, -2.5, -0.5], "cast": [0.0, -1.0, -2.0, -5.0, -2.5, -0.5]}
+const AIM_TILT := {"atk": [0.0, 0.0, 0.0, 0.0, -3.0, -1.0], "cast": [0.0, 0.0, 0.0, -6.0, -3.0, -1.0]}
+## Dây cung / dây nỏ (hand_anchor.json "strings", dựng bởi art/gear_v2/recut_weapons.py strings: đầu cánh a / b, phía dây
+## side, màu col, độ dày w, ảnh bỏ dây ns). Cung: khung KÉO (STRING_DRAWN) vẽ ảnh bỏ dây + 2 đoạn đầu cánh → điểm kéo
+## (hướng nghiêng: tay rig gần — tay kéo dây; trước / lưng: STRING_PULL px về phía người); khung sau đó buông → ảnh gốc
+## (dây thẳng). Nỏ: dây giương sẵn trên lẫy (ảnh gốc) tới khi bắn; khung bắn trở đi (STRING_SNAP) dây bật thẳng giữa hai
+## đầu cánh (ảnh bỏ dây + 1 đoạn). Không phải khung ngắm → ảnh gốc.
+const STRING_DRAWN := {"atk": [3], "cast": [1, 2]}
+const STRING_SNAP := {"atk": [4, 5], "cast": [3, 4]}
+const STRING_PULL := 9.0
+const STRING_PULL_MIN := 5.0
+const STRING_PULL_MAX := 20.0
 const AIM_FWD := {"side": Vector2(1, 0), "down": Vector2(0, 1), "up": Vector2(0, -1)}
 ## Chỉ NGẮM ở các khung ra đòn (rig kiếm vung tới trước: atk 3–5, cast 1–4). Khung lấy đà (atk 0–2, tay vung ra SAU lưng)
 ## và thu về cầm cung / nỏ theo tay như lúc đứng — không ghìm điểm cầm ra trước ngực (cung treo lơ lửng, không tay nào cầm).
@@ -180,7 +209,8 @@ static func _weapon_z(fr, wtype: String, dir: String, anim: String, f: int) -> i
 
 
 ## Biến đổi điểm tay → vũ khí của 1 frame (hand_anchor.json); thương khi đánh / ra chiêu → động tác đâm.
-static func _hand_xf(fr: Dictionary, wtype: String, dir: String, anim: String, f: int) -> Transform2D:
+## turn = true: ảnh nỏ có đầu bắn ở dưới ("front": "down") → khi ngắm xoay thêm 180°.
+static func _hand_xf(fr: Dictionary, wtype: String, dir: String, anim: String, f: int, turn := false) -> Transform2D:
 	var m = fr.get("m", [1.0, 0.0, 0.0, 1.0])
 	var pos := Vector2(float(fr.get("x", 64)), float(fr.get("y", 90)))
 	if wtype == "thuong" and anim in ["atk", "cast"] and THRUST_ANG.has(dir) and not (dir == "down" and anim == "cast"):
@@ -196,11 +226,12 @@ static func _hand_xf(fr: Dictionary, wtype: String, dir: String, anim: String, f
 		return Transform2D(deg_to_rad(float(ca[clampi(f, 0, ca.size() - 1)])), pos) \
 			* Transform2D(0.0, Vector2(0.0, -float(SIDE_CAST_SLIDE.get(wtype, 0.0))))
 	if _aiming(wtype, dir, anim, f):
-		var k := clampi(f, 0, AIM_KICK.size() - 1)
-		var tilt := float(AIM_TILT[k]) * (1.0 if dir != "up" else -1.0)
+		var kicks: Array = AIM_KICK[anim]
+		var k := clampi(f, 0, kicks.size() - 1)
+		var tilt := float(AIM_TILT[anim][k]) * (1.0 if dir != "up" else -1.0)
 		var cants: Array = AIM_CANT.get(dir, {}).get(anim, [])
 		var cant: float = float(cants[k]) if k < cants.size() else 0.0
-		var a := deg_to_rad(float(AIM_ANG[wtype][dir]) + tilt + cant)
+		var a := deg_to_rad(float(AIM_ANG[wtype][dir]) + tilt + cant + (180.0 if turn else 0.0))
 		if dir == "up":
 			pos.x = maxf(pos.x, AIM_UP_X)
 		var mx := -1.0 if AIM_FLIP.get(wtype, {}).get(dir, false) else 1.0
@@ -208,7 +239,7 @@ static func _hand_xf(fr: Dictionary, wtype: String, dir: String, anim: String, f
 		pos += AIM_FWD[dir] * float(AIM_REACH[wtype][dir])
 		if dir == "side":
 			pos.x = maxf(pos.x, AIM_SIDE_X)
-		return Transform2D(a, Vector2(mx, sy), 0.0, pos + AIM_FWD[dir] * float(AIM_KICK[k]))
+		return Transform2D(a, Vector2(mx, sy), 0.0, pos + AIM_FWD[dir] * float(kicks[k]))
 	var xf := Transform2D(Vector2(float(m[0]), float(m[2])), Vector2(float(m[1]), float(m[3])), pos)
 	if not (wtype in LONG) or dir == "up" or _lying(anim, f):
 		return xf
@@ -339,6 +370,7 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 	if wz == 0:
 		_draw_weapon(ci, plan, fr, dir, anim, f, base, modulate, glow)
 	SpriteSheets.draw_cell(ci, body, dst, src, modulate)
+	var nl := 0
 	for it in V2_ORDER:
 		var tier := int(s.get(it[1], 0))
 		if tier <= 0:
@@ -346,10 +378,18 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 		var tx := _v2_tex(it[0], cls, gender, tier, dir)
 		if tx != null:
 			SpriteSheets.draw_cell(ci, tx, dst, src, modulate)
+			_lt[nl] = tx
+			nl += 1
 	if wz == 2:
 		_draw_v2_head(ci, cls, gender, gear, s, dir, anim, f, cell, dst, src, modulate)
-	if wz > 0:
-		_draw_weapon(ci, plan, fr, dir, anim, f, base, modulate, glow)
+	if wz > 0 and _draw_weapon(ci, plan, fr, dir, anim, f, base, modulate, glow):
+		# nắm tay cầm ôm lấy cán / chuôi: khung rig vẽ tay cầm ĐÈ lên vũ khí (hand_anchor.json "hand") → vẽ lại thân + đồ
+		# trong đa giác bàn tay sau vũ khí (vũ khí lớp 0 đã nằm sau cả thân). Trừ quạt (HAND_SKIP).
+		var hp = fr.get("hand")
+		if hp is Array and not (str(plan.wtype) in HAND_SKIP):
+			_draw_hand(ci, body, nl, hp, src, cell, modulate)
+	for i in nl:
+		_lt[i] = null
 	# hướng lưng: áo choàng phủ lưng / tay nhưng DƯỚI tóc + mũ (tóc dài buông đè lên áo choàng, không bị áo choàng che mất)
 	if cape != null and dir == "up":
 		SpriteSheets.draw_cell(ci, cape, dst, src, modulate)
@@ -359,22 +399,179 @@ static func _draw_v2(ci: CanvasItem, cls: String, gender: String, gear: Dictiona
 	return true
 
 
+## false = khung không vẽ vũ khí (chưa trang bị / ẩn khi đào / thiếu điểm tay).
 static func _draw_weapon(ci: CanvasItem, plan: Dictionary, fr, dir: String, anim: String, f: int, base: Transform2D,
-		modulate: Color, glow: Color) -> void:
+		modulate: Color, glow: Color) -> bool:
 	var wtex = plan.weapon
 	if wtex == null or not (fr is Dictionary) or fr.get("visible", true) != true:
-		return
-	var tw := _hand_xf(fr, str(plan.get("wtype", "")), dir, anim, f)
-	if plan.rot != 0.0 and not _aiming(str(plan.get("wtype", "")), dir, anim, f):
+		return false
+	var wtype := str(plan.get("wtype", ""))
+	var aim := _aiming(wtype, dir, anim, f)
+	var tw := _hand_xf(fr, wtype, dir, anim, f, aim and plan.turn)
+	if plan.rot != 0.0 and not aim:
 		tw = tw * Transform2D(deg_to_rad(plan.rot), Vector2.ZERO)
 	tw = tw * Transform2D(0.0, -plan.grip)
+	# dây (STRING_*): 1 = cung kéo dây (ảnh bỏ dây + 2 đoạn về điểm kéo), 2 = nỏ dây bật thẳng (ảnh bỏ dây + 1 đoạn)
+	var smode := 0
+	if aim and plan.sns != "" and f in (STRING_DRAWN if wtype == "cung" else STRING_SNAP).get(anim, []):
+		var ns := _ns_tex(plan)
+		if ns != null:
+			wtex = ns
+			smode = 1 if wtype == "cung" else 2
+	var code: String = plan.sns if smode > 0 else plan.wcode
+	var nock := _nock(plan, tw, fr, dir) if smode == 1 else Vector2.ZERO
 	ci.draw_set_transform_matrix(base * tw)
 	if glow.a > 0.0:
-		var ol := outline_tex(plan.wcode, wtex)
+		var gc := Color(glow, glow.a * modulate.a)
+		var ol := outline_tex(code, wtex)
 		if ol != null:
-			ci.draw_texture(ol, Vector2(-1, -1), Color(glow, glow.a * modulate.a))
+			ci.draw_texture(ol, Vector2(-1, -1), gc)
+		if smode > 0:
+			_draw_string(ci, plan, smode, nock, gc, 2.0)
 	ci.draw_texture(wtex, Vector2.ZERO, modulate)
+	if smode > 0:
+		_draw_string(ci, plan, smode, nock, plan.scol * modulate, 0.0)
 	ci.draw_set_transform_matrix(base)
+	return true
+
+
+## Ảnh bỏ dây của cung / nỏ (tra lười, giữ trong plan); bản web chưa tải xong → null (vẽ ảnh gốc, dây thẳng).
+static func _ns_tex(plan: Dictionary) -> Texture2D:
+	var ns = plan.get("wns")
+	if ns == null:
+		ns = SpriteSheets.tex(plan.sns)
+		plan.wns = ns
+	if ns == null or not _AS.loaded(ns):
+		return null
+	return ns
+
+
+## Điểm kéo dây (toạ độ ảnh cung): giữa hai đầu cánh, lùi về phía dây (phía người bắn). Hướng nghiêng: theo tay rig gần
+## của khung (tay kéo dây ở cằm / ngực, cung đẩy ra trước một tầm tay) — kẹp độ kéo STRING_PULL_MIN…MAX, chiều dọc trong
+## khúc giữa dây; trước / lưng (dây chĩa vào / ra màn hình): kéo cố định STRING_PULL.
+static func _nock(plan: Dictionary, tw: Transform2D, fr: Dictionary, dir: String) -> Vector2:
+	var a: Vector2 = plan.sa
+	var b: Vector2 = plan.sb
+	var n: Vector2 = plan.sside
+	var ln := a.distance_to(b)
+	var u := (b - a) / maxf(ln, 0.001)
+	var along := 0.5 * ln
+	var depth := STRING_PULL
+	if dir == "side":
+		var h := tw.affine_inverse() * Vector2(float(fr.get("x", 64)), float(fr.get("y", 90)))
+		along = clampf((h - a).dot(u), 0.35 * ln, 0.65 * ln)
+		depth = clampf((h - a).dot(n), STRING_PULL_MIN, STRING_PULL_MAX)
+	return a + u * along + n * depth
+
+
+static func _draw_string(ci: CanvasItem, plan: Dictionary, smode: int, nock: Vector2, col: Color, extra: float) -> void:
+	var w: float = plan.sw + extra
+	if smode == 1:
+		ci.draw_line(plan.sa, nock, col, w, true)
+		ci.draw_line(nock, plan.sb, col, w, true)
+	else:
+		ci.draw_line(plan.sa, plan.sb, col, w, true)
+
+
+## ---- Nắm tay ôm vũ khí: vẽ lại thân + lớp đồ (_lt, đã vẽ ở khung này) trong đa giác bàn tay "hand" (toạ độ ô 1x 128,
+## art/rig/hand_anchor_g2.py) sau vũ khí. Sheet cắt viền (trim.json, bản web): đa giác cắt theo mảnh của ô, UV trong ảnh gọn.
+## Đa giác + UV dựng 1 lần / (texture, ô) rồi giữ (_hpoly, xoá khi đổi map hoặc quá HAND_CACHE texture).
+const HAND_CACHE := 256
+## Quạt: cán ngắn, đầu quạt to bắt đầu ngay nắm tay → đa giác bàn tay (lẫn ống tay áo rộng của giáp Mưu) cắt một mảng
+## thẳng cạnh vào đầu quạt. Quạt vẫn cầm TRƯỚC tay như cũ (xem _weapon_z).
+const HAND_SKIP := ["quat"]
+static var _lt: Array = [null, null, null, null, null, null, null, null]
+static var _hpoly: Dictionary = {}
+
+
+static func _draw_hand(ci: CanvasItem, body: Texture2D, nl: int, hp: Array, src: Rect2, cell: Vector2, modulate: Color) -> void:
+	var idx := int(src.position.y / cell.y + 0.0001) * 64 + int(src.position.x / cell.x + 0.0001)
+	_hand_poly(ci, body, hp, src, cell, idx, modulate)
+	for i in nl:
+		_hand_poly(ci, _lt[i], hp, src, cell, idx, modulate)
+
+
+static func _hand_poly(ci: CanvasItem, tx: Texture2D, hp: Array, src: Rect2, cell: Vector2, idx: int, modulate: Color) -> void:
+	var tid := tx.get_instance_id()
+	var per = _hpoly.get(tid)
+	if per == null:
+		if _hpoly.size() >= HAND_CACHE:
+			_hpoly.clear()
+		per = {}
+		_hpoly[tid] = per
+	var hit = per.get(idx)
+	if hit == null:
+		hit = _hand_uv(tx, hp, src, cell)
+		per[idx] = hit
+	if hit.size() == 2:
+		ci.draw_colored_polygon(hit[0], modulate, hit[1], tx)
+
+
+static func _hand_uv(tx: Texture2D, hp: Array, src: Rect2, cell: Vector2) -> Array:
+	var k := cell / 128.0
+	var pts := PackedVector2Array()
+	for i in range(0, hp.size() - 1, 2):
+		pts.append(Vector2(float(hp[i]), float(hp[i + 1])) * k)
+	var org := src.position
+	var t := SpriteSheets._trim_data(tx)
+	if not t.is_empty():
+		var tc := Vector2(t.decode_u16(4), t.decode_u16(6))
+		var cols := t.decode_u16(8)
+		var col := int(floor(src.position.x / tc.x + 0.0001))
+		var row := int(floor(src.position.y / tc.y + 0.0001))
+		if col < 0 or row < 0 or col >= cols or row >= t.decode_u16(10):
+			return []
+		var o := 12 + (row * cols + col) * 12
+		var w := t.decode_u16(o + 4)
+		if w == 0:
+			return []
+		var off := Vector2(t.decode_u16(o + 8), t.decode_u16(o + 10))
+		var tr := Rect2(off, Vector2(w, t.decode_u16(o + 6))).grow(SpriteSheets.TRIM_PAD).intersection(Rect2(Vector2.ZERO, tc))
+		pts = _clip_rect(pts, tr)
+		org = Vector2(t.decode_u16(o), t.decode_u16(o + 2)) - off
+	var area := 0.0
+	for i in pts.size():
+		area += pts[i - 1].cross(pts[i])
+	if pts.size() < 3 or absf(area) < 1.0:
+		return []
+	var uvs := PackedVector2Array()
+	var sz := tx.get_size()
+	for p in pts:
+		uvs.append((org + p) / sz)
+	return [pts, uvs]
+
+
+## Cắt đa giác lồi theo hình chữ nhật (Sutherland–Hodgman).
+static func _clip_rect(p: PackedVector2Array, r: Rect2) -> PackedVector2Array:
+	for e in 4:
+		var n := p.size()
+		if n == 0:
+			break
+		var out := PackedVector2Array()
+		for i in n:
+			var a := p[i - 1]
+			var b := p[i]
+			var va := _edge_val(a, r, e)
+			var vb := _edge_val(b, r, e)
+			if vb >= 0.0:
+				if va < 0.0:
+					out.append(a + (b - a) * (va / (va - vb)))
+				out.append(b)
+			elif va >= 0.0:
+				out.append(a + (b - a) * (va / (va - vb)))
+		p = out
+	return p
+
+
+static func _edge_val(v: Vector2, r: Rect2, e: int) -> float:
+	match e:
+		0:
+			return v.x - r.position.x
+		1:
+			return r.end.x - v.x
+		2:
+			return v.y - r.position.y
+	return r.end.y - v.y
 
 ## Tóc + mũ v2 (vẽ sau hoặc trước vũ khí tuỳ lớp _weapon_z của khung).
 static func _draw_v2_head(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, s: Dictionary, dir: String, anim: String,
