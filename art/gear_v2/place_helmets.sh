@@ -17,9 +17,14 @@ args() { case $1 in
   # P3 / P5: Muse vẽ nghiêng quay trái (dải / tua ở bên phải) → --flip-side. Tham số chọn bằng đo % da đầu lộ sau tai / % mũ đè mặt.
   muu1) echo "--cap --despill --top-side 0.22 --rot-side 14 --top-up 0.04";;
   muu2) echo "--cap --despill --top-side 0.18 --rot-side 14 --top-up -0.04";;
-  muu3) echo "--cap --despill --flip-side --top-side 0.22 --rot-side 8 --top-up -0.08";;
+  # P3 / P5 vẽ lại 11-22 (raw/muse/old_1122/): trang trí trên đỉnh giống nhau cả 3 hướng (P3 phiến mão viền bạc, P5 vương miện
+  # nhỏ + chóp đứng) → hướng nghiêng xoay ít (chóp / phiến gần thẳng đứng như hướng trước); tham số dò lại: che mắt, da đầu,
+  # phủ kín giao các mũ (make_nape.py) — nữ ở đây, nam ở side_g. Hướng lưng --wk-up 1.26 (sọ hướng lưng rộng hơn hướng trước
+  # ~13%; 1.18 chung thì lộ da sọ dưới vành sau gáy 494 / 727 px nam) — vẫn phủ kín giao các mũ.
+  # P3 nghiêng: dải sau gáy (raw đã xoay / dời sát gáy) vẫn để khe nền giữa dải và gáy → --seal (chỉ tô ở hướng nghiêng: trước / lưng 0 px)
+  muu3) echo "--cap --despill --flip-side --top-side 0.10 --rot-side 8 --dx -0.04 --wk-up 1.26 --top-up -0.08 --seal";;
   muu4) echo "--cap --despill --top-side 0.22 --rot-side 8 --top-up -0.04";;
-  muu5) echo "--cap --despill --flip-side --top-side 0.28 --rot-side 14 --top-up -0.10";;
+  muu5) echo "--cap --despill --flip-side --top-side 0.10 --rot-side 8 --wk-up 1.26 --top-up -0.10";;
   muu6) echo "--cap --despill --top-side 0.14 --rot-side 14 --top-up -0.04";;
   *) echo "";;
 esac; }
@@ -48,7 +53,8 @@ side_g() { case $1 in
   cung3nu) echo "--rot-side 6 --top-side 0.32 --dx -0.12";;
   cung4nu) echo "--rot-side 0 --top-side 0.1 --dx -0.08";;
   cung6nu) echo "--rot-side 0 --top-side 0.1 --dx -0.08";;
-  muu3nam) echo "--rot-side 0 --top-side 0.22";;
+  muu3nam) echo "--rot-side 0 --top-side 0.13 --dx -0.04";;
+  muu5nam) echo "--rot-side 0 --top-side 0.13 --dx -0.04";;
   *) echo "";;
 esac; }
 # Hướng TRƯỚC theo giới (11-22): mũ có khe mắt / lỗ mặt (Xạ P6 khe chữ T, Chiến P3 / P6) đặt chung --top thì khe mắt nằm
