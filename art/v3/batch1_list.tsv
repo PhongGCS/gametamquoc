@@ -1,0 +1,61 @@
+n	id	name	lv	rank	zone	class	template	status	est_credits
+1	son_tac	Sơn Tặc	5	Normal	vùng 1 (gốc)	foot	blade	todo	35
+2	son_tac_dau_muc	Thủ Lĩnh Sơn Trại	7	Elite	vùng 1 bổ sung	named	blade	todo	35
+3	khan_vang	Lính Khăn Vàng	8	Normal	vùng 1 (gốc)	foot	spear	model+rig (pilot 2)	0
+4	khan_vang_phu_thuy	Phù Thủy Khăn Vàng	9	Normal	vùng 1 bổ sung	foot	caster	model+rig (Phase A)	0
+5	tin_do_thai_binh	Tín Đồ Thái Bình	12	Normal	vùng 2	foot	caster	todo	35
+6	luc_si_khan_vang	Lực Sĩ Khăn Vàng	15	Normal	vùng 2	foot	brute	todo	35
+7	cung_thu_khan_vang	Cung Thủ Khăn Vàng	20	Normal	vùng 2	foot	bow	model+rig (Phase A)	0
+8	dao_si_hoang_can	Đạo Sĩ Hoàng Cân	24	Normal	vùng 2	foot	caster	todo	35
+9	quy_binh_phu_chu	Quỷ Binh Phù Chú	25	Normal	vùng 2	foot	brute	todo	35
+10	truong_bao	Trương Bảo — Địa Công Tướng Quân	26	Elite	vùng 2	named	caster	todo	35
+11	hac_son_tac	Hắc Sơn Tặc	28	Normal	vùng 7	foot	blade	todo	35
+12	truong_luong	Trương Lương — Nhân Công Tướng Quân	28	Elite	vùng 2	named	brute	todo	35
+13	bach_ba_tac	Bạch Ba Tặc	31	Normal	vùng 7	foot	blade	todo	35
+14	tay_vien_binh	Tây Viên Binh	31	Normal	vùng 7	foot	spear	todo	35
+15	ngu_lam_quan	Ngự Lâm Quân	32	Normal	vùng 7	foot	spear	todo	35
+16	thap_thuong_thi	Thập Thường Thị	32	Elite	vùng 7	named	caster	todo	35
+17	tay_luong_binh	Tây Lương Binh	33	Normal	vùng 3	foot	spear	todo	35
+18	hoa_hung	Hoa Hùng	37	Elite	vùng 3	named	blade	todo	35
+19	no_thu_ho_lao	Nỏ Thủ Hổ Lao	39	Normal	vùng 3	foot	bow	todo	35
+20	thich_khach	Thích Khách	45	Normal	vùng 3	foot	blade	todo	35
+21	hoan_quan	Hoạn Quan Áo Tím	47	Normal	vùng 3	foot	caster	todo	35
+22	thiet_ve_dong_gia	Thiết Vệ Đổng Gia	50	Normal	vùng 3	foot	spear	todo	35
+23	ly_giac	Lý Giác	53	Elite	vùng 3	named	blade	todo	35
+24	loan_binh_truong_an	Loạn Binh Trường An	60	Normal	vùng 7	foot	blade	todo	35
+25	thuy_tac_hoai_ha	Thủy Tặc Hoài Hà	60	Normal	vùng 4	foot	blade	todo	35
+26	quan_hoi	Quản Hợi	62	Boss	vùng 7	named	blade	todo	35
+27	ngo_dao_binh	Đao Binh Đông Ngô	67	Normal	vùng 7	foot	blade	todo	35
+28	ngo_thuy_quan	Thủy Quân Đông Ngô	67	Normal	vùng 7	foot	spear	todo	35
+29	dao_tac_mang_dang	Đạo Tặc Mang Đãng	68	Normal	vùng 4	foot	blade	todo	35
+30	son_viet	Sơn Việt	72	Normal	vùng 7	foot	blade	todo	35
+31	nghiem_bach_ho	Nghiêm Bạch Hổ	73	Elite	vùng 7	named	blade	todo	35
+32	ho_xa_nhi	Hồ Xa Nhi	74	Elite	vùng 7	named	spear	todo	35
+33	quan_vien_thuat	Quân Viên Thuật	74	Normal	vùng 4	foot	blade	todo	35
+34	ham_tran_doanh	Hãm Trận Doanh	77	Normal	vùng 4	foot	blade	todo	35
+35	cao_thuan	Cao Thuận	80	Elite	vùng 4	named	spear	todo	35
+36	tran_cung	Trần Cung	83	Elite	vùng 4	named	caster	todo	35
+37	phuong_si_vien_thuat	Phương Sĩ Viên Thuật	85	Normal	vùng 4	foot	caster	todo	35
+38	ha_bac_kich_binh	Hà Bắc Kích Binh	90	Normal	vùng 5	foot	spear	todo	35
+39	tien_dang_no_thu	Tiên Đăng Nỏ Thủ	93	Normal	vùng 5	foot	bow	todo	35
+40	nhan_luong	Nhan Lương	97	Elite	vùng 5	named	blade	todo	35
+41	dai_kich_si	Đại Kích Sĩ	99	Normal	vùng 5	foot	spear	todo	35
+42	van_su	Văn Sửu	105	Elite	vùng 5	named	spear	todo	35
+43	nguy_no_thu	Nỏ Thủ Tào Ngụy	106	Normal	vùng 7	foot	bow	todo	35
+44	nguy_thuong_binh	Thương Binh Tào Ngụy	106	Normal	vùng 7	foot	spear	todo	35
+45	hoa_cong_o_sao	Lính Hỏa Công Ô Sào	107	Normal	vùng 5	foot	caster	todo	35
+46	thuan_vu_quynh	Thuần Vu Quỳnh	108	Elite	vùng 7	named	blade	todo	35
+47	muu_si_vien_gia	Mưu Sĩ Viên Gia	110	Normal	vùng 5	foot	caster	todo	35
+48	cam_pham_tac	Cẩm Phàm Tặc	120	Normal	vùng 7	foot	blade	todo	35
+49	cao_can	Cao Cán	120	Elite	vùng 7	named	spear	todo	35
+50	hai_tac_quan_thua	Hải Tặc Quản Thừa	120	Normal	vùng 7	foot	blade	todo	35
+51	thanh_chau_binh	Thanh Châu Binh	120	Normal	vùng 6	foot	blade	todo	35
+52	vien_dam	Viên Đàm	120	Elite	vùng 7	named	blade	todo	35
+53	tran_tuu	Trần Tựu	122	Elite	vùng 7	named	spear	todo	35
+54	thuy_quan_kinh_chau	Thủy Quân Kinh Châu	123	Normal	vùng 6	foot	spear	todo	35
+55	ha_hau_don	Hạ Hầu Đôn	127	Elite	vùng 6	named	spear	todo	35
+56	thiet_lien_binh	Thiết Liên Binh	132	Normal	vùng 6	foot	blade	todo	35
+57	hua_chu	Hứa Chử	135	Elite	vùng 6	named	brute	model+rig (pilot 2)	0
+58	cung_thu_chien_thuyen	Cung Thủ Chiến Thuyền	137	Normal	vùng 6	foot	bow	todo	35
+59	nguu_kim	Ngưu Kim	141	Elite	vùng 7	named	spear	todo	35
+60	tran_ung	Trần Ứng	142	Elite	vùng 7	named	spear	todo	35

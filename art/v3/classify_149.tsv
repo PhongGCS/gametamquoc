@@ -1,0 +1,150 @@
+order	id	name	lv	rank	zone	class	weapon	proj
+0	tho_rung	Thỏ Rừng	1	Normal	vùng 1 (gốc)	quadruped		
+1	lon_rung	Lợn Rừng	2	Normal	vùng 1 bổ sung	quadruped		
+2	soi_xam	Sói Xám	3	Normal	vùng 1 (gốc)	quadruped		
+3	son_tac	Sơn Tặc	5	Normal	vùng 1 (gốc)	foot	blade	
+4	gau_nau	Gấu Nâu	6	Normal	vùng 1 bổ sung	quadruped		
+5	son_tac_dau_muc	Thủ Lĩnh Sơn Trại	7	Elite	vùng 1 bổ sung	named	blade	
+6	khan_vang	Lính Khăn Vàng	8	Normal	vùng 1 (gốc)	foot	spear	
+7	khan_vang_phu_thuy	Phù Thủy Khăn Vàng	9	Normal	vùng 1 bổ sung	foot	caster	fx_mon_bua_bay
+8	khan_vang_ky_binh	Kỵ Binh Khăn Vàng	10	Elite	vùng 1 bổ sung	cavalry		
+9	tin_do_thai_binh	Tín Đồ Thái Bình	12	Normal	vùng 2	foot	caster	fx_mon_bua_bay
+10	luc_si_khan_vang	Lực Sĩ Khăn Vàng	15	Normal	vùng 2	foot	brute	
+11	ran_dam_lay	Rắn Đầm Lầy	18	Normal	vùng 2	other	snake	
+12	cung_thu_khan_vang	Cung Thủ Khăn Vàng	20	Normal	vùng 2	foot	bow	fx_mon_mui_ten
+13	hac_ho	Hắc Hổ	22	Normal	vùng 2	quadruped		
+14	dao_si_hoang_can	Đạo Sĩ Hoàng Cân	24	Normal	vùng 2	foot	caster	fx_mon_bua_bay
+15	quy_binh_phu_chu	Quỷ Binh Phù Chú	25	Normal	vùng 2	foot	brute	
+16	truong_bao	Trương Bảo — Địa Công Tướng Quân	26	Elite	vùng 2	named	caster	fx_mon_bua_bay
+17	hac_son_tac	Hắc Sơn Tặc	28	Normal	vùng 7	foot	blade	
+18	truong_luong	Trương Lương — Nhân Công Tướng Quân	28	Elite	vùng 2	named	brute	
+19	khuong_ky	Khương Kỵ	29	Normal	vùng 7	cavalry		
+20	cho_san	Chó Săn Tây Lương	30	Normal	vùng 3	quadruped		
+21	khuong_cung_ky	Khương Cung Kỵ	30	Normal	vùng 7	cavalry		fx_mon_mui_ten
+22	bach_ba_tac	Bạch Ba Tặc	31	Normal	vùng 7	foot	blade	
+23	tay_vien_binh	Tây Viên Binh	31	Normal	vùng 7	foot	spear	
+24	ngu_lam_quan	Ngự Lâm Quân	32	Normal	vùng 7	foot	spear	
+25	thap_thuong_thi	Thập Thường Thị	32	Elite	vùng 7	named	caster	fx_mon_doc_binh
+26	tay_luong_binh	Tây Lương Binh	33	Normal	vùng 3	foot	spear	
+27	hoa_hung	Hoa Hùng	37	Elite	vùng 3	named	blade	
+28	no_thu_ho_lao	Nỏ Thủ Hổ Lao	39	Normal	vùng 3	foot	bow	fx_mon_no
+29	tay_luong_ky	Tây Lương Kỵ	42	Normal	vùng 3	cavalry		
+30	thich_khach	Thích Khách	45	Normal	vùng 3	foot	blade	fx_mon_phi_tieu
+31	hoan_quan	Hoạn Quan Áo Tím	47	Normal	vùng 3	foot	caster	fx_mon_doc_binh
+32	thiet_ve_dong_gia	Thiết Vệ Đổng Gia	50	Normal	vùng 3	foot	spear	
+33	ly_giac	Lý Giác	53	Elite	vùng 3	named	blade	
+34	loan_binh_truong_an	Loạn Binh Trường An	60	Normal	vùng 7	foot	blade	
+35	thuy_tac_hoai_ha	Thủy Tặc Hoài Hà	60	Normal	vùng 4	foot	blade	fx_mon_lao_moc
+36	quan_hoi	Quản Hợi	62	Boss	vùng 7	named	blade	
+37	ca_sau_song_hoai	Cá Sấu Sông Hoài	64	Normal	vùng 4	other	crocodile	
+38	ngo_dao_binh	Đao Binh Đông Ngô	67	Normal	vùng 7	foot	blade	
+39	ngo_thuy_quan	Thủy Quân Đông Ngô	67	Normal	vùng 7	foot	spear	fx_mon_lao_moc
+40	dao_tac_mang_dang	Đạo Tặc Mang Đãng	68	Normal	vùng 4	foot	blade	
+41	tinh_chau_lang_ky	Tịnh Châu Lang Kỵ	71	Normal	vùng 4	cavalry		
+42	son_viet	Sơn Việt	72	Normal	vùng 7	foot	blade	
+43	nghiem_bach_ho	Nghiêm Bạch Hổ	73	Elite	vùng 7	named	blade	
+44	ho_xa_nhi	Hồ Xa Nhi	74	Elite	vùng 7	named	spear	
+45	quan_vien_thuat	Quân Viên Thuật	74	Normal	vùng 4	foot	blade	
+46	ham_tran_doanh	Hãm Trận Doanh	77	Normal	vùng 4	foot	blade	
+47	cao_thuan	Cao Thuận	80	Elite	vùng 4	named	spear	
+48	tran_cung	Trần Cung	83	Elite	vùng 4	named	caster	fx_mon_bua_bay
+49	phuong_si_vien_thuat	Phương Sĩ Viên Thuật	85	Normal	vùng 4	foot	caster	fx_mon_bua_bay
+50	ha_bac_kich_binh	Hà Bắc Kích Binh	90	Normal	vùng 5	foot	spear	
+51	tien_dang_no_thu	Tiên Đăng Nỏ Thủ	93	Normal	vùng 5	foot	bow	fx_mon_no
+52	nhan_luong	Nhan Lương	97	Elite	vùng 5	named	blade	
+53	dai_kich_si	Đại Kích Sĩ	99	Normal	vùng 5	foot	spear	
+54	o_hoan_ky	Ô Hoàn Kỵ	102	Normal	vùng 5	cavalry		fx_mon_mui_ten
+55	van_su	Văn Sửu	105	Elite	vùng 5	named	spear	
+56	nguy_no_thu	Nỏ Thủ Tào Ngụy	106	Normal	vùng 7	foot	bow	fx_mon_no
+57	nguy_thuong_binh	Thương Binh Tào Ngụy	106	Normal	vùng 7	foot	spear	
+58	hoa_cong_o_sao	Lính Hỏa Công Ô Sào	107	Normal	vùng 5	foot	caster	fx_mon_lua_nem
+59	thuan_vu_quynh	Thuần Vu Quỳnh	108	Elite	vùng 7	named	blade	
+60	muu_si_vien_gia	Mưu Sĩ Viên Gia	110	Normal	vùng 5	foot	caster	fx_mon_bua_bay
+61	gau_tuyet	Gấu Tuyết Bắc Địa	114	Normal	vùng 5	quadruped		
+62	cam_pham_tac	Cẩm Phàm Tặc	120	Normal	vùng 7	foot	blade	
+63	cao_can	Cao Cán	120	Elite	vùng 7	named	spear	
+64	hai_tac_quan_thua	Hải Tặc Quản Thừa	120	Normal	vùng 7	foot	blade	
+65	o_hoan_thiet_ky	Ô Hoàn Thiết Kỵ	120	Normal	vùng 7	cavalry		
+66	soi_tuyet	Sói Tuyết	120	Normal	vùng 7	quadruped		
+67	thanh_chau_binh	Thanh Châu Binh	120	Normal	vùng 6	foot	blade	
+68	vien_dam	Viên Đàm	120	Elite	vùng 7	named	blade	
+69	xe_ban_da	Xe Bắn Đá	120	Normal	vùng 7	other	siege	fx_mon_lua_nem
+70	tran_tuu	Trần Tựu	122	Elite	vùng 7	named	spear	
+71	thuy_quan_kinh_chau	Thủy Quân Kinh Châu	123	Normal	vùng 6	foot	spear	
+72	ha_hau_don	Hạ Hầu Đôn	127	Elite	vùng 6	named	spear	
+73	ho_bao_ky	Hổ Báo Kỵ	129	Normal	vùng 6	cavalry		
+74	thiet_lien_binh	Thiết Liên Binh	132	Normal	vùng 6	foot	blade	
+75	hua_chu	Hứa Chử	135	Elite	vùng 6	named	brute	
+76	cung_thu_chien_thuyen	Cung Thủ Chiến Thuyền	137	Normal	vùng 6	foot	bow	fx_mon_mui_ten
+77	giao_long	Giao Long Trường Giang	141	Normal	vùng 6	other	serpent	
+78	nguu_kim	Ngưu Kim	141	Elite	vùng 7	named	spear	
+79	tran_ung	Trần Ứng	142	Elite	vùng 7	named	spear	
+80	kim_toan	Kim Toàn	143	Elite	vùng 7	named	blade	
+81	hinh_dao_vinh	Hình Đạo Vinh	144	Elite	vùng 7	named	blade	
+82	hoa_thuyen_cam_tu	Hỏa Thuyền Cảm Tử	144	Normal	vùng 6	foot	brute	
+83	ngo_thuong_binh	Thương Binh Đông Ngô	146	Normal	vùng 7	foot	spear	
+84	ich_chau_binh	Ích Châu Binh	150	Normal	vùng 7	foot	blade	
+85	tao_hong	Tào Hồng	151	Elite	vùng 7	named	blade	
+86	chim_ung_thao_nguyen	Chim Ưng Thảo Nguyên	152	Normal	vùng 7	other	bird	
+87	tay_luong_thiet_ky	Tây Lương Thiết Kỵ	152	Normal	vùng 7	cavalry		
+88	thanh_nghi	Thành Nghi	152	Elite	vùng 7	named	blade	
+89	no_thu_lac_thanh	Nỏ Thủ Lạc Thành	153	Normal	vùng 7	foot	bow	fx_mon_no
+90	chu_thien	Chu Thiện	154	Elite	vùng 7	named	blade	
+91	duong_hoai	Dương Hoài	155	Elite	vùng 7	named	spear	
+92	truong_nhiem	Trương Nhiệm	156	Elite	vùng 7	named	bow	fx_mon_mui_ten
+93	bao_den_ba_thuc	Báo Đen Ba Thục	158	Normal	vùng 7	quadruped		
+94	tran_gam_thuc_son	Trăn Gấm Thục Sơn	161	Normal	vùng 7	other	snake	
+95	giai_phiem_quan	Giải Phiêm Quân	164	Normal	vùng 7	foot	blade	
+96	nguy_trong_ky	Trọng Kỵ Tào Ngụy	164	Normal	vùng 7	cavalry		
+97	chu_quang	Chu Quang	165	Elite	vùng 7	named	blade	
+98	truong_cap	Trương Cáp	165	Elite	vùng 7	named	spear	
+99	nguy_binh_han_trung	Ngụy Binh Hán Trung	166	Normal	vùng 7	foot	blade	
+100	phuc_binh_dinh_quan	Phục Binh Định Quân Sơn	169	Normal	vùng 7	foot	blade	
+101	ha_hau_uyen	Hạ Hầu Uyên	172	Elite	vùng 7	cavalry		
+102	ho_ve_quan	Hổ Vệ Quân	175	Normal	vùng 7	foot	blade	
+103	ngo_cung_thu	Cung Thủ Đông Ngô	180	Normal	vùng 7	foot	bow	fx_mon_mui_ten
+104	thuc_dao_binh	Đao Binh Thục	180	Normal	vùng 7	foot	blade	
+105	thuc_lien_no	Liên Nỏ Thục	180	Normal	vùng 7	foot	bow	fx_mon_no
+106	ly_di	Lý Dị	184	Boss	vùng 7	named	spear	
+107	bach_nhi_binh	Bạch Nhĩ Binh	188	Normal	vùng 7	foot	spear	
+108	phung_tap	Phùng Tập	189	Boss	vùng 7	named	blade	
+109	thuong_dieu	Thường Điêu	191	Boss	vùng 7	named	blade	
+110	man_binh	Man Binh	194	Normal	vùng 7	foot	spear	
+111	thanh_cot	Thành Cót	197	Normal	vùng 7	other	siege	
+112	ca_sau_lu_thuy	Cá Sấu Sông Lô	202	Normal	vùng 7	other	crocodile	
+113	ran_doc_nam_trung	Rắn Độc Nam Trung	203	Normal	vùng 7	other	snake	
+114	man_cung_doc	Man Cung Độc	204	Normal	vùng 7	foot	bow	fx_mon_mui_ten
+115	manh_hoach	Mạnh Hoạch	204	Boss	vùng 7	named	brute	
+116	truong_uc	Trương Dực	209	Boss	vùng 7	named	spear	
+117	ho_bao_man_vuong	Hổ Báo Man Vương	210	Normal	vùng 7	quadruped		
+118	moc_loc	Mộc Lộc Đại Vương	210	Boss	vùng 7	other	elephant_rider	
+119	dang_giap_binh	Đằng Giáp Binh	211	Normal	vùng 7	foot	blade	
+120	ngot_dot_cot	Ngột Đột Cốt	213	Boss	vùng 7	named	brute	
+121	bao_hoa	Báo Hoa	215	Normal	vùng 7	quadruped		
+122	manh_dat	Mạnh Đạt	220	Boss	vùng 7	named	blade	
+123	han_duc	Hàn Đức	221	Boss	vùng 7	named	spear	
+124	tao_huu	Tào Hưu	225	Boss	vùng 7	named	blade	
+125	vuong_song	Vương Song	226	Boss	vùng 7	named	blade	fx_mon_bua_bay
+126	phi_dieu	Phí Diệu	230	Boss	vùng 7	named	blade	
+127	vo_duong_phi_quan	Vô Đương Phi Quân	233	Normal	vùng 7	foot	spear	
+128	tien_ti_ky	Kỵ Xạ Tiên Ti	238	Normal	vùng 7	cavalry		fx_mon_mui_ten
+129	cao_cau_ly_binh	Lính Cao Câu Ly	248	Normal	vùng 7	foot	spear	
+130	cong_ton_uyen	Công Tôn Uyên	251	Boss	vùng 7	named	blade	
+131	ti_dien	Ti Diễn	251	Boss	vùng 7	named	spear	
+132	vi_cung	Vị Cung	258	Boss	vùng 7	named	blade	
+133	vuon_nui	Vượn Núi	261	Normal	vùng 7	other	ape	
+134	han_tong	Hàn Tông	266	Boss	vùng 7	named	blade	
+135	nhac_lam	Nhạc Lâm	269	Boss	vùng 7	named	spear	
+136	tu_chat	Từ Chất	270	Elite	vùng 7	named	blade	
+137	tu_ma_tru	Tư Mã Trụ	272	Elite	vùng 7	named	blade	
+138	vuong_kinh	Vương Kinh	274	Elite	vùng 7	named	blade	
+139	gia_cat_tu	Gia Cát Tự	276	Elite	vùng 7	named	blade	
+140	dang_trung	Đặng Trung	277	Boss	vùng 7	named	blade	
+141	su_toan	Sư Toản	277	Boss	vùng 7	named	blade	
+142	tan_bo_binh	Bộ Binh Nhà Tấn	279	Normal	vùng 7	foot	spear	
+143	tan_ky_binh	Kỵ Binh Nhà Tấn	280	Normal	vùng 7	cavalry		
+144	chuy_sat_ngam	Chùy Sắt Ngầm	288	Normal	vùng 7	other	siege	
+145	duong_trieu	Dương Triệu	289	Boss	vùng 7	named	blade	
+146	thu_co_nang	Thụ Cơ Năng	296	Boss	vùng 7	named	blade	
+147	lau_thuyen	Lâu Thuyền Đông Ngô	299	Normal	vùng 7	other	ship	fx_mon_mui_ten
+148	ton_ham	Tôn Hâm	299	Boss	vùng 7	named	blade	
