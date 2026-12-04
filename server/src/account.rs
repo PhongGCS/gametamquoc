@@ -270,8 +270,9 @@ impl World {
         if !self.data.classes.iter().any(|(id, _, _)| *id == cls) {
             return self.login_err(conn, "Hãy chọn hệ");
         }
-        let gender = if vs(v, "gender") == "nu" { "nu" } else { "nam" };
-        let hs: String = vs(v, "hs").chars().filter(|c| c.is_ascii_alphanumeric() || *c == '_').take(24).collect();
+        // Chỉ còn nhân vật nam, 1 kiểu tóc (đuôi ngựa); người chơi chỉ chọn màu tóc (hc).
+        let gender = "nam";
+        let hs = String::from("duoi_ngua");
         let hc = v["hc"].as_u64().unwrap_or(0).min(5) as u8;
         let key = name.to_lowercase();
         if self.names.contains_key(&key) || self.login_keys.contains(&key) {

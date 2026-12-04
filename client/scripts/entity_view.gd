@@ -191,9 +191,7 @@ func _draw_player(dead: bool) -> float:
 	if riding:
 		saddle = _draw_horse(str(mount), moving)
 		lift = -44.0
-	var gender := str(info.get("s", "nam"))
-	if gender != "nu":
-		gender = "nam"
+	var gender := "nam"  # chỉ còn nam (info.s = "nu" của nhân vật cũ bỏ qua)
 	var code := "hero_g2_body_" + gender  # thân trang bị v2 (bộ v1 hero_<hệ>_<giới> đã bỏ)
 	# trang bị nhìn thấy được (PROTOCOL `ent.gear`): ghép lớp giáp/mũ/vũ khí; độ hiếm → vòng sáng chân + viền vũ khí
 	# vẽ gọn (lite — đông người, ở xa; world.gd): bỏ đồ riêng → chỉ thân + tóc + vũ khí thường (ảnh dùng chung)

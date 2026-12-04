@@ -6,10 +6,6 @@ const CharPreview := preload("res://scripts/ui/char_preview.gd")
 const WebInputs := preload("res://scripts/web_inputs.gd")
 const LoginScene := preload("res://scripts/login.gd")
 const CLASS_NAMES := {"chien": "Mãnh Tướng", "muu": "Quân Sư", "cung": "Thần Xạ"}
-const HAIR_NAMES := {
-	"bui_to": "Búi tó", "bui_khan": "Búi khăn", "xoa_vai": "Xoã vai", "bui_rau": "Búi + râu",
-	"duoi_ngua": "Đuôi ngựa", "bui_lech": "Búi tó", "ngan_roi": "Ngắn rối", "bui_mai": "Búi mái",
-	"bui_tram": "Búi trâm", "bui_mai_bang": "Búi mái bằng", "buoc_nua": "Buộc nửa"}
 const COLOR_NAMES := ["Đen", "Nâu", "Nâu đỏ", "Bạc", "Vàng kim", "Lam"]
 
 signal back
@@ -28,11 +24,9 @@ var _name_edit: LineEdit
 var _preview
 var _cls := "chien"
 var _gender := "nam"
-var _hs := ""
+var _hs := "duoi_ngua"  # 1 kiểu tóc duy nhất
 var _hc := 0
 var _cls_btns := {}
-var _gender_btns := {}
-var _hair_grid: GridContainer
 var _color_btns: Array = []
 var _create_btn: Button
 
@@ -247,31 +241,6 @@ func _build_create() -> Control:
 		ch.add_child(b)
 		_cls_btns[c[0]] = b
 
-	var gh := HBoxContainer.new()
-	gh.add_theme_constant_override("separation", 8)
-	f.add_child(gh)
-	var gl := Label.new()
-	gl.text = "Giới tính"
-	gl.custom_minimum_size = Vector2(90, 0)
-	gh.add_child(gl)
-	for g in [["nam", "Nam"], ["nu", "Nữ"]]:
-		var gb := Button.new()
-		gb.toggle_mode = true
-		gb.text = g[1]
-		gb.custom_minimum_size = Vector2(120, 42)
-		gb.pressed.connect(func(): _set_gender(g[0]))
-		gh.add_child(gb)
-		_gender_btns[g[0]] = gb
-
-	var hl := Label.new()
-	hl.text = "Kiểu tóc"
-	f.add_child(hl)
-	_hair_grid = GridContainer.new()
-	_hair_grid.columns = 3
-	_hair_grid.add_theme_constant_override("h_separation", 6)
-	_hair_grid.add_theme_constant_override("v_separation", 6)
-	f.add_child(_hair_grid)
-
 	var colh := HBoxContainer.new()
 	colh.add_theme_constant_override("separation", 6)
 	f.add_child(colh)
@@ -324,7 +293,6 @@ func _build_create() -> Control:
 	_create_btn.add_theme_font_size_override("font_size", 22)
 	_create_btn.pressed.connect(_create)
 	bh.add_child(_create_btn)
-	_set_gender("nam")
 	_set_cls("chien")
 	_set_color(0)
 	return panel
@@ -349,33 +317,6 @@ func _set_cls(c: String) -> void:
 	_cls = c
 	for k in _cls_btns:
 		_cls_btns[k].button_pressed = k == c
-	_update_preview()
-
-
-func _set_gender(g: String) -> void:
-	_gender = g
-	for k in _gender_btns:
-		_gender_btns[k].button_pressed = k == g
-	for c in _hair_grid.get_children():
-		c.queue_free()
-	var styles: Array = GearDraw.HAIR_STYLES[g]
-	for s in styles:
-		var b := Button.new()
-		b.toggle_mode = true
-		b.text = HAIR_NAMES.get(s, s)
-		b.custom_minimum_size = Vector2(134, 40)
-		b.add_theme_font_size_override("font_size", 14)
-		b.set_meta("hs", s)
-		b.pressed.connect(func(): _set_hair(s))
-		_hair_grid.add_child(b)
-	_set_hair(styles[0])
-
-
-func _set_hair(s: String) -> void:
-	_hs = s
-	for b in _hair_grid.get_children():
-		if not b.is_queued_for_deletion():
-			b.button_pressed = b.get_meta("hs", "") == s
 	_update_preview()
 
 

@@ -289,6 +289,7 @@ static func draw(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, 
 	if not (gear.get("s") is Dictionary):
 		gear = gear.duplicate()
 		gear["s"] = {}
+	gender = "nam"  # chỉ còn nhân vật nam (nữ cũ hiển thị thành nam)
 	return _draw_v2(ci, cls, gender, gear, dir, anim, t, flip, loop, fps, modulate, offset, glow)
 
 
@@ -298,11 +299,11 @@ static func draw(ci: CanvasItem, cls: String, gender: String, gear: Dictionary, 
 ## gear.s = {"h": mũ, "a": áo (+ quần), "b": giày, "g": bao tay, "l": đai, "c": áo choàng, "n": dây chuyền, "j": ngọc bội} → phẩm.
 const V2_ORDER := [["pants", "a"], ["boots", "b"], ["armor", "a"], ["belt", "l"], ["jade", "j"], ["neck", "n"], ["gloves", "g"]]
 const V2_SHARED := ["cape", "neck", "jade"]
+## Chỉ còn 1 kiểu tóc nam (đuôi ngựa), người chơi chỉ chọn màu; gear.hs cũ bị bỏ qua.
 ## Tóc v2: gear.hs = kiểu (hero_g2_hair2_<giới>_<full|nape>_<kiểu>_<dir>, vẽ xám trung tính), gear.hc = chỉ số màu.
 ## Không đội mũ → bản "full"; đội mũ → bản "nape" (tóc lộ dưới mũ) vẽ trước mũ.
 const HAIR_STYLES := {
-	"nam": ["bui_lech", "duoi_ngua", "ngan_roi"],
-	"nu": ["bui_tram", "bui_mai_bang", "buoc_nua"]}
+	"nam": ["duoi_ngua"]}
 ## Mũ hở đỉnh / đội cao (che < 70% da đầu ở một hướng, đo trên lớp mũ — art/gear_v2): dưới mũ vẽ tóc ĐẦY ĐỦ, không chỉ tóc gáy
 const HELM_OPEN := []  # mũ Muse trùm kín đỉnh đầu
 ## Sheet mũ v2 bake thấp xuống 24 px (ô 128) để lông mũ / tua cao không chạm mép trên ô (art/gear_v2/make_spec.py
