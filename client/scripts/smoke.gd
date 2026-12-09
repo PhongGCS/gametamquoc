@@ -69,11 +69,11 @@ func run(m) -> void:
 	_emit({"t": "ent", "e": [{"id": 900, "k": "p", "n": "G0", "lv": 30, "c": "chien", "s": "nam", "m": null}]})
 	assert(not w.entities[900].info.has("gear"), "ent without gear must clear gear")
 	# trang bị v2 (bộ v1 đã bỏ): thân 2 giới, lớp đồ có ảnh (lùi phẩm thấp hơn nếu thiếu), vũ khí theo hệ khi chưa cầm
-	for gd in ["nam", "nu"]:
+	for gd in ["nam"]:
 		for d in ["down", "side", "up"]:
 			assert(SpriteSheets.tex("hero_g2_body_%s_%s" % [gd, d]) != null, "thân v2 %s %s" % [gd, d])
 	assert(GearDraw._v2_tex("armor", "chien", "nam", 3, "side") != null, "giáp v2 chien nam p3")
-	assert(GearDraw._v2_tex("helmet", "muu", "nu", 6, "up") != null, "mũ v2 muu nu p6")
+	assert(GearDraw._v2_tex("helmet", "muu", "nam", 6, "up") != null, "mũ v2 muu nam p6")
 	assert(GearDraw._weapon_plan("chien", "dao_p3", 1, "side").weapon != null, "vũ khí đao p3")
 	assert(GearDraw._weapon_plan("chien", "cung_p1", 1, "down").wtype == "cung", "vũ khí cung p1")
 	await _wait(0.3)

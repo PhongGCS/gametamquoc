@@ -45,7 +45,7 @@ func show_gear(c: String, g: String, ge: Dictionary) -> void:
 	if c == cls and g == gender and ge == gear:
 		return
 	cls = c
-	gender = "nu" if g == "nu" else "nam"
+	gender = "nam"  # chỉ còn nam
 	gear = ge.duplicate()
 	_phase = 0
 	_t = 0.0
