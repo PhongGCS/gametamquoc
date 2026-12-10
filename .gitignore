@@ -16,7 +16,8 @@ art/**/godot/frames_py/
 /data/
 .tools/
 .build/
-# deploy/tamquoc.env: đã commit theo yêu cầu (chỉ chứa key admin production)
+# deploy/tamquoc.env: key admin production — chỉ để trên máy/VPS, không commit (repo public)
+deploy/tamquoc.env
 client/scripts/build_info.gd
 client/scripts/build_info.gd.uid
 
